@@ -8,7 +8,7 @@ Paket fortgeschrieben.
 | R1 · Grundlage und TRAP TOWER Abschnitt 1 | erledigt; nach der Rückmeldung Gefängnis statt Abgrund | `murmelrennen/rush-r1` |
 | R2 · TRAP TOWER komplett, Casting, Vorlage | erledigt | `murmelrennen/rush-r2` |
 | R3 · THE AVALANCHE Abschnitte 1 bis 5 | erledigt; SWEEPERS und Anstöße knapp über dem Ziel (vermerkt) | `murmelrennen/rush-r3` |
-| R4 · THE AVALANCHE Abschnitte 6 bis 10, Vorlage | erledigt; SWEEPERS aus R3 bleibt der längste Abschnitt (vermerkt); nach dem Anschauen Drehbühne mit Einstieg durch die Lücken und Stil „Kaminzimmer“ | `murmelrennen/rush-r4` |
+| R4 · THE AVALANCHE Abschnitte 6 bis 10, Vorlage | erledigt; SWEEPERS aus R3 bleibt der längste Abschnitt (vermerkt); nach dem Anschauen Drehbühne mit Einstieg durch die Lücken und Stil „Kaminzimmer“; danach Krone mit Schein, Konfetti statt Zeitlupe im Finale, Effekte, Kamera weiter heraus | `murmelrennen/rush-r4` |
 | R5 · Abschluss, Geschmacksfragen, README | offen | – |
 
 ---
@@ -439,6 +439,8 @@ Die ruhige Zeit ist für fünf Abschnitte gezählt; für das ganze Rennen kommt 
 - **Nachtrag nach dem Anschauen** (am Ende dieses Abschnitts): Die Drehbühne nimmt Murmeln nur noch durch ihre Lücken
   auf, THE AVALANCHE hat den eigenen Stil „Kaminzimmer“, die Vorlage läuft jetzt mit Seed 29 und 26 (5:12 min).
   Zahlen, die sich dadurch ändern, stehen im Nachtrag.
+- **Nachtrag 2:** Die Führende leuchtet dezent, das Finale hat Konfetti statt Zeitlupe, dazu kleine Effekte und eine
+  Kamera etwas weiter heraus (Zoom 0,78). Das Drehbuch bleibt gleich, die Vorlage dauert 5:10 min.
 
 ### Was gebaut ist
 
@@ -617,3 +619,38 @@ Vergleichsblätter), in `output/knockout-lab/`: `maze-top.jpg` und `maze-valley.
 `av-r4b-*-*.json` (Messung), `av-story-26-b.txt`, `av-story-29-44.txt`, `av-story-2-b.txt` (Casting),
 `av-r4b-series.txt` (Paarung), `av-r4b-drehbuehne-20s.mp4`: Seed 26 mit Drehbuch, Sekunde 93 bis 113 (Drehbühne bis
 SPLIT), 1920 × 1080, 30 fps, mit Ton, Exportprüfung OK, Konfiguration `av-r4b-probe.json`.
+
+### Nachtrag 2 (28.11.2026): Krone mit Schein, Konfetti statt Zeitlupe im Finale, kleine Effekte, Kamera weiter heraus
+
+Rückmeldung des Nutzers: Man soll besser sehen, welche Kugel die Krone hat (dezentes Leuchten); im Finale Konfetti und
+keine Zeitlupe; hier und da ein paar visuelle Effekte; die Kamera etwas weiter heraus.
+
+- **Krone:** Die Führende bekommt einen warmen Schein und einen dünnen Goldring. Nach einem Führungswechsel blendet er
+  in 0,5 s ein, und die Krone springt kurz auf (0,3 s), damit man sieht, wohin sie gewandert ist. Wechselt die Führung
+  ständig (Nagelwand mit 28 Murmeln), bleibt der Schein schwach.
+- **Finale:** keine Zeitlupe mehr (neue Regel `slowFinal: false`). Ab dem Sieg schießt an der Ziellinie eine
+  Konfetti-Kanone (3,2 s), und Konfetti regnet über das ganze Bild bis über das Podest. Die Zeitlupen an den Schleusen
+  (Kampf um den letzten Platz) bleiben.
+- **Effekte** aus den Ereignissen der Simulation: heller Ring am Bumper (PINBALL), kleiner Funke bei harten Stößen
+  (Murmeln, Stifte), Staub, wenn eine Schleuse öffnet, roter Ring beim Aus.
+- **Kamera:** Zoom 0,78 statt 0,85, also rund 9 % mehr Strecke in der Höhe; links und rechts sieht man je rund 100 E
+  Wand neben der Bahn. Der Einstiegsflug fliegt mit dem Zoom des Levels.
+- Alles nur in THE AVALANCHE (`fx: true` und `slowFinal: false` in der Level-Beschreibung); THE GAUNTLET, THE TOWER
+  und TRAP TOWER bleiben gleich. Die Effekte hängen nur an Zeiten aus dem Zustand und an der Hash-Funktion
+  (Seek-Regel), der Painter ändert nichts am Zustand.
+
+**Drehbuch:** Die Zeitlupe rechnet mit kleineren Schritten und verändert damit die Physik. Im Finale kam sie aber erst
+auf den letzten Metern; neu gecastet mit `--keep 9` bleiben beide Geschichten gleich: dieselben Seeds, dasselbe
+Fotofinish (0,129 und 0,131 s), dasselbe Podest. Die Rennen werden je rund 1,1 s kürzer (143,5 und 145,5 s).
+Die Vorlage (Seed 29, dann 26) dauert jetzt 310 s (5:10 min statt 5:12 min); die Wertung bleibt (LIME 33, MINT 33, ORANGE 28, das Fotofinish in Rennen 2 entscheidet), in beiden Rennen keine Zeitlupe im Finale und kein Anstoß (`av-r4c-series.txt`).
+
+**Messung (100 ganze Läufe, `av-r4c-100.txt`):** Fast unverändert: Video 143,9 s im Median, 15,6 im Spiel, 9,4 in Bewegung im Bild, 10,5 s ruhig, längster Abschnitt je Lauf 16,6 s (SWEEPERS), 8 von 100 Läufen mit Anstoß (dieselben Seeds wie vorher), kein Zeitlimit. Mit dem weiteren Zoom steigt „in Bewegung im Bild“ nur in einzelnen Abschnitten leicht (THE AVALANCHE 16,3 statt 16,2, BIG DROP 12,9 statt 12,5); man sieht vor allem mehr Strecke rund um die Murmeln. GRAND FINAL dauert im Median 11,6 statt 11,7 s.
+
+**Gelaufen:** `node --test test/knockout-level.test.mjs`: 27 Tests, im ganzen Lauf 25 grün; die zwei, die noch den alten Zoom 0,85 fest erwarteten, prüfen jetzt den Zoom aus der Level-Beschreibung und laufen danach einzeln grün. Neu ist ein Test für diesen Nachtrag (Zoom und Ausschnitt breiter als die Welt, keine Zeitlupe im Finale bei gehaltenem Fotofinish, Schein und Effekte im Rennen, Konfetti nach dem Sieg, Zeichnen ändert den Zustand nicht, THE GAUNTLET ohne die neuen Effekte). `node --test test/knockout-level-browser.test.mjs`: grün (Chromium rechnet wie Node, Seek-Regel an denselben sechs Zeitpunkten wie in R4). `npm run golden`: identisch mit der Referenz. Nicht gelaufen: voller `npm test`, `knockout`, `knockout-physics` und `knockout-elements` (nicht berührt).
+
+**Nachweise (lokal in `output/knockout-lab/`, nicht im Repository):** `av-r4c-fx.jpg` (Bildblatt an Ereignissen:
+Schein, Kronenwechsel, Bumper, Aus, Schleuse, Kanone, Regen, Podest; Seed 26 ohne Flug), `av-r4c-fx-nah.jpg`
+(dieselben Stellen als Nahaufnahme), `av-r4c-finale-20s.mp4` (Seed 26 mit Drehbuch, Sekunde 123,5 bis 143,5:
+Zielsprint, Sieg ohne Zeitlupe, Konfetti, Podest; 1920 × 1080, 30 fps, mit Ton, Exportprüfung OK; Konfiguration
+`av-r4c-probe.json`) und `av-r4c-finale-bilder.jpg` (sechs Bilder daraus), `av-r4c-story-26.txt` und
+`av-r4c-story-29.txt` (Casting), `av-r4c-100.txt` mit `av-r4c-*-*.json` (Messung).

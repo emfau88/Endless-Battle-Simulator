@@ -865,7 +865,96 @@
       g.beginPath(); g.arc(x, y, r * 1.3, 0, TAU); g.stroke(); g.restore();
       g.lineWidth = 2; g.strokeStyle = `rgba(255,90,75,${0.35 * k})`; g.beginPath(); g.arc(x, y, r * 1.62, 0, TAU); g.stroke();
     }
-    if (o.crown) crown(g, x, y - r - 5, r * 0.9);
+    if (o.crown) crown(g, x, y - r - 5, r * 0.9 * (o.crownK || 1));
+  }
+
+  // ---------------------------------------------------------------- Effekte (R44, spec.fx, nur THE AVALANCHE)
+  // Alles hängt nur an Zeiten aus dem Zustand und an der Hash-Funktion (Seek-Regel), nichts an der Zahl der Bilder.
+  /** Schein unter der Führenden: warmer Hof und dünner Goldring. k: 0 bis 1 (blendet nach einem Führungswechsel ein,
+   *  wechselt die Führung ständig, bleibt er schwach); t: Videozeit für ein langsames Atmen. */
+  function leaderGlow(g, x, y, r, k, t) {
+    if (!(k > 0)) return;
+    const a = k * (0.88 + 0.12 * Math.sin(t * TAU * 0.8));
+    const gr = g.createRadialGradient(x, y, r * 0.9, x, y, r * 2.4);
+    gr.addColorStop(0, `rgba(255,210,100,${(0.5 * a).toFixed(3)})`); gr.addColorStop(0.45, `rgba(255,190,80,${(0.2 * a).toFixed(3)})`);
+    gr.addColorStop(1, 'rgba(255,180,70,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 2.4, 0, TAU); g.fill();
+    g.lineWidth = Math.max(2, r * 0.1); g.strokeStyle = `rgba(255,222,130,${(0.75 * a).toFixed(3)})`;
+    g.beginPath(); g.arc(x, y, r * 1.2, 0, TAU); g.stroke();
+  }
+  const CONFETTI = ['#f2c43d', '#e8574a', '#4fb3a9', '#f6ecd4', '#e98bb0', '#7fa7e8', '#f08a3c'];
+  function confettiPiece(g, x, y, w, h, rot, flip, col) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(1, flip);
+    g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h);
+    if (flip < 0) { g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(-w / 2, -h / 2, w, h); }
+    g.restore();
+  }
+  /** Konfetti-Regen über das ganze Bild (Bildkoordinaten), age: Sekunden seit dem Sieg. Die Stücke starten verteilt
+   *  über 7 s (am Anfang dichter) und fallen mit fester Geschwindigkeit, pendeln und drehen sich. */
+  function confetti(g, W, H, age, key) {
+    if (!(age >= 0)) return;
+    const s = H / 1080, n = 220;
+    for (let i = 0; i < n; i++) {
+      const h1 = hash(i, key), h2 = hash(key + 3, i), h3 = hash(i + 31, key + 7), h4 = hash(key + 11, i + 5);
+      const a = age - h1 * h1 * 7;
+      if (a < 0) continue;
+      const y = -24 * s + (0.17 + 0.15 * h2) * H * a;
+      if (y > H + 24 * s) continue;
+      const x = (h3 * 1.1 - 0.05) * W + Math.sin(a * (1.6 + 2.4 * h4) + 6.3 * h2) * (16 + 36 * h4) * s;
+      const rot = 6.3 * h1 + a * (1.5 + 3.5 * h3) * (h2 < 0.5 ? -1 : 1), flip = Math.cos(a * (3 + 5 * h1) + 6.3 * h3);
+      confettiPiece(g, x, y, (10 + 7 * h4) * s, (5 + 3 * h2) * s, rot, flip, CONFETTI[Math.floor(h4 * 977) % CONFETTI.length]);
+    }
+  }
+  /** Konfetti-Kanone an der Ziellinie (Welt-Koordinaten): Stücke schießen nach oben und segeln mit Luftwiderstand
+   *  zurück (geschlossene Formel, keine Schritte), 3,2 s. */
+  function confettiBurst(g, x, y, age, key) {
+    if (!(age >= 0 && age < 3.2)) return;
+    const k = 2.6, G = 1100, term = G / k, e = (1 - Math.exp(-k * age)) / k, fade = age < 2.4 ? 1 : 1 - (age - 2.4) / 0.8;
+    g.save(); g.globalAlpha = fade;
+    for (let i = 0; i < 90; i++) {
+      const h1 = hash(i + 101, key), h2 = hash(key + 19, i), h3 = hash(i + 7, key + 23);
+      const ang = -PI_2 + (h1 - 0.5) * 2, sp = 900 + 900 * h2, vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp;
+      const px = x + vx * e + Math.sin(age * (2 + 3 * h3) + 6.3 * h1) * 14 * Math.min(1, age), py = y + term * age + (vy - term) * e;
+      const rot = 6.3 * h3 + age * (3 + 4 * h1), flip = Math.cos(age * (4 + 5 * h2) + 6.3 * h1);
+      confettiPiece(g, px, py, 13 + 6 * h3, 7 + 3 * h1, rot, flip, CONFETTI[Math.floor(h3 * 977) % CONFETTI.length]);
+    }
+    g.restore();
+  }
+  /** Kleine Effekte aus den Ereignissen der Simulation (Welt-Koordinaten wx, wy; Zeit e.t): Ring am Bumper, Funke bei
+   *  harten Stößen, Staub beim Öffnen einer Schleuse, roter Ring beim Aus. Nur im Ausschnitt v. */
+  function fxEvents(g, sim, v) {
+    const now = sim.t, r = sim.r;
+    g.save(); g.lineCap = 'round';
+    for (const e of sim.events) {
+      if (!e || e.wx === undefined) continue;
+      const age = now - e.t;
+      if (!(age >= 0 && age < 1) || e.wx < v.x0 - 200 || e.wx > v.x1 + 200 || e.wy < v.y0 - 200 || e.wy > v.y1 + 200) continue;
+      if (e.type === 'bumper' && age < 0.3 && e.p > 0.2) {
+        const q = age / 0.3;
+        g.lineWidth = 1.5 + 3 * (1 - q); g.strokeStyle = `rgba(255,224,170,${(0.75 * (1 - q)).toFixed(3)})`;
+        g.beginPath(); g.arc(e.wx, e.wy, r * (0.4 + 1.5 * q), 0, TAU); g.stroke();
+      } else if ((e.type === 'hit_marble' && e.p > 0.5 || e.type === 'peg' && e.p > 0.65) && age < 0.2) {
+        const q = age / 0.2, L = r * (0.35 + 0.45 * q), L0 = r * 0.25 * (1 + q), a0 = hash(e.seq, 3) * TAU;
+        g.lineWidth = 2; g.strokeStyle = `rgba(255,244,214,${(0.8 * (1 - q)).toFixed(3)})`;
+        for (let j = 0; j < 4; j++) {
+          const a = a0 + j * PI_2, c = Math.cos(a), s = Math.sin(a);
+          g.beginPath(); g.moveTo(e.wx + c * L0, e.wy + s * L0); g.lineTo(e.wx + c * L, e.wy + s * L); g.stroke();
+        }
+      } else if (e.type === 'gate' && e.p === 1 && age < 0.9) {
+        const q = age / 0.9;
+        for (let j = 0; j < 14; j++) {
+          const h1 = hash(e.seq, j), h2 = hash(j + 5, e.seq), dir = j % 2 ? 1 : -1;
+          const x = e.wx + dir * (40 + 260 * h1) * Math.sqrt(q), y = e.wy - 6 + 40 * h2 * q - 18 * Math.sin(q * Math.PI);
+          g.fillStyle = `rgba(246,228,194,${(0.34 * (1 - q)).toFixed(3)})`;
+          g.beginPath(); g.arc(x, y, r * (0.45 + 0.8 * q) * (0.6 + 0.6 * h2), 0, TAU); g.fill();
+        }
+      } else if (e.type === 'knockout' && age < 0.5) {
+        const q = age / 0.5;
+        g.lineWidth = 2 + 3 * (1 - q); g.strokeStyle = `rgba(255,96,78,${(0.7 * (1 - q)).toFixed(3)})`;
+        g.beginPath(); g.arc(e.wx, e.wy, r * (1.1 + 1.6 * q), 0, TAU); g.stroke();
+      }
+    }
+    g.restore();
   }
   /** Klappe: kurz aufklappende Platte unter der ausgeschiedenen Murmel. */
   function hatch(g, x, y, age, r) {
@@ -941,6 +1030,6 @@
     if (hid) text(g, `+${hid}`, x, yTop - 60, 26, { align: 'center', weight: 900, spacing: 1, color: S.sub });
   }
 
-  EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
+  EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole };
 })(typeof window !== 'undefined' ? window : globalThis);

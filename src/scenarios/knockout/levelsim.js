@@ -277,9 +277,10 @@
       this.podiumT = this.t + this.R.podiumDelay; this.endAt = this.podiumT + this.R.podium;
       this.chapterLog.push({ t: this.podiumT, title: 'Podium' });
     }
-    /** Zeitlupe im Finale: die beiden Ersten liegen kurz vor dem Ziel weniger als slowGapFinal auseinander. */
+    /** Zeitlupe im Finale: die beiden Ersten liegen kurz vor dem Ziel weniger als slowGapFinal auseinander.
+     *  rules.slowFinal false (R44, THE AVALANCHE, Wunsch des Nutzers): keine Zeitlupe im Finale, dafür Konfetti. */
     checkSlowFinal() {
-      if (this.cfg.slowmo === 'off' || this.placeCount > 0) return;
+      if (this.cfg.slowmo === 'off' || this.R.slowFinal === false || this.placeCount > 0) return;
       const live = this.runners.filter((u) => !u.out && !u.finished).sort((a, b) => b.prog - a.prog);
       if (live.length < 2) return;
       const [a, b] = live, end = this.sec.p1, D = RULES.slowZone * 2 * this.r;
@@ -464,9 +465,10 @@
       let i = 1;
       while (i < P.length - 1 && acc[i] < L) i++;
       const seg = acc[i] - acc[i - 1], q = seg > 0 ? (L - acc[i - 1]) / seg : 1;
-      const w = Math.min(1, 6 * k * (1 - k)), sw = w * w * (3 - 2 * w), z0 = 0.85 + (ez - 0.85) * k;
-      // Feste Bildbreite (spec.cam.lockX, THE AVALANCHE): kein Herauszoomen, sonst sähe man neben die Welt
-      const zf = this.level.cam && this.level.cam.lockX ? z0 : 0.6;
+      // Feste Bildbreite (spec.cam.lockX, THE AVALANCHE): Flug mit dem Zoom des Levels, kein Herauszoomen
+      const lock = this.level.cam && this.level.cam.lockX, zs = lock ? this.level.cam.zmin : 0.85;
+      const w = Math.min(1, 6 * k * (1 - k)), sw = w * w * (3 - 2 * w), z0 = zs + (ez - zs) * k;
+      const zf = lock ? z0 : 0.6;
       cam.z = z0 + (zf - z0) * sw;
       cam.x = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * q; cam.y = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * q;
       CAM.fit(cam);

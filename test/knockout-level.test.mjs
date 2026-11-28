@@ -357,9 +357,10 @@ test('THE AVALANCHE (R44, R3/R4): 28 Farben, Käfig mit zwei Reihen, zehn Abschn
   assert.ok(!s.stage.zones.some((z) => Math.hypot(z.x - mz.x, z.y - mz.y) < 1), 'keine Zone: kein Einstieg von vorn');
   const ends = s.stage.tracks.flatMap((t) => [t.pts[0], t.pts[t.pts.length - 1]]).map(([x, y]) => Math.hypot(x - mz.x, y - mz.y) - mz.R);
   assert.equal(ends.filter((e) => e > 0 && e < 2 * s.r).length, 2, 'zwei Trichterbahnen enden am Ring');
-  // Feste Breite: Zoom 0,85 zeigt die ganze Welt (2256 E), die Kamera steht waagerecht in der Mitte
+  // Feste Breite: Der Zoom des Levels (seit Nachtrag 2: 0,78, vorher 0,85) zeigt die ganze Welt (2256 E) und etwas
+  // Wand daneben, die Kamera steht waagerecht in der Mitte
   const v = CAM.view(s.cam);
-  assert.ok(Math.abs(s.cam.z - 0.85) < 1e-9 && Math.abs(s.cam.x - 1128) < 1e-6, `Kamera ${s.cam.x} ${s.cam.z}`);
+  assert.ok(Math.abs(s.cam.z - s.level.cam.zmin) < 1e-9 && Math.abs(s.cam.x - 1128) < 1e-6, `Kamera ${s.cam.x} ${s.cam.z}`);
   assert.ok(v.x0 <= 1 && v.x1 >= 2255, 'ganze Breite im Bild');
   assert.ok(s.stage.tracks.every((t) => t.pts.every(([x, y]) => x >= 0 && x <= 2256 && y <= s.bounds.y1)));
   // Die Kamera-Einstellung „Abschnitte“ ändert hier nichts: das Level hat eigene Kamera-Werte
@@ -380,7 +381,7 @@ test('THE AVALANCHE (R44, R3): bis zur fünften Schleuse ohne Anstoß, Stürze i
   while (s.phase !== 'end' && s.secNo < 5 && s.t < 120) {
     s.stepOnce();
     if (marks.length && s.t >= marks[0]) { marks.shift(); paint(); }
-    if (s.phase !== 'intro') assert.ok(Math.abs(s.cam.z - 0.85) < 1e-9 && Math.abs(s.cam.x - 1128) < 1e-6, 'feste Breite');
+    if (s.phase !== 'intro') assert.ok(Math.abs(s.cam.z - s.level.cam.zmin) < 1e-9 && Math.abs(s.cam.x - 1128) < 1e-6, 'feste Breite');
     // Kurz nach dem Parken sichern, 4 s später den Hash merken
     if (!snap && arm.closedAt >= 0 && s.t >= arm.closedAt + 0.5) { snap = s.saveState(); at = s.t + 4; paint(); }
     if (snap && !ref && s.t >= at) ref = s.stateHash();
@@ -436,6 +437,39 @@ test('THE AVALANCHE (R44, R4): eigene Optik „Kaminzimmer“ nur beim Zeichnen,
   assert.equal(seen, A.LOOKS.kamin.S.track.base, 'beim Zeichnen Kaminzimmer');
   assert.equal(JSON.stringify(A.S), before, 'danach wieder der Grundstil');
   painter.dispose();
+});
+
+test('THE AVALANCHE (R44, R4): weiter heraus, keine Zeitlupe im Finale, Schein, Konfetti und Effekte nur mit spec.fx', () => {
+  const A = EBS.KnockoutArt, c = EBS.Knockout.castAvalanche(26), s = create(26, { level: 'rush', script: c.script }, LAND);
+  assert.deepEqual([s.level.fx, s.R.slowFinal, s.cam.o.zmin, s.cam.o.zmax], [true, false, 0.78, 0.78]);
+  assert.equal(create(1, {}, LAND).level.fx, undefined, 'THE GAUNTLET ohne Effekte');
+  // Mitschreiben, welche Effekte gezeichnet werden (Zeichnen ändert den Zustand nicht)
+  const names = ['leaderGlow', 'confetti', 'confettiBurst', 'fxEvents'], calls = {}, orig = {};
+  for (const n of names) { orig[n] = A[n]; calls[n] = 0; A[n] = function (...a) { calls[n]++; return orig[n].apply(this, a); }; }
+  const painter = new EBS.KnockoutRender.LevelPainter(s, 1);
+  const paint = () => { const h = s.stateHash(); painter.paint(stub()); assert.equal(s.stateHash(), h); };
+  try {
+    while (s.t < s.introT + 12) s.stepOnce();
+    // Feste Breite: Das Bild ist breiter als die Welt und steht auf ihrer Mitte
+    const v = CAM.view(s.cam);
+    assert.ok(v.x0 < -90 && v.x1 > s.bounds.x1 + 90 && Math.abs(s.cam.x - s.bounds.x1 / 2) < 1e-9, `Ausschnitt ${v.x0.toFixed(0)} bis ${v.x1.toFixed(0)}`);
+    paint();
+    assert.ok(calls.leaderGlow === 1 && calls.fxEvents === 1 && calls.confetti === 0, 'Schein und Effekte im Rennen, noch kein Konfetti');
+    while (s.winnerT < 0 && s.phase !== 'end') s.stepOnce();
+    while (s.t < s.winnerT + 1) s.stepOnce();
+    paint();
+    assert.ok(calls.confetti === 1 && calls.confettiBurst === 1, 'Konfetti nach dem Sieg');
+    // Das Fotofinish läuft ohne Zeitlupe, die Geschichte hält (Zeitlupen gibt es nur noch an den Schleusen)
+    assert.ok(!s.slow.finalDone && s.finalGap < 0.15, `Fotofinish ${s.finalGap.toFixed(3)} s ohne Zeitlupe`);
+    while (s.podiumT < 0 || s.t < s.podiumT + 2) s.stepOnce();
+    paint();
+    // THE GAUNTLET zeichnet keine der neuen Effekte
+    for (const n of names) calls[n] = 0;
+    const g = create(1, {}, LAND), pg = new EBS.KnockoutRender.LevelPainter(g, 1);
+    while (g.t < 20) g.stepOnce();
+    pg.paint(stub()); pg.dispose();
+    assert.deepEqual(names.map((n) => calls[n]), [0, 0, 0, 0]);
+  } finally { for (const n of names) A[n] = orig[n]; painter.dispose(); }
 });
 
 test('TRAP TOWER (R44): 24 Farben, Käfig mit zwei Reihen ohne Überlappung, Falltür-Boden und Schleuse TOP 14', () => {

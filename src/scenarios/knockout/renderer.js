@@ -273,16 +273,26 @@
       }
       // Ausgeschiedene zuerst, dann nach Rang (die Führende zuletzt, also oben)
       const order = runners.slice().sort((a, b) => (a.out !== b.out ? (a.out ? -1 : 1) : (b.rank || 0) - (a.rank || 0)));
-      const racing = sim.phase === 'race';
+      const racing = sim.phase === 'race', fx = !!sim.level.fx;
+      // spec.fx (R44): Die Führende bekommt einen Schein, der nach einem Wechsel in 0,5 s einblendet; die Krone springt
+      // dabei kurz auf (easeOutBack), damit man sieht, wohin sie gewandert ist
+      const hold = sim.t - sim.leaderSince, glowK = Math.min(1, Math.max(0, hold / 0.5));
+      const q = Math.min(1, Math.max(0, hold / 0.3)), crownK = fx ? 0.5 + 0.5 * (1 + 2.70158 * (q - 1) ** 3 + 1.70158 * (q - 1) ** 2) : 1;
       for (const u of order) {
         const m = u.pm, M = sim.roster[u.rid];
         if (!m.active || !near(m, 3 * r)) continue;
         const lead = racing && sim.leader === u.rid && !u.out;
         const danger = racing && !u.out && !u.finished && u.rank > sim.cut ? 0.75 + 0.25 * Math.sin(sim.t * TAU * 1.6) : 0;
-        A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band });
+        if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
+        A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band });
       }
       // Glitzern an der Ziellinie für jede, die gerade durch ist (nur im Finale; in den Schleusen heißt „finished“ drin)
       if (st.finish && sim.sec.fin) for (const u of runners) if (u.finished && !u.out) A.glitter(g, st.finish, rt - u.finishT, u.rid);
+      if (fx) {
+        A.fxEvents(g, sim, v);
+        // Konfetti-Kanone an der Ziellinie, sobald die Siegerin durch ist
+        if (st.finish && sim.winnerT >= 0) A.confettiBurst(g, st.finish.ax, Math.max(st.finish.ay, st.finish.by), sim.t - sim.winnerT, 7 + sim.winner);
+      }
       for (const h of this.holes) if (hit(h.b, v)) A.hole(g, h, true);
       for (const { j, b, cache } of this.jails) if (hit(b, v)) A.jailFront(g, j, cache);
       for (const { tr, b } of this.tracks) if (tr.front && hit(b, v)) A.drawTrack(g, tr);
@@ -293,6 +303,8 @@
       g.fillStyle = vg; g.fillRect(0, 0, W, H);
       if (rate < 1) this.slowmo(g, rate);
       this.levelOverlay(g);
+      // Konfetti-Regen über das ganze Bild ab dem Sieg, auch über dem Podest (spec.fx)
+      if (fx && sim.winnerT >= 0) A.confetti(g, W, H, sim.t - sim.winnerT, 3 + sim.winner);
     }
 
     /** Hintergrund-Ebene, die f-fach mit der Kamera läuft (Zoom ebenso abgeschwächt). draw(v) zeichnet in

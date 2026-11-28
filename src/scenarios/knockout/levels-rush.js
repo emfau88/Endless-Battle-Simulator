@@ -508,9 +508,14 @@
     // intro: Einstiegsflug 4 s, beide Karten im Flug (titleInIntro), Start 1,5 s danach; quietStart: keine Einblendung
     // in den ersten 2,3 s des Rennens (28 Murmeln in der Nagelwand springen zufällig um viele Plätze); Podest wie in
     // THE GAUNTLET
-    rules: { ready: 1.5, release: 0.6, look: 0.25, endHold: 2.6, lateMax: 4, lateAny: true, quietStart: 3.8, intro: 4, titleInIntro: true, podium: 8, podiumDelay: 1.5 },
-    // Feste Breite: Zoom 0,85 zeigt genau die Welt (1920 / 0,85 = 2259 E); waagerecht steht die Kamera
-    cam: { zmin: 0.85, zmax: 0.85, lockX: true },
+    // slowFinal: keine Zeitlupe im Finale (Wunsch des Nutzers nach R4), der Sieg bekommt Konfetti (fx)
+    rules: { ready: 1.5, release: 0.6, look: 0.25, endHold: 2.6, lateMax: 4, lateAny: true, quietStart: 3.8, intro: 4, titleInIntro: true, podium: 8, podiumDelay: 1.5, slowFinal: false },
+    // Feste Breite, waagerecht steht die Kamera. Zoom 0,85 zeigte genau die Welt (1920 / 0,85 = 2259 E); auf Wunsch des
+    // Nutzers etwas weiter heraus (0,78: 2462 E, links und rechts je rund 100 E Wand neben der Bahn, 9 % mehr Höhe)
+    cam: { zmin: 0.78, zmax: 0.78, lockX: true },
+    // fx (R44, Wunsch des Nutzers): Krone mit Schein, Konfetti beim Sieg und kleine Effekte aus den Ereignissen
+    // (Bumper, Stöße, Schleusen, Aus); nur Darstellung
+    fx: true,
     // Eigene Optik (R4, Wahl des Nutzers aus drei Vorschlägen): Kaminzimmer mit Holzvertäfelung, Wandlampen und Messing
     look: 'kamin',
     // Seit der neuen Drehbühne (R4) liegt das Ziel 267 E höher; der Rand bleibt (die Außenwände reichen bis dorthin, eine
