@@ -1,6 +1,6 @@
 /* Marble Knockout · Zwei Rennen mit Gesamtwertung (R43 Teil 2, Paket G9)
  *
- * Langvideo aus zwei Läufen durch THE GAUNTLET mit denselben 20 Murmeln: Rennen 1 (Grund-Seed und Drehbuch), danach
+ * Langvideo aus zwei Läufen durch dasselbe Gesamtlevel (THE GAUNTLET, seit R44 auch THE AVALANCHE) mit denselben Murmeln: Rennen 1 (Grund-Seed und Drehbuch), danach
  * die Tabelle STANDINGS AFTER RACE 1, Rennen 2 mit eigener Aufstellung (seed2, script2), dann FINAL STANDINGS und das
  * Podest des Gesamtsiegers. Punkte wie in der Formel 1 für die ersten zehn (25, 18, 15, 12, 10, 8, 6, 4, 2, 1). Bei
  * Gleichstand zählt der bessere Platz im zweiten Rennen.
@@ -76,10 +76,10 @@
     }
     /** Einblendungen des Rennens (nur Darstellung; englisch wie alle Texte im Video). */
     labelsFor(i) {
-      const n = this.cur.roster.length;
+      const n = this.cur.roster.length, lv = this.cur.level, stages = lv.stages || this.cur.sections.length;
       if (i === 0) {
         return { tag: 'RACE 1 · ', win: ' RACE 1', podium: 'RACE 1 · PODIUM',
-          intro: [`${n} MARBLES. TWO RACES.`, 'POINTS DECIDE THE CHAMPION.'], ready: ['THE GAUNTLET', 'RACE 1 OF 2 · 10 STAGES'] };
+          intro: [`${n} MARBLES. TWO RACES.`, 'POINTS DECIDE THE CHAMPION.'], ready: [lv.title, `RACE 1 OF 2 · ${stages} STAGES`] };
       }
       const top = this.tables[0][0], name = this.runs[0].roster[top.rid].name;
       return { tag: 'RACE 2 · ', win: ' RACE 2', podium: 'RACE 2 · PODIUM', ready: ['RACE 2 OF 2', `${name} LEADS WITH ${top.total} POINTS`] };

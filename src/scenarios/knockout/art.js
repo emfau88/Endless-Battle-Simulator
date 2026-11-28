@@ -82,13 +82,13 @@
   /** Ebene 0, in Welt-Koordinaten: Tiefenverlauf über die ganze Höhe LH; ganz unten ein goldener Schimmer (Finale). */
   function levelDepth(g, v, LH, gold) {
     const lg = g.createLinearGradient(0, 0, 0, Math.max(LH, 2400));
-    for (const [k, c] of DEPTH) lg.addColorStop(k, c);
+    for (const [k, c] of LOOK ? LOOK.depth : DEPTH) lg.addColorStop(k, c);
     g.fillStyle = lg; g.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
     if (gold) {
       const [gx, gy, R] = gold;
       if (gx + R > v.x0 && gx - R < v.x1 && gy + R > v.y0 && gy - R < v.y1) {
         const rg = g.createRadialGradient(gx, gy, 0, gx, gy, R);
-        rg.addColorStop(0, 'rgba(255,200,90,0.20)'); rg.addColorStop(1, 'rgba(255,200,90,0)');
+        rg.addColorStop(0, `rgba(255,200,90,${LOOK ? LOOK.gold : 0.20})`); rg.addColorStop(1, 'rgba(255,200,90,0)');
         g.fillStyle = rg; g.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
       }
     }
@@ -96,6 +96,7 @@
   /** Ebene 1, weit hinten (läuft 0,15-fach mit): Punktraster und weiche Lichtflecken. v in Ebenen-Koordinaten;
    *  pat: Muster des Punktrasters (aus dotPattern). */
   function levelFar(g, v, pat) {
+    if (LOOK) { LOOK.far(g, v); return; }
     g.fillStyle = pat; g.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
     const cell = 700, gx0 = Math.floor(v.x0 / cell) - 1, gx1 = Math.floor(v.x1 / cell) + 1, gy0 = Math.floor(v.y0 / cell) - 1, gy1 = Math.floor(v.y1 / cell) + 1;
     for (let cy = gy0; cy <= gy1; cy++) for (let cx = gx0; cx <= gx1; cx++) {
@@ -117,6 +118,7 @@
   /** Ebene 2, Gerüst (läuft 0,5-fach mit): Stützen und Querbalken in dunklem Holz, 38 % Deckkraft, ohne Glanz. Lage
    *  der Teile aus der Hash-Funktion: Mal fehlt ein Balken, mal kreuzt eine Strebe. v in Ebenen-Koordinaten. */
   function scaffold(g, v) {
+    if (LOOK) { g.save(); LOOK.mid(g, v); g.restore(); return; }
     const px = 640, py = 470, pw = 24, bh = 14;
     g.save(); g.globalAlpha = 0.38;
     const c0 = Math.floor(v.x0 / px) - 1, c1 = Math.floor(v.x1 / px) + 1, r0 = Math.floor(v.y0 / py) - 1, r1 = Math.floor(v.y1 / py) + 1;
@@ -164,6 +166,83 @@
       rg.addColorStop(0, `rgba(255,186,110,${(0.05 + 0.06 * hr).toFixed(3)})`); rg.addColorStop(1, 'rgba(255,186,110,0)');
       g.fillStyle = rg; g.fillRect(x0, y0, x1 - x0, y1 - y0);
     }
+  }
+  // ---- Eigene Optik je Gesamtlevel (R44 R4). THE AVALANCHE soll sich vom bisherigen Stil abheben, gemütlich, aber
+  // nicht kitschig; der Nutzer hat aus drei gerenderten Vorschlägen „Kaminzimmer“ gewählt. Der Painter stellt vor dem
+  // Zeichnen mit useLook(id) die Farben in S um und danach mit useLook(null) zurück; die drei Hintergrund-Ebenen fragen
+  // LOOK. Alles hängt nur an der Lage (Hash), nie an der Bildzahl (Seek-Regel).
+  const BASE = JSON.parse(JSON.stringify(S));
+  let LOOK = null;
+  /** Warme Lichtinseln auf einem festen Raster (Lage, Größe und Stärke aus der Hash-Funktion). */
+  function glowSpots(g, v, cell, rmin, rmax, rgb, amin, amax) {
+    const gx0 = Math.floor(v.x0 / cell) - 1, gx1 = Math.floor(v.x1 / cell) + 1, gy0 = Math.floor(v.y0 / cell) - 1, gy1 = Math.floor(v.y1 / cell) + 1;
+    for (let cy = gy0; cy <= gy1; cy++) for (let cx = gx0; cx <= gx1; cx++) {
+      const hx = hash(cx + 101, cy + 7), hy = hash(cy + 13, cx + 211), hr = hash(cx * 3 + 1, cy * 5 + 2);
+      const px = (cx + hx) * cell, py = (cy + hy) * cell, R = rmin + (rmax - rmin) * hr;
+      if (px + R < v.x0 || px - R > v.x1 || py + R < v.y0 || py - R > v.y1) continue;
+      const rg = g.createRadialGradient(px, py, 0, px, py, R);
+      rg.addColorStop(0, `rgba(${rgb},${(amin + (amax - amin) * hr).toFixed(3)})`); rg.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = rg; g.fillRect(px - R, py - R, 2 * R, 2 * R);
+    }
+  }
+  const LOOKS = {
+    // Kaminzimmer: warmes dunkles Holz statt Blau, Wandlampen, Messing statt Stahl, Bahnen in Honigholz
+    kamin: {
+      S: {
+        track: { base: '#d9a65f', top: '#f4d396', bottom: '#9c6c34', grain: 'rgba(110,64,24,0.28)', shadow: 'rgba(20,8,2,0.5)' },
+        wall: { base: '#c08a4a', top: '#e2b676', bottom: '#83552a' },
+        metal: { light: '#fff0c4', base: '#c99a4a', dark: '#5e3f17', accent: '#d9733f' },
+        rope: '#7a4a28', vignette: 'rgba(22,8,2,0.6)',
+      },
+      depth: [[0, '#4a2a1e'], [0.35, '#3a2119'], [0.75, '#2a1712'], [1, '#1e100c']],
+      gold: 0.22,
+      // Ebene 1 (0,15-fach): Tapete mit feinen senkrechten Streifen und warmen Lichtinseln
+      far(g, v) {
+        g.fillStyle = 'rgba(255,214,160,0.035)';
+        const s = 46, c0 = Math.floor(v.x0 / s) - 1, c1 = Math.ceil(v.x1 / s);
+        for (let c = c0; c <= c1; c++) if (((c % 2) + 2) % 2 === 0) g.fillRect(c * s, v.y0, s * 0.5, v.y1 - v.y0);
+        glowSpots(g, v, 760, 320, 620, '255,170,90', 0.07, 0.15);
+      },
+      // Ebene 2 (0,5-fach): Holzvertäfelung mit Fugen, alle 1400 E eine Leiste mit zwei Wandlampen. Die Lampen bleiben
+      // blass (Schirm 45 % Deckkraft), damit sie niemand für ein Hindernis hält; ihr Licht macht die Stimmung.
+      mid(g, v) {
+        const bw = 150, c0 = Math.floor(v.x0 / bw) - 1, c1 = Math.ceil(v.x1 / bw) + 1;
+        for (let c = c0; c <= c1; c++) {
+          const h = hash(c * 7 + 3, 19);
+          g.fillStyle = `rgba(${h > 0.5 ? '120,70,40' : '70,38,20'},${(0.10 + 0.08 * h).toFixed(3)})`; g.fillRect(c * bw, v.y0, bw, v.y1 - v.y0);
+          g.fillStyle = 'rgba(0,0,0,0.30)'; g.fillRect(c * bw - 1.5, v.y0, 3, v.y1 - v.y0);
+          g.fillStyle = 'rgba(255,210,160,0.06)'; g.fillRect(c * bw + 1.5, v.y0, 2, v.y1 - v.y0);
+        }
+        const rh = 1400, r0 = Math.floor(v.y0 / rh) - 1, r1 = Math.ceil(v.y1 / rh) + 1;
+        for (let r = r0; r <= r1; r++) {
+          const y = r * rh;
+          g.fillStyle = 'rgba(30,14,6,0.55)'; g.fillRect(v.x0, y, v.x1 - v.x0, 26);
+          g.fillStyle = 'rgba(255,200,140,0.12)'; g.fillRect(v.x0, y, v.x1 - v.x0, 4);
+          for (const k of [0, 1]) {
+            const x = (k === 0 ? 260 : 900) + 520 * hash(r * 3 + k, 41), ly = y + 300;
+            const halo = g.createRadialGradient(x, ly, 0, x, ly, 380);
+            halo.addColorStop(0, 'rgba(255,190,110,0.30)'); halo.addColorStop(0.4, 'rgba(255,170,90,0.10)'); halo.addColorStop(1, 'rgba(255,170,90,0)');
+            g.fillStyle = halo; g.fillRect(x - 380, ly - 380, 760, 760);
+            g.globalAlpha = 0.45;
+            g.fillStyle = '#3c220e'; g.fillRect(x - 5, ly + 22, 10, 50);
+            g.beginPath(); g.moveTo(x - 28, ly + 20); g.lineTo(x + 28, ly + 20); g.lineTo(x + 18, ly - 18); g.lineTo(x - 18, ly - 18); g.closePath();
+            g.fillStyle = '#f6d396'; g.fill();
+            g.globalAlpha = 1;
+          }
+        }
+      },
+    },
+  };
+  /** Optik eines Gesamtlevels einstellen (id aus spec.look) oder mit null zurück zum Grundstil. */
+  function useLook(id) {
+    const L = (id && LOOKS[id]) || null;
+    if (L === LOOK) return;
+    for (const k of Object.keys(BASE)) {
+      const b = BASE[k];
+      if (Array.isArray(b)) S[k] = b.slice(); else if (b && typeof b === 'object') Object.assign(S[k], b); else S[k] = b;
+    }
+    if (L) for (const k of Object.keys(L.S)) { const o = L.S[k]; if (o && typeof o === 'object') Object.assign(S[k], o); else S[k] = o; }
+    LOOK = L;
   }
   function pit(g, p, H) {
     const x1 = p.x0, x2 = p.x1, y1 = p.y0, y2 = Math.min(p.y1, H + 40), w = Math.ceil(x2 - x1), h = Math.ceil(y2 - y1);
@@ -710,7 +789,7 @@
       }
       case 'floors':
         // Nur zwischen den Turmwänden zeichnen: Die Böden gleiten hinter den Wänden weiter
-        g.save(); g.beginPath(); g.rect(el.xl, -1e4, el.xr - el.xl, 2e4); g.clip();
+        g.save(); g.beginPath(); g.rect(el.xl, -1e6, el.xr - el.xl, 2e6); g.clip();   // (THE AVALANCHE ist über 10 000 E hoch)
         for (const b of el.bodies) woodShapes(g, b, 0);
         g.restore();
         return;
@@ -786,7 +865,96 @@
       g.beginPath(); g.arc(x, y, r * 1.3, 0, TAU); g.stroke(); g.restore();
       g.lineWidth = 2; g.strokeStyle = `rgba(255,90,75,${0.35 * k})`; g.beginPath(); g.arc(x, y, r * 1.62, 0, TAU); g.stroke();
     }
-    if (o.crown) crown(g, x, y - r - 5, r * 0.9);
+    if (o.crown) crown(g, x, y - r - 5, r * 0.9 * (o.crownK || 1));
+  }
+
+  // ---------------------------------------------------------------- Effekte (R44, spec.fx, nur THE AVALANCHE)
+  // Alles hängt nur an Zeiten aus dem Zustand und an der Hash-Funktion (Seek-Regel), nichts an der Zahl der Bilder.
+  /** Schein unter der Führenden: warmer Hof und dünner Goldring. k: 0 bis 1 (blendet nach einem Führungswechsel ein,
+   *  wechselt die Führung ständig, bleibt er schwach); t: Videozeit für ein langsames Atmen. */
+  function leaderGlow(g, x, y, r, k, t) {
+    if (!(k > 0)) return;
+    const a = k * (0.88 + 0.12 * Math.sin(t * TAU * 0.8));
+    const gr = g.createRadialGradient(x, y, r * 0.9, x, y, r * 2.4);
+    gr.addColorStop(0, `rgba(255,210,100,${(0.5 * a).toFixed(3)})`); gr.addColorStop(0.45, `rgba(255,190,80,${(0.2 * a).toFixed(3)})`);
+    gr.addColorStop(1, 'rgba(255,180,70,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 2.4, 0, TAU); g.fill();
+    g.lineWidth = Math.max(2, r * 0.1); g.strokeStyle = `rgba(255,222,130,${(0.75 * a).toFixed(3)})`;
+    g.beginPath(); g.arc(x, y, r * 1.2, 0, TAU); g.stroke();
+  }
+  const CONFETTI = ['#f2c43d', '#e8574a', '#4fb3a9', '#f6ecd4', '#e98bb0', '#7fa7e8', '#f08a3c'];
+  function confettiPiece(g, x, y, w, h, rot, flip, col) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(1, flip);
+    g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h);
+    if (flip < 0) { g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(-w / 2, -h / 2, w, h); }
+    g.restore();
+  }
+  /** Konfetti-Regen über das ganze Bild (Bildkoordinaten), age: Sekunden seit dem Sieg. Die Stücke starten verteilt
+   *  über 7 s (am Anfang dichter) und fallen mit fester Geschwindigkeit, pendeln und drehen sich. */
+  function confetti(g, W, H, age, key) {
+    if (!(age >= 0)) return;
+    const s = H / 1080, n = 220;
+    for (let i = 0; i < n; i++) {
+      const h1 = hash(i, key), h2 = hash(key + 3, i), h3 = hash(i + 31, key + 7), h4 = hash(key + 11, i + 5);
+      const a = age - h1 * h1 * 7;
+      if (a < 0) continue;
+      const y = -24 * s + (0.17 + 0.15 * h2) * H * a;
+      if (y > H + 24 * s) continue;
+      const x = (h3 * 1.1 - 0.05) * W + Math.sin(a * (1.6 + 2.4 * h4) + 6.3 * h2) * (16 + 36 * h4) * s;
+      const rot = 6.3 * h1 + a * (1.5 + 3.5 * h3) * (h2 < 0.5 ? -1 : 1), flip = Math.cos(a * (3 + 5 * h1) + 6.3 * h3);
+      confettiPiece(g, x, y, (10 + 7 * h4) * s, (5 + 3 * h2) * s, rot, flip, CONFETTI[Math.floor(h4 * 977) % CONFETTI.length]);
+    }
+  }
+  /** Konfetti-Kanone an der Ziellinie (Welt-Koordinaten): Stücke schießen nach oben und segeln mit Luftwiderstand
+   *  zurück (geschlossene Formel, keine Schritte), 3,2 s. */
+  function confettiBurst(g, x, y, age, key) {
+    if (!(age >= 0 && age < 3.2)) return;
+    const k = 2.6, G = 1100, term = G / k, e = (1 - Math.exp(-k * age)) / k, fade = age < 2.4 ? 1 : 1 - (age - 2.4) / 0.8;
+    g.save(); g.globalAlpha = fade;
+    for (let i = 0; i < 90; i++) {
+      const h1 = hash(i + 101, key), h2 = hash(key + 19, i), h3 = hash(i + 7, key + 23);
+      const ang = -PI_2 + (h1 - 0.5) * 2, sp = 900 + 900 * h2, vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp;
+      const px = x + vx * e + Math.sin(age * (2 + 3 * h3) + 6.3 * h1) * 14 * Math.min(1, age), py = y + term * age + (vy - term) * e;
+      const rot = 6.3 * h3 + age * (3 + 4 * h1), flip = Math.cos(age * (4 + 5 * h2) + 6.3 * h1);
+      confettiPiece(g, px, py, 13 + 6 * h3, 7 + 3 * h1, rot, flip, CONFETTI[Math.floor(h3 * 977) % CONFETTI.length]);
+    }
+    g.restore();
+  }
+  /** Kleine Effekte aus den Ereignissen der Simulation (Welt-Koordinaten wx, wy; Zeit e.t): Ring am Bumper, Funke bei
+   *  harten Stößen, Staub beim Öffnen einer Schleuse, roter Ring beim Aus. Nur im Ausschnitt v. */
+  function fxEvents(g, sim, v) {
+    const now = sim.t, r = sim.r;
+    g.save(); g.lineCap = 'round';
+    for (const e of sim.events) {
+      if (!e || e.wx === undefined) continue;
+      const age = now - e.t;
+      if (!(age >= 0 && age < 1) || e.wx < v.x0 - 200 || e.wx > v.x1 + 200 || e.wy < v.y0 - 200 || e.wy > v.y1 + 200) continue;
+      if (e.type === 'bumper' && age < 0.3 && e.p > 0.2) {
+        const q = age / 0.3;
+        g.lineWidth = 1.5 + 3 * (1 - q); g.strokeStyle = `rgba(255,224,170,${(0.75 * (1 - q)).toFixed(3)})`;
+        g.beginPath(); g.arc(e.wx, e.wy, r * (0.4 + 1.5 * q), 0, TAU); g.stroke();
+      } else if ((e.type === 'hit_marble' && e.p > 0.5 || e.type === 'peg' && e.p > 0.65) && age < 0.2) {
+        const q = age / 0.2, L = r * (0.35 + 0.45 * q), L0 = r * 0.25 * (1 + q), a0 = hash(e.seq, 3) * TAU;
+        g.lineWidth = 2; g.strokeStyle = `rgba(255,244,214,${(0.8 * (1 - q)).toFixed(3)})`;
+        for (let j = 0; j < 4; j++) {
+          const a = a0 + j * PI_2, c = Math.cos(a), s = Math.sin(a);
+          g.beginPath(); g.moveTo(e.wx + c * L0, e.wy + s * L0); g.lineTo(e.wx + c * L, e.wy + s * L); g.stroke();
+        }
+      } else if (e.type === 'gate' && e.p === 1 && age < 0.9) {
+        const q = age / 0.9;
+        for (let j = 0; j < 14; j++) {
+          const h1 = hash(e.seq, j), h2 = hash(j + 5, e.seq), dir = j % 2 ? 1 : -1;
+          const x = e.wx + dir * (40 + 260 * h1) * Math.sqrt(q), y = e.wy - 6 + 40 * h2 * q - 18 * Math.sin(q * Math.PI);
+          g.fillStyle = `rgba(246,228,194,${(0.34 * (1 - q)).toFixed(3)})`;
+          g.beginPath(); g.arc(x, y, r * (0.45 + 0.8 * q) * (0.6 + 0.6 * h2), 0, TAU); g.fill();
+        }
+      } else if (e.type === 'knockout' && age < 0.5) {
+        const q = age / 0.5;
+        g.lineWidth = 2 + 3 * (1 - q); g.strokeStyle = `rgba(255,96,78,${(0.7 * (1 - q)).toFixed(3)})`;
+        g.beginPath(); g.arc(e.wx, e.wy, r * (1.1 + 1.6 * q), 0, TAU); g.stroke();
+      }
+    }
+    g.restore();
   }
   /** Klappe: kurz aufklappende Platte unter der ausgeschiedenen Murmel. */
   function hatch(g, x, y, age, r) {
@@ -844,19 +1012,24 @@
     g.restore();
   }
   function outTube(g, sim, x, yTop, yBottom, w) {
-    const r = sim.r, T = S.tube, names = sim.outList.map((i) => sim.roster[i]);
+    const r = sim.r, T = S.tube, all = sim.outList.map((i) => sim.roster[i]);
+    // Mehr als 20 Murmeln (R44, THE AVALANCHE): Passen nicht alle in die Röhre, stehen die zuletzt Ausgeschiedenen drin
+    // und darüber +N für die übrigen. Die alten Level (höchstens 20) zeichnen wie bisher.
+    const cap = Math.floor((yBottom - yTop - 16) / (2 * r + 3)), hid = sim.roster.length > 20 ? Math.max(0, all.length - cap) : 0;
+    const names = all.slice(hid);
     g.beginPath(); g.roundRect(x - w / 2, yTop, w, yBottom - yTop, w / 2); g.fillStyle = T.glass; g.fill();
     names.forEach((m, i) => {
       const y = yBottom - 8 - r - i * (2 * r + 3);
-      marble(g, x, y, r, m.name, m.color, hash(i, 9) * TAU, { noShadow: true, band: m.band });
+      marble(g, x, y, r, m.name, m.color, hash(i + hid, 9) * TAU, { noShadow: true, band: m.band });
       text(g, m.name, x - w / 2 - 14, y + 8, 21, { align: 'right', color: S.sub, weight: 800, spacing: 1 });
     });
     g.lineWidth = 2.5; g.strokeStyle = T.edge; g.beginPath(); g.roundRect(x - w / 2, yTop, w, yBottom - yTop, w / 2); g.stroke();
     g.fillStyle = 'rgba(255,255,255,0.2)'; g.beginPath(); g.roundRect(x - w / 2 + 8, yTop + 18, 6, yBottom - yTop - 36, 3); g.fill();
     for (const y of [yTop - 9, yBottom - 9]) { g.fillStyle = T.cap; g.beginPath(); g.roundRect(x - w / 2 - 6, y, w + 12, 18, 6); g.fill(); }
     text(g, 'OUT', x, yTop - 24, 30, { align: 'center', weight: 900, spacing: 2 });
+    if (hid) text(g, `+${hid}`, x, yTop - 60, 26, { align: 'center', weight: 900, spacing: 1, color: S.sub });
   }
 
-  EBS.KnockoutArt = { S, WORLDS, hash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
+  EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole };
 })(typeof window !== 'undefined' ? window : globalThis);

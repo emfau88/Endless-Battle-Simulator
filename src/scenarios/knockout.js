@@ -86,7 +86,8 @@ function normalizeParams(input) {
   if (out.mode === 'level') { out.cam = p.cam === 'sections' ? 'sections' : 'ride'; out.intro = p.intro === 'off' ? 'off' : 'on'; }
   // Level (R44): Standard (THE TOWER / THE GAUNTLET) oder Rush (TRAP TOWER / THE AVALANCHE, mehr Murmeln, mehr Aktion)
   if (out.mode === 'level') out.level = p.level === 'rush' ? 'rush' : 'standard';
-  // Zwei Rennen mit Gesamtwertung (G9, nur THE GAUNTLET im Querformat): Rennen 2 mit eigenem Seed und Drehbuch
+  // Zwei Rennen mit Gesamtwertung (G9, nur im Querformat: THE GAUNTLET, mit Rush THE AVALANCHE): Rennen 2 mit eigenem
+  // Seed und Drehbuch
   if (out.mode === 'level') {
     out.series = p.series === 'two' ? 'two' : 'one';
     if (out.series === 'two') {
@@ -122,7 +123,7 @@ class KnockoutLevelScenarioSim extends EBS.KnockoutLevelSim.KnockoutLevelSimulat
   setParam(k, v) { this.cfg = normalizeParams({ ...this.cfg, [k]: v }); }
   setTimeScale(s) { this.dt = DT * s; this.timeScale = s; }
 }
-/** Zwei Rennen durch THE GAUNTLET mit Gesamtwertung (G9); jedes Rennen ist ein KnockoutLevelScenarioSim. */
+/** Zwei Rennen durch THE GAUNTLET oder THE AVALANCHE mit Gesamtwertung (G9); jedes Rennen ist ein KnockoutLevelScenarioSim. */
 class KnockoutSeriesScenarioSim extends EBS.KnockoutSeries.KnockoutSeriesSimulation {
   constructor({ seed, params, world, timeScale = 1 }) {
     const w = simWorld(world);
@@ -135,10 +136,10 @@ class KnockoutSeriesScenarioSim extends EBS.KnockoutSeries.KnockoutSeriesSimulat
 const createSim = (ctx) => {
   const p = normalizeParams(ctx.params);
   if (p.mode !== 'level') return new KnockoutScenarioSim(ctx);
-  // Die Serie gibt es nur im Querformat (das Short bleibt ein Rennen durch THE TOWER); mit Rush erst ab R4, solange
-  // THE AVALANCHE noch kein Ziel hat
+  // Die Serie gibt es nur im Querformat (das Short bleibt ein Rennen durch THE TOWER bzw. TRAP TOWER); seit R44 R4
+  // auch durch THE AVALANCHE
   const w = simWorld(ctx.world);
-  return p.series === 'two' && w.w > w.h && p.level !== 'rush' ? new KnockoutSeriesScenarioSim(ctx) : new KnockoutLevelScenarioSim(ctx);
+  return p.series === 'two' && w.w > w.h ? new KnockoutSeriesScenarioSim(ctx) : new KnockoutLevelScenarioSim(ctx);
 };
 
 class KnockoutRenderer extends EBS.CanvasScene {
@@ -190,13 +191,13 @@ EBS.registerScenario({
     { key: 'mode', label: 'Ablauf', type: 'select', restart: true, rebuildUi: true,
       options: [['race', 'Ganzes Rennen (Bahn für Bahn)'], ['level', 'Gesamtlevel mit Kamerafahrt'], ['stage', 'Eine Bahn'], ['gallery', 'Galerie der Bausteine']] },
     { key: 'level', label: 'Level (Gesamtlevel)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
-      options: [['standard', 'Standard: The Tower / The Gauntlet'], ['rush', 'Rush: Trap Tower / The Avalanche (in Arbeit)']] },
+      options: [['standard', 'Standard: The Tower / The Gauntlet'], ['rush', 'Rush: Trap Tower / The Avalanche']] },
     { key: 'cam', label: 'Kamera im Querformat (Gesamtlevel)', type: 'select', restart: true, visible: (p) => p.mode === 'level',
       options: [['ride', 'Fahrt: folgt dem Feld'], ['sections', 'Abschnitte: fest, gleitet zum nächsten']] },
     { key: 'intro', label: 'Einstiegsflug übers Level (Querformat)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
-      options: [['on', 'An (7 s)'], ['off', 'Aus']] },
+      options: [['on', 'An (7 s, The Avalanche 4 s)'], ['off', 'Aus']] },
     { key: 'series', label: 'Rennen im Querformat (Gesamtlevel)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
-      options: [['one', 'Ein Rennen (rund 3,5 min)'], ['two', 'Zwei Rennen mit Gesamtwertung (rund 7 min)']] },
+      options: [['one', 'Ein Rennen (rund 3,5 min, The Avalanche 2,5 min)'], ['two', 'Zwei Rennen mit Gesamtwertung (rund 7 min, The Avalanche 5 min)']] },
     { key: 'short', label: 'Short-Bahnen (hochkant)', type: 'select', restart: true, enabled: (p) => p.mode === 'race' || p.mode === 'stage',
       options: [['A', 'A: Pick your color'], ['B', 'B: Follow the gold one'], ['C', 'C: Who survives the floors']] },
     { key: 'stage', label: 'Bahn (Eine Bahn, quer)', type: 'select', restart: true, enabled: (p) => p.mode === 'stage',
@@ -228,7 +229,7 @@ EBS.registerScenario({
       { key: 'lead', label: 'Vorne', value: s.order[0] || '–' },
       { key: 'out', label: 'Raus', value: s.out.length ? s.out.join(', ') : '–' },
       // Drehbuch (M8, G6): feste Seeds je Bahn bzw. Abschnitt aus dem Casting; gilt nur mit seinem Grund-Seed
-      { key: 'script', label: 'Drehbuch', value: sim.cfg.script ? ((sim.mode === 'level' ? EBS.Knockout.GAUNTLET_CAST : EBS.Knockout.LONG_CAST).some((c) => c.seed === sim.seed) ? 'an' : 'an (anderer Seed)') : 'aus' },
+      { key: 'script', label: 'Drehbuch', value: sim.cfg.script ? ((sim.mode === 'level' ? (sim.cfg.level === 'rush' ? EBS.Knockout.AVALANCHE_CAST : EBS.Knockout.GAUNTLET_CAST) : EBS.Knockout.LONG_CAST).some((c) => c.seed === sim.seed) ? 'an' : 'an (anderer Seed)') : 'aus' },
     ];
   },
   panelNote: (sim) => sim.snapshot().summary,
@@ -302,11 +303,34 @@ const SERIES_CAST = [
   // im Ziel wäre es BLACK geworden. Video rund 7:05 min
   { seed: 2, seed2: 4 },
 ];
-/** Paarung zum Grund-Seed (sonst die erste) samt beiden Drehbüchern. */
-const castSeries = (seed) => {
-  const c = SERIES_CAST.find((x) => x.seed === seed) || SERIES_CAST[0];
-  return { seed: c.seed, script: castGauntlet(c.seed).script.slice(), seed2: c.seed2, script2: castGauntlet(c.seed2).script.slice() };
+// Gesamtlevel THE AVALANCHE (Rush R4, scripts/knockout-casting.mjs --story --level avalanche): Geschichte wie bei THE
+// GAUNTLET, der frühe Spitzenreiter stürzt in SWEEPERS oder SHIFTING FLOORS (spec.story.fall). Der erste Eintrag ist
+// die Empfehlung für die Vorlage.
+const AVALANCHE_CAST = [
+  // ORANGE entkommt in Abschnitt 3, 7, 8 und 9 knapp und wird Zweite, ROSE stürzt in SWEEPERS, Fotofinish 0,129 s,
+  // Podest LIME, ORANGE, MINT, Video 2:25 min (Abschnitt 8 bis 10 neu nach dem Umbau der Drehbühne, --keep 7)
+  { seed: 26, script: [0, 0, 0, 0, 0, 0, 1851377928, 3123038379, 149072027, 953538620], underdog: 'ORANGE', leader: 'ROSE' },
+  // MINT entkommt in Abschnitt 3, 7 und 8 knapp und wird Zweite, TEAL stürzt in SWEEPERS, Fotofinish 0,131 s,
+  // Podest LILAC, MINT, SKY, Video 2:27 min (seit der neuen Drehbühne; Seed 2 fand ab Abschnitt 8 keine Geschichte mehr)
+  { seed: 29, script: [0, 0, 0, 0, 1303699505, 0, 2905999927, 2318000240, 2001796748, 414829249], underdog: 'MINT', leader: 'TEAL' },
+];
+/** Drehbuch zum Grund-Seed (sonst das erste, die Empfehlung). */
+const castAvalanche = (seed) => AVALANCHE_CAST.find((c) => c.seed === seed) || AVALANCHE_CAST[0];
+// Zwei Rennen durch THE AVALANCHE (scripts/knockout-casting.mjs --series --level avalanche): Paarungen aus AVALANCHE_CAST
+const AVALANCHE_SERIES_CAST = [
+  // Rennen 1 (Seed 29): LILAC gewinnt, MINT wird Zweite, LIME Sechste. Rennen 2 (Seed 26): LIME schlägt ORANGE im
+  // Fotofinish (0,129 s) und ist mit 33 Punkten punktgleich mit MINT, aber im letzten Rennen vorn: Gesamtsiegerin vor
+  // MINT (33) und ORANGE (28). Mit vertauschten Plätzen wäre ORANGE Gesamtsiegerin geworden. Video rund 5:12 min
+  // (seit der neuen Drehbühne; vorher Seed 26 und 2)
+  { seed: 29, seed2: 26 },
+];
+
+/** Paarung zum Grund-Seed (sonst die erste) samt beiden Drehbüchern; level 'rush' nimmt THE AVALANCHE. */
+const castSeries = (seed, level = 'standard') => {
+  const rush = level === 'rush', list = rush ? AVALANCHE_SERIES_CAST : SERIES_CAST, one = rush ? castAvalanche : castGauntlet;
+  const c = list.find((x) => x.seed === seed) || list[0];
+  return { seed: c.seed, script: one(c.seed).script.slice(), seed2: c.seed2, script2: one(c.seed2).script.slice() };
 };
 
-EBS.Knockout = { normalizeParams, simWorld, SHORT_CAST, castShortSeed, TOWER_CAST, castTowerSeed, TRAP_CAST, castTrapSeed, LONG_CAST, castLong, GAUNTLET_CAST, castGauntlet, SERIES_CAST, castSeries };
+EBS.Knockout = { normalizeParams, simWorld, SHORT_CAST, castShortSeed, TOWER_CAST, castTowerSeed, TRAP_CAST, castTrapSeed, LONG_CAST, castLong, GAUNTLET_CAST, castGauntlet, SERIES_CAST, castSeries, AVALANCHE_CAST, castAvalanche, AVALANCHE_SERIES_CAST };
 })();

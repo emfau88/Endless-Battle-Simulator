@@ -126,7 +126,7 @@
       const sim = this.sim, W = sim.W, H = sim.H;
       g.save(); g.globalAlpha = Math.min(1, k) * 0.55; g.fillStyle = '#000'; g.fillRect(0, H * 0.36, W, H * 0.24); g.restore();
       A.text(g, lines[0], W / 2, H * 0.47, small ? 84 : 76, { align: 'center', weight: 900, spacing: 3, alpha: Math.min(1, k) });
-      A.text(g, lines[1], W / 2, H * 0.47 + 62, small ? 40 : 44, { align: 'center', weight: 800, spacing: 5, color: A.S.sub, alpha: Math.min(1, k) });
+      if (lines[1]) A.text(g, lines[1], W / 2, H * 0.47 + 62, small ? 40 : 44, { align: 'center', weight: 800, spacing: 5, color: A.S.sub, alpha: Math.min(1, k) });
     }
 
     /** Podest; age: Sekunden seit dem Erscheinen (alter Ablauf: Phasenzeit, Gesamtlevel: seit podiumT). Zwei Rennen
@@ -237,7 +237,12 @@
       return c;
     }
 
+    /** Eigene Optik des Levels (spec.look, R44 R4) nur für dieses Bild, danach wieder der Grundstil. */
     paint(g) {
+      A.useLook(this.sim.level.look);
+      try { this.paintLevel(g); } finally { A.useLook(null); }
+    }
+    paintLevel(g) {
       const sim = this.sim, cam = sim.cam, W = sim.W, H = sim.H, st = sim.stage, rt = sim.world.t, r = sim.r;
       const rate = sim.phase === 'race' ? sim.slowAt(sim.t) : 1, marks = sim.cfg.marks !== 'off';
       const v = CAM.view(cam, 2);
@@ -268,16 +273,26 @@
       }
       // Ausgeschiedene zuerst, dann nach Rang (die Führende zuletzt, also oben)
       const order = runners.slice().sort((a, b) => (a.out !== b.out ? (a.out ? -1 : 1) : (b.rank || 0) - (a.rank || 0)));
-      const racing = sim.phase === 'race';
+      const racing = sim.phase === 'race', fx = !!sim.level.fx;
+      // spec.fx (R44): Die Führende bekommt einen Schein, der nach einem Wechsel in 0,5 s einblendet; die Krone springt
+      // dabei kurz auf (easeOutBack), damit man sieht, wohin sie gewandert ist
+      const hold = sim.t - sim.leaderSince, glowK = Math.min(1, Math.max(0, hold / 0.5));
+      const q = Math.min(1, Math.max(0, hold / 0.3)), crownK = fx ? 0.5 + 0.5 * (1 + 2.70158 * (q - 1) ** 3 + 1.70158 * (q - 1) ** 2) : 1;
       for (const u of order) {
         const m = u.pm, M = sim.roster[u.rid];
         if (!m.active || !near(m, 3 * r)) continue;
         const lead = racing && sim.leader === u.rid && !u.out;
         const danger = racing && !u.out && !u.finished && u.rank > sim.cut ? 0.75 + 0.25 * Math.sin(sim.t * TAU * 1.6) : 0;
-        A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band });
+        if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
+        A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band });
       }
       // Glitzern an der Ziellinie für jede, die gerade durch ist (nur im Finale; in den Schleusen heißt „finished“ drin)
       if (st.finish && sim.sec.fin) for (const u of runners) if (u.finished && !u.out) A.glitter(g, st.finish, rt - u.finishT, u.rid);
+      if (fx) {
+        A.fxEvents(g, sim, v);
+        // Konfetti-Kanone an der Ziellinie, sobald die Siegerin durch ist
+        if (st.finish && sim.winnerT >= 0) A.confettiBurst(g, st.finish.ax, Math.max(st.finish.ay, st.finish.by), sim.t - sim.winnerT, 7 + sim.winner);
+      }
       for (const h of this.holes) if (hit(h.b, v)) A.hole(g, h, true);
       for (const { j, b, cache } of this.jails) if (hit(b, v)) A.jailFront(g, j, cache);
       for (const { tr, b } of this.tracks) if (tr.front && hit(b, v)) A.drawTrack(g, tr);
@@ -288,6 +303,8 @@
       g.fillStyle = vg; g.fillRect(0, 0, W, H);
       if (rate < 1) this.slowmo(g, rate);
       this.levelOverlay(g);
+      // Konfetti-Regen über das ganze Bild ab dem Sieg, auch über dem Podest (spec.fx)
+      if (fx && sim.winnerT >= 0) A.confetti(g, W, H, sim.t - sim.winnerT, 3 + sim.winner);
     }
 
     /** Hintergrund-Ebene, die f-fach mit der Kamera läuft (Zoom ebenso abgeschwächt). draw(v) zeichnet in
@@ -350,8 +367,14 @@
       // Zwei Rennen (G9): eigene Karten, RACE n vor der Stufe, Titel des Podests (sim.labels, nur Darstellung)
       const L = sim.labels || {};
       // Einstiegsflug: nur die Karte, keine Anzeige
+      // titleInIntro (R44): erste Karte in der ersten Hälfte des Flugs, die zweite (Titel, Stufen) ab der Mitte bis zum Start
+      const both = lv.titleInIntro || sim.R.titleInIntro, half = sim.introT / 2;
+      const readyCard = () => L.ready || [lv.title, sim.introT ? `${lv.stages || sim.sections.length} STAGES. ONE CHAMPION.` : `${sim.roster.length} MARBLES. ONLY THE FASTEST GO ON.`];
       if (sim.phase === 'intro') {
-        this.card(g, L.intro || [`${sim.roster.length} MARBLES. ONE COURSE.`, 'ONLY THE FASTEST GO ON.'], fade(sim.phaseT, 0.6, sim.introT - 1.8, 0.8));
+        const first = L.intro || (both ? [`${sim.roster.length} MARBLES. ONE COURSE.`] : [`${sim.roster.length} MARBLES. ONE COURSE.`, 'ONLY THE FASTEST GO ON.']);
+        if (!both) this.card(g, first, fade(sim.phaseT, 0.6, sim.introT - 1.8, 0.8));
+        else if (sim.phaseT < half) this.card(g, first, fade(sim.phaseT, 0.4, half - 0.8, 0.35));
+        else this.card(g, readyCard(), fade(sim.phaseT - half, 0.35, 99, 0));
         return;
       }
       const podium = sim.podiumT >= 0 && sim.t >= sim.podiumT;
@@ -376,8 +399,7 @@
         if (!podium) A.outTube(g, sim, 1856, 178, 1012, 56);
         if (sim.phase !== 'end' && !podium && sim.cfg.bar !== 'off') this.courseBar(g);
         // Nach dem Einstiegsflug steht dessen Satz schon im Bild; die Karte nennt dann Stufen und Ziel
-        const sub = sim.introT ? `${n} STAGES. ONE CHAMPION.` : `${sim.roster.length} MARBLES. ONLY THE FASTEST GO ON.`;
-        if (sim.phase === 'ready') this.card(g, L.ready || [lv.title, sub], fade(sim.phaseT + 0.3, 0.3, sim.R.ready - 0.9, 0.5));
+        if (sim.phase === 'ready') this.card(g, readyCard(), both ? fade(sim.phaseT, 0, sim.R.ready - 0.5, 0.4) : fade(sim.phaseT + 0.3, 0.3, sim.R.ready - 0.9, 0.5));
         else if (!sec.placeholder && since >= 0 && since < 1.4) this.card(g, [`STAGE ${no}`, sec.title], fade(since, 0.1, 0.9, 0.4), true);
       }
       const now = sim.t, outs = sim.notes.filter((x) => x.kind === 'out' && now - x.t < 2.0);
@@ -385,7 +407,9 @@
         const names = outs.map((x) => sim.roster[x.rid].name), k = fade(now - outs[0].t, 0.15, 1.4, 0.45);
         const line = names.length === 1 ? `${names[0]} IS OUT` : names.length === 2 ? `${names[0]} & ${names[1]} ARE OUT`
           : names.length === 3 ? `${names[0]}, ${names[1]} & ${names[2]} ARE OUT` : `${names.length} ARE OUT`;
-        A.text(g, line, W / 2, short ? H * 0.56 : H * 0.5, short ? 78 : 64, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#ffd9d4', max: W * 0.9 });
+        // THE AVALANCHE (eigene Kamera-Werte): Die Karte der nächsten Stufe kommt schon 0,6 s nach dem Schließen, darum
+        // steht die Zeile dort unter dem Kartenband statt in der Bildmitte
+        A.text(g, line, W / 2, short ? H * 0.56 : lv.cam ? H * 0.68 : H * 0.5, short ? 78 : 64, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#ffd9d4', max: W * 0.9 });
       }
       const traps = sim.notes.filter((x) => x.kind === 'traps' && now - x.t < 1.8);
       if (traps.length) A.text(g, 'TRAPS CLOSED', W / 2, short ? H * 0.62 : H * 0.58, short ? 56 : 40, { align: 'center', weight: 900, spacing: 3, color: '#b8f5c8', alpha: fade(now - traps[0].t, 0.15, 1.2, 0.45) });

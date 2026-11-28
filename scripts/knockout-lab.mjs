@@ -50,7 +50,7 @@ export function measureAction(EBS, sim, onStep) {
   const CAM = EBS.KnockoutCamera;
   let n = 0, live = 0, mIn = 0, quiet = 0, qN = 0, qSum = 0, sec = sim.secNo;
   const per = sim.sections.map((s) => ({ id: s.id, title: s.title, placeholder: s.placeholder, t0: -1, t1: -1, n: 0, mIn: 0, falls: 0 }));
-  per[0].t0 = sim.t;
+  per[0].t0 = sim.t + (sim.introT || 0);                       // Abschnitt 1 ab dem Ende des Einstiegsflugs (R4)
   while (sim.phase !== 'end' && sim.t < 420) {
     sim.stepOnce();
     if (onStep) onStep(sim);

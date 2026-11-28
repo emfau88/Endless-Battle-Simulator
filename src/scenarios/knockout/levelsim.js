@@ -203,6 +203,9 @@
       if (sch && this.closeT >= 0 && this.releaseT < 0 && this.t >= this.closeT + this.R.release) this.release();
       // Nachzügler, die lange nach dem Schließen noch unterwegs sind, verschwinden durch eine Klappe
       if (this.closeT >= 0) for (const u of this.runners) if (u.late && u.hatchT < 0 && u.pm.active && this.t > this.closeT + this.R.lateMax) this.hatch(u, 'late');
+      // lateAny (R44, Regel im Level): auch Nachzügler früherer Abschnitte. Wer bei der Freigabe noch in einer Drehbühne
+      // steckte, rollte sonst als Ausgeschiedene weiter bis auf die Zielgerade und blockierte dort das Feld.
+      if (this.R.lateAny) for (const u of this.runners) if (u.late && u.hatchT < 0 && u.pm.active && this.t > u.lateT + this.R.lateMax) this.hatch(u, 'late');
       if (this.endAt >= 0 && this.t >= this.endAt) this.setPhase('end');
     }
     /** Liegt die Murmel im Becken der Schleuse (zwischen den Wänden, unter der Öffnung, über der Lichtschranke)? */
@@ -244,7 +247,7 @@
       const lastIn = this.runners.filter((u) => u.finished && !u.out).sort((a, b) => b.place - a.place)[0];
       // Schnittkampf: wie weit lag die Erste draußen hinter der Letzten drinnen (in Murmeln Ideallinie)?
       if (lastIn && late.length) this.cuts.push({ sec: this.secNo, gap: (this.sec.p1 - late[0].prog) / (2 * this.r), t: this.t });
-      late.forEach((u, i) => { u.out = true; u.late = true; this.markOut(u, 'late', i > 0); });
+      late.forEach((u, i) => { u.out = true; u.late = true; u.lateT = this.t; this.markOut(u, 'late', i > 0); });
       if (late.length) this.emit('knockout', late[0].pm.x, late[0].pm.y, 0, late[0].rid);
       this.ranking();
     }
@@ -274,9 +277,10 @@
       this.podiumT = this.t + this.R.podiumDelay; this.endAt = this.podiumT + this.R.podium;
       this.chapterLog.push({ t: this.podiumT, title: 'Podium' });
     }
-    /** Zeitlupe im Finale: die beiden Ersten liegen kurz vor dem Ziel weniger als slowGapFinal auseinander. */
+    /** Zeitlupe im Finale: die beiden Ersten liegen kurz vor dem Ziel weniger als slowGapFinal auseinander.
+     *  rules.slowFinal false (R44, THE AVALANCHE, Wunsch des Nutzers): keine Zeitlupe im Finale, dafür Konfetti. */
     checkSlowFinal() {
-      if (this.cfg.slowmo === 'off' || this.placeCount > 0) return;
+      if (this.cfg.slowmo === 'off' || this.R.slowFinal === false || this.placeCount > 0) return;
       const live = this.runners.filter((u) => !u.out && !u.finished).sort((a, b) => b.prog - a.prog);
       if (live.length < 2) return;
       const [a, b] = live, end = this.sec.p1, D = RULES.slowZone * 2 * this.r;
@@ -354,8 +358,9 @@
       }
       const last = this.notes.reduce((m, x) => (x.kind === 'leader' || x.kind === 'jump' ? Math.max(m, x.t) : m), -99);
       // quietStart (R44, Regel im Level): im ersten Abschnitt so lange keine Einblendung (mit 24 Murmeln im Nagelfeld
-      // springen die Ränge zufällig, und der Spruch zum Start steht noch); sonst wie bisher 1,5 s
-      const calm = this.secNo === 0 && this.R.quietStart ? this.R.quietStart : 1.5;
+      // springen die Ränge zufällig, und der Spruch zum Start steht noch); sonst wie bisher 1,5 s. Mit Einstiegsflug zählt
+      // die Ruhe erst ab dessen Ende (secT ist dann 0, introT bei allen Leveln ohne Flug 0)
+      const calm = this.secNo === 0 && this.R.quietStart ? this.R.quietStart + this.introT : 1.5;
       if (this.t - last < 4 || this.t - this.secT < calm) return;
       if (this.leader >= 0 && this.leader !== this.noteLeader && this.t - this.leaderSince >= 1) {
         if (this.noteLeader !== -2) this.notes.push({ kind: 'leader', t: this.t, rid: this.leader });
@@ -429,6 +434,9 @@
       // dazu die Murmeln selbst mit Rand (auf Böden im Zickzack liegt die Stelle der Ideallinie weit neben der Murmel)
       const pad = 3 * this.r;
       for (const u of pair) { x0 = Math.min(x0, u.pm.x - pad); x1 = Math.max(x1, u.pm.x + pad); y0 = Math.min(y0, u.pm.y - pad); y1 = Math.max(y1, u.pm.y + pad); }
+      // Feste Bildbreite (spec.cam, THE AVALANCHE): Passt das nicht ins Bild, bleibt der Kampf oben im Bild und das Becken
+      // wird unten angeschnitten (sonst lag eine Murmel im Drehlabyrinth beim Schließen knapp über dem Bildrand)
+      if (this.level.cam && cam && y1 - y0 > cam.H / cam.o.zmin) y1 = y0 + cam.H / cam.o.zmin;
       return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(1, zfit(x1 - x0, y1 - y0)), hold: false };
     }
     /** Flugbahn des Einstiegs: vom Ziel rückwärts über die Mitte jedes Abschnitts bis zur Einstellung beim Start
@@ -457,8 +465,11 @@
       let i = 1;
       while (i < P.length - 1 && acc[i] < L) i++;
       const seg = acc[i] - acc[i - 1], q = seg > 0 ? (L - acc[i - 1]) / seg : 1;
-      const w = Math.min(1, 6 * k * (1 - k)), sw = w * w * (3 - 2 * w), z0 = 0.85 + (ez - 0.85) * k;
-      cam.z = z0 + (0.6 - z0) * sw;
+      // Feste Bildbreite (spec.cam.lockX, THE AVALANCHE): Flug mit dem Zoom des Levels, kein Herauszoomen
+      const lock = this.level.cam && this.level.cam.lockX, zs = lock ? this.level.cam.zmin : 0.85;
+      const w = Math.min(1, 6 * k * (1 - k)), sw = w * w * (3 - 2 * w), z0 = zs + (ez - zs) * k;
+      const zf = lock ? z0 : 0.6;
+      cam.z = z0 + (zf - z0) * sw;
       cam.x = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * q; cam.y = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * q;
       CAM.fit(cam);
       cam.gx = cam.x; cam.gy = cam.y; cam.vx = 0; cam.vy = 0;
@@ -518,7 +529,9 @@
       this.world.bodies.forEach((b, i) => {
         const q = s.bodies[i];
         [b.enabled, b.x, b.y, b.a, b.vx, b.vy, b.w, b.c, b.s] = q;
-        b.shapes.forEach((sh, k) => { [sh.wax, sh.way, sh.wbx, sh.wby, sh.ux, sh.uy, sh.speed] = q[9][k]; });
+        // Das Drehbuch-Casting lädt in eine Simulation mit anderem Abschnitts-Seed: Der verschiebt die Lücken einer
+        // Drehbühne, die Zahl der Stücke kann dann abweichen. Deren Lage rechnet der nächste Schritt ohnehin neu.
+        b.shapes.forEach((sh, k) => { if (q[9][k]) [sh.wax, sh.way, sh.wbx, sh.wby, sh.ux, sh.uy, sh.speed] = q[9][k]; });
       });
       this.stage.elements.forEach((el, i) => Object.assign(el, s.elements[i]));
       Object.assign(this.cam, s.cam);
