@@ -16,12 +16,14 @@
 //   node scripts/knockout-casting.mjs --level tower [--from 1 --to 200]
 //   node scripts/knockout-casting.mjs --level gauntlet [--from 1 --to 20 --photo 0.3]
 //
-// Gesamtlevel-Drehbuch (G6): THE GAUNTLET Abschnitt für Abschnitt mit Sichern und Laden, je Grund-Seed:
-//   node scripts/knockout-casting.mjs --story [--from 1 --to 3 --tries 16 --photo 0.15 --escapes 3]
+// Gesamtlevel-Drehbuch (G6): THE GAUNTLET Abschnitt für Abschnitt mit Sichern und Laden, je Grund-Seed; seit R44 R4
+// auch THE AVALANCHE (--level avalanche):
+//   node scripts/knockout-casting.mjs --story [--level avalanche] [--from 1 --to 3 --tries 16 --photo 0.15 --escapes 3]
 //
-// Zwei Rennen (G9): jede Paarung (Rennen 1, Rennen 2) aus GAUNTLET_CAST mit Gesamtwertung; gut ist eine Paarung, in der
-// das Fotofinish von Rennen 2 die Gesamtwertung entscheidet. Gegenprobe der ersten Paarung aus SERIES_CAST am Stück:
-//   node scripts/knockout-casting.mjs --series
+// Zwei Rennen (G9): jede Paarung (Rennen 1, Rennen 2) aus GAUNTLET_CAST (mit --level avalanche aus AVALANCHE_CAST) mit
+// Gesamtwertung; gut ist eine Paarung, in der das Fotofinish von Rennen 2 die Gesamtwertung entscheidet. Gegenprobe der
+// ersten Paarung aus SERIES_CAST (bzw. AVALANCHE_SERIES_CAST) am Stück:
+//   node scripts/knockout-casting.mjs --series [--level avalanche]
 import { loadKnockout, loadKnockoutScenario, makeSim, measureAction } from './knockout-lab.mjs';
 
 const argv = process.argv.slice(2);
@@ -248,7 +250,8 @@ function castLongMain() {
 // Rush (R44, trap): Level-Schalter „rush“, Finale knapp unter 0,3 s (oder Zeitlupe), dazu 7. die Aktionswerte aus dem
 // Rush-Plan, Abschnitt 2 (im Spiel, bewegt im Bild, ruhige Zeit, längster Abschnitt):
 //   node scripts/knockout-casting.mjs --level trap [--from 1 --to 200 --list]
-const RUSH_ACTION = { trap: { live: 13, mIn: 9, quiet: 2, sec: 13 } };
+// THE AVALANCHE (R4): Werte aus dem Rush-Plan, Abschnitt 2 (längster Abschnitt 18 s wie beim längsten Lauf erlaubt)
+const RUSH_ACTION = { trap: { live: 13, mIn: 9, quiet: 2, sec: 13 }, avalanche: { live: 15, mIn: 8, quiet: 12, sec: 18 } };
 function castLevelMain() {
   const id = arg('level', 'tower'), spec = EBS.KnockoutLevels.LEVELS[id], aspect = spec.format === 'short' ? '9:16' : '16:9';
   const act0 = RUSH_ACTION[id], level = act0 ? 'rush' : 'standard';
@@ -296,17 +299,20 @@ function castLevelMain() {
 //                  Murmelbreiten vor der Ersten draußen); danach entkommt sie noch zweimal so knapp und kämpft im
 //                  Finale im Fotofinish um den Sieg (Platz 1 oder 2)
 //   Spitzenreiter: eine der drei besten Platzsummen in Abschnitt 1 bis 3 (ohne die Außenseiterin), stürzt in der
-//                  Hammergasse (Abschnitt 7)
+//                  Hammergasse (Abschnitt 7); in THE AVALANCHE in einem der Gefahren-Abschnitte aus spec.story.fall
+//                  (SWEEPERS oder SHIFTING FLOORS)
 //   Fotofinish:    Platz 1 und 2 weniger als --photo Sekunden auseinander (Standard 0,15 s, Plan Abschnitt 8)
 // Anders als in M8 rechnet ein Kandidat nur seinen Abschnitt: Der Zustand an der Freigabe (saveState) wird in eine
 // neue Simulation mit dem Kandidaten-Seed für diesen Abschnitt geladen (loadState). Drehbuch-Wert 0 heißt Grund-Seed;
 // Kandidat 0 kommt zuerst, so bleibt ein Abschnitt, der schon passt, wie ohne Drehbuch. Pflicht in jedem Abschnitt:
 // kein Anstoß, niemand sitzt fest, kein Zeitlimit. Die Gegenprobe rechnet das ganze Rennen am Stück.
-const STORY = { escD: 2.5, branch: { 5: 6, 8: 10 }, budget: 900 };
+// Level fürs Drehbuch: gauntlet (Standard) oder avalanche (Rush); Verzweigungen je Level vor den letzten Abschnitten
+const STORY_ID = arg('level', 'gauntlet'), STORY_LEVEL = STORY_ID === 'avalanche' ? 'rush' : 'standard';
+const STORY = { escD: 2.5, branch: STORY_ID === 'avalanche' ? { 7: 6, 8: 10 } : { 5: 6, 8: 10 }, budget: Number(arg('budget', 900)) };
 
 /** Abschnitt i rechnen: aus dem Zustand snap (null: von vorn) mit dem Drehbuch script bis zur nächsten Freigabe. */
 function runSection(base, script, i, snap) {
-  const sim = makeSim(EBS, { seed: base, aspect: '16:9', params: { mode: 'level', script } });
+  const sim = makeSim(EBS, { seed: base, aspect: '16:9', params: { mode: 'level', level: STORY_LEVEL, script } });
   if (snap) sim.loadState(snap);
   const nud = () => sim.runners.reduce((a, u) => a + u.nudges, 0), bad = () => sim.stats.stuck + sim.stats.timeUp;
   const n0 = nud(), b0 = bad(), c0 = sim.cuts.length;
@@ -333,23 +339,26 @@ function runSection(base, script, i, snap) {
 }
 
 function castStory(base, K, PHOTO, ESC_N) {
-  const spec = EBS.KnockoutLevels.LEVELS.gauntlet, N = spec.sections.length, LAST = N - 1;
-  const HAM = spec.sections.findIndex((s) => s.id === 'hammers'), name = (rid) => spec.field[rid];
+  const spec = EBS.KnockoutLevels.LEVELS[STORY_ID], N = spec.sections.length, LAST = N - 1, name = (rid) => spec.field[rid];
+  // Gefahren-Abschnitte für den Sturz aus der Level-Beschreibung (THE GAUNTLET ohne story: die Hammergasse)
+  const FALL = (spec.story ? spec.story.fall : ['hammers']).map((id) => spec.sections.findIndex((s) => s.id === id)).sort((a, b) => a - b);
+  const LASTFALL = FALL[FALL.length - 1];
   let tried = 0, deepest = 0;
   function candidates(st, i) {
-    const tries = i === HAM || i === LAST ? 4 * K : K, list = [];
-    const want = st.escapes < ESC_N && i < LAST && i !== HAM ? 12 : 2, many = (STORY.branch[i] || 1) > 1;
+    const HAM = FALL.includes(i) && st.leader < 0;                                              // hier darf er stürzen
+    const tries = HAM || i === LAST ? 4 * K : K, list = [];
+    const want = HAM || (st.escapes < ESC_N && i < LAST) ? 12 : 2, many = (STORY.branch[i] || 1) > 1;
     for (let k = 0; k < tries && tried < STORY.budget; k++) {
       const cand = k === 0 ? 0 : EBS.util.hashSeed(base, 'cast', i, k) >>> 0, rec = runSection(base, [...st.script, cand], i, st.snap);
       tried++;
       if (!rec || rec.stuck || rec.nudges) continue;
       if (st.U >= 0 && !rec.alive.includes(st.U)) continue;                                     // Außenseiterin bleibt
-      if (i >= 3 && i < HAM && !st.L.some((rid) => rec.alive.includes(rid))) continue;           // ein Spitzenreiter bleibt
-      const fallen = i === HAM ? st.L.filter((rid) => rec.out.some((o) => o.rid === rid && o.how === 'fell')) : [];
-      if (i === HAM && !fallen.length) continue;                                                // Sturz in der Gasse
+      if (i >= 3 && st.leader < 0 && i < LASTFALL && !st.L.some((rid) => rec.alive.includes(rid))) continue; // ein Spitzenreiter bleibt
+      const fallen = HAM ? st.L.filter((rid) => rec.out.some((o) => o.rid === rid && o.how === 'fell')) : [];
+      if (HAM && i === LASTFALL && !fallen.length) continue;                                    // Sturz spätestens hier
       if (i === LAST && !(rec.photo < PHOTO && rec.order.slice(0, 2).includes(st.U))) continue; // Fotofinish mit ihr
       const esc = i < LAST && rec.gapD < STORY.escD && (st.U < 0 ? i <= 2 && rec.lastIn >= 0 : rec.lastIn === st.U);
-      let s = 2 + (esc && st.escapes < ESC_N ? 10 : 0);
+      let s = 2 + (esc && st.escapes < ESC_N ? 10 : 0) + (fallen.length ? 10 : 0);
       if (i === LAST) s += 5 * (PHOTO - rec.photo) / PHOTO;
       list.push({ cand, rec, s, esc, fallen });
       if (!many && s >= want) break;
@@ -363,10 +372,10 @@ function castStory(base, K, PHOTO, ESC_N) {
     r.out.forEach((o) => { n.expectOut[o.rid] = i; });
     if (i <= 2) r.order.forEach((rid, p) => { n.sum[rid] = (n.sum[rid] || 0) + p + 1; });
     if (i === 2) n.L = r.order.filter((rid) => rid !== n.U).sort((a, b) => n.sum[a] - n.sum[b] || a - b).slice(0, 3);
-    if (i === HAM) n.leader = c.fallen.slice().sort((a, b) => n.sum[a] - n.sum[b] || a - b)[0];
+    if (c.fallen.length) n.leader = c.fallen.slice().sort((a, b) => n.sum[a] - n.sum[b] || a - b)[0];
     n.log.push(`Abschnitt ${String(i + 1).padStart(2)}: Seed ${c.cand}${c.esc ? ` · ${name(n.U)} entkommt (${r.gapD.toFixed(1)} Breiten)` : ''}`
       + `${r.out.length ? ' · raus ' + r.out.map((o) => `${name(o.rid)} (${o.how})`).join(', ') : ''}`
-      + `${i === 2 ? ` · frühe Spitze ${n.L.map(name).join(', ')}` : ''}${i === HAM ? ` · ${name(n.leader)} stürzt in der Hammergasse` : ''}`
+      + `${i === 2 ? ` · frühe Spitze ${n.L.map(name).join(', ')}` : ''}${c.fallen.length ? ` · ${name(n.leader)} stürzt in ${spec.sections[i].title}` : ''}`
       + `${i === LAST ? ` · Fotofinish ${r.photo.toFixed(3)} s, Sieger ${name(r.order[0])}` : ''} · bis ${r.t.toFixed(1)} s`);
     return n;
   }
@@ -393,14 +402,15 @@ function castStory(base, K, PHOTO, ESC_N) {
 
 /** Gegenprobe: ganzes Rennen am Stück mit Drehbuch. */
 function verifyStory(base, r, PHOTO) {
-  const sim = makeSim(EBS, { seed: base, aspect: '16:9', params: { mode: 'level', script: r.script } }), errors = [];
+  const sim = makeSim(EBS, { seed: base, aspect: '16:9', params: { mode: 'level', level: STORY_LEVEL, script: r.script } }), errors = [];
+  const spec = EBS.KnockoutLevels.LEVELS[STORY_ID], fall = spec.story ? spec.story.fall : ['hammers'];
   while (sim.phase !== 'end' && sim.t < 600) sim.stepOnce();
   sim.roster.forEach((m) => { if ((r.expectOut[m.id] ?? -1) !== m.outStage) errors.push(`${m.name}: raus in Abschnitt ${m.outStage + 1} statt ${(r.expectOut[m.id] ?? -1) + 1}`); });
   const id = (n) => sim.roster.findIndex((m) => m.name === n), L = sim.roster[id(r.leader)];
   const fins = sim.runners.filter((u) => u.finished && !u.out).sort((a, b) => a.place - b.place).map((u) => u.rid);
   const nud = sim.runners.reduce((a, u) => a + u.nudges, 0) + sim.stats.stuck + sim.stats.timeUp;
   if (!fins.slice(0, 2).includes(id(r.underdog))) errors.push('Außenseiterin nicht im Fotofinish');
-  if (L.how !== 'fell' || sim.sections[L.outStage].id !== 'hammers') errors.push('Spitzenreiter stürzt nicht in der Hammergasse');
+  if (L.how !== 'fell' || !fall.includes(sim.sections[L.outStage].id)) errors.push(`Spitzenreiter stürzt nicht in ${fall.join(' oder ')}`);
   if (!(sim.finalGap >= 0 && sim.finalGap < PHOTO)) errors.push(`kein Fotofinish (${sim.finalGap.toFixed(3)} s)`);
   if (nud) errors.push(`${nud} Anstöße oder Festsitzen`);
   return { errors, len: sim.t, photo: sim.finalGap, podium: (sim.podium || []).map((i) => sim.roster[i].name) };
@@ -421,10 +431,10 @@ function castStoryMain() {
 
 // ===================================================================== Zwei Rennen (G9)
 function castSeriesMain() {
-  const X = loadKnockoutScenario(), S = X.KnockoutSeries, races = [];
+  const X = loadKnockoutScenario(), S = X.KnockoutSeries, races = [], av = STORY_ID === 'avalanche';
   const name = (rid) => races[0].names[rid];
-  for (const c of X.Knockout.GAUNTLET_CAST) {
-    const sim = makeSim(X, { seed: c.seed, params: { mode: 'level', script: c.script } });
+  for (const c of av ? X.Knockout.AVALANCHE_CAST : X.Knockout.GAUNTLET_CAST) {
+    const sim = makeSim(X, { seed: c.seed, params: { mode: 'level', level: STORY_LEVEL, script: c.script } });
     while (sim.phase !== 'end' && sim.t < 600) sim.stepOnce();
     races.push({ seed: c.seed, len: sim.t, order: S.classify(sim), names: sim.roster.map((m) => m.name), gap: sim.finalGap });
     console.log(`Seed ${c.seed}: ${sim.t.toFixed(1)} s · ` + races.at(-1).order.slice(0, 10).map((r, i) => `${i + 1}.${name(r)}`).join(' '));
@@ -441,11 +451,12 @@ function castSeriesMain() {
     console.log('  ' + tab.slice(0, 5).map((r, i) => `${i + 1}.${name(r.rid)} ${r.t}`).join(' · '));
   }
   // Gegenprobe: die empfohlene Paarung als Serie am Stück
-  const c = X.Knockout.castSeries(0), sim = makeSim(X, { seed: c.seed, params: { mode: 'level', series: 'two', ...c } });
+  const c = X.Knockout.castSeries(0, STORY_LEVEL), sim = makeSim(X, { seed: c.seed, params: { mode: 'level', level: STORY_LEVEL, series: 'two', ...c } });
   while (sim.phase !== 'end' && sim.t < 900) sim.stepOnce();
   const nud = sim.runs.reduce((s, r) => s + r.runners.reduce((a, u) => a + u.nudges, 0) + r.stats.stuck + r.stats.timeUp, 0);
   console.log(`\nGegenprobe Serie ${c.seed} + ${c.seed2}: ${sim.t.toFixed(1)} s · ` + sim.tables[1].slice(0, 3).map((r, i) => `${i + 1}.${name(r.rid)} ${r.total}`).join(' · ') + ` · Anstöße ${nud}`);
 }
 
-if (argv.includes('--long')) castLongMain(); else if (argv.includes('--story')) castStoryMain(); else if (argv.includes('--level')) castLevelMain();
-else if (argv.includes('--series')) castSeriesMain(); else castShortMain();
+// --story und --series vor --level: beide nehmen --level als Wahl des Gesamtlevels (seit R44 R4)
+if (argv.includes('--long')) castLongMain(); else if (argv.includes('--story')) castStoryMain(); else if (argv.includes('--series')) castSeriesMain();
+else if (argv.includes('--level')) castLevelMain(); else castShortMain();

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "name": "Marble Knockout – Langvideo (The Avalanche, zwei Rennen, Rush)",
+  "scenario": "knockout",
+  "seed": 26,
+  "params": {
+    "mode": "level",
+    "level": "rush",
+    "cam": "ride",
+    "intro": "on",
+    "series": "two",
+    "slowmo": "on",
+    "marks": "on",
+    "display": "on",
+    "videoEnd": "finish",
+    "script": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1851377928,
+      3206926474,
+      165849646,
+      1071129048
+    ],
+    "seed2": 2,
+    "script2": [
+      0,
+      0,
+      0,
+      0,
+      6889227,
+      0,
+      0,
+      1192198770,
+      3270782989,
+      1414149368
+    ]
+  },
+  "video": {
+    "aspect": "16:9",
+    "resolution": 1440,
+    "fps": 60,
+    "durationSec": 360,
+    "tempo": 1,
+    "audio": true,
+    "volume": {
+      "master": 100
+    },
+    "quality": {
+      "crf": 16,
+      "preset": "medium",
+      "bitrate": null
+    }
+  },
+  "view": {
+    "hud": true,
+    "camera": false
+  }
+}

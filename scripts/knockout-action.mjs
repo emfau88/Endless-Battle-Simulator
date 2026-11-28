@@ -10,6 +10,7 @@
 // Gezählt wird nur in der Phase „race“ bis zum Sieg; Platzhalter-Abschnitte (in Arbeit) zählen nicht mit.
 // Für THE TOWER und THE GAUNTLET (Seeds 1 bis 8, ohne Drehbuch) gibt das Skript die Ausgangswerte des Plans wieder:
 // docs/MARBLE_KNOCKOUT_RUSH_PLAN_2026-11-27.md, Abschnitt 1.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { loadKnockout, makeSim, measureAction } from './knockout-lab.mjs';
 
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
@@ -24,17 +25,28 @@ const EBS = loadKnockout();
 const med = (a) => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : NaN; };
 const f1 = (x) => (Number.isFinite(x) ? x.toFixed(1) : '–');
 
+// Lange Messungen in Teilen (R4: 100 ganze Läufe THE AVALANCHE): --json schreibt die Läufe in eine Datei, --merge
+// liest mehrere solche Dateien und gibt nur die Zusammenfassung aus
+//   node scripts/knockout-action.mjs --level avalanche --seeds 1-25 --json output/knockout-lab/a.json
+//   node scripts/knockout-action.mjs --level avalanche --merge output/knockout-lab/a.json,output/knockout-lab/b.json
+const line = (r) => `  seed ${String(r.seed).padStart(3)} | Video ${f1(r.len)} s | im Spiel ${f1(r.live)} | bewegt im Bild ${f1(r.mIn)} | ruhig ${f1(r.quiet)} s | `
+  + `Anstöße ${r.nudges} fest ${r.stuck} Zeit ${r.timeUp} | Stürze ${r.falls} | 1–2 ${r.gap >= 0 ? r.gap.toFixed(2) : '–'} s | ok ${r.ok}`;
 const rows = [];
-for (let seed = from; seed <= to; seed++) {
-  const params = { mode: 'level', level, slowmo: 'on', intro: arg('intro', 'on'), cam: 'ride' };
-  if (script) params.script = script;
-  const r = measureAction(EBS, makeSim(EBS, { seed, aspect, params }));
-  rows.push({ seed, ...r });
-  console.log(`  seed ${String(seed).padStart(3)} | Video ${f1(r.len)} s | im Spiel ${f1(r.live)} | bewegt im Bild ${f1(r.mIn)} | ruhig ${f1(r.quiet)} s | `
-    + `Anstöße ${r.nudges} fest ${r.stuck} Zeit ${r.timeUp} | Stürze ${r.falls} | 1–2 ${r.gap >= 0 ? r.gap.toFixed(2) : '–'} s | ok ${r.ok}`);
+if (arg('merge')) {
+  for (const f of arg('merge').split(',')) rows.push(...JSON.parse(readFileSync(f, 'utf8')));
+  rows.sort((a, b) => a.seed - b.seed).forEach((r) => console.log(line(r)));
+} else {
+  for (let seed = from; seed <= to; seed++) {
+    const params = { mode: 'level', level, slowmo: 'on', intro: arg('intro', 'on'), cam: 'ride' };
+    if (script) params.script = script;
+    const r = measureAction(EBS, makeSim(EBS, { seed, aspect, params }));
+    rows.push({ seed, ...r });
+    console.log(line(rows[rows.length - 1]));
+  }
+  if (arg('json')) writeFileSync(arg('json'), JSON.stringify(rows));
 }
 const real = rows[0].secs.filter((s) => !s.placeholder);
-console.log(`\n${id} (${level}, ${aspect}), Seeds ${from}–${to}${script ? `, Drehbuch ${script.join(',')}` : ''}`);
+console.log(`\n${id} (${level}, ${aspect}), Seeds ${rows[0].seed}–${rows[rows.length - 1].seed} (${rows.length} Läufe)${script ? `, Drehbuch ${script.join(',')}` : ''}`);
 console.log(`  Median: Video ${f1(med(rows.map((r) => r.len)))} s · im Spiel ${f1(med(rows.map((r) => r.live)))} · bewegt im Bild ${f1(med(rows.map((r) => r.mIn)))}`
   + ` · ruhig ${f1(med(rows.map((r) => r.quiet)))} s · Läufe mit Anstoß ${rows.filter((r) => r.nudges).length}/${rows.length}`);
 console.log('  Abschnitt              | Dauer (Median) | längster Lauf | bewegt im Bild | Stürze (Median)');

@@ -5,8 +5,8 @@
  * Abschnitt ist eine Bauanleitung build(b, c) in Welt-Koordinaten, Rückgabe { path, sch, entry, exit }.
  * Plan: docs/MARBLE_KNOCKOUT_RUSH_PLAN_2026-11-27.md, Abschnitte 2 bis 6.
  *
- * Stand Paket R3: TRAP TOWER komplett. THE AVALANCHE mit den Abschnitten 1 bis 5 und einem Platzhalter danach; die
- * Abschnitte 6 bis 10, der Einstiegsflug und die Serie aus zwei Rennen folgen in R4.
+ * Stand Paket R4: TRAP TOWER und THE AVALANCHE komplett (zehn Abschnitte, Einstiegsflug mit beiden Karten, Podest,
+ * Serie aus zwei Rennen). Geschmacksfragen folgen gesammelt in R5.
  */
 (function (global) {
   'use strict';
@@ -334,30 +334,192 @@
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
   }
 
-  // Platzhalter (bis R4): Fangschale unter der Schleuse, das Video endet kurz danach
-  function avSoon(b, c) {
-    const x = c.prev.exit[0], y = c.prev.exit[1] + 300;
-    b.track([[Math.max(IL, x - 500), y - 90], [x - 200, y], [x + 200, y], [x + 500, y - 90]]);
-    b.sign(x, y - 140, 'TO BE CONTINUED', { size: 30, h: 10 });
-    return { path: [[x, c.prev.exit[1] + 10], [x, y - 30]], entry: c.prev.exit };
+  // 6 · PINBALL (14 → TOP 12): Fangbahn unter der Schleuse nach rechts (10°) auf ein Dach, das den Strom nach links und
+  // rechts teilt. Darunter das Bumperfeld zwischen zwei schrägen Wänden: 12 Bumper in drei versetzten Reihen (5, 4, 3),
+  // dazwischen lockere Stifte. Unten ein Trichter mit zwei Hälsen auf die Rampe (9°) nach rechts in die Schleuse.
+  function avPinball(b, c) {
+    const d = c.d, [x0, y0] = c.prev.exit, k10 = tand(10), k14 = tand(14), k9 = tand(9);
+    // Fangbahn 230 E unter dem Becken darüber (Klappen), endet links vom Dach
+    const xs = 200, xe = 900, C = (x) => y0 + 230 + (x - xs) * k10;
+    b.wall([[xs, C(xs) - 2 * d], [xs, C(xs)]]); b.track([[xs, C(xs)], [xe, C(xe)]]);
+    // Dach (14°): Enden knapp neben den Bumpern der ersten Reihe, damit die Murmeln schräg aufschlagen
+    const ax = AX, ay = y0 + 470, tl = 690, tr = 1566, roof = (x) => ay + Math.abs(x - ax) * k14;
+    b.track([[tl, roof(tl)], [ax, ay], [tr, roof(tr)]]);
+    // Schräge Wände und Bumper
+    const wy0 = y0 + 620, wy1 = y0 + 1120, wl1 = 560, wr1 = 2256 - 560;
+    b.wall([[IL, wy0 - 3 * d], [IL, wy0], [wl1, wy1]]); b.wall([[IR, wy0 - 3 * d], [IR, wy0], [wr1, wy1]]);
+    const yb = [y0 + 720, y0 + 850, y0 + 980], bumpers = [];
+    for (const x of [360, 728, AX, 1528, 1896]) bumpers.push([x, yb[0]]);
+    for (const x of [528, 928, 1328, 1728]) bumpers.push([x, yb[1]]);
+    for (const x of [728, AX, 1528]) bumpers.push([x, yb[2]]);
+    const wallX = (y, side) => (side < 0 ? IL + (y - wy0) * (wl1 - IL) / (wy1 - wy0) : IR - (y - wy0) * (IR - wr1) / (wy1 - wy0));
+    b.pegField({ x0: 200, y0: y0 + 690, cols: 20, rows: 6, dx: 96, dy: 64, rad: d * 0.16,
+      skip: (x, y) => bumpers.some(([bx, by]) => (x - bx) ** 2 + (y - by) ** 2 < 80 * 80) || x < wallX(y, -1) + 95 || x > wallX(y, 1) - 95 });
+    for (const [x, y] of bumpers) b.bumper(x, y);
+    // Trichter mit zwei Hälsen (innen 2,6 d) bei 900 und 1356, Grat dazwischen
+    const necks = [900, 1356], hw = 1.3 * d + b.rad, ny = y0 + 1190;
+    b.track([[wl1, wy1], [necks[0] - hw, ny]]);
+    b.track([[necks[0] + hw, ny], [AX, y0 + 1125], [necks[1] - hw, ny]]);
+    b.track([[necks[1] + hw, ny], [wr1, wy1]]);
+    // Rampe unter beiden Hälsen nach rechts in die Schleuse; unter dem linken Hals 2,4 d Luft
+    const xr0 = 760, yR = ny + 2.4 * d - (necks[0] - xr0) * k9, R = (x) => yR + (x - xr0) * k9, ex = 1500;
+    b.wall([[xr0, R(xr0) - 2 * d], [xr0, R(xr0)]]); b.track([[xr0, R(xr0)], [ex, R(ex)]]);
+    const sch = LV.schleuse(b, c, { ex, ey: R(ex), dir: 1, slope: 9, keep: c.keep, perLayer: 6, outLen: 1.4 * d, pitW: 2.0 });
+    const o = 0.7 * d;
+    const path = [[x0, y0 + 10], [x0, C(x0) - o], [xe, C(xe) - o], [ax, ay - o], [AX, y0 + 900], [AX, y0 + 1080], [necks[0], ny],
+      [necks[0], R(necks[0]) - o], [ex - 0.5 * d, R(ex - 0.5 * d) - o], ...sch.path];
+    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
+  }
+
+  // 7 · SHIFTING FLOORS (12 → TOP 10, Sturz zählt): vier wandernde Böden zwischen zwei Wänden (640 E breit, 12°,
+  // travel 3 d, Perioden 1,8 bis 2,8 s) unter der Schleuse rechts; der oberste wirft gleich rechts ab, der zweite und
+  // dritte haben ein Loch als Abkürzung, der unterste wirft links ab. Darunter ein Sims nach links (12°) mit Loch und
+  // flacher Kante wie im Turm (Sturz = raus, Deckel schließt), dann die Schleuse.
+  // Abweichung vom Plan nach Messung (je 4 bis 6 Läufe): Böden über 1000 E mit 10° brauchten je rund 3 s, der Abschnitt
+  // 20 bis 23 s. Warf der unterste Boden nach rechts ab, rollten die Murmeln erst an die Wand und dann zurück.
+  function avFloors(b, c) {
+    const d = c.d, [x0, y0] = c.prev.exit, kF = tand(12);
+    const xl = 1240, xr = 1880, cx = (xl + xr) / 2, ys = [y0 + 300, y0 + 540, y0 + 780, y0 + 1020], dirs = [1, -1, 1, -1];
+    b.wall([[xl, y0 + 120], [xl, ys[3] - 40]]); b.wall([[xr, y0 + 120], [xr, ys[3] + 120]]);
+    b.floors({ xl, xr, travel: 3 * d, periods: [1.8, 2.2, 2.6, 2.8],
+      levels: ys.map((y, i) => ({ y, dir: dirs[i], slope: 12, hole: [undefined, 2 * d, -2 * d, undefined][i] })) });
+    const fl = (i, x) => ys[i] + dirs[i] * (x - cx) * kF;
+    // Sims rechts unter dem untersten Boden nach links (12°), Loch bei h mit flacher Kante, Deckel; Schleuse links
+    const xw = 1450, Ly = y0 + 1210, at = (x) => Ly + (xw - x) * kF, h = 1000, hw = 1.45 * d, ex = 640;
+    b.wall([[xw, Ly - 3 * d], [xw, Ly]]);
+    b.track([[xw, at(xw)], [h + hw / 2 + 0.6 * d, at(h + hw / 2 + 0.6 * d)], [h + hw / 2, at(h + hw / 2) - 0.05 * d]]);
+    b.track([[h - hw / 2, at(h - hw / 2)], [ex, at(ex)]]);
+    b.pit(h - 2.2 * d, h + 2.2 * d, at(h) + 6, at(h) + 2.4 * d, { kill: true, depth: 1.1 * d, mouth: { xa: h - hw / 2, ya: at(h - hw / 2), xb: h + hw / 2, yb: at(h + hw / 2) } });
+    b.lid({ x0: h - hw / 2 + b.rad, y0: at(h - hw / 2), x1: h + hw / 2 - b.rad, y1: at(h + hw / 2) });
+    const sch = LV.schleuse(b, c, { ex, ey: at(ex), dir: -1, slope: 12, keep: c.keep, perLayer: 5, outLen: 1.4 * d, pitW: 2.0 });
+    const o = 0.8 * d, pl = xl + 60, pr = xr - 60;
+    const path = [[x0, y0 + 10], [x0, fl(0, x0) - o], [pr, fl(0, pr) - o], [pr, fl(1, pr) - o], [pl, fl(1, pl) - o],
+      [pl, fl(2, pl) - o], [pr, fl(2, pr) - o], [pr, fl(3, pr) - o], [pl, fl(3, pl) - o], [pl - 20, at(pl - 20) - 0.7 * d],
+      [ex + 0.5 * d, at(ex + 0.5 * d) - 0.7 * d], ...sch.path];
+    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
+  }
+
+  // 8 · ROTATING MAZE (10 → TOP 8): Trichter über die ganze Breite (20°) in einen Kanal (innen 2,2 Murmeln breit), von
+  // vorn in die Drehbühne (R 8 d, drei Ausgänge, ein Ring, drei Speichen, 0,2 U/s wie in TRAP TOWER), Seitenwände links
+  // und rechts der Bühne. Darunter eine Fangbahn nach links in die Schleuse.
+  // Die Seitenwände kamen nach den ersten Läufen dazu: Die Bühne warf Murmeln über die Fangbahn hinaus in die Grube OUT
+  // oder bis in den nächsten Abschnitt.
+  function avMaze(b, c) {
+    const d = c.d, [x0, y0] = c.prev.exit, k20 = tand(20), k10 = tand(10);
+    const Fy = y0 + 120, hw = 1.1 * d + b.rad, nl = AX - hw, nr = AX + hw, ny = Fy + (nl - IL) * k20;
+    b.track([[IL, Fy], [nl, ny]]); b.track([[IR, Fy], [nr, ny]]);
+    const R = 8 * d, cy = ny + R + 90;
+    b.wall([[nl, ny], [nl, cy - 0.6 * d]], { front: true }); b.wall([[nr, ny], [nr, cy - 0.6 * d]], { front: true });
+    b.maze({ x: AX, y: cy, R, rps: 0.2, rings: [0.5], spokes: 3, exits: 3 });
+    // Fangbahn unter der Bühne (10°) nach links bis unter der linken Seitenwand hindurch; die rechte ist der Anschlag
+    const sx = R + 2.5 * d, xw = AX + sx, yA = cy + R + 150, A = (x) => yA + (xw - x) * k10, ex = 560, fun = (x) => Fy + Math.abs(x - AX < 0 ? x - IL : IR - x) * k20;
+    b.wall([[AX - sx, fun(AX - sx) + 40], [AX - sx, A(AX - sx) - 2.6 * d]]); b.wall([[xw, fun(xw) + 40], [xw, yA]]);
+    b.track([[xw, yA], [ex, A(ex)]]);
+    const sch = LV.schleuse(b, c, { ex, ey: A(ex), dir: -1, slope: 10, keep: c.keep, perLayer: 4, outLen: 1.4 * d, pitW: 2.0 });
+    const o = 0.7 * d;
+    const path = [[x0, y0 + 10], [x0, Fy + (x0 - IL) * k20 - o], [AX, ny - 0.3 * d], [AX, cy], [AX, cy + R + 0.5 * d], [AX, A(AX) - o],
+      [ex + 0.5 * d, A(ex + 0.5 * d) - o], ...sch.path];
+    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
+  }
+
+  // 9 · SPLIT (8 → TOP 6): Trichter unter der Schleuse zur Mitte, die Weiche schickt abwechselnd nach links und rechts
+  // auf zwei gleich lange Spiegelwege (6°) mit je einem Ampeltor, Takt gegenläufig. Am Ende fallen beide auf eine Bahn
+  // zurück zur Mitte (8°); dort treffen sich die Ströme an einem Hals und fallen auf die Rampe nach rechts in die Schleuse.
+  // Die Ideallinie läuft senkrecht durch die Mitte: Gezählt wird, wie tief eine Murmel schon ist, auf beiden Wegen gleich.
+  // Nach den ersten Läufen kürzer und steiler (Wege 900 statt 650 E mit 5°, zurück mit 4°: 15 bis 20 s).
+  function avSplit(b, c) {
+    const d = c.d, [x0, y0] = c.prev.exit, k8 = tand(8), k5 = tand(6), k4 = tand(8);
+    // Trichter: links lang (unter der Schleuse), rechts kurz; Hals innen 1,7 d (eine nach der anderen auf die Weiche)
+    const xs = x0 - 360, Ty = y0 + 220, hw = 1.0 * d, ny = Ty + (AX - hw - xs) * k8, xt = 2 * AX - xs;
+    b.wall([[xs, Ty - 2 * d], [xs, Ty]]); b.track([[xs, Ty], [AX - hw, ny]]);
+    b.wall([[xt, Ty - 2 * d], [xt, Ty]]); b.track([[xt, Ty], [AX + hw, ny]]);
+    const fy = ny + 1.6 * d;
+    b.flipflop({ x: AX, y: fy, len: 3.2 * d, ang: 0.45 });
+    // Spiegelwege: nach außen (6°) mit Ampeltor, Ende 100 vor der Wand, dann eine Etage tiefer zurück zur Mitte (8°)
+    const ay = fy + 1.6 * d, lane = (x) => ay + (Math.abs(x - AX) - 2.4 * d) * k5, xo = 650, xw = 750;
+    const ry = lane(AX + xo) + 200, back = (x) => ry + (AX + xw - Math.abs(x - AX)) * k4, hw2 = 1.3 * d + b.rad;
+    for (const s of [-1, 1]) {
+      const xa = AX + s * 2.4 * d, xb = AX + s * xo, wx = AX + s * xw;
+      b.track([[xa, lane(xa)], [xb, lane(xb)]]);
+      b.gate({ x: AX + s * 360, y: lane(AX + s * 360), h: 0.84 * d, open: 1.6, period: 2.8, phase: s > 0 ? 0 : 1.4 });
+      b.wall([[wx, lane(xb) - 3 * d], [wx, ry]]);
+      b.track([[wx, ry], [AX + s * hw2, back(AX + s * hw2)]]);
+    }
+    // Rampe unter dem Hals (8°) nach rechts in die Schleuse
+    const xr0 = AX - 200, yR = back(AX) + 2.4 * d, Rp = (x) => yR + (x - xr0) * k8, ex = 1400;
+    b.wall([[xr0, yR - 2 * d], [xr0, yR]]); b.track([[xr0, yR], [ex, Rp(ex)]]);
+    const sch = LV.schleuse(b, c, { ex, ey: Rp(ex), dir: 1, slope: 8, keep: c.keep, perLayer: 3, outLen: 1.4 * d, pitW: 2.0 });
+    const o = 0.7 * d;
+    const path = [[x0, y0 + 10], [x0, Ty + (x0 - xs) * k8 - o], [AX, ny - o], [AX, back(AX + xw)], [AX, back(AX)], [AX, Rp(AX) - o],
+      [ex - 0.5 * d, Rp(ex - 0.5 * d) - o], ...sch.path];
+    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
+  }
+
+  // 10 · GRAND FINAL (6 → Platz 1 bis 3): Fangbahn unter der Schleuse nach rechts mit einem Kehrarm (mit dem Strom), an
+  // der Wand hinab auf die Bahn nach links mit dem Starttor (FINAL SPRINT: öffnet 0,6 s, nachdem alle warten, spätestens
+  // 4 s nach der Ersten). Dahinter ein Nagelfeld mit fünf Reihen über einem Trichter (Hals innen 2,2 Murmeln breit),
+  // dann die offene Zielgerade (5°) nach links und die Schiene bis an die Wand.
+  function avFinal(b, c) {
+    const d = c.d, [x0, y0] = c.prev.exit, k7 = tand(7), k4 = tand(4), k5 = tand(5), arm = 3.6 * d;
+    const polyY = (P) => (x) => { for (let i = 1; i < P.length; i++) if ((x - P[i - 1][0]) * (x - P[i][0]) <= 0) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0]); return P[P.length - 1][1]; };
+    // Fangbahn nach rechts (7°), Ende 128 vor der Wand; Kehrarm mit dem Strom (rps < 0 kehrt unten nach rechts)
+    const xs = 1250, xk = 2000, K = (x) => y0 + 230 + (x - xs) * k7;
+    b.wall([[xs, K(xs) - 2 * d], [xs, K(xs)]]); b.track([[xs, K(xs)], [xk, K(xk)]]);
+    b.turnstile({ x: 1900, y: K(1900) - b.rad - 0.15 * d - arm, arm, arms: 2, rps: -0.25 });
+    // Bahn mit dem Starttor nach links (4°), dann 5° bis zur Kante über dem Nagelfeld
+    const yG = K(xk) + 220, xg = 1700, xk2 = 1350, G = [[IR, yG]];
+    G.push([xg, yG + (IR - xg) * k4], [xk2, yG + (IR - xg) * k4 + (xg - xk2) * k5]);
+    b.track(G);
+    const Gy = polyY(G);
+    const gate = b.gate({ x: xg, y: Gy(xg), h: 0.84 * d, mode: 'manual', open0: 0, kind: 'sprint' });
+    // Nagelfeld links unter der Kante (Stifte 2,4 d), Wände, Trichter (25°, Hals 2,54 d)
+    const dx = 2.4 * d, dy = 1.5 * d, rows = 5, cols = 5, px1 = xk2 - 60, px0 = px1 - (cols - 1) * dx, py0 = Gy(xk2) + 80;
+    b.pegField({ x0: px0, y0: py0, cols, rows, dx, dy, rad: 0.16 * d });
+    const xR = xk2 + 20, xL = px0 - 80, xn = (xL + xR) / 2, hwn = 1.27 * d, k25 = tand(25);
+    const fy = py0 + (rows - 1) * dy + 90, ny = fy + (xR - xn - hwn) * k25;
+    b.wall([[xR, Gy(xk2) + 2 * b.rad], [xR, fy]]); b.wall([[xL, Gy(xk2) - 3 * d], [xL, fy]]);
+    b.track([[xL, fy], [xn - hwn, ny]]); b.track([[xR, fy], [xn + hwn, ny]]);
+    // Zielgerade nach links (5°), rechts ein Anschlag; dahinter die Schiene (3°) bis an die Wand, lang genug für alle
+    // sechs (mit 220 E und 1,5° blieben die letzten vor der Ziellinie liegen und wurden angestoßen)
+    const zx = xn + 2 * d, zy = ny + 2.2 * d, xf = 540, xe = 150, Z = [[zx, zy]];
+    Z.push([xf, zy + (zx - xf) * k5]); Z.push([xe, Z[1][1] + (xf - xe) * tand(3)]);
+    b.track(Z);
+    const Zy = polyY(Z);
+    b.wall([[zx, zy - 2 * d], [zx, zy]]); b.wall([[xe, Zy(xe)], [xe, Zy(xe) - 1.4 * d]]);
+    const lo = Zy(xf) - b.rad, hi = lo - 3 * d;
+    b.finishLine({ ax: xf, ay: hi, bx: xf, by: lo });
+    const o = 0.7 * d;
+    const path = [[x0, y0 + 10], [x0, K(x0) - o], [xk, K(xk) - o], [2060, Gy(2060) - o], [xg, Gy(xg) - o], [xk2, Gy(xk2) - o],
+      [xn, py0], [xn, fy - d], [xn, ny], [xn, Zy(xn) - o], [xf, Zy(xf) - o]];
+    // Wartebereich vor dem Tor bis an die Wand (Murmelmitten, Schlange nach rechts); spätestens 4 s nach der Ersten öffnet es
+    const hold = { gate, x0: xg - 10, x1: IR, y0: Gy(xg) - 3 * d, y1: Gy(xg) + d, wait: 4, settle: 0.6 };
+    return { path, fin: b.finish, hold, entry: c.prev.exit, exit: null, frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: Zy(xe) + 300 } };
   }
 
   LEVELS.avalanche = {
     id: 'avalanche', title: 'THE AVALANCHE', format: 'long',
-    r: 24, T: 16, field: FIELD28, quota: [25, 22, 19, 16, 14, 14], stages: 10,
-    // R3 noch ohne Einstiegsflug (kommt in R4 mit beiden Karten); quietStart: keine Einblendung in den ersten 2,3 s des
-    // Rennens (28 Murmeln in der Nagelwand springen zufällig um viele Plätze)
-    rules: { ready: 1.5, release: 0.6, look: 0.25, endHold: 2.6, lateMax: 4, quietStart: 3.8 },
+    r: 24, T: 16, field: FIELD28, quota: [25, 22, 19, 16, 14, 12, 10, 8, 6, 1], stages: 10,
+    // intro: Einstiegsflug 4 s, beide Karten im Flug (titleInIntro), Start 1,5 s danach; quietStart: keine Einblendung
+    // in den ersten 2,3 s des Rennens (28 Murmeln in der Nagelwand springen zufällig um viele Plätze); Podest wie in
+    // THE GAUNTLET
+    rules: { ready: 1.5, release: 0.6, look: 0.25, endHold: 2.6, lateMax: 4, lateAny: true, quietStart: 3.8, intro: 4, titleInIntro: true, podium: 8, podiumDelay: 1.5 },
     // Feste Breite: Zoom 0,85 zeigt genau die Welt (1920 / 0,85 = 2259 E); waagerecht steht die Kamera
     cam: { zmin: 0.85, zmax: 0.85, lockX: true },
-    bounds: { x0: 0, y0: 0, x1: 2256, y1: 8700 },                      // R3: Abschnitte 1 bis 5 und Platzhalter
+    bounds: { x0: 0, y0: 0, x1: 2256, y1: 16800 },
+    gold: [540, 16250, 1100],                                            // goldener Schimmer ums Ziel
+    // story: Gefahren-Abschnitte, in denen beim Drehbuch-Casting ein früher Spitzenreiter stürzt
+    story: { fall: ['sweepers', 'floors'] },
     sections: [
       { id: 'avalanche', title: 'THE AVALANCHE', world: 'night', build: avDrop },
       { id: 'trapdoors', title: 'TRAPDOORS', world: 'petrol', hazard: true, trapsAt: 3, build: avTrapdoors },
       { id: 'stairs', title: 'THE STAIRS', world: 'sand', build: avStairs },
       { id: 'bigdrop', title: 'BIG DROP', world: 'forest', build: avBigDrop },
       { id: 'sweepers', title: 'SWEEPERS', world: 'slate', hazard: true, trapsAt: 2, build: avSweepers },
-      { id: 'soon', title: 'TO BE CONTINUED', world: 'dusk', placeholder: true, build: avSoon },
+      { id: 'pinball', title: 'PINBALL', world: 'dusk', build: avPinball },
+      { id: 'floors', title: 'SHIFTING FLOORS', world: 'ice', hazard: true, build: avFloors },
+      { id: 'maze', title: 'ROTATING MAZE', world: 'violet', build: avMaze },
+      { id: 'split', title: 'SPLIT', world: 'plum', build: avSplit },
+      { id: 'final', title: 'GRAND FINAL', world: 'gold', build: avFinal },
     ],
   };
 

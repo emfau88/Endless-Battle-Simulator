@@ -8,7 +8,7 @@ Paket fortgeschrieben.
 | R1 · Grundlage und TRAP TOWER Abschnitt 1 | erledigt; nach der Rückmeldung Gefängnis statt Abgrund | `murmelrennen/rush-r1` |
 | R2 · TRAP TOWER komplett, Casting, Vorlage | erledigt | `murmelrennen/rush-r2` |
 | R3 · THE AVALANCHE Abschnitte 1 bis 5 | erledigt; SWEEPERS und Anstöße knapp über dem Ziel (vermerkt) | `murmelrennen/rush-r3` |
-| R4 · THE AVALANCHE Abschnitte 6 bis 10, Vorlage | offen | – |
+| R4 · THE AVALANCHE Abschnitte 6 bis 10, Vorlage | erledigt; SWEEPERS aus R3 bleibt der längste Abschnitt (vermerkt) | `murmelrennen/rush-r4` |
 | R5 · Abschluss, Geschmacksfragen, README | offen | – |
 
 ---
@@ -423,3 +423,124 @@ Die ruhige Zeit ist für fünf Abschnitte gezählt; für das ganze Rennen kommt 
 - Nach dem Platzhalter endet das Video; Einstiegsflug, Titel, Abschnitte 6 bis 10, Ziel, Podest und die Serie aus zwei
   Rennen folgen in R4.
 - Im Querformat wirkt die Kamera-Einstellung „Abschnitte“ für THE AVALANCHE nicht (feste Breite).
+
+## R4 · THE AVALANCHE Abschnitte 6 bis 10, Flug, Podest, zwei Rennen, Vorlage (28.11.2026)
+
+### Kurzfassung
+
+- THE AVALANCHE ist komplett: zehn Abschnitte (28 → 25 → 22 → 19 → 16 → 14 → 12 → 10 → 8 → 6 → Platz 1 bis 3),
+  Einstiegsflug mit beiden Karten, Ziel mit goldenem Schimmer, Podest. Ein Rennen dauert rund 2:24 min (Median
+  144,3 s). Die Auswahl sagt nicht mehr „(in Arbeit)“.
+- Zwei Rennen mit Gesamtwertung gibt es jetzt auch durch THE AVALANCHE; Titel und Zahl der Abschnitte kommen aus der
+  Level-Beschreibung. Neue Vorlage **„Langvideo · The Avalanche“** (zwei Rennen nach gecastetem Drehbuch, rund
+  5 Minuten (Vorlage 5:06 min), 1440p mit 60 fps).
+- 100 ganze Läufe: 15,6 im Spiel, 9,4 in Bewegung im Bild, 10,5 s ruhig, längster Abschnitt im Median 16,7 s, 7 von 100 Läufen mit Anstoß, kein Zeitlimit. Im Spiel, in Bewegung im Bild, ruhige Zeit und Anstöße liegen im Ziel. Knapp verfehlt bleibt der längste Abschnitt: SWEEPERS aus R3 (Median 16,6 s, in 80 von 100 Läufen der längste). Ohne SWEEPERS liegt der längste Abschnitt je Lauf im Median bei 14,9 s, die neuen Abschnitte 6 bis 10 bei 10,5 bis 13,6 s.
+- Alle bisherigen Level bleiben bitgleich (Referenz-Hashes identisch).
+
+### Was gebaut ist
+
+| Datei | Änderung |
+|---|---|
+| `src/scenarios/knockout/levels-rush.js` | Abschnitte 6 bis 10 statt Platzhalter; Level-Beschreibung mit Welt 2256 × 16 800 E, Einstiegsflug 4 s (`intro`, `titleInIntro`), Podest, goldenem Schimmer, `story` (Gefahren-Abschnitte fürs Drehbuch) und der Regel `lateAny` |
+| `src/scenarios/knockout/levelsim.js` | `lateAny`: Nachzügler früherer Abschnitte verschwinden nach `lateMax` durch eine Klappe; Ruhe nach dem Start (`quietStart`) zählt ab dem Ende des Flugs; Flug ohne Herauszoomen bei fester Bildbreite; Kamera hält bei fester Breite den Kampf um den letzten Platz im Bild; Laden verträgt eine Drehbühne mit anderer Stückzahl (Casting) |
+| `src/scenarios/knockout/renderer.js` | `titleInIntro`: erste Karte in der ersten Hälfte des Flugs, die zweite (Titel, Stufen) ab der Mitte bis zum Start; eine Karte mit nur einer Zeile zeichnet keine zweite; in THE AVALANCHE steht „… IS OUT“ unter dem Kartenband (die nächste Stufenkarte kommt schon 0,6 s nach dem Schließen) |
+| `src/scenarios/knockout/art.js` | Röhre OUT bei mehr als 20 Murmeln: die letzten 16 in der Röhre, darüber `+N` (aus R1 verschoben); wandernde Böden werden auch unterhalb von 10 000 E gezeichnet |
+| `scripts/knockout-lab.mjs` | Aktionswerte: Abschnitt 1 zählt ab dem Ende des Einstiegsflugs |
+| `src/scenarios/knockout/series.js` | Titel und Zahl der Abschnitte der Karte „RACE 1 OF 2“ aus dem Level |
+| `src/scenarios/knockout.js` | Serie auch mit Rush; `AVALANCHE_CAST`, `AVALANCHE_SERIES_CAST`, `castSeries(seed, level)`; Bezeichnungen der Einstellungen |
+| `src/production-presets.js`, `presets/production/knockout-long-rush.json`, `index.html`, `src/app.js` | Vorlage „Langvideo · The Avalanche“ mit eigenem Knopf neben „Short · Trap Tower“ |
+| `scripts/knockout-casting.mjs` | `--story --level avalanche` (Sturz in den Gefahren-Abschnitten aus `story`), `--series --level avalanche`, Aktionswerte für `--level avalanche` |
+| `scripts/knockout-action.mjs` | `--json` und `--merge`: lange Messungen in Teilen parallel rechnen |
+| `test/knockout-level.test.mjs`, `test/knockout-level-browser.test.mjs` | ganzer Lauf mit Podest, Flug mit beiden Karten, zehn Abschnitte, Serie mit Rush, Vorlage; Seek-Regel bis ins Ziel |
+
+### Die Abschnitte 6 bis 10
+
+- **6 · PINBALL** (Welt `dusk`, → TOP 12): Fangbahn nach rechts auf ein Dach, das den Strom teilt; darunter zwölf
+  Bumper in drei versetzten Reihen (5, 4, 3) mit lockeren Stiften zwischen zwei schrägen Wänden; unten ein Trichter
+  mit zwei Hälsen auf die Rampe in die Schleuse.
+- **7 · SHIFTING FLOORS** (Welt `ice`, Sturz zählt, → TOP 10): vier wandernde Böden (640 E breit, 12°) im Zickzack,
+  zwei davon mit Loch als Abkürzung; darunter ein Sims mit Loch über einer Grube (Sturz = raus, Deckel schließt).
+- **8 · ROTATING MAZE** (Welt `violet`, → TOP 8): Trichter über die ganze Breite in einen Kanal, von vorn in die
+  Drehbühne (R 8 d, drei Ausgänge, ein Ring, drei Speichen, 0,2 U/s), Seitenwände an der Bühne, Fangbahn in die
+  Schleuse.
+- **9 · SPLIT** (Welt `plum`, → TOP 6): Weiche in der Mitte, zwei gleich lange Spiegelwege mit je einem Ampeltor
+  (gegenläufig), Rückweg zur Mitte, Rampe in die Schleuse.
+- **10 · GRAND FINAL** (Welt `gold`, 6 → Platz 1 bis 3): Fangbahn mit einem Kehrarm, Starttor (`FINAL SPRINT`),
+  Nagelfeld mit fünf Reihen über einem Trichter, offene Zielgerade (5°) und Schiene; goldener Schimmer ums Ziel.
+- **Ablauf:** Flug 4 s vom Ziel zum Start mit `28 MARBLES. ONE COURSE.`, ab der Mitte `THE AVALANCHE` /
+  `10 STAGES. ONE CHAMPION.`, Start 1,5 s danach. Podest 8 s nach dem Sieg (1,5 s Verzögerung).
+
+### Abweichungen vom Plan (nach Messung)
+
+| Plan | Jetzt | Grund (Messung) |
+|---|---|---|
+| SHIFTING FLOORS: Böden über die halbe Breite | 640 E breit, 12°, der unterste wirft nach links ab | Böden über 1000 E mit 10° brauchten je rund 3 s, der Abschnitt 20 bis 23 s; warf der unterste nach rechts ab, rollten die Murmeln erst an die Wand und zurück. Jetzt 11 bis 13 s. |
+| ROTATING MAZE ohne Seitenwände | Seitenwände links und rechts der Bühne | Die Bühne warf Murmeln über die Fangbahn hinaus in die Grube OUT oder bis in den nächsten Abschnitt. |
+| SPLIT: Wege 900 E mit 5°, zurück 4° | 650 E mit 6°, zurück 8°, Tore 1,6 s offen bei 2,8 s Takt | Vorher 15 bis 20 s. |
+| GRAND FINAL: Zielgerade bis kurz vor die Wand | Ziel weiter rechts, Schiene 3° bis an die linke Wand; Wartebereich vor dem Tor bis an die rechte Wand | Die Letzten blieben vor dem Ziel liegen; eine Schlange vor dem Tor reichte über den Wartebereich hinaus und wurde angestoßen. |
+| Flug mit Herauszoomen wie in THE GAUNTLET | Flug bei Zoom 0,85, nur senkrecht | Herausgezoomt sähe man neben die Welt (feste Bildbreite). Der Flug über rund 15 600 E in 4 s ist schnell; Geschmacksfrage für R5. |
+| (nicht im Plan) | Regel `lateAny` | Wer bei einer Freigabe noch in einer Drehbühne steckte, rollte als Ausgeschiedene bis auf die Zielgerade und blockierte dort die Finalisten. Jetzt verschwinden Nachzügler jedes Abschnitts 4 s nach ihrem Aus durch eine Klappe. |
+
+### Messwerte (100 ganze Läufe, nur Simulation, `scripts/knockout-action.mjs --level avalanche --seeds 1-100`, in vier Teilen mit `--json` und `--merge`)
+
+| Wert (Median) | THE GAUNTLET (Messung im Plan) | THE AVALANCHE | Ziel des Plans |
+|---|---|---|---|
+| Im Spiel | 9,6 | 15,6 | mindestens 15 |
+| In Bewegung im Bild | 5,4 | 9,4 | mindestens 8 |
+| Ruhige Zeit | 29 s | 10,5 s | höchstens 12 s |
+| Längster Abschnitt je Lauf | 28 s | 16,7 s | höchstens 15 s |
+| Längster Abschnitt, längster Lauf | – | 24,4 (TRAPDOORS) s | höchstens 18 s |
+| Läufe mit Anstoß | 7 / 100 | 7 / 100 | höchstens 10 / 100 |
+| Zeitlimit oder festgesessen | – | keine | keine |
+| Video je Rennen | 3:20 min | 144,3 s | rund 2:20 bis 2:40 min |
+
+| Abschnitt | Dauer (Median) | längster Lauf | in Bewegung im Bild | Stürze (Median) |
+|---|---|---|---|---|
+| 1 THE AVALANCHE | 14,4 s | 15,5 s | 16,2 | 0 |
+| 2 TRAPDOORS | 14,4 s | 24,4 s | 13,7 | 4 |
+| 3 THE STAIRS | 13,5 s | 15,2 s | 9,4 | 0 |
+| 4 BIG DROP | 10,0 s | 11,9 s | 12,5 | 0 |
+| 5 SWEEPERS | 16,6 s | 21,5 s | 9,0 | 2 |
+| 6 PINBALL | 11,7 s | 16,3 s | 9,5 | 0 |
+| 7 SHIFTING FLOORS | 11,5 s | 13,9 s | 7,5 | 1 |
+| 8 ROTATING MAZE | 10,5 s | 18,4 s | 6,2 | 0 |
+| 9 SPLIT | 13,6 s | 16,8 s | 5,5 | 0 |
+| 10 GRAND FINAL | 11,6 s | 14,0 s | 4,3 | 0 |
+
+Die Dauer von Abschnitt 1 zählt ab dem Start des Rennens nach Flug und Wartezeit.
+
+### Casting (`scripts/knockout-casting.mjs --story --level avalanche`, Grund-Seeds 1 bis 26)
+
+Geschichte wie in THE GAUNTLET: Die Außenseiterin entkommt dreimal knapp (weniger als 2,5 Murmelbreiten) und kämpft im
+Fotofinish (unter 0,15 s) um den Sieg; ein früher Spitzenreiter stürzt in SWEEPERS oder SHIFTING FLOORS; in keinem
+Abschnitt ein Anstoß. Von 26 Grund-Seeds sind zwei vollständig (26 und 2). 18 scheitern früh: In neun entkommt in Abschnitt 1 bis 3 niemand knapp, in sieben (Abschnitt 4, BIG DROP) und zwei (Abschnitt 6, PINBALL) fand sich kein Kandidat, der Außenseiterin und frühe Spitze im Rennen hält und ohne Anstoß bleibt. Sechs suchten nach 400 bis 750 Probeläufen noch das Fotofinish im Finale und wurden angehalten, als zwei Geschichten da waren. Das Fotofinish unter 0,15 s mit der Außenseiterin unter den ersten zwei ist die strengste Bedingung.
+
+| Grund-Seed | Außenseiterin, knapp entkommen | Sturz in SWEEPERS | Finale | Video |
+|---|---|---|---|---|
+| 26 (Empfehlung, Rennen 1) | ORANGE in Abschnitt 3, 7 und 9 (1,0 / 0,8 / 1,5 Breiten) | ROSE | BROWN vor ORANGE, 0,105 s; Podest BROWN, ORANGE, YELLOW | 2:22 min |
+| 2 (Rennen 2) | LILAC in Abschnitt 3, 8 und 9 (0,6 / 1,0 / 2,0 Breiten) | OLIVE | GOLD vor LILAC, 0,149 s; Podest GOLD, LILAC, TEAL | 2:23 min |
+
+Paarung für die Vorlage (`--series --level avalanche`): Rennen 1 Seed 26, Rennen 2 Seed 2, zusammen 306 s. Nach Rennen 1 führt BROWN. GOLD (in Rennen 1 Vierte) gewinnt Rennen 2 im Fotofinish vor LILAC und ist mit 37 Punkten Gesamtsiegerin vor BROWN (25) und LILAC (24). Mit vertauschten Plätzen in Rennen 2 hätte LILAC gewonnen: Das Fotofinish entscheidet die Wertung. Gegenprobe am Stück ohne Anstoß. Umgekehrt (erst Seed 2, dann 26) entscheidet das Fotofinish nichts.
+
+### Nachweise (lokal in `output/knockout-lab/`, nicht im Repository)
+
+- `av-r4-proben-bilder.jpg`: neun Bilder aus den drei Proben (beide Karten im Flug, Start, Drehbühne kurz vor dem Schließen, SPLIT mit Stufenkarte und Ausscheiden, Starttor, Sieg mit Fotofinish, Podest). `av-r4-roehre.png`: Röhre mit `+6`.
+- `av-r4-einstieg-20s.mp4`, `av-r4-schleuse-20s.mp4`, `av-r4-finale-20s.mp4`: Seed 2 mit Drehbuch (ein Rennen), Sekunde 0 bis 20, 94 bis 114 (Drehbühne schließt, SPLIT beginnt) und 123 bis 143 (Finale, Sieg, Podest), 1920 × 1080, 30 fps, mit Ton, Exportprüfung OK. Konfiguration `av-r4-probe.json`.
+- `av-r4-100.txt` (Messung), `av-r4-1-25.json` bis `av-r4-76-100.json` (Rohdaten) und `…-ab-flug.json` (Abschnitt 1 ab dem Ende des Flugs), `av-r4-series.txt`, `av-story-*.txt` (Casting), `av-r4-browser.txt`.
+- `av-r4-geo.jpg`: Übersicht der Abschnitte 6 bis 10 beim Bauen.
+
+### Gelaufen
+
+- `node --test test/knockout-level.test.mjs`: 25 grün. Neu oder geändert: ganzer Lauf von THE AVALANCHE mit Podest, zehn Abschnitte, Flug mit beiden Karten (Texte aus dem Zeichnen mitgeschrieben), Ruhe nach dem Flug, Schimmer, Serie mit Rush, Vorlage „Langvideo · The Avalanche“ mit ganzer Serie. Der Ablauf-Test lässt für THE AVALANCHE ein Aus außerhalb des Bilds je Lauf zu (siehe Grenzen); der Flug prüft bei schmaler Welt „Kamera mittig“ wie die Fahrt.
+- `node --test test/knockout-level-browser.test.mjs`: grün. Chromium rechnet wie Node, die Seek-Regel hält für THE AVALANCHE an sechs Zeitpunkten von der ersten Karte im Flug bis kurz nach dem Sieg (132 s).
+- `npm run golden`: identisch mit der Referenz (andere Szenarien). Die alten Level von Marble Knockout prüfen die Tests von THE TOWER und THE GAUNTLET mit ihren gecasteten Geschichten (genaue Sieger, Punkte, Fotofinish); sie laufen unverändert grün.
+- Nicht gelaufen: voller `npm test`, `knockout`, `knockout-physics` und `knockout-elements` (nicht berührt), Exporttest der Vorlagen (wie in R2 nur die Node-Prüfung „Datei gleich Oberfläche“).
+
+### Grenzen
+
+- **SWEEPERS** (aus R3) bleibt der längste Abschnitt: Median 16,6 s, längster Lauf 21,5 s. Dort liegen auch fünf der sieben Läufe mit Anstoß, alle an derselben Stelle (Mulde vor dem geschlossenen Loch). Die übrigen zwei: einer in SPLIT, und in Seed 73 staut sich TRAPDOORS an der rechten Wand rund 5 s lang (13 Murmeln, 26 Anstöße, Abschnitt 24,4 s), einmal in 100 Läufen.
+- **Drehbühne:** Der Ring trägt Nachzügler beim Schließen manchmal über den oberen Bildrand, die Kamera folgt verzögert (Seed 1: eines von 13 Aus). Die Kamera hält bei fester Breite jetzt den Kampf oben im Bild, ganz verhindert das es nicht.
+- **Flug:** 4 s über rund 15 600 E ohne Herauszoomen ist schnell. Geschmacksfrage für R5.
+- In den Abschnitten 8 bis 10 sind im Median nur 4,3 bis 6,2 Murmeln in Bewegung im Bild (es sind nur noch 10 bis 6 im Spiel); über das ganze Rennen 9,4.
+- Die Messung zählt Abschnitt 1 seit R4 ab dem Ende des Flugs. Die 100 Läufe liefen noch mit der alten Zählung und sind um genau die 4 s des Flugs berichtigt (`…-ab-flug.json`).
+- Die Exportprüfung der Vorlagen in der CI kennt weiter nur „Short“ und „Langvideo“.

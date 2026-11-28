@@ -4,8 +4,8 @@
   'use strict';
   const labels = { naval: 'Seeschlacht', marble: 'Kugelfabrik', scrap: 'Scrap Wars', mycelium: 'Myzel', pyramid: 'Pyramide', territory: 'Territory Wars / Hex Dominion', marbleworks: 'Marble Works', waterpark: 'Wasserpark', cloudwars: 'Cloud Wars', knockout: 'Marble Knockout' };
   EBS.productionPreset = (scenario, kind, seed = 42) => {
-    // Marble Knockout hat dazu die Vorlage 'short-rush' (R44: TRAP TOWER)
-    const kinds = scenario === 'knockout' ? ['short', 'long', 'short-rush'] : ['short', 'long'];
+    // Marble Knockout hat dazu die Vorlagen 'short-rush' (R44: TRAP TOWER) und 'long-rush' (THE AVALANCHE)
+    const kinds = scenario === 'knockout' ? ['short', 'long', 'short-rush', 'long-rush'] : ['short', 'long'];
     if (!Object.hasOwn(labels, scenario) || !kinds.includes(kind)) throw new Error('Unbekannte Produktionsvorlage.');
     if (scenario === 'marbleworks') return EBS.MarbleProduction.preset(kind, seed);
     const short = kind === 'short' || kind === 'short-rush';
@@ -37,7 +37,8 @@
     // Rennende (40 s und 420 s sind nur Startwerte). Das Langvideo exportiert in 1440p mit 60 fps und CRF 16: Ab 1440p
     // vergibt YouTube den besseren Codec, und die Murmeln laufen mit 60 fps flüssiger (seit G9, wie Myzel).
     // Rush (R44): Short als TRAP TOWER (24 Murmeln, Falltüren, Kehrarme, Drehbühne) auf einem geprüften Casting-Seed,
-    // sonst wie das Short mit THE TOWER.
+    // sonst wie das Short mit THE TOWER. Langvideo als THE AVALANCHE (28 Murmeln, zehn Abschnitte, feste Bildbreite,
+    // Einstiegsflug 4 s) mit zwei Rennen nach gecasteter Paarung, sonst wie das Langvideo mit THE GAUNTLET.
     if (scenario === 'knockout' && kind === 'short-rush') return {
       version: 1, name: `${labels[scenario]} – Short (Trap Tower, Rush)`, scenario, seed: EBS.Knockout.castTrapSeed(seed),
       params: { mode: 'level', level: 'rush', slowmo: 'on', marks: 'on', display: 'on', videoEnd: 'finish' },
@@ -45,6 +46,17 @@
         quality: { crf: 20, preset: 'medium', bitrate: null } },
       view: { hud: true, camera: false },
     };
+    if (scenario === 'knockout' && kind === 'long-rush') {
+      const cast = EBS.Knockout.castSeries(seed, 'rush');
+      return {
+        version: 1, name: `${labels[scenario]} – Langvideo (The Avalanche, zwei Rennen, Rush)`, scenario, seed: cast.seed,
+        params: { mode: 'level', level: 'rush', cam: 'ride', intro: 'on', series: 'two', slowmo: 'on', marks: 'on', display: 'on', videoEnd: 'finish',
+          script: cast.script, seed2: cast.seed2, script2: cast.script2 },
+        video: { aspect: '16:9', resolution: 1440, fps: 60, durationSec: 360, tempo: 1, audio: true, volume: { master: 100 },
+          quality: { crf: 16, preset: 'medium', bitrate: null } },
+        view: { hud: true, camera: false },
+      };
+    }
     if (scenario === 'knockout') {
       const cast = short ? null : EBS.Knockout.castSeries(seed);
       return {

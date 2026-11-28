@@ -124,8 +124,8 @@ async function bootLive() {
     session.start({ scenario: scSel.value, seed: c.seed, video, view: c.view }); // neue Standardwerte des Szenarios
     acc = 0; fit(); save(); buildScenarioUi(); syncUi();
   });
-  // Marble Knockout hat dazu eine eigene Vorlage für das Rush-Level (R44); der Knopf erscheint nur dort
-  for (const [id, kind] of [['btnShortPreset', 'short'], ['btnLongPreset', 'long'], ['btnShortRushPreset', 'short-rush']]) {
+  // Marble Knockout hat dazu eigene Vorlagen für die Rush-Level (R44); die Knöpfe erscheinen nur dort
+  for (const [id, kind] of [['btnShortPreset', 'short'], ['btnLongPreset', 'long'], ['btnShortRushPreset', 'short-rush'], ['btnLongRushPreset', 'long-rush']]) {
     $(id).addEventListener('click', () => {
       const preset = EBS.productionPreset(session.cfg.scenario, kind, session.cfg.seed);
       session.start(normalizeConfig(preset));
@@ -405,6 +405,7 @@ async function bootLive() {
       : c.scenario === 'scrap' ? 'Langvideo · Turnier (8 Runden)' : c.scenario === 'knockout' ? 'Langvideo · The Gauntlet (rund 3½ Minuten)' : 'Langvideo · 10 Minuten';
     $('rushPresetRow').hidden = c.scenario !== 'knockout';
     $('btnShortRushPreset').textContent = 'Short · Trap Tower (Rush, rund 33 Sekunden)';
+    $('btnLongRushPreset').textContent = 'Langvideo · The Avalanche (Rush, zwei Rennen, rund 5 Minuten)';
     for (const ctl of session.scenario.controls) {
       const el = $('p-' + ctl.key), v = c.params[ctl.key];
       if (!el) continue;

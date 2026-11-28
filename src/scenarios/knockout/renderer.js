@@ -126,7 +126,7 @@
       const sim = this.sim, W = sim.W, H = sim.H;
       g.save(); g.globalAlpha = Math.min(1, k) * 0.55; g.fillStyle = '#000'; g.fillRect(0, H * 0.36, W, H * 0.24); g.restore();
       A.text(g, lines[0], W / 2, H * 0.47, small ? 84 : 76, { align: 'center', weight: 900, spacing: 3, alpha: Math.min(1, k) });
-      A.text(g, lines[1], W / 2, H * 0.47 + 62, small ? 40 : 44, { align: 'center', weight: 800, spacing: 5, color: A.S.sub, alpha: Math.min(1, k) });
+      if (lines[1]) A.text(g, lines[1], W / 2, H * 0.47 + 62, small ? 40 : 44, { align: 'center', weight: 800, spacing: 5, color: A.S.sub, alpha: Math.min(1, k) });
     }
 
     /** Podest; age: Sekunden seit dem Erscheinen (alter Ablauf: Phasenzeit, Gesamtlevel: seit podiumT). Zwei Rennen
@@ -350,8 +350,14 @@
       // Zwei Rennen (G9): eigene Karten, RACE n vor der Stufe, Titel des Podests (sim.labels, nur Darstellung)
       const L = sim.labels || {};
       // Einstiegsflug: nur die Karte, keine Anzeige
+      // titleInIntro (R44): erste Karte in der ersten Hälfte des Flugs, die zweite (Titel, Stufen) ab der Mitte bis zum Start
+      const both = lv.titleInIntro || sim.R.titleInIntro, half = sim.introT / 2;
+      const readyCard = () => L.ready || [lv.title, sim.introT ? `${lv.stages || sim.sections.length} STAGES. ONE CHAMPION.` : `${sim.roster.length} MARBLES. ONLY THE FASTEST GO ON.`];
       if (sim.phase === 'intro') {
-        this.card(g, L.intro || [`${sim.roster.length} MARBLES. ONE COURSE.`, 'ONLY THE FASTEST GO ON.'], fade(sim.phaseT, 0.6, sim.introT - 1.8, 0.8));
+        const first = L.intro || (both ? [`${sim.roster.length} MARBLES. ONE COURSE.`] : [`${sim.roster.length} MARBLES. ONE COURSE.`, 'ONLY THE FASTEST GO ON.']);
+        if (!both) this.card(g, first, fade(sim.phaseT, 0.6, sim.introT - 1.8, 0.8));
+        else if (sim.phaseT < half) this.card(g, first, fade(sim.phaseT, 0.4, half - 0.8, 0.35));
+        else this.card(g, readyCard(), fade(sim.phaseT - half, 0.35, 99, 0));
         return;
       }
       const podium = sim.podiumT >= 0 && sim.t >= sim.podiumT;
@@ -376,8 +382,7 @@
         if (!podium) A.outTube(g, sim, 1856, 178, 1012, 56);
         if (sim.phase !== 'end' && !podium && sim.cfg.bar !== 'off') this.courseBar(g);
         // Nach dem Einstiegsflug steht dessen Satz schon im Bild; die Karte nennt dann Stufen und Ziel
-        const sub = sim.introT ? `${n} STAGES. ONE CHAMPION.` : `${sim.roster.length} MARBLES. ONLY THE FASTEST GO ON.`;
-        if (sim.phase === 'ready') this.card(g, L.ready || [lv.title, sub], fade(sim.phaseT + 0.3, 0.3, sim.R.ready - 0.9, 0.5));
+        if (sim.phase === 'ready') this.card(g, readyCard(), both ? fade(sim.phaseT, 0, sim.R.ready - 0.5, 0.4) : fade(sim.phaseT + 0.3, 0.3, sim.R.ready - 0.9, 0.5));
         else if (!sec.placeholder && since >= 0 && since < 1.4) this.card(g, [`STAGE ${no}`, sec.title], fade(since, 0.1, 0.9, 0.4), true);
       }
       const now = sim.t, outs = sim.notes.filter((x) => x.kind === 'out' && now - x.t < 2.0);
@@ -385,7 +390,9 @@
         const names = outs.map((x) => sim.roster[x.rid].name), k = fade(now - outs[0].t, 0.15, 1.4, 0.45);
         const line = names.length === 1 ? `${names[0]} IS OUT` : names.length === 2 ? `${names[0]} & ${names[1]} ARE OUT`
           : names.length === 3 ? `${names[0]}, ${names[1]} & ${names[2]} ARE OUT` : `${names.length} ARE OUT`;
-        A.text(g, line, W / 2, short ? H * 0.56 : H * 0.5, short ? 78 : 64, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#ffd9d4', max: W * 0.9 });
+        // THE AVALANCHE (eigene Kamera-Werte): Die Karte der nächsten Stufe kommt schon 0,6 s nach dem Schließen, darum
+        // steht die Zeile dort unter dem Kartenband statt in der Bildmitte
+        A.text(g, line, W / 2, short ? H * 0.56 : lv.cam ? H * 0.68 : H * 0.5, short ? 78 : 64, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#ffd9d4', max: W * 0.9 });
       }
       const traps = sim.notes.filter((x) => x.kind === 'traps' && now - x.t < 1.8);
       if (traps.length) A.text(g, 'TRAPS CLOSED', W / 2, short ? H * 0.62 : H * 0.58, short ? 56 : 40, { align: 'center', weight: 900, spacing: 3, color: '#b8f5c8', alpha: fade(now - traps[0].t, 0.15, 1.2, 0.45) });

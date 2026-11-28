@@ -710,7 +710,7 @@
       }
       case 'floors':
         // Nur zwischen den Turmwänden zeichnen: Die Böden gleiten hinter den Wänden weiter
-        g.save(); g.beginPath(); g.rect(el.xl, -1e4, el.xr - el.xl, 2e4); g.clip();
+        g.save(); g.beginPath(); g.rect(el.xl, -1e6, el.xr - el.xl, 2e6); g.clip();   // (THE AVALANCHE ist über 10 000 E hoch)
         for (const b of el.bodies) woodShapes(g, b, 0);
         g.restore();
         return;
@@ -844,17 +844,22 @@
     g.restore();
   }
   function outTube(g, sim, x, yTop, yBottom, w) {
-    const r = sim.r, T = S.tube, names = sim.outList.map((i) => sim.roster[i]);
+    const r = sim.r, T = S.tube, all = sim.outList.map((i) => sim.roster[i]);
+    // Mehr als 20 Murmeln (R44, THE AVALANCHE): Passen nicht alle in die Röhre, stehen die zuletzt Ausgeschiedenen drin
+    // und darüber +N für die übrigen. Die alten Level (höchstens 20) zeichnen wie bisher.
+    const cap = Math.floor((yBottom - yTop - 16) / (2 * r + 3)), hid = sim.roster.length > 20 ? Math.max(0, all.length - cap) : 0;
+    const names = all.slice(hid);
     g.beginPath(); g.roundRect(x - w / 2, yTop, w, yBottom - yTop, w / 2); g.fillStyle = T.glass; g.fill();
     names.forEach((m, i) => {
       const y = yBottom - 8 - r - i * (2 * r + 3);
-      marble(g, x, y, r, m.name, m.color, hash(i, 9) * TAU, { noShadow: true, band: m.band });
+      marble(g, x, y, r, m.name, m.color, hash(i + hid, 9) * TAU, { noShadow: true, band: m.band });
       text(g, m.name, x - w / 2 - 14, y + 8, 21, { align: 'right', color: S.sub, weight: 800, spacing: 1 });
     });
     g.lineWidth = 2.5; g.strokeStyle = T.edge; g.beginPath(); g.roundRect(x - w / 2, yTop, w, yBottom - yTop, w / 2); g.stroke();
     g.fillStyle = 'rgba(255,255,255,0.2)'; g.beginPath(); g.roundRect(x - w / 2 + 8, yTop + 18, 6, yBottom - yTop - 36, 3); g.fill();
     for (const y of [yTop - 9, yBottom - 9]) { g.fillStyle = T.cap; g.beginPath(); g.roundRect(x - w / 2 - 6, y, w + 12, 18, 6); g.fill(); }
     text(g, 'OUT', x, yTop - 24, 30, { align: 'center', weight: 900, spacing: 2 });
+    if (hid) text(g, `+${hid}`, x, yTop - 60, 26, { align: 'center', weight: 900, spacing: 1, color: S.sub });
   }
 
   EBS.KnockoutArt = { S, WORLDS, hash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
