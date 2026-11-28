@@ -399,25 +399,31 @@
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
   }
 
-  // 8 · ROTATING MAZE (10 → TOP 8): Trichter über die ganze Breite (20°) in einen Kanal (innen 2,2 Murmeln breit), von
-  // vorn in die Drehbühne (R 8 d, drei Ausgänge, ein Ring, drei Speichen, 0,2 U/s wie in TRAP TOWER), Seitenwände links
-  // und rechts der Bühne. Darunter eine Fangbahn nach links in die Schleuse.
+  // 8 · ROTATING MAZE (10 → TOP 8): Trichter über die ganze Breite (20°), dessen Bahnen links und rechts auf dem Ring
+  // der Drehbühne enden (45° vom Scheitel). Die Murmeln warten in den zwei Mulden auf dem drehenden Ring und kommen nur
+  // durch eine Lücke hinein, drinnen um den inneren Ring herum und unten wieder durch eine Lücke hinaus (R 8 d, vier
+  // Lücken 2,2 Murmeln breit, ein Ring, drei Speichen, 0,12 U/s). Seitenwände links und rechts der Bühne, darunter eine
+  // Fangbahn nach links in die Schleuse.
+  // Nach der Rückmeldung des Nutzers (R4): vorher fielen die Murmeln durch einen Kanal von vorn in die Mitte (drei
+  // Lücken, 0,2 U/s). Messung je 24 Läufe aus demselben Zustand: vorher 10,9 s (längstens 20,3 s), jetzt 10,0 s
+  // (längstens 14,1 s), kein Anstoß. Ein Hals über dem Scheitel (wie ein Spender) ging auch (10,6 s), zeigt aber
+  // weniger: Dort wartet nur eine Murmel auf dem Ring.
   // Die Seitenwände kamen nach den ersten Läufen dazu: Die Bühne warf Murmeln über die Fangbahn hinaus in die Grube OUT
   // oder bis in den nächsten Abschnitt.
   function avMaze(b, c) {
     const d = c.d, [x0, y0] = c.prev.exit, k20 = tand(20), k10 = tand(10);
-    const Fy = y0 + 120, hw = 1.1 * d + b.rad, nl = AX - hw, nr = AX + hw, ny = Fy + (nl - IL) * k20;
-    b.track([[IL, Fy], [nl, ny]]); b.track([[IR, Fy], [nr, ny]]);
-    const R = 8 * d, cy = ny + R + 90;
-    b.wall([[nl, ny], [nl, cy - 0.6 * d]], { front: true }); b.wall([[nr, ny], [nr, cy - 0.6 * d]], { front: true });
-    b.maze({ x: AX, y: cy, R, rps: 0.2, rings: [0.5], spokes: 3, exits: 3 });
+    const Fy = y0 + 120, R = 8 * d, th = Math.PI / 4;
+    // Ende der Trichterbahnen: eine Viertel-Murmel Luft zum Ring (Ringstärke 0,75 · Bahnradius), Mitte der Bühne darunter
+    const Rc = R + 0.75 * b.rad + b.rad + 0.25 * d, xe = AX - Rc * Math.sin(th), yE = Fy + (xe - IL) * k20, cy = yE + Rc * Math.cos(th);
+    b.track([[IL, Fy], [xe, yE]]); b.track([[IR, Fy], [2 * AX - xe, yE]]);
+    b.maze({ x: AX, y: cy, R, rps: 0.12, rings: [0.5], spokes: 3, exits: 4, gapW: 2.2 * d, gapEntry: true });
     // Fangbahn unter der Bühne (10°) nach links bis unter der linken Seitenwand hindurch; die rechte ist der Anschlag
     const sx = R + 2.5 * d, xw = AX + sx, yA = cy + R + 150, A = (x) => yA + (xw - x) * k10, ex = 560, fun = (x) => Fy + Math.abs(x - AX < 0 ? x - IL : IR - x) * k20;
     b.wall([[AX - sx, fun(AX - sx) + 40], [AX - sx, A(AX - sx) - 2.6 * d]]); b.wall([[xw, fun(xw) + 40], [xw, yA]]);
     b.track([[xw, yA], [ex, A(ex)]]);
     const sch = LV.schleuse(b, c, { ex, ey: A(ex), dir: -1, slope: 10, keep: c.keep, perLayer: 4, outLen: 1.4 * d, pitW: 2.0 });
     const o = 0.7 * d;
-    const path = [[x0, y0 + 10], [x0, Fy + (x0 - IL) * k20 - o], [AX, ny - 0.3 * d], [AX, cy], [AX, cy + R + 0.5 * d], [AX, A(AX) - o],
+    const path = [[x0, y0 + 10], [x0, Fy + (x0 - IL) * k20 - o], [AX, cy - R - d], [AX, cy], [AX, cy + R + 0.5 * d], [AX, A(AX) - o],
       [ex + 0.5 * d, A(ex + 0.5 * d) - o], ...sch.path];
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
   }
@@ -505,8 +511,12 @@
     rules: { ready: 1.5, release: 0.6, look: 0.25, endHold: 2.6, lateMax: 4, lateAny: true, quietStart: 3.8, intro: 4, titleInIntro: true, podium: 8, podiumDelay: 1.5 },
     // Feste Breite: Zoom 0,85 zeigt genau die Welt (1920 / 0,85 = 2259 E); waagerecht steht die Kamera
     cam: { zmin: 0.85, zmax: 0.85, lockX: true },
+    // Eigene Optik (R4, Wahl des Nutzers aus drei Vorschlägen): Kaminzimmer mit Holzvertäfelung, Wandlampen und Messing
+    look: 'kamin',
+    // Seit der neuen Drehbühne (R4) liegt das Ziel 267 E höher; der Rand bleibt (die Außenwände reichen bis dorthin, eine
+    // andere Länge ändert in der Physik die letzten Stellen und damit jedes gecastete Rennen), der Schimmer wandert mit
     bounds: { x0: 0, y0: 0, x1: 2256, y1: 16800 },
-    gold: [540, 16250, 1100],                                            // goldener Schimmer ums Ziel
+    gold: [540, 15983, 1100],                                            // goldener Schimmer ums Ziel
     // story: Gefahren-Abschnitte, in denen beim Drehbuch-Casting ein früher Spitzenreiter stürzt
     story: { fall: ['sweepers', 'floors'] },
     sections: [

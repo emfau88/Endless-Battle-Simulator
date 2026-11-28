@@ -350,6 +350,13 @@ test('THE AVALANCHE (R44, R3/R4): 28 Farben, Käfig mit zwei Reihen, zehn Abschn
   // Drei Kehrarme, einer gegen den Strom mit Parken
   const arms = els(s.sections[4]).filter((e) => e.type === 'turnstile');
   assert.deepEqual(Array.from(arms, (e) => [e.arms, e.arm / s.r / 2, 'closedAt' in e]), [[2, 3.6, false], [2, 3.6, true], [2, 3.6, false]]);
+  // Drehbühne (R4, nach der Rückmeldung): kein Einstieg von vorn mehr. Ring und Speichen stoßen mit jeder Murmel
+  // zusammen, keine Zone um die Bühne, die zwei Trichterbahnen enden auf dem Ring (weniger als eine Murmelbreite Luft)
+  const mz = els(s.sections[7]).find((e) => e.type === 'maze');
+  assert.ok(mz.bodies[0].shapes.every((q) => q.mask & 1), 'Ring und Speichen auf der Ebene der Bahnen');
+  assert.ok(!s.stage.zones.some((z) => Math.hypot(z.x - mz.x, z.y - mz.y) < 1), 'keine Zone: kein Einstieg von vorn');
+  const ends = s.stage.tracks.flatMap((t) => [t.pts[0], t.pts[t.pts.length - 1]]).map(([x, y]) => Math.hypot(x - mz.x, y - mz.y) - mz.R);
+  assert.equal(ends.filter((e) => e > 0 && e < 2 * s.r).length, 2, 'zwei Trichterbahnen enden am Ring');
   // Feste Breite: Zoom 0,85 zeigt die ganze Welt (2256 E), die Kamera steht waagerecht in der Mitte
   const v = CAM.view(s.cam);
   assert.ok(Math.abs(s.cam.z - 0.85) < 1e-9 && Math.abs(s.cam.x - 1128) < 1e-6, `Kamera ${s.cam.x} ${s.cam.z}`);
@@ -415,6 +422,20 @@ test('THE AVALANCHE (R44, R4): Flug mit beiden Karten, keine Einblendung kurz na
   const fin = s.sections[9].fin, [gx, gy] = s.level.gold;
   assert.ok(Math.hypot(gx - fin.bx, gy - fin.by) < 50, `Schimmer ${gx} ${gy}`);
   if (painter.dispose) painter.dispose();
+});
+
+test('THE AVALANCHE (R44, R4): eigene Optik „Kaminzimmer“ nur beim Zeichnen, danach wieder der Grundstil', () => {
+  const A = EBS.KnockoutArt, before = JSON.stringify(A.S), s = create(1, { level: 'rush' }, LAND);
+  assert.equal(s.level.look, 'kamin');
+  assert.equal(create(1, {}, LAND).level.look, undefined, 'THE GAUNTLET ohne eigene Optik');
+  // Farbe der Bahnen, während der Hintergrund gezeichnet wird
+  const painter = new EBS.KnockoutRender.LevelPainter(s, 1), orig = A.levelDepth;
+  let seen = null;
+  A.levelDepth = function (...a) { seen = A.S.track.base; return orig.apply(this, a); };
+  try { painter.paint(stub()); } finally { A.levelDepth = orig; }
+  assert.equal(seen, A.LOOKS.kamin.S.track.base, 'beim Zeichnen Kaminzimmer');
+  assert.equal(JSON.stringify(A.S), before, 'danach wieder der Grundstil');
+  painter.dispose();
 });
 
 test('TRAP TOWER (R44): 24 Farben, Käfig mit zwei Reihen ohne Überlappung, Falltür-Boden und Schleuse TOP 14', () => {
@@ -509,9 +530,10 @@ test('Vorlage „Langvideo · The Avalanche“ (R44, R4): zwei Rennen nach Drehb
   });
   for (const o of s.results) assert.deepEqual(o.slice().sort((a, b) => a - b), names.map((_, i) => i));
   assert.equal(s.tables[1].reduce((a, r) => a + r.total, 0), 2 * 101);
-  // GOLD (Rennen 1 Vierte) gewinnt Rennen 2 knapp vor LILAC und die Gesamtwertung; als Zweite wäre LILAC vorn gewesen
+  // LIME (Rennen 1 Sechste) gewinnt Rennen 2 knapp vor ORANGE und ist punktgleich mit MINT, aber im letzten Rennen vorn;
+  // als Zweite wäre ORANGE vorn gewesen
   const [a, b, c] = s.tables[1];
-  assert.deepEqual([name(a.rid), a.total, name(b.rid), b.total, name(c.rid), c.total], ['GOLD', 37, 'BROWN', 25, 'LILAC', 24]);
+  assert.deepEqual([name(a.rid), a.total, name(b.rid), b.total, name(c.rid), c.total], ['LIME', 33, 'MINT', 33, 'ORANGE', 28]);
   assert.ok(a.p[0] + EBS.KnockoutSeries.POINTS[1] < c.p[0] + EBS.KnockoutSeries.POINTS[0], 'das Fotofinish entscheidet die Wertung');
   // Zeichnen verändert den Zustand nicht
   const painter = new EBS.KnockoutRender.SeriesPainter(s, 1), h = s.stateHash();

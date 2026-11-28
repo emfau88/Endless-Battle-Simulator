@@ -518,25 +518,25 @@
     }
     /** D4 Drehende Bühne: großer Ring mit Ausgang, innen ein Labyrinth aus Ringstücken und Speichen; Eintritt von
      *  vorn in die Mitte. */
-    maze({ x, y, R, rps = 0.08, rings = [0.66, 0.36], spokes = 3, gapW, exits = 2 }) {
-      const rad = this.rad * 0.75, gw = gapW || this.d * 1.6, ex = [];
+    maze({ x, y, R, rps = 0.08, rings = [0.66, 0.36], spokes = 3, gapW, exits = 2, gapEntry = false }) {
+      const rad = this.rad * 0.75, gw = gapW || this.d * 1.6, ex = [], mk = gapEntry ? 3 : 2;
       for (let i = 0; i < exits; i++) ex.push({ at: PI / 2 + i * TAU / exits, w: gw + 2 * rad });
-      const shapes = [...ringShapes(R, rad, ex, 2, 64)];
+      const shapes = [...ringShapes(R, rad, ex, mk, 64)];
       const rnd = () => (this.rng ? this.rng.next() : 0.5);
       rings.forEach((f, k) => {
         const Ri = R * f, Ro = k === 0 ? R : R * rings[k - 1], a0 = rnd() * TAU;
         const gaps = [{ at: a0, w: gw + 2 * rad }, { at: a0 + PI * (0.8 + 0.4 * rnd()), w: gw + 2 * rad }];
-        shapes.push(...ringShapes(Ri, rad, gaps, 2, Math.max(24, Math.round(64 * f))));
+        shapes.push(...ringShapes(Ri, rad, gaps, mk, Math.max(24, Math.round(64 * f))));
         // Speichen im Ring außerhalb: abwechselnd innen und außen angesetzt, 60 % der Breite, damit man vorbeikommt
         for (let s = 0; s < spokes; s++) {
           const a = a0 + PI / spokes + s * TAU / spokes + 0.3 * rnd(), inner = s % 2 === 0;
           const r0 = inner ? Ri + rad : Ro - rad, r1 = inner ? Ri + 0.6 * (Ro - Ri) : Ro - 0.6 * (Ro - Ri);
-          shapes.push({ ax: r0 * cos(a), ay: r0 * sin(a), bx: r1 * cos(a), by: r1 * sin(a), rad: rad * 0.9, mask: 2 });
+          shapes.push({ ax: r0 * cos(a), ay: r0 * sin(a), bx: r1 * cos(a), by: r1 * sin(a), rad: rad * 0.9, mask: mk });
         }
       });
       const ph = this.phase(1 / Math.abs(rps)) * TAU * Math.abs(rps), w = TAU * rps;
       const body = this._body(shapes, (t) => ({ x, y, a: ph + w * t }), { look: 'maze', tag: 'maze' });
-      this.zone(x, y, R * rings[rings.length - 1] - rad - this.r - 2, R + rad + this.r + 4);
+      if (!gapEntry) this.zone(x, y, R * rings[rings.length - 1] - rad - this.r - 2, R + rad + this.r + 4);
       return this._add({ type: 'maze', x, y, R, rps, bodies: [body] });
     }
 

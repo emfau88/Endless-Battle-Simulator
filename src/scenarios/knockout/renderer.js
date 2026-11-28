@@ -237,7 +237,12 @@
       return c;
     }
 
+    /** Eigene Optik des Levels (spec.look, R44 R4) nur für dieses Bild, danach wieder der Grundstil. */
     paint(g) {
+      A.useLook(this.sim.level.look);
+      try { this.paintLevel(g); } finally { A.useLook(null); }
+    }
+    paintLevel(g) {
       const sim = this.sim, cam = sim.cam, W = sim.W, H = sim.H, st = sim.stage, rt = sim.world.t, r = sim.r;
       const rate = sim.phase === 'race' ? sim.slowAt(sim.t) : 1, marks = sim.cfg.marks !== 'off';
       const v = CAM.view(cam, 2);

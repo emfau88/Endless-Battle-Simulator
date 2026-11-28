@@ -8,7 +8,7 @@ Paket fortgeschrieben.
 | R1 · Grundlage und TRAP TOWER Abschnitt 1 | erledigt; nach der Rückmeldung Gefängnis statt Abgrund | `murmelrennen/rush-r1` |
 | R2 · TRAP TOWER komplett, Casting, Vorlage | erledigt | `murmelrennen/rush-r2` |
 | R3 · THE AVALANCHE Abschnitte 1 bis 5 | erledigt; SWEEPERS und Anstöße knapp über dem Ziel (vermerkt) | `murmelrennen/rush-r3` |
-| R4 · THE AVALANCHE Abschnitte 6 bis 10, Vorlage | erledigt; SWEEPERS aus R3 bleibt der längste Abschnitt (vermerkt) | `murmelrennen/rush-r4` |
+| R4 · THE AVALANCHE Abschnitte 6 bis 10, Vorlage | erledigt; SWEEPERS aus R3 bleibt der längste Abschnitt (vermerkt); nach dem Anschauen Drehbühne mit Einstieg durch die Lücken und Stil „Kaminzimmer“ | `murmelrennen/rush-r4` |
 | R5 · Abschluss, Geschmacksfragen, README | offen | – |
 
 ---
@@ -436,6 +436,9 @@ Die ruhige Zeit ist für fünf Abschnitte gezählt; für das ganze Rennen kommt 
   5 Minuten (Vorlage 5:06 min), 1440p mit 60 fps).
 - 100 ganze Läufe: 15,6 im Spiel, 9,4 in Bewegung im Bild, 10,5 s ruhig, längster Abschnitt im Median 16,7 s, 7 von 100 Läufen mit Anstoß, kein Zeitlimit. Im Spiel, in Bewegung im Bild, ruhige Zeit und Anstöße liegen im Ziel. Knapp verfehlt bleibt der längste Abschnitt: SWEEPERS aus R3 (Median 16,6 s, in 80 von 100 Läufen der längste). Ohne SWEEPERS liegt der längste Abschnitt je Lauf im Median bei 14,9 s, die neuen Abschnitte 6 bis 10 bei 10,5 bis 13,6 s.
 - Alle bisherigen Level bleiben bitgleich (Referenz-Hashes identisch).
+- **Nachtrag nach dem Anschauen** (am Ende dieses Abschnitts): Die Drehbühne nimmt Murmeln nur noch durch ihre Lücken
+  auf, THE AVALANCHE hat den eigenen Stil „Kaminzimmer“, die Vorlage läuft jetzt mit Seed 29 und 26 (5:12 min).
+  Zahlen, die sich dadurch ändern, stehen im Nachtrag.
 
 ### Was gebaut ist
 
@@ -544,3 +547,73 @@ Paarung für die Vorlage (`--series --level avalanche`): Rennen 1 Seed 26, Renne
 - In den Abschnitten 8 bis 10 sind im Median nur 4,3 bis 6,2 Murmeln in Bewegung im Bild (es sind nur noch 10 bis 6 im Spiel); über das ganze Rennen 9,4.
 - Die Messung zählt Abschnitt 1 seit R4 ab dem Ende des Flugs. Die 100 Läufe liefen noch mit der alten Zählung und sind um genau die 4 s des Flugs berichtigt (`…-ab-flug.json`).
 - Die Exportprüfung der Vorlagen in der CI kennt weiter nur „Short“ und „Langvideo“.
+
+### Nachtrag nach dem Anschauen (28.11.2026): Drehbühne mit Einstieg durch die Lücken, Stil „Kaminzimmer“
+
+Rückmeldung des Nutzers zu den drei Proben: In der Drehbühne soll man nicht einfach von vorn hineinfallen, sondern auch
+beim Hineinkommen die Lücken treffen müssen. Und THE AVALANCHE soll sich in der Optik grundsätzlich von der bisherigen
+Fassung unterscheiden, gemütlicher, aber nicht kitschig.
+
+**Drehbühne (Abschnitt 8):** Die Trichterbahnen enden jetzt links und rechts auf dem Ring (45° vom Scheitel, eine
+Viertel-Murmel Luft). Die Murmeln warten in den zwei Mulden auf dem drehenden Ring und fallen nur durch eine Lücke
+hinein; drinnen rollen sie um den inneren Ring und unten wieder durch eine Lücke hinaus. Ring, Speichen und Bahnen
+liegen auf einer Ebene (neue Option `gapEntry` am Baustein `maze`, ohne Zone; TRAP TOWER und die alten Level nutzen
+sie nicht und bleiben gleich). Damit genug hineinkommen: vier statt drei Lücken, 2,2 statt 1,6 Murmeln breit, 0,12
+statt 0,2 Umdrehungen je Sekunde.
+
+| Variante (je 24 Läufe aus demselben Zustand am Beginn von Abschnitt 8) | Dauer (Median) | längster Lauf | Läufe mit Anstoß |
+|---|---|---|---|
+| vorher: Kanal von vorn in die Mitte, drei Lücken, 0,2 U/s | 10,9 s | 20,3 s | 0 |
+| Hals über dem Scheitel (wie ein Spender), vier Lücken, 0,15 U/s | 10,6 s | 15,0 s | 0 |
+| Hals über dem Scheitel, drei Lücken, 0,2 U/s | 14,7 s | 16,8 s | 0 |
+| Mulden bei 35°, vier Lücken, 0,15 U/s | 9,8 s | 11,6 s | 5 |
+| **Mulden bei 45°, vier Lücken 2,2 breit, 0,12 U/s (gewählt)** | **10,0 s** | **14,1 s** | **0** |
+
+Gewählt sind die Mulden: Dort sieht man mehrere Murmeln auf dem drehenden Ring warten, beim Hals nur eine.
+
+**Messung (100 ganze Läufe, wie oben, `av-r4b-100.txt`):** Video 143,9 s im Median (vorher 144,3 s), 15,6 im Spiel,
+9,4 in Bewegung im Bild, 10,5 s ruhig, längster Abschnitt je Lauf 16,6 s (SWEEPERS), 8 von 100 Läufen mit Anstoß
+(vorher 7), kein Zeitlimit. ROTATING MAZE dauert im Median 10,2 s, längstens 13,8 s (vorher 10,5 s und 18,4 s), ohne
+Anstoß, 6,5 statt 6,2 Murmeln in Bewegung im Bild. Die zwei neuen Läufe mit Anstoß (Seed 4 und 54) haben je einen in
+SPLIT an derselben Stelle wie früher Seed 98 (Murmel in der Schlange vor dem rechten Ampeltor); der Ablauf danach hat
+sich mit der Bühne verschoben. Abschnitt 1 bis 7 sind unverändert, SPLIT und GRAND FINAL verschieben sich leicht (13,4
+und 11,7 s statt 13,6 und 11,6 s).
+
+**Drehbuch:** Abschnitt 8 bis 10 neu gesucht, Abschnitt 1 bis 7 wie vorher (neue Option `--keep 7` für
+`scripts/knockout-casting.mjs --story`).
+
+| Grund-Seed | Außenseiterin, knapp entkommen | Sturz in SWEEPERS | Finale | Video |
+|---|---|---|---|---|
+| 29 (neu, Rennen 1) | MINT in Abschnitt 3, 7 und 8 (1,6 / 0,0 / 1,7 Breiten) | TEAL | LILAC vor MINT, 0,131 s; Podest LILAC, MINT, SKY | 2:27 min |
+| 26 (Abschnitt 8 bis 10 neu, Rennen 2) | ORANGE in Abschnitt 3, 7, 8 und 9 (1,0 / 0,8 / 0,3 / 1,8 Breiten) | ROSE | LIME vor ORANGE, 0,129 s; Podest LIME, ORANGE, MINT | 2:25 min |
+
+Seed 2 fand ab Abschnitt 8 keine Geschichte mehr (mit `--keep 7` 900 Probeläufe ohne passendes Fotofinish, mit
+`--keep 6` nach 604 Probeläufen angehalten). Neu durchsucht: Grund-Seeds 27 bis 30 und 45 bis 48. Vollständig ist
+Seed 29 (179 Probeläufe), die übrigen sieben scheitern früh in Abschnitt 3 oder 4 wie in R4.
+
+Paarung für die Vorlage jetzt Rennen 1 Seed 29, Rennen 2 Seed 26, zusammen rund 312 s (5:12 min statt 5:06 min). Nach
+Rennen 1 führt LILAC. LIME (in Rennen 1 Sechste) gewinnt Rennen 2 im Fotofinish vor ORANGE und ist mit 33 Punkten
+punktgleich mit MINT, aber im letzten Rennen vorn: Gesamtsiegerin vor MINT (33) und ORANGE (28). Mit vertauschten
+Plätzen in Rennen 2 wäre ORANGE Gesamtsiegerin geworden: Das Fotofinish entscheidet die Wertung. Umgekehrt (erst 26,
+dann 29) entscheidet es nichts. Der Test der Vorlage rechnet die ganze Serie am Stück: beide Rennen ohne Anstoß.
+
+**Stil „Kaminzimmer“:** Drei Vorschläge als gerenderte Bilder aus einer Kopie (A Kaminzimmer, B Papier & Pastell,
+C Salbei & Leinen); der Nutzer hat A gewählt. THE AVALANCHE hat jetzt eine eigene Optik (`look: 'kamin'` in der
+Level-Beschreibung): Holzvertäfelung in warmem Dunkelbraun statt Blau und Gerüst, feine Tapetenstreifen, warme
+Lichtinseln, alle 1400 E eine Leiste mit zwei blassen Wandlampen (Schirm 45 % Deckkraft, damit sie niemand für ein
+Hindernis hält), Bahnen in Honigholz, Messing statt Stahl (Drehbühne, Stifte, Gitter), Bumper in Kupfer. Der Painter
+stellt die Farben nur für das Bild des Levels um und danach zurück (`useLook` in `art.js`); THE GAUNTLET, THE TOWER und
+TRAP TOWER sehen aus wie vorher.
+
+**Nebenbei:** Das Ziel liegt mit der Bühne 267 E höher; der goldene Schimmer ist mitgewandert (`gold`). Die Weltgrenze
+unten bleibt bei 16 800 E: Die Außenwände reichen bis dorthin, eine kürzere Welt verschiebt im Fließkomma jedes Rennen
+(Seed 26 hätte ein anderes Podest).
+
+**Gelaufen:** `node --test test/knockout-level.test.mjs`: 26 grün; neu sind die Prüfung der Drehbühne im Test der zehn Abschnitte (Ring und Speichen auf der Ebene der Murmeln, keine Zone, genau zwei Bahnenden am Ring) und ein Test zum Stil (Farben nur beim Zeichnen von THE AVALANCHE, danach wieder der Grundstil, THE GAUNTLET ohne eigenen Stil); der Test der Vorlage rechnet die neue Serie. `node --test test/knockout-level-browser.test.mjs`: grün (Chromium rechnet wie Node, Seek-Regel mit neuer Bühne und neuem Stil). `node --test test/knockout-elements.test.mjs`: 3 grün. `npm run golden`: identisch mit der Referenz. Nicht gelaufen: voller `npm test`, `knockout` und `knockout-physics` (nicht berührt).
+
+**Nachweise (lokal, nicht im Repository):** `output/stil-vorschau/` (die drei Vorschläge, heute zum Vergleich, zwei
+Vergleichsblätter), in `output/knockout-lab/`: `maze-top.jpg` und `maze-valley.jpg` (die zwei Bühnen-Varianten),
+`av-kamin-echt.jpg` und `av-kamin-flug-podest.jpg` (Bilder aus dem eingebauten Stil), `av-r4b-100.txt` mit
+`av-r4b-*-*.json` (Messung), `av-story-26-b.txt`, `av-story-29-44.txt`, `av-story-2-b.txt` (Casting),
+`av-r4b-series.txt` (Paarung), `av-r4b-drehbuehne-20s.mp4`: Seed 26 mit Drehbuch, Sekunde 93 bis 113 (Drehbühne bis
+SPLIT), 1920 × 1080, 30 fps, mit Ton, Exportprüfung OK, Konfiguration `av-r4b-probe.json`.

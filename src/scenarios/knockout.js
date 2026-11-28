@@ -307,21 +307,22 @@ const SERIES_CAST = [
 // GAUNTLET, der frühe Spitzenreiter stürzt in SWEEPERS oder SHIFTING FLOORS (spec.story.fall). Der erste Eintrag ist
 // die Empfehlung für die Vorlage.
 const AVALANCHE_CAST = [
-  // ORANGE entkommt in Abschnitt 3, 7 und 9 knapp und wird Zweite, ROSE stürzt in SWEEPERS, Fotofinish 0,105 s,
-  // Podest BROWN, ORANGE, YELLOW, Video 2:22 min
-  { seed: 26, script: [0, 0, 0, 0, 0, 0, 1851377928, 3206926474, 165849646, 1071129048], underdog: 'ORANGE', leader: 'ROSE' },
-  // LILAC entkommt in Abschnitt 3, 8 und 9 knapp und wird Zweite, OLIVE stürzt in SWEEPERS, Fotofinish 0,149 s,
-  // Podest GOLD, LILAC, TEAL, Video 2:23 min
-  { seed: 2, script: [0, 0, 0, 0, 6889227, 0, 0, 1192198770, 3270782989, 1414149368], underdog: 'LILAC', leader: 'OLIVE' },
+  // ORANGE entkommt in Abschnitt 3, 7, 8 und 9 knapp und wird Zweite, ROSE stürzt in SWEEPERS, Fotofinish 0,129 s,
+  // Podest LIME, ORANGE, MINT, Video 2:25 min (Abschnitt 8 bis 10 neu nach dem Umbau der Drehbühne, --keep 7)
+  { seed: 26, script: [0, 0, 0, 0, 0, 0, 1851377928, 3123038379, 149072027, 953538620], underdog: 'ORANGE', leader: 'ROSE' },
+  // MINT entkommt in Abschnitt 3, 7 und 8 knapp und wird Zweite, TEAL stürzt in SWEEPERS, Fotofinish 0,131 s,
+  // Podest LILAC, MINT, SKY, Video 2:27 min (seit der neuen Drehbühne; Seed 2 fand ab Abschnitt 8 keine Geschichte mehr)
+  { seed: 29, script: [0, 0, 0, 0, 1303699505, 0, 2905999927, 2318000240, 2001796748, 414829249], underdog: 'MINT', leader: 'TEAL' },
 ];
 /** Drehbuch zum Grund-Seed (sonst das erste, die Empfehlung). */
 const castAvalanche = (seed) => AVALANCHE_CAST.find((c) => c.seed === seed) || AVALANCHE_CAST[0];
 // Zwei Rennen durch THE AVALANCHE (scripts/knockout-casting.mjs --series --level avalanche): Paarungen aus AVALANCHE_CAST
 const AVALANCHE_SERIES_CAST = [
-  // Rennen 1 (Seed 26): BROWN gewinnt, GOLD wird Vierte, LILAC Siebte. Rennen 2 (Seed 2): GOLD schlägt LILAC im
-  // Fotofinish (0,149 s) und ist mit 37 Punkten Gesamtsiegerin vor BROWN (25) und LILAC (24); mit vertauschten Plätzen
-  // wäre LILAC Gesamtsiegerin geworden. Video rund 5:06 min
-  { seed: 26, seed2: 2 },
+  // Rennen 1 (Seed 29): LILAC gewinnt, MINT wird Zweite, LIME Sechste. Rennen 2 (Seed 26): LIME schlägt ORANGE im
+  // Fotofinish (0,129 s) und ist mit 33 Punkten punktgleich mit MINT, aber im letzten Rennen vorn: Gesamtsiegerin vor
+  // MINT (33) und ORANGE (28). Mit vertauschten Plätzen wäre ORANGE Gesamtsiegerin geworden. Video rund 5:12 min
+  // (seit der neuen Drehbühne; vorher Seed 26 und 2)
+  { seed: 29, seed2: 26 },
 ];
 
 /** Paarung zum Grund-Seed (sonst die erste) samt beiden Drehbüchern; level 'rush' nimmt THE AVALANCHE. */

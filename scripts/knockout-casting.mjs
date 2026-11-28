@@ -19,6 +19,8 @@
 // Gesamtlevel-Drehbuch (G6): THE GAUNTLET Abschnitt für Abschnitt mit Sichern und Laden, je Grund-Seed; seit R44 R4
 // auch THE AVALANCHE (--level avalanche):
 //   node scripts/knockout-casting.mjs --story [--level avalanche] [--from 1 --to 3 --tries 16 --photo 0.15 --escapes 3]
+// --keep N: die ersten N Abschnitte wie im vorhandenen Drehbuch des Grund-Seeds (AVALANCHE_CAST bzw. GAUNTLET_CAST),
+// gesucht wird erst ab Abschnitt N + 1 (nach einem Umbau weiter hinten, R4: Drehbühne mit Einstieg durch die Lücken)
 //
 // Zwei Rennen (G9): jede Paarung (Rennen 1, Rennen 2) aus GAUNTLET_CAST (mit --level avalanche aus AVALANCHE_CAST) mit
 // Gesamtwertung; gut ist eine Paarung, in der das Fotofinish von Rennen 2 die Gesamtwertung entscheidet. Gegenprobe der
@@ -308,7 +310,7 @@ function castLevelMain() {
 // kein Anstoß, niemand sitzt fest, kein Zeitlimit. Die Gegenprobe rechnet das ganze Rennen am Stück.
 // Level fürs Drehbuch: gauntlet (Standard) oder avalanche (Rush); Verzweigungen je Level vor den letzten Abschnitten
 const STORY_ID = arg('level', 'gauntlet'), STORY_LEVEL = STORY_ID === 'avalanche' ? 'rush' : 'standard';
-const STORY = { escD: 2.5, branch: STORY_ID === 'avalanche' ? { 7: 6, 8: 10 } : { 5: 6, 8: 10 }, budget: Number(arg('budget', 900)) };
+const STORY = { escD: 2.5, branch: STORY_ID === 'avalanche' ? { 7: 6, 8: 10 } : { 5: 6, 8: 10 }, budget: Number(arg('budget', 900)), keep: Number(arg('keep', 0)) };
 
 /** Abschnitt i rechnen: aus dem Zustand snap (null: von vorn) mit dem Drehbuch script bis zur nächsten Freigabe. */
 function runSection(base, script, i, snap) {
@@ -344,12 +346,15 @@ function castStory(base, K, PHOTO, ESC_N) {
   const FALL = (spec.story ? spec.story.fall : ['hammers']).map((id) => spec.sections.findIndex((s) => s.id === id)).sort((a, b) => a - b);
   const LASTFALL = FALL[FALL.length - 1];
   let tried = 0, deepest = 0;
+  const K0 = STORY.keep ? loadKnockoutScenario().Knockout : null, fixed = K0 ? (STORY_ID === 'avalanche' ? K0.castAvalanche(base) : K0.castGauntlet(base)) : null;
+  if (fixed && fixed.seed !== base) throw new Error(`--keep: kein Drehbuch für Grund-Seed ${base}`);
   function candidates(st, i) {
     const HAM = FALL.includes(i) && st.leader < 0;                                              // hier darf er stürzen
     const tries = HAM || i === LAST ? 4 * K : K, list = [];
     const want = HAM || (st.escapes < ESC_N && i < LAST) ? 12 : 2, many = (STORY.branch[i] || 1) > 1;
     for (let k = 0; k < tries && tried < STORY.budget; k++) {
-      const cand = k === 0 ? 0 : EBS.util.hashSeed(base, 'cast', i, k) >>> 0, rec = runSection(base, [...st.script, cand], i, st.snap);
+      if (fixed && i < STORY.keep && k > 0) break;                                                // übernommen: nur dieser Wert
+      const cand = fixed && i < STORY.keep ? fixed.script[i] || 0 : k === 0 ? 0 : EBS.util.hashSeed(base, 'cast', i, k) >>> 0, rec = runSection(base, [...st.script, cand], i, st.snap);
       tried++;
       if (!rec || rec.stuck || rec.nudges) continue;
       if (st.U >= 0 && !rec.alive.includes(st.U)) continue;                                     // Außenseiterin bleibt

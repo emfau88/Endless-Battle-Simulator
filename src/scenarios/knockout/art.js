@@ -82,13 +82,13 @@
   /** Ebene 0, in Welt-Koordinaten: Tiefenverlauf über die ganze Höhe LH; ganz unten ein goldener Schimmer (Finale). */
   function levelDepth(g, v, LH, gold) {
     const lg = g.createLinearGradient(0, 0, 0, Math.max(LH, 2400));
-    for (const [k, c] of DEPTH) lg.addColorStop(k, c);
+    for (const [k, c] of LOOK ? LOOK.depth : DEPTH) lg.addColorStop(k, c);
     g.fillStyle = lg; g.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
     if (gold) {
       const [gx, gy, R] = gold;
       if (gx + R > v.x0 && gx - R < v.x1 && gy + R > v.y0 && gy - R < v.y1) {
         const rg = g.createRadialGradient(gx, gy, 0, gx, gy, R);
-        rg.addColorStop(0, 'rgba(255,200,90,0.20)'); rg.addColorStop(1, 'rgba(255,200,90,0)');
+        rg.addColorStop(0, `rgba(255,200,90,${LOOK ? LOOK.gold : 0.20})`); rg.addColorStop(1, 'rgba(255,200,90,0)');
         g.fillStyle = rg; g.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
       }
     }
@@ -96,6 +96,7 @@
   /** Ebene 1, weit hinten (läuft 0,15-fach mit): Punktraster und weiche Lichtflecken. v in Ebenen-Koordinaten;
    *  pat: Muster des Punktrasters (aus dotPattern). */
   function levelFar(g, v, pat) {
+    if (LOOK) { LOOK.far(g, v); return; }
     g.fillStyle = pat; g.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
     const cell = 700, gx0 = Math.floor(v.x0 / cell) - 1, gx1 = Math.floor(v.x1 / cell) + 1, gy0 = Math.floor(v.y0 / cell) - 1, gy1 = Math.floor(v.y1 / cell) + 1;
     for (let cy = gy0; cy <= gy1; cy++) for (let cx = gx0; cx <= gx1; cx++) {
@@ -117,6 +118,7 @@
   /** Ebene 2, Gerüst (läuft 0,5-fach mit): Stützen und Querbalken in dunklem Holz, 38 % Deckkraft, ohne Glanz. Lage
    *  der Teile aus der Hash-Funktion: Mal fehlt ein Balken, mal kreuzt eine Strebe. v in Ebenen-Koordinaten. */
   function scaffold(g, v) {
+    if (LOOK) { g.save(); LOOK.mid(g, v); g.restore(); return; }
     const px = 640, py = 470, pw = 24, bh = 14;
     g.save(); g.globalAlpha = 0.38;
     const c0 = Math.floor(v.x0 / px) - 1, c1 = Math.floor(v.x1 / px) + 1, r0 = Math.floor(v.y0 / py) - 1, r1 = Math.floor(v.y1 / py) + 1;
@@ -164,6 +166,83 @@
       rg.addColorStop(0, `rgba(255,186,110,${(0.05 + 0.06 * hr).toFixed(3)})`); rg.addColorStop(1, 'rgba(255,186,110,0)');
       g.fillStyle = rg; g.fillRect(x0, y0, x1 - x0, y1 - y0);
     }
+  }
+  // ---- Eigene Optik je Gesamtlevel (R44 R4). THE AVALANCHE soll sich vom bisherigen Stil abheben, gemütlich, aber
+  // nicht kitschig; der Nutzer hat aus drei gerenderten Vorschlägen „Kaminzimmer“ gewählt. Der Painter stellt vor dem
+  // Zeichnen mit useLook(id) die Farben in S um und danach mit useLook(null) zurück; die drei Hintergrund-Ebenen fragen
+  // LOOK. Alles hängt nur an der Lage (Hash), nie an der Bildzahl (Seek-Regel).
+  const BASE = JSON.parse(JSON.stringify(S));
+  let LOOK = null;
+  /** Warme Lichtinseln auf einem festen Raster (Lage, Größe und Stärke aus der Hash-Funktion). */
+  function glowSpots(g, v, cell, rmin, rmax, rgb, amin, amax) {
+    const gx0 = Math.floor(v.x0 / cell) - 1, gx1 = Math.floor(v.x1 / cell) + 1, gy0 = Math.floor(v.y0 / cell) - 1, gy1 = Math.floor(v.y1 / cell) + 1;
+    for (let cy = gy0; cy <= gy1; cy++) for (let cx = gx0; cx <= gx1; cx++) {
+      const hx = hash(cx + 101, cy + 7), hy = hash(cy + 13, cx + 211), hr = hash(cx * 3 + 1, cy * 5 + 2);
+      const px = (cx + hx) * cell, py = (cy + hy) * cell, R = rmin + (rmax - rmin) * hr;
+      if (px + R < v.x0 || px - R > v.x1 || py + R < v.y0 || py - R > v.y1) continue;
+      const rg = g.createRadialGradient(px, py, 0, px, py, R);
+      rg.addColorStop(0, `rgba(${rgb},${(amin + (amax - amin) * hr).toFixed(3)})`); rg.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = rg; g.fillRect(px - R, py - R, 2 * R, 2 * R);
+    }
+  }
+  const LOOKS = {
+    // Kaminzimmer: warmes dunkles Holz statt Blau, Wandlampen, Messing statt Stahl, Bahnen in Honigholz
+    kamin: {
+      S: {
+        track: { base: '#d9a65f', top: '#f4d396', bottom: '#9c6c34', grain: 'rgba(110,64,24,0.28)', shadow: 'rgba(20,8,2,0.5)' },
+        wall: { base: '#c08a4a', top: '#e2b676', bottom: '#83552a' },
+        metal: { light: '#fff0c4', base: '#c99a4a', dark: '#5e3f17', accent: '#d9733f' },
+        rope: '#7a4a28', vignette: 'rgba(22,8,2,0.6)',
+      },
+      depth: [[0, '#4a2a1e'], [0.35, '#3a2119'], [0.75, '#2a1712'], [1, '#1e100c']],
+      gold: 0.22,
+      // Ebene 1 (0,15-fach): Tapete mit feinen senkrechten Streifen und warmen Lichtinseln
+      far(g, v) {
+        g.fillStyle = 'rgba(255,214,160,0.035)';
+        const s = 46, c0 = Math.floor(v.x0 / s) - 1, c1 = Math.ceil(v.x1 / s);
+        for (let c = c0; c <= c1; c++) if (((c % 2) + 2) % 2 === 0) g.fillRect(c * s, v.y0, s * 0.5, v.y1 - v.y0);
+        glowSpots(g, v, 760, 320, 620, '255,170,90', 0.07, 0.15);
+      },
+      // Ebene 2 (0,5-fach): Holzvertäfelung mit Fugen, alle 1400 E eine Leiste mit zwei Wandlampen. Die Lampen bleiben
+      // blass (Schirm 45 % Deckkraft), damit sie niemand für ein Hindernis hält; ihr Licht macht die Stimmung.
+      mid(g, v) {
+        const bw = 150, c0 = Math.floor(v.x0 / bw) - 1, c1 = Math.ceil(v.x1 / bw) + 1;
+        for (let c = c0; c <= c1; c++) {
+          const h = hash(c * 7 + 3, 19);
+          g.fillStyle = `rgba(${h > 0.5 ? '120,70,40' : '70,38,20'},${(0.10 + 0.08 * h).toFixed(3)})`; g.fillRect(c * bw, v.y0, bw, v.y1 - v.y0);
+          g.fillStyle = 'rgba(0,0,0,0.30)'; g.fillRect(c * bw - 1.5, v.y0, 3, v.y1 - v.y0);
+          g.fillStyle = 'rgba(255,210,160,0.06)'; g.fillRect(c * bw + 1.5, v.y0, 2, v.y1 - v.y0);
+        }
+        const rh = 1400, r0 = Math.floor(v.y0 / rh) - 1, r1 = Math.ceil(v.y1 / rh) + 1;
+        for (let r = r0; r <= r1; r++) {
+          const y = r * rh;
+          g.fillStyle = 'rgba(30,14,6,0.55)'; g.fillRect(v.x0, y, v.x1 - v.x0, 26);
+          g.fillStyle = 'rgba(255,200,140,0.12)'; g.fillRect(v.x0, y, v.x1 - v.x0, 4);
+          for (const k of [0, 1]) {
+            const x = (k === 0 ? 260 : 900) + 520 * hash(r * 3 + k, 41), ly = y + 300;
+            const halo = g.createRadialGradient(x, ly, 0, x, ly, 380);
+            halo.addColorStop(0, 'rgba(255,190,110,0.30)'); halo.addColorStop(0.4, 'rgba(255,170,90,0.10)'); halo.addColorStop(1, 'rgba(255,170,90,0)');
+            g.fillStyle = halo; g.fillRect(x - 380, ly - 380, 760, 760);
+            g.globalAlpha = 0.45;
+            g.fillStyle = '#3c220e'; g.fillRect(x - 5, ly + 22, 10, 50);
+            g.beginPath(); g.moveTo(x - 28, ly + 20); g.lineTo(x + 28, ly + 20); g.lineTo(x + 18, ly - 18); g.lineTo(x - 18, ly - 18); g.closePath();
+            g.fillStyle = '#f6d396'; g.fill();
+            g.globalAlpha = 1;
+          }
+        }
+      },
+    },
+  };
+  /** Optik eines Gesamtlevels einstellen (id aus spec.look) oder mit null zurück zum Grundstil. */
+  function useLook(id) {
+    const L = (id && LOOKS[id]) || null;
+    if (L === LOOK) return;
+    for (const k of Object.keys(BASE)) {
+      const b = BASE[k];
+      if (Array.isArray(b)) S[k] = b.slice(); else if (b && typeof b === 'object') Object.assign(S[k], b); else S[k] = b;
+    }
+    if (L) for (const k of Object.keys(L.S)) { const o = L.S[k]; if (o && typeof o === 'object') Object.assign(S[k], o); else S[k] = o; }
+    LOOK = L;
   }
   function pit(g, p, H) {
     const x1 = p.x0, x2 = p.x1, y1 = p.y0, y2 = Math.min(p.y1, H + 40), w = Math.ceil(x2 - x1), h = Math.ceil(y2 - y1);
@@ -862,6 +941,6 @@
     if (hid) text(g, `+${hid}`, x, yTop - 60, 26, { align: 'center', weight: 900, spacing: 1, color: S.sub });
   }
 
-  EBS.KnockoutArt = { S, WORLDS, hash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
+  EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole };
 })(typeof window !== 'undefined' ? window : globalThis);
