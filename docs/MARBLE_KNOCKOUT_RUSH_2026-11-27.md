@@ -9,7 +9,7 @@ Paket fortgeschrieben.
 | R2 · TRAP TOWER komplett, Casting, Vorlage | erledigt | `murmelrennen/rush-r2` |
 | R3 · THE AVALANCHE Abschnitte 1 bis 5 | erledigt; SWEEPERS und Anstöße knapp über dem Ziel (vermerkt) | `murmelrennen/rush-r3` |
 | R4 · THE AVALANCHE Abschnitte 6 bis 10, Vorlage | erledigt; SWEEPERS aus R3 bleibt der längste Abschnitt (vermerkt); nach dem Anschauen Drehbühne mit Einstieg durch die Lücken und Stil „Kaminzimmer“; danach Krone mit Schein, Konfetti statt Zeitlupe im Finale, Effekte, Kamera weiter heraus | `murmelrennen/rush-r4` |
-| R5 · Abschluss, Geschmacksfragen, README | offen | – |
+| R5 · Abschluss, Geschmacksfragen, README | Teil 1 erledigt: keine Zeitlupe mehr in Rush, Schein und Konfetti auch in TRAP TOWER, Drehbücher neu; offen: Einstiegsflug, SWEEPERS | `murmelrennen/rush-r5` |
 
 ---
 
@@ -654,3 +654,123 @@ Schein, Kronenwechsel, Bumper, Aus, Schleuse, Kanone, Regen, Podest; Seed 26 ohn
 Zielsprint, Sieg ohne Zeitlupe, Konfetti, Podest; 1920 × 1080, 30 fps, mit Ton, Exportprüfung OK; Konfiguration
 `av-r4c-probe.json`) und `av-r4c-finale-bilder.jpg` (sechs Bilder daraus), `av-r4c-story-26.txt` und
 `av-r4c-story-29.txt` (Casting), `av-r4c-100.txt` mit `av-r4c-*-*.json` (Messung).
+
+---
+
+## R5 · Teil 1: Rush ohne Zeitlupe, Schein und Konfetti auch in TRAP TOWER (29.11.2026)
+
+### Kurzfassung
+
+- Antworten des Nutzers auf die gesammelten Fragen: Die Zeitlupe soll auch an den Schleusen raus, und Schein und
+  Konfetti sollen auch in den Short.
+- THE AVALANCHE und TRAP TOWER haben keine Zeitlupe mehr, weder an den Schleusen noch im Finale (Regeln `slowCut` und
+  `slowFinal`). TRAP TOWER bekommt dieselben Effekte wie THE AVALANCHE (`fx`): Schein an der Führenden, Konfetti beim
+  Sieg, kleine Effekte. Stil und Kamera des Shorts bleiben. THE GAUNTLET und THE TOWER behalten ihre Zeitlupe.
+- Die Zeitlupe rechnete mit kleineren Schritten; ohne sie laufen die Rennen anders. Beide Castings sind neu:
+  TRAP TOWER 14 von 200 Seeds vollständig, die Vorlage nimmt Seed 83; THE AVALANCHE drei neue Geschichten (Seed 26, 31 und 1), jetzt mit zwei statt drei knappen Rettungen; die Vorlage nimmt Seed 31 und 1 (4:57 min).
+- Messung: TRAP TOWER 31,1 s je Video im Median (vorher 32,1 s), THE AVALANCHE 141,2 s je Rennen (vorher 143,9 s).
+  Knapp verfehlt: 11 statt höchstens 10 von 100 Läufen in THE AVALANCHE brauchen einen Anstoß, neun davon in SWEEPERS.
+
+### Was sich ändert
+
+| Datei | Änderung |
+|---|---|
+| `src/scenarios/knockout/levelsim.js` | Regel `slowCut`: keine Zeitlupe an den Schleusen (wie `slowFinal` fürs Finale) |
+| `src/scenarios/knockout/levels-rush.js` | THE AVALANCHE und TRAP TOWER mit `slowCut: false` und `slowFinal: false`; TRAP TOWER mit `fx: true` |
+| `src/scenarios/knockout/art.js` | Konfetti im Hochformat gleich groß wie im Querformat |
+| `src/scenarios/knockout.js` | `TRAP_CAST` neu (14 Seeds), `AVALANCHE_CAST` neu (Seed 26, 31, 1), `AVALANCHE_SERIES_CAST` Seed 31 und 1 |
+| `presets/production/knockout-short-rush.json`, `src/app.js` | Vorlage „Short · Trap Tower“ auf Seed 83, Knopf „rund 32 Sekunden“ |
+| `presets/production/knockout-long-rush.json` | Vorlage „Langvideo · The Avalanche“ auf Seed 31 und 1 |
+| `test/knockout-level.test.mjs` | Test der Effekte prüft beide Rush-Level ohne Zeitlupe; Test der Vorlage „Langvideo · The Avalanche“ mit der neuen Wertung, ohne Zeitlupe, die Außenseiterin unter den ersten zwei |
+
+### TRAP TOWER: Casting neu (`scripts/knockout-casting.mjs --level trap`, Seeds 1 bis 200)
+
+Ohne Zeitlupe zählt als knappes Finale nur noch ein echtes Fotofinish (unter 0,3 s); vorher reichte auch eine
+Zeitlupe. Vollständig sind 14 von 200 Seeds (vorher 41, davon neun mit echtem Fotofinish). Alle 14 stehen in
+`TRAP_CAST`; die Vorlage nimmt wie bisher den nächsten ab 42, das ist jetzt Seed 83.
+
+| Seed | Länge | Abstand 1–2 | Führungswechsel | Stürze | GOLD im Finale | Sieger |
+|---|---|---|---|---|---|---|
+| 14 | 31,7 s | 0,17 s | 1 | 6 | – | MAGENTA |
+| 36 | 32,0 s | 0,19 s | 1 | 5 | ja | WHITE |
+| 83 (Vorlage) | 32,3 s | 0,16 s | 1 | 5 | – | TEAL |
+| 84 | 32,5 s | 0,16 s | 1 | 5 | – | RUST |
+| 95 | 31,6 s | 0,17 s | 1 | 5 | ja | RUST |
+| 111 | 30,0 s | 0,19 s | 1 | 5 | – | CYAN |
+| 114 | 31,9 s | 0,17 s | 3 | 4 | – | SKY |
+| 140 | 32,7 s | 0,25 s | 1 | 6 | ja | GREEN |
+| 149 | 31,9 s | 0,26 s | 1 | 6 | – | TEAL |
+| 151 | 30,5 s | 0,18 s | 1 | 6 | – | RUST |
+| 174 | 32,8 s | 0,18 s | 2 | 5 | – | MINT |
+| 182 | 32,5 s | 0,18 s | 1 | 5 | – | WHITE |
+| 183 | 32,3 s | 0,18 s | 1 | 5 | – | BROWN |
+| 198 | 32,7 s | 0,26 s | 2 | 5 | – | RED |
+
+### THE AVALANCHE: Drehbuch neu (`--story --level avalanche`)
+
+Die beiden bisherigen Geschichten (Seed 29 und 26) hatten Zeitlupen an den Schleusen von Abschnitt 3, 4 und 7. Ohne
+sie gewinnen andere (Seed 26: SILVER statt LIME, Seed 29: ROSE statt LILAC).
+
+Mit drei knappen Rettungen fand sich ohne Zeitlupe keine Geschichte, weder für die alten Seeds 26 und 29 (auch nicht mit `--keep`) noch für 37 Grund-Seeds
+zwischen 1 und 100. Die meisten scheitern schon in Abschnitt 3 oder 4, fünf erst im Finale nach 900 Probeläufen. Ohne
+Zeitlupe sind die Kämpfe an den Schleusen schneller vorbei, knappe Rettungen werden seltener. Deshalb sucht das
+Casting jetzt mit `--escapes 2` (Abweichung von der Geschichte aus R4, Geschmacksfrage unten). Die übrigen
+Bedingungen bleiben: Der frühe Spitzenreiter stürzt in SWEEPERS, Fotofinish unter 0,15 s mit der Außenseiterin unter
+den ersten zwei, kein Anstoß.
+
+| Seed | Außenseiterin, knapp entkommen in | Sturz in SWEEPERS | Fotofinish | Podest | Rennen |
+|---|---|---|---|---|---|
+| 26 | ORANGE, Abschnitt 3 und 8 (gewinnt) | MINT | 0,141 s | ORANGE, ROSE, GOLD | 141,2 s |
+| 31 (Vorlage, Rennen 1) | GOLD, Abschnitt 3 und 7 | LILAC | 0,117 s | PEACH, GOLD, MAGENTA | 138,2 s |
+| 1 (Vorlage, Rennen 2) | ORANGE, Abschnitt 1 und 8 (gewinnt) | GOLD | 0,118 s | ORANGE, WHITE, PINK | 137,7 s |
+
+**Paarung** (`--series --level avalanche`): Von sechs Paarungen entscheidet das Fotofinish in Rennen 2 nur bei
+„31, dann 1“ und „1, dann 31“ die Gesamtwertung. Gewählt ist 31, dann 1: PEACH gewinnt Rennen 1, ORANGE holt dort
+keinen Punkt, gewinnt Rennen 2 im Fotofinish vor WHITE (0,118 s) und ist mit 25 Punkten punktgleich mit PEACH, aber im
+letzten Rennen vorn (im Video „WINS THE TITLE ON THE RACE 2 RESULT“). Als Zweite hätte ORANGE den Titel verloren. Die
+Serie dauert 296,9 s (4:57 min, vorher 5:10 min), ohne Zeitlupe und ohne Anstoß (`r5-series.txt`).
+
+### Messwerte (100 Läufe je Level, nur Simulation, `scripts/knockout-action.mjs`)
+
+| Wert (Median) | TRAP TOWER vorher (R2) | TRAP TOWER jetzt | THE AVALANCHE vorher (R4) | THE AVALANCHE jetzt |
+|---|---|---|---|---|
+| Video | 32,1 s | 31,1 s | 143,9 s | 141,2 s |
+| Im Spiel | 13,7 | 13,8 | 15,6 | 15,6 |
+| In Bewegung im Bild | 9,5 | 9,6 | 9,4 | 9,5 |
+| Ruhige Zeit | 1,0 s | 1,0 s | 10,5 s | 9,5 s |
+| Längster Abschnitt je Lauf | 10,4 s | 10,1 s | 16,6 s | 15,8 s |
+| Läufe mit Anstoß | 0 / 100 | 1 / 100 | 8 / 100 | **11 / 100** |
+| Zeitlimit oder festgesessen | keine | keine | keine | keine |
+
+Der eine Anstoß in TRAP TOWER (Seed 59) ist nicht in der Casting-Liste. In THE AVALANCHE liegen neun der elf Läufe mit
+Anstoß in SWEEPERS (wie schon in R3 und R4 an der Mulde vor dem geschlossenen Loch), je einer in THE STAIRS (Seed 78)
+und ROTATING MAZE (Seed 15). Ohne Zeitlupe sind die Kämpfe an den Schleusen schneller vorbei; SWEEPERS bleibt der
+längste Abschnitt (Median 15,6 s, längster Lauf 26,2 s). Der Umbau von SWEEPERS bleibt eine offene Frage.
+
+### Nachweise (lokal in `output/knockout-lab/`, nicht im Repository)
+
+- `r5-short-fx.jpg`: TRAP TOWER mit Schein, Kronenwechsel, rotem Ring, Konfetti-Kanone und Regen (Seed 67 ohne
+  Drehbuch). `r5-short-finale-20s.mp4`: Vorlage „Short · Trap Tower“ (Seed 83), Sekunde 12,3 bis 32,3 (SWEEPERS,
+  FINAL, Fotofinish ohne Zeitlupe, Konfetti), 1080 × 1920, 30 fps, mit Ton, Exportprüfung OK;
+  `r5-short-finale-bilder.jpg` (sechs Bilder daraus).
+- `r5-trap-1-100.txt`, `r5-trap-101-200.txt` (Casting TRAP TOWER), `r5-trap-act-100.txt` (Messung),
+  `r5-av-100.txt` (Messung THE AVALANCHE), `r5-nud-*.txt` (Lage der Anstöße), `r5-slowsec.txt` (Zeitlupen in den
+  alten Drehbüchern), `r5-story-*.txt` (Casting THE AVALANCHE), `r5-esc2-26.txt`, `r5-esc2-31.txt`, `r5-esc2-1.txt`
+  (Casting mit zwei Rettungen), `r5-series.txt` (Paarung).
+
+### Gelaufen
+
+- `node --test test/knockout-level.test.mjs`: 27 Tests, alle grün (neue Wertung der Vorlage, beide Rush-Level ohne
+  Zeitlupe und mit Effekten, Drehbuch von Seed 26 ohne Zeitlupe).
+- `node --test test/knockout-level-browser.test.mjs`: grün (gleiches Ergebnis in Chromium, Seek-Regel).
+- `npm run golden`: identisch mit der Referenz (36 Fälle; THE GAUNTLET und THE TOWER unverändert).
+- Simulation: Messung 100 Läufe je Level, Casting TRAP TOWER über 200 Seeds, Casting und Paarung THE AVALANCHE, die
+  Vorlage „Langvideo · The Avalanche“ einmal ganz (296,9 s, kein Anstoß, keine Zeitlupe).
+- Export: eine 20-s-Probe des Short-Finales (Seed 83), Exportprüfung OK.
+- Nicht gelaufen: voller `npm test`, kein Export des ganzen Langvideos.
+
+### Offen für R5
+
+- Einstiegsflug von THE AVALANCHE: 4 s über die ganze Höhe, so lassen oder länger?
+- SWEEPERS kürzer und ohne Mulde vor dem geschlossenen Loch (dort liegen die meisten Anstöße)?
+- Geschichte in THE AVALANCHE mit zwei statt drei knappen Rettungen: so lassen?

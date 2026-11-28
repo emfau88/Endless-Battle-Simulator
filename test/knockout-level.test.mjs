@@ -439,10 +439,13 @@ test('THE AVALANCHE (R44, R4): eigene Optik „Kaminzimmer“ nur beim Zeichnen,
   painter.dispose();
 });
 
-test('THE AVALANCHE (R44, R4): weiter heraus, keine Zeitlupe im Finale, Schein, Konfetti und Effekte nur mit spec.fx', () => {
+test('THE AVALANCHE (R44, R4/R5): weiter heraus, keine Zeitlupe, Schein, Konfetti und Effekte nur mit spec.fx', () => {
   const A = EBS.KnockoutArt, c = EBS.Knockout.castAvalanche(26), s = create(26, { level: 'rush', script: c.script }, LAND);
-  assert.deepEqual([s.level.fx, s.R.slowFinal, s.cam.o.zmin, s.cam.o.zmax], [true, false, 0.78, 0.78]);
+  assert.deepEqual([s.level.fx, s.R.slowFinal, s.R.slowCut, s.cam.o.zmin, s.cam.o.zmax], [true, false, false, 0.78, 0.78]);
   assert.equal(create(1, {}, LAND).level.fx, undefined, 'THE GAUNTLET ohne Effekte');
+  // Seit R5 auch TRAP TOWER (Short) ohne Zeitlupe und mit Effekten
+  const tr = create(1, { level: 'rush' }, PORT);
+  assert.deepEqual([tr.level.id, tr.level.fx, tr.R.slowFinal, tr.R.slowCut], ['trap', true, false, false]);
   // Mitschreiben, welche Effekte gezeichnet werden (Zeichnen ändert den Zustand nicht)
   const names = ['leaderGlow', 'confetti', 'confettiBurst', 'fxEvents'], calls = {}, orig = {};
   for (const n of names) { orig[n] = A[n]; calls[n] = 0; A[n] = function (...a) { calls[n]++; return orig[n].apply(this, a); }; }
@@ -459,7 +462,8 @@ test('THE AVALANCHE (R44, R4): weiter heraus, keine Zeitlupe im Finale, Schein, 
     while (s.t < s.winnerT + 1) s.stepOnce();
     paint();
     assert.ok(calls.confetti === 1 && calls.confettiBurst === 1, 'Konfetti nach dem Sieg');
-    // Das Fotofinish läuft ohne Zeitlupe, die Geschichte hält (Zeitlupen gibt es nur noch an den Schleusen)
+    // Das Fotofinish läuft ohne Zeitlupe, die Geschichte hält; seit R5 auch keine Zeitlupe an den Schleusen
+    assert.equal(s.stats.slowmo, 0, 'keine Zeitlupe');
     assert.ok(!s.slow.finalDone && s.finalGap < 0.15, `Fotofinish ${s.finalGap.toFixed(3)} s ohne Zeitlupe`);
     while (s.podiumT < 0 || s.t < s.podiumT + 2) s.stepOnce();
     paint();
@@ -539,7 +543,7 @@ test('Vorlage „Short · Trap Tower“ (R44): geprüfter Seed, Datei gleich Obe
   assert.equal(s.runners.reduce((a, u) => a + u.nudges, 0) + s.stats.stuck + s.stats.timeUp, 0, 'kein Anstoß');
 });
 
-test('Vorlage „Langvideo · The Avalanche“ (R44, R4): zwei Rennen nach Drehbuch, die Geschichte hält, Datei gleich Oberfläche', () => {
+test('Vorlage „Langvideo · The Avalanche“ (R44, R4/R5): zwei Rennen nach Drehbuch, die Geschichte hält, Datei gleich Oberfläche', () => {
   const p = JSON.parse(JSON.stringify(EBS.productionPreset('knockout', 'long-rush')));
   assert.deepEqual(p, JSON.parse(readFileSync(new URL('../presets/production/knockout-long-rush.json', import.meta.url), 'utf8')));
   const cast = JSON.parse(JSON.stringify(EBS.Knockout.castSeries(p.seed, 'rush')));
@@ -553,22 +557,24 @@ test('Vorlage „Langvideo · The Avalanche“ (R44, R4): zwei Rennen nach Drehb
   assert.equal(s.phase, 'end');
   assert.ok(s.t > 270 && s.t < 340, `Länge ${s.t.toFixed(1)} s (4,5 bis 5,7 min)`);
   const names = s.runs[0].roster.map((m) => m.name), name = (rid) => names[rid];
-  // Jedes Rennen ohne Anstoß, Fotofinish unter 0,15 s, die Außenseiterin Zweite; alle 28 gewertet, je 101 Punkte
+  // Jedes Rennen ohne Anstoß und ohne Zeitlupe, Fotofinish unter 0,15 s, die Außenseiterin unter den ersten zwei; alle 28
+  // gewertet, je 101 Punkte
   s.runs.forEach((r, i) => {
     const c = EBS.Knockout.castAvalanche(i ? p.params.seed2 : p.seed);
     assert.equal(r.runners.reduce((a, u) => a + u.nudges, 0) + r.stats.stuck + r.stats.timeUp, 0, 'kein Anstoß');
     assert.ok(r.finalGap >= 0 && r.finalGap < 0.15, `Fotofinish ${r.finalGap.toFixed(3)} s`);
-    assert.equal(name(r.podium[1]), c.underdog, 'Außenseiterin im Fotofinish');
+    assert.equal(r.stats.slowmo, 0, 'keine Zeitlupe');
+    assert.ok(r.podium.slice(0, 2).map(name).includes(c.underdog), 'Außenseiterin im Fotofinish');
     const L = r.roster[names.indexOf(c.leader)];
     assert.ok(L.how === 'fell' && r.sections[L.outStage].id === 'sweepers', `${c.leader} stürzt in SWEEPERS`);
   });
   for (const o of s.results) assert.deepEqual(o.slice().sort((a, b) => a - b), names.map((_, i) => i));
   assert.equal(s.tables[1].reduce((a, r) => a + r.total, 0), 2 * 101);
-  // LIME (Rennen 1 Sechste) gewinnt Rennen 2 knapp vor ORANGE und ist punktgleich mit MINT, aber im letzten Rennen vorn;
-  // als Zweite wäre ORANGE vorn gewesen
+  // ORANGE (Rennen 1 ohne Punkte) gewinnt Rennen 2 knapp vor WHITE und ist punktgleich mit PEACH (Siegerin von Rennen 1),
+  // aber im letzten Rennen vorn; als Zweite hätte ORANGE den Titel verloren
   const [a, b, c] = s.tables[1];
-  assert.deepEqual([name(a.rid), a.total, name(b.rid), b.total, name(c.rid), c.total], ['LIME', 33, 'MINT', 33, 'ORANGE', 28]);
-  assert.ok(a.p[0] + EBS.KnockoutSeries.POINTS[1] < c.p[0] + EBS.KnockoutSeries.POINTS[0], 'das Fotofinish entscheidet die Wertung');
+  assert.deepEqual([name(a.rid), a.total, name(b.rid), b.total, name(c.rid), c.total], ['ORANGE', 25, 'PEACH', 25, 'WHITE', 18]);
+  assert.ok(a.p[0] + EBS.KnockoutSeries.POINTS[1] < b.total, 'das Fotofinish entscheidet die Wertung');
   // Zeichnen verändert den Zustand nicht
   const painter = new EBS.KnockoutRender.SeriesPainter(s, 1), h = s.stateHash();
   painter.paint(stub()); painter.paint(stub());

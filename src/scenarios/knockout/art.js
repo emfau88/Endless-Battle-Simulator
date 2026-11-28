@@ -893,7 +893,7 @@
    *  über 7 s (am Anfang dichter) und fallen mit fester Geschwindigkeit, pendeln und drehen sich. */
   function confetti(g, W, H, age, key) {
     if (!(age >= 0)) return;
-    const s = H / 1080, n = 220;
+    const s = Math.min(W, H) / 1080, n = 220;                       // Hochformat: Stücke gleich groß wie quer
     for (let i = 0; i < n; i++) {
       const h1 = hash(i, key), h2 = hash(key + 3, i), h3 = hash(i + 31, key + 7), h4 = hash(key + 11, i + 5);
       const a = age - h1 * h1 * 7;

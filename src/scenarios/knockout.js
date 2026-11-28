@@ -253,10 +253,11 @@ const TOWER_CAST = [4, 9, 59, 109, 125, 137, 149, 182];
 /** Nächster geprüfter Turm-Seed ab seed (sonst der erste der Liste). */
 const castTowerSeed = (seed) => TOWER_CAST.find((s) => s >= seed) ?? TOWER_CAST[0];
 
-// Gesamtlevel TRAP TOWER (Rush R2, scripts/knockout-casting.mjs --level trap, Seeds 1–200): 41 vollständig (höchstens
-// 40 s, Sturz auf dem Falltür-Boden, knappes Finale, Führungswechsel im Finale, kein Anstoß, Aktionswerte erreicht).
-// Von den besten 24 hier die neun mit echtem Fotofinish (Platz 1 und 2 unter 0,3 s).
-const TRAP_CAST = [67, 70, 86, 104, 110, 134, 137, 150, 197];
+// Gesamtlevel TRAP TOWER (Rush, scripts/knockout-casting.mjs --level trap, Seeds 1–200): vollständig heißt höchstens
+// 40 s, Sturz auf dem Falltür-Boden, knappes Finale, Führungswechsel im Finale, kein Anstoß, Aktionswerte erreicht.
+// Seit R5 ohne Zeitlupe (die Zeitlupe änderte die Physik): 14 vollständig, alle mit echtem Fotofinish (Platz 1 und 2
+// unter 0,3 s). Vorher (R2, mit Zeitlupe) 67, 70, 86, 104, 110, 134, 137, 150, 197.
+const TRAP_CAST = [14, 36, 83, 84, 95, 111, 114, 140, 149, 151, 174, 182, 183, 198];
 /** Nächster geprüfter Trap-Tower-Seed ab seed (sonst der erste der Liste). */
 const castTrapSeed = (seed) => TRAP_CAST.find((s) => s >= seed) ?? TRAP_CAST[0];
 
@@ -307,22 +308,28 @@ const SERIES_CAST = [
 // GAUNTLET, der frühe Spitzenreiter stürzt in SWEEPERS oder SHIFTING FLOORS (spec.story.fall). Der erste Eintrag ist
 // die Empfehlung für die Vorlage.
 const AVALANCHE_CAST = [
-  // ORANGE entkommt in Abschnitt 3, 7, 8 und 9 knapp und wird Zweite, ROSE stürzt in SWEEPERS, Fotofinish 0,129 s,
-  // Podest LIME, ORANGE, MINT, Video 2:25 min (Abschnitt 8 bis 10 neu nach dem Umbau der Drehbühne, --keep 7)
-  { seed: 26, script: [0, 0, 0, 0, 0, 0, 1851377928, 3123038379, 149072027, 953538620], underdog: 'ORANGE', leader: 'ROSE' },
-  // MINT entkommt in Abschnitt 3, 7 und 8 knapp und wird Zweite, TEAL stürzt in SWEEPERS, Fotofinish 0,131 s,
-  // Podest LILAC, MINT, SKY, Video 2:27 min (seit der neuen Drehbühne; Seed 2 fand ab Abschnitt 8 keine Geschichte mehr)
-  { seed: 29, script: [0, 0, 0, 0, 1303699505, 0, 2905999927, 2318000240, 2001796748, 414829249], underdog: 'MINT', leader: 'TEAL' },
+  // Seit R5 ohne Zeitlupe (sie änderte die Physik; die alten Geschichten mit Seed 26 und 29 hielten nicht mehr). Gesucht
+  // mit --escapes 2: Drei knappe Rettungen fanden sich ohne Zeitlupe in 37 Grund-Seeds nicht (fünf scheiterten erst im
+  // Finale nach 900 Probeläufen).
+  // ORANGE entkommt in Abschnitt 3 und 8 knapp und gewinnt das Fotofinish (0,141 s), MINT stürzt in SWEEPERS,
+  // Podest ORANGE, ROSE, GOLD, Video 2:21 min
+  { seed: 26, script: [0, 0, 0, 0, 3850873983, 0, 0, 2726794446], underdog: 'ORANGE', leader: 'MINT' },
+  // GOLD entkommt in Abschnitt 3 und 7 knapp und wird Zweite, LILAC stürzt in SWEEPERS, Fotofinish 0,117 s,
+  // Podest PEACH, GOLD, MAGENTA, Video 2:18 min
+  { seed: 31, script: [0, 0, 0, 0, 841654319, 0, 2604989393, 239283514, 0, 3055342396], underdog: 'GOLD', leader: 'LILAC' },
+  // ORANGE entkommt in Abschnitt 1 und 8 knapp und gewinnt das Fotofinish (0,118 s), GOLD stürzt in SWEEPERS,
+  // Podest ORANGE, WHITE, PINK, Video 2:18 min
+  { seed: 1, script: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1171130868], underdog: 'ORANGE', leader: 'GOLD' },
 ];
 /** Drehbuch zum Grund-Seed (sonst das erste, die Empfehlung). */
 const castAvalanche = (seed) => AVALANCHE_CAST.find((c) => c.seed === seed) || AVALANCHE_CAST[0];
 // Zwei Rennen durch THE AVALANCHE (scripts/knockout-casting.mjs --series --level avalanche): Paarungen aus AVALANCHE_CAST
 const AVALANCHE_SERIES_CAST = [
-  // Rennen 1 (Seed 29): LILAC gewinnt, MINT wird Zweite, LIME Sechste. Rennen 2 (Seed 26): LIME schlägt ORANGE im
-  // Fotofinish (0,129 s) und ist mit 33 Punkten punktgleich mit MINT, aber im letzten Rennen vorn: Gesamtsiegerin vor
-  // MINT (33) und ORANGE (28). Mit vertauschten Plätzen wäre ORANGE Gesamtsiegerin geworden. Video rund 5:12 min
-  // (seit der neuen Drehbühne; vorher Seed 26 und 2)
-  { seed: 29, seed2: 26 },
+  // Rennen 1 (Seed 31): PEACH gewinnt, GOLD wird nach zwei knappen Rettungen Zweite, ORANGE holt keinen Punkt.
+  // Rennen 2 (Seed 1): ORANGE schlägt WHITE im Fotofinish (0,118 s) und ist mit 25 Punkten punktgleich mit PEACH, aber
+  // im letzten Rennen vorn: Gesamtsiegerin vor PEACH (25) und WHITE (18). Als Zweite hätte ORANGE den Titel verloren.
+  // Video rund 4:57 min (seit R5 ohne Zeitlupe; vorher Seed 29 und 26)
+  { seed: 31, seed2: 1 },
 ];
 
 /** Paarung zum Grund-Seed (sonst die erste) samt beiden Drehbüchern; level 'rush' nimmt THE AVALANCHE. */
