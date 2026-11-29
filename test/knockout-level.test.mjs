@@ -538,10 +538,24 @@ test('Vorlage „Short · Trap Tower“ (R44): geprüfter Seed, Datei gleich Obe
   assert.throws(() => EBS.productionPreset('scrap', 'short-rush'));
   const s = create(p.seed, p.params, PORT);
   assert.equal(s.level.id, 'trap');
-  while (s.phase !== 'end' && s.t < 60) s.stepOnce();
+  const ghosts = runWatchingFinish(s);
   assert.ok(s.winner >= 0 && s.t <= 40, `Länge ${s.t.toFixed(1)} s`);
   assert.equal(s.runners.reduce((a, u) => a + u.nudges, 0) + s.stats.stuck + s.stats.timeUp, 0, 'kein Anstoß');
+  assert.deepEqual(ghosts, [], 'keine Ausgeschiedene vor dem Sieg an der Ziellinie');
 });
+
+/** Rechnet bis zum Ende und gibt die Ausgeschiedenen zurück, die vor dem Sieg an die Ziellinie kamen (R5 Teil 2: Ohne
+ *  die Regel lateAny rollten Nachzügler als „Geister“ durch das Level und sahen im Ziel aus wie die Siegerin). */
+function runWatchingFinish(s, tmax = 60) {
+  const last = s.sections.length - 1, f = s.sections[last].fin, fs = f.sense || f, seen = new Set();
+  const dx = fs.bx - fs.ax, dy = fs.by - fs.ay;
+  const near = (m) => { const q = Math.max(0, Math.min(1, ((m.x - fs.ax) * dx + (m.y - fs.ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(m.x - fs.ax - q * dx, m.y - fs.ay - q * dy) < 2 * s.r; };
+  while (s.phase !== 'end' && s.t < tmax) {
+    s.stepOnce();
+    if (s.secNo === last && s.winnerT < 0) for (const u of s.runners) if (u.out && !u.finished && !u.jailed && u.pm.active && near(u.pm)) seen.add(s.roster[u.rid].name);
+  }
+  return [...seen];
+}
 
 test('Vorlage „Langvideo · The Avalanche“ (R44, R4/R5): zwei Rennen nach Drehbuch, die Geschichte hält, Datei gleich Oberfläche', () => {
   const p = JSON.parse(JSON.stringify(EBS.productionPreset('knockout', 'long-rush')));
@@ -631,7 +645,7 @@ test('TRAP TOWER neu (R5 Teil 2): eigene Wahl „kamin“, Drehbühne mit Einsti
   painter.dispose();
 });
 
-test('TRAP TOWER neu (R5 Teil 2): geprüfte Seeds ohne Anstoß unter 40 s, Fotofinish; Zeichnen verändert den Zustand nicht', () => {
+test('TRAP TOWER neu (R5 Teil 2): geprüfte Seeds ohne Anstoß und ohne Geist im Ziel unter 40 s, Fotofinish; Zeichnen verändert den Zustand nicht', () => {
   for (const seed of EBS.Knockout.TRAPKAMIN_CAST.slice(0, 2)) {
     const s = create(seed, { level: 'kamin' }, PORT), painter = new EBS.KnockoutRender.LevelPainter(s, 1), g = stub();
     let k = 0;
@@ -644,6 +658,8 @@ test('TRAP TOWER neu (R5 Teil 2): geprüfte Seeds ohne Anstoß unter 40 s, Fotof
       assert.equal(s.eventSeq, seq);
     }
     painter.dispose();
+    // Dasselbe Rennen noch einmal: keine Ausgeschiedene vor dem Sieg an der Ziellinie
+    assert.deepEqual(runWatchingFinish(create(seed, { level: 'kamin' }, PORT), 45), [], `Seed ${seed}: kein Geist im Ziel`);
     assert.equal(s.phase, 'end');
     assert.equal(s.runners.reduce((a, u) => a + u.nudges, 0) + s.stats.stuck + s.stats.timeUp, 0, `Seed ${seed}: kein Anstoß`);
     assert.ok(s.winner >= 0 && s.t <= 40 && s.finalGap < 0.3, `Seed ${seed}: ${s.t.toFixed(1)} s, Fotofinish ${s.finalGap.toFixed(2)} s`);

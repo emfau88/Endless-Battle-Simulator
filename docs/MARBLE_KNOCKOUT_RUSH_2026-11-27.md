@@ -9,7 +9,7 @@ Paket fortgeschrieben.
 | R2 · TRAP TOWER komplett, Casting, Vorlage | erledigt | `murmelrennen/rush-r2` |
 | R3 · THE AVALANCHE Abschnitte 1 bis 5 | erledigt; SWEEPERS und Anstöße knapp über dem Ziel (vermerkt) | `murmelrennen/rush-r3` |
 | R4 · THE AVALANCHE Abschnitte 6 bis 10, Vorlage | erledigt; SWEEPERS aus R3 bleibt der längste Abschnitt (vermerkt); nach dem Anschauen Drehbühne mit Einstieg durch die Lücken und Stil „Kaminzimmer“; danach Krone mit Schein, Konfetti statt Zeitlupe im Finale, Effekte, Kamera weiter heraus | `murmelrennen/rush-r4` |
-| R5 · Abschluss, Geschmacksfragen, README | Teil 1 erledigt: keine Zeitlupe mehr in Rush, Schein und Konfetti auch in TRAP TOWER, Drehbücher neu; Teil 2 erledigt: TRAP TOWER neu im Kaminzimmer mit der Drehbühne aus dem Langvideo, als eigene Wahl neben dem alten; offen: Einstiegsflug, SWEEPERS | `murmelrennen/rush-r5`, `murmelrennen/rush-short-kamin` |
+| R5 · Abschluss, Geschmacksfragen, README | Teil 1 erledigt: keine Zeitlupe mehr in Rush, Schein und Konfetti auch in TRAP TOWER, Drehbücher neu; Teil 2 erledigt: TRAP TOWER neu im Kaminzimmer mit der Drehbühne aus dem Langvideo, als eigene Wahl neben dem alten; Geister im Ziel behoben (beide Short-Level neu gecastet); offen: Einstiegsflug, SWEEPERS | `murmelrennen/rush-r5`, `murmelrennen/rush-short-kamin` |
 
 ---
 
@@ -706,6 +706,9 @@ Zeitlupe. Vollständig sind 14 von 200 Seeds (vorher 41, davon neun mit echtem F
 | 183 | 32,3 s | 0,18 s | 1 | 5 | – | BROWN |
 | 198 | 32,7 s | 0,26 s | 2 | 5 | – | RED |
 
+Überholt in Teil 2: Ausgeschiedene Murmeln rollten als Geister durchs Ziel, auch bei Seed 83. Mit der Regel `lateAny`
+sind alle Finale neu gecastet, die Vorlage nimmt Seed 45 (siehe „R5 · Teil 2“).
+
 ### THE AVALANCHE: Drehbuch neu (`--story --level avalanche`)
 
 Die beiden bisherigen Geschichten (Seed 29 und 26) hatten Zeitlupen an den Schleusen von Abschnitt 3, 4 und 7. Ohne
@@ -788,22 +791,26 @@ längste Abschnitt (Median 15,6 s, längster Lauf 26,2 s). Der Umbau von SWEEPER
   „TRAP TOWER“), quer wie „Rush“ THE AVALANCHE. „Rush“ zeigt weiter das alte TRAP TOWER, bitgleich wie vorher.
 - Gleich wie TRAP TOWER: 24 Murmeln, Regeln, TRAPDOORS und SWEEPERS, Schein und Konfetti, keine Zeitlupe. Neu: Stil
   „Kaminzimmer“ und im FINAL die Drehbühne aus THE AVALANCHE.
-- Casting über 200 Seeds: 12 vollständig, alle mit Fotofinish unter 0,3 s. Neue Vorlage „Short · Trap Tower neu“ mit
-  Seed 161 (33,0 s): OLIVE liegt zwischendurch auf dem letzten der 24 Plätze, geht als Letzte der sieben ins Finale
-  und gewinnt im Fotofinish.
+- Nachtrag am selben Tag: In der Probe stand „OLIVE WINS“, obwohl eine helle Murmel zuerst über die Linie rollte. Das
+  war eine schon ausgeschiedene Murmel (ein „Geist“). Der Fehler steckte auch im alten TRAP TOWER (auch in dessen
+  Vorlage Seed 83). Behoben mit der Klappen-Regel aus THE AVALANCHE (`lateAny`) für beide Short-Level; darum beide neu
+  gecastet. Siehe „Nachtrag: falsche Siegerin im Video“.
+- Casting über 200 Seeds: 13 vollständig, alle mit Fotofinish unter 0,3 s. Neue Vorlage „Short · Trap Tower neu“ mit
+  Seed 65 (32,1 s): SILVER liegt zwischendurch auf Platz 23 von 24, geht als Fünfte ins Finale und gewinnt im
+  Fotofinish vor NAVY. Das alte TRAP TOWER nimmt jetzt Seed 45 (30,0 s, PEACH).
 
 ### Was sich ändert
 
 | Datei | Änderung |
 |---|---|
-| `src/scenarios/knockout/levels-rush.js` | Neues Level `trapkamin` (Abschnitte TRAPDOORS und SWEEPERS wie TRAP TOWER, FINAL `trapFinalGap`); die Strecke unter der Drehbühne als gemeinsame Funktion `trapRunOut` für beide Finale |
+| `src/scenarios/knockout/levels-rush.js` | Neues Level `trapkamin` (Abschnitte TRAPDOORS und SWEEPERS wie TRAP TOWER, FINAL `trapFinalGap`); die Strecke unter der Drehbühne als gemeinsame Funktion `trapRunOut` für beide Finale; Regel `lateAny` für TRAP TOWER (gilt damit für beide Short-Level) |
 | `src/scenarios/knockout/levelsim.js` | Wahl `kamin`: hochkant `trapkamin`, quer THE AVALANCHE |
 | `src/scenarios/knockout/art.js` | Lage der Wandlampen in der Optik (`lamps`), neue Optik `kaminHoch` mit beiden Lampen im Hochformat; quer unverändert |
-| `src/scenarios/knockout.js` | Einstellung „Rush Kaminzimmer: Trap Tower neu / The Avalanche“, `TRAPKAMIN_CAST` (12 Seeds, Empfehlung zuerst), `castTrapKaminSeed`; Paarung und Drehbuch-Anzeige nehmen `kamin` wie `rush` |
-| `src/production-presets.js`, `presets/production/knockout-short-kamin.json` | Vorlage „Short · Trap Tower neu“ (Seed 161) |
-| `index.html`, `src/app.js` | Knopf „Short · Trap Tower neu (Kaminzimmer, rund 33 Sekunden)“ neben dem alten; das Langvideo hat eine eigene Zeile, weil drei Knöpfe nebeneinander zu eng waren |
-| `scripts/knockout-casting.mjs`, `scripts/knockout-action.mjs` | `--level trapkamin` |
-| `test/knockout-level.test.mjs`, `test/knockout-level-browser.test.mjs` | drei neue Tests (Bau, geprüfte Seeds, Vorlage); Seek-Regel im Browser auch für das neue Level |
+| `src/scenarios/knockout.js` | Einstellung „Rush Kaminzimmer: Trap Tower neu / The Avalanche“, `TRAPKAMIN_CAST` (13 Seeds, Empfehlung zuerst), `castTrapKaminSeed`; `TRAP_CAST` neu (14 Seeds); Paarung und Drehbuch-Anzeige nehmen `kamin` wie `rush` |
+| `src/production-presets.js`, `presets/production/knockout-short-kamin.json`, `presets/production/knockout-short-rush.json` | Vorlage „Short · Trap Tower neu“ (Seed 65); „Short · Trap Tower“ jetzt Seed 45 |
+| `index.html`, `src/app.js` | Knopf „Short · Trap Tower neu (Kaminzimmer, rund 32 Sekunden)“ neben dem alten (jetzt „rund 30 Sekunden“); das Langvideo hat eine eigene Zeile, weil drei Knöpfe nebeneinander zu eng waren |
+| `scripts/knockout-casting.mjs`, `scripts/knockout-action.mjs` | `--level trapkamin`; Casting-Prüfung 8 „keine Ausgeschiedene am Ziel vor dem Sieg“ |
+| `test/knockout-level.test.mjs`, `test/knockout-level-browser.test.mjs` | drei neue Tests (Bau, geprüfte Seeds, Vorlage); beide Short-Vorlagen werden auf Geister im Ziel geprüft; Seek-Regel im Browser auch für das neue Level |
 
 ### FINAL mit der Drehbühne aus THE AVALANCHE
 
@@ -815,7 +822,8 @@ dem Ring (in THE AVALANCHE die Seitenwände 2,5 d). Darunter alles wie im alten 
 Mulden, Zielgerade). Die Bühne sitzt 266 E höher, das Ziel auch (5198 bis 5366 statt 5464 bis 5632); der untere Rand
 und der goldene Schimmer wandern mit, unter dem Ziel bleiben wie vorher rund 500 E frei.
 
-Messung im Finale (je 12 Läufe, Seeds 1 bis 12, `trapk-mass.txt`): Es musste nichts nachgestellt werden.
+Messung im Finale (je 12 Läufe, Seeds 1 bis 12, `trapk-mass.txt`, erster Stand ohne `lateAny`): Es musste nichts
+nachgestellt werden.
 
 | Wert (Median) | altes Finale (Kanal in die Mitte) | neues Finale (durch die Lücken) |
 |---|---|---|
@@ -830,72 +838,127 @@ Mit den Lagen aus dem Querformat stand die zweite Wandlampe im Hochformat halb a
 zeigt bei 1080 Bildbreite nur rund x −270 bis 810). Die Lagen stehen jetzt in der Optik (`lamps`); `kaminHoch` setzt
 beide Lampen ganz ins Bild. THE AVALANCHE behält dieselben Zahlen und sieht gleich aus.
 
-### Casting (`scripts/knockout-casting.mjs --level trapkamin`, Seeds 1 bis 200)
+### Nachtrag: falsche Siegerin im Video (Geister im Ziel)
+
+Rückmeldung zur ersten Probe (Seed 161): Bei Sekunde 17 rollt eine helle Murmel (SILVER) vor OLIVE über die
+Ziellinie, trotzdem steht „OLIVE WINS“. Die Wertung war richtig, das Bild falsch.
+
+Ursache: Wer an einer Schleuse zu spät kommt, scheidet aus und wird nach dem Schließen durch eine Klappe aus dem Spiel
+genommen. Im TRAP TOWER galt das nur, solange die Schleuse geschlossen war. Nach der Freigabe rollten späte Murmeln
+als „Geister“ weiter, ohne Wertung, und konnten die Finalistinnen bis ins Ziel überholen. THE AVALANCHE hatte dafür
+schon die Regel `lateAny`: Jede ausgeschiedene Murmel fällt spätestens 4 s nach dem Ausscheiden durch eine Klappe.
+
+| Geist vor dem Sieg über der Ziellinie (Seeds 1 bis 200) | ohne Regel | mit `lateAny` |
+|---|---|---|
+| TRAP TOWER (`rush`) | 15 Seeds, auch die Vorlage Seed 83 (NAVY vor TEAL) | 0 |
+| TRAP TOWER neu (`kamin`) | 9 Seeds, auch Seed 161 (SILVER vor OLIVE) | 0 |
+
+Die Regel gilt jetzt für TRAP TOWER und damit für beide Short-Level. Das ist eine gewollte Verhaltensänderung des
+alten Levels: Die Physik ändert sich ab dem ersten Ausscheiden, rund 77 % der Finale gehen anders aus (TRAP TOWER 157
+von 200, neu 151 von 200). Darum beide Level neu gecastet. THE AVALANCHE, die übrigen Level und die Referenz-Hashes
+bleiben gleich (`npm run golden` identisch).
+
+Damit der Fehler nicht wiederkommt: Das Casting prüft als achten Punkt, dass vor dem Sieg keine ausgeschiedene Murmel
+an der Ziellinie ist, und die Tests der beiden Short-Vorlagen prüfen dasselbe.
+
+### Casting (`scripts/knockout-casting.mjs --level trapkamin`, Seeds 1 bis 200, mit `lateAny`)
 
 Dieselben Prüfungen wie TRAP TOWER (höchstens 40 s, Sturz, Fotofinish unter 0,3 s, Führungswechsel im Finale, kein
-Anstoß, Aktionswerte). Vollständig: 12 von 200 (TRAP TOWER: 14). Dazu je Seed, wie weit die Siegerin hinten lag
-(`trapk-spannung.txt`; Platz am Start des Finales von sieben, schlechtester Platz im Rennen von 24).
+Anstoß, Aktionswerte, kein Geist im Ziel). Vollständig: 13 von 200 (TRAP TOWER: 14). Dazu je Seed, wie weit die
+Siegerin hinten lag (`trapk-spannung2.txt`; Platz am Start des Finales von sieben, schlechtester Platz im Rennen von
+24).
 
 | Seed | Länge | Abstand 1–2 | Führungswechsel | Siegerin | Platz am Finale | schlechtester Platz |
 |---|---|---|---|---|---|---|
-| 11 | 32,4 s | 0,27 s | 2 | MAGENTA | 6 | 13 |
-| 43 | 32,1 s | 0,20 s | 1 | MAROON | 5 | 19 |
-| 44 | 31,9 s | 0,17 s | 1 | PEACH | 5 | 23 |
-| 47 | 31,9 s | 0,19 s | 0 | RUST | 3 | 24 |
-| 52 | 30,2 s | 0,17 s | 1 | LILAC | 3 | 24 |
-| 65 | 32,1 s | 0,17 s | 2 | SILVER | 5 | 23 |
-| 93 | 30,9 s | 0,17 s | 1 | RED | 6 | 6 |
-| 98 | 32,5 s | 0,17 s | 2 | NAVY | 5 | 11 |
-| 150 | 30,9 s | 0,18 s | 0 | OLIVE | 2 | 18 |
-| 154 | 31,9 s | 0,17 s | 0 | WHITE | 3 | 20 |
-| **161 (Vorlage)** | 33,0 s | 0,24 s | 2 | OLIVE | **7** | **24** |
-| 171 | 33,0 s | 0,17 s | 1 | SILVER | 3 | 12 |
+| 6 | 31,0 s | 0,28 s | 1 | OLIVE | 7 | 12 |
+| 21 | 30,3 s | 0,18 s | 1 | MAROON | 6 | 14 |
+| 27 | 32,5 s | 0,19 s | 2 | LIME | 1 | 17 |
+| **65 (Vorlage)** | 32,1 s | 0,17 s | 2 | SILVER | 5 | **23** |
+| 66 | 29,3 s | 0,20 s | 2 | TEAL | 2 | 18 |
+| 68 | 31,9 s | 0,18 s | 1 | LILAC | 1 | 13 |
+| 78 | 33,3 s | 0,18 s | 2 | LILAC | 2 | 23 |
+| 113 | 30,3 s | 0,27 s | 1 | BROWN | 7 | 22 |
+| 131 | 28,9 s | 0,20 s | 1 | ORANGE | 7 | 11 |
+| 151 | 32,9 s | 0,22 s | 2 | LIME | 6 | 24 |
+| 178 | 32,7 s | 0,18 s | 1 | SILVER | 1 | 17 |
+| 183 | 32,7 s | 0,20 s | 2 | BLUE | 5 | 10 |
+| 198 | 32,1 s | 0,29 s | 1 | RED | 1 | 13 |
 
-Die Führungswechsel zählt diese Tabelle strenger als das Casting (eine neue Spitze muss 1 s vorn bleiben), daher
-stehen dort Nullen. Die Vorlage nimmt Seed 161; jeder andere Seed der Liste bleibt über das Seed-Feld wählbar.
+Die Vorlage nimmt Seed 65: eine Aufholjagd von Platz 23, zwei Führungswechsel, Sieg mit 0,17 s vor NAVY. Jeder
+andere Seed der Liste bleibt über das Seed-Feld wählbar. Vorher (ohne `lateAny`) standen 11, 43, 44, 47, 52, 65, 93,
+98, 150, 154, 161 und 171 in der Liste.
 
-### Messwerte (100 Läufe, nur Simulation, `scripts/knockout-action.mjs --level trapkamin`)
+### TRAP TOWER (alt): Casting neu (`--level trap`, Seeds 1 bis 200, mit `lateAny`)
 
-| Wert (Median) | TRAP TOWER (R5 Teil 1) | TRAP TOWER neu |
+Ersetzt die Liste aus Teil 1. Vollständig: 14 von 200. Die Vorlage nimmt wie bisher den nächsten Seed ab 42, das ist
+jetzt Seed 45.
+
+| Seed | Länge | Abstand 1–2 | Führungswechsel | Stürze | GOLD im Finale | Sieger |
+|---|---|---|---|---|---|---|
+| 41 | 32,0 s | 0,25 s | 1 | 5 | – | SILVER |
+| **45 (Vorlage)** | 30,0 s | 0,17 s | 1 | 5 | – | PEACH |
+| 49 | 30,5 s | 0,24 s | 1 | 5 | – | PURPLE |
+| 72 | 34,1 s | 0,16 s | 2 | 6 | – | TEAL |
+| 95 | 31,6 s | 0,17 s | 1 | 5 | ja | RUST |
+| 111 | 30,0 s | 0,19 s | 1 | 5 | – | CYAN |
+| 121 | 31,1 s | 0,21 s | 2 | 6 | ja | OLIVE |
+| 126 | 31,8 s | 0,17 s | 1 | 6 | – | RED |
+| 134 | 31,6 s | 0,18 s | 1 | 5 | – | MINT |
+| 138 | 31,5 s | 0,22 s | 1 | 5 | – | MAGENTA |
+| 146 | 30,3 s | 0,18 s | 1 | 5 | – | OLIVE |
+| 182 | 32,5 s | 0,18 s | 1 | 5 | – | WHITE |
+| 195 | 32,8 s | 0,20 s | 1 | 5 | – | SKY |
+| 199 | 30,8 s | 0,23 s | 1 | 5 | – | MINT |
+
+### Messwerte (je 100 Läufe, nur Simulation, `scripts/knockout-action.mjs`, mit `lateAny`)
+
+| Wert (Median) | TRAP TOWER (alt) | TRAP TOWER neu |
 |---|---|---|
-| Video | 31,1 s | 31,2 s |
+| Video | 31,0 s | 31,1 s |
 | Im Spiel | 13,8 | 13,7 |
-| In Bewegung im Bild | 9,6 | 9,4 |
+| In Bewegung im Bild | 9,6 | 9,5 |
 | Ruhige Zeit | 1,0 s | 1,0 s |
-| FINAL (längster Lauf) | 9,5 s (13,4 s) | 9,9 s (11,9 s) |
-| In Bewegung im Bild im FINAL | 5,7 | 5,3 |
+| FINAL (längster Lauf) | 9,5 s (13,4 s) | 9,9 s (13,1 s) |
+| In Bewegung im Bild im FINAL | 5,7 | 5,4 |
 | Längster Abschnitt je Lauf | 10,1 s | 10,3 s |
-| Läufe mit Anstoß | 1 / 100 | 2 / 100 |
+| Läufe mit Anstoß | 0 / 100 | 8 / 100 |
 | Zeitlimit oder festgesessen | keine | keine |
 
-Die zwei Anstöße (`trapk-anstoss.txt`): Seed 23 in der Drehbühne (SKY bei 26,6 s), Seed 40 in SWEEPERS (MINT bei
-20,3 s, der Abschnitt ist unverändert). Keiner der beiden steht in der Casting-Liste. Im Casting über 200 Seeds
-brauchten 3 einen Anstoß.
+Ohne `lateAny` lag TRAP TOWER neu bei 2 von 100 Läufen mit Anstoß. Die Anstöße sitzen fast alle an derselben Stelle:
+in der linken Mulde am Ende der Trichterbahn, wo eine Murmel auf eine Lücke im Ring wartet (Seeds 1 bis 200: 9 von
+10). Nach 3 s Stillstand zählt sie als festsitzend und bekommt einen kleinen Stoß. Keiner der Seeds in der
+Casting-Liste braucht einen Anstoß. Die Regel für das Warten am Ring wurde nicht geändert, weil sie für alle Level
+gilt.
 
 ### Nachweise (lokal in `output/knockout-lab/`, nicht im Repository)
 
-- `trapk-161-vergleich.jpg`: oben TRAP TOWER alt (Seed 83), unten TRAP TOWER neu (Seed 161), je sieben Bilder vom
-  Start bis zum Konfetti. `trapk-161-finale.jpg`: zwei große Bilder vom neuen Finale (Murmeln auf dem Ring, in der
-  Bühne). `trapk-vergleich.jpg`, `trapk-finale.jpg`: dasselbe mit Seed 7.
-- `trapk-161-20s.mp4`: Vorlage „Short · Trap Tower neu“ (Seed 161), Sekunde 13 bis 33 (SWEEPERS, FINAL, Fotofinish,
-  Konfetti), 1080 × 1920, 30 fps, mit Ton, Exportprüfung OK, „OLIVE gewinnt“.
-- `trapk-cast-1-100.txt`, `trapk-cast-101-200.txt` (Casting), `trapk-spannung.txt`, `trapk-mass.txt`,
-  `trapk-act-100.txt` (Messung), `trapk-anstoss.txt`, `trapk-browser-test.txt`.
+- `trapk-65-20s.mp4`: Vorlage „Short · Trap Tower neu“ (Seed 65), Sekunde 12 bis 32 (SWEEPERS, FINAL, Fotofinish,
+  Konfetti), 1080 × 1920, 30 fps, mit Ton, Exportprüfung OK, „SILVER gewinnt“. `trapk-65-ziel.png`: vier Bilder um den
+  Zieleinlauf, SILVER mit Krone als Erste über der Linie, keine Ausgeschiedene in der Nähe.
+- `trapk-161-20s.mp4`: die erste Probe mit dem Fehler (SILVER als Geist vor OLIVE).
+- `late-rush-*.txt`, `late-kamin-*.txt`: je Seed Finale und Geister ohne und mit `lateAny`. `cast2-trap-*.txt`,
+  `cast2-kamin-*.txt` (Casting neu), `trapk-spannung2.txt`, `trap-spannung2.txt`, `act2-*.txt` (Messung neu).
+- Aus dem ersten Stand: `trapk-161-vergleich.jpg` (alt gegen neu, je sieben Bilder), `trapk-161-finale.jpg`,
+  `trapk-mass.txt`, `trapk-browser-test.txt`.
 
 ### Gelaufen
 
-- `node --test test/knockout-level.test.mjs`: 30 Tests, alle grün (drei neue).
+- `node --test test/knockout-level.test.mjs`: 30 Tests, alle grün (drei neue; beide Short-Vorlagen ohne Geist im
+  Ziel).
 - `node --test test/knockout-level-browser.test.mjs`: grün (gleiches Ergebnis in Chromium, Seek-Regel jetzt auch für
   TRAP TOWER neu an sechs Zeitpunkten bis zum Konfetti).
 - `npm run golden`: identisch mit der Referenz (36 Fälle).
-- Bitgleichheit gegen `origin/main` (Simulation in Node): TRAP TOWER mit Seed 1, 2, 83 und 114 bis zum Ende und
-  THE AVALANCHE mit Seed 1 bis 60 s ergeben denselben Zustands-Hash.
+- Vor `lateAny`: Bitgleichheit gegen `origin/main` für TRAP TOWER (Seed 1, 2, 83, 114) und THE AVALANCHE. Mit
+  `lateAny` ändert sich TRAP TOWER gewollt (siehe Nachtrag); THE AVALANCHE bleibt gleich.
 - Oberfläche im Browser: Knopf „Short · Trap Tower neu“ lädt das neue Level, keine Fehler in der Konsole.
-- Export: eine 20-s-Probe (Seed 161), Exportprüfung OK.
-- Nicht gelaufen: voller `npm test`; der ganze Short (33 s) ist nicht exportiert (über 20 s nur mit Freigabe).
+- Export: zwei 20-s-Proben (Seed 161 mit dem Fehler, Seed 65 nach der Behebung), Exportprüfung OK.
+- Nicht gelaufen: voller `npm test`; die ganzen Shorts (rund 30 und 32 s) sind nicht exportiert (über 20 s nur mit
+  Freigabe); keine neue Probe vom alten TRAP TOWER mit Seed 45.
 
 ### Offen
 
 - Name im Video: Beide Fassungen heißen „TRAP TOWER“. Eigener Name für die neue?
 - Das alte TRAP TOWER und seine Vorlage bleiben; ob die neue Fassung die alte einmal ersetzt, entscheidet der Nutzer.
+- Anstöße in der Mulde vor dem Ring (8 von 100 Läufen): die Vorlagen sind frei davon; eine eigene Warte-Regel am Ring
+  wäre ein Eingriff in die gemeinsame Regel für alle Level.
 - Weiter offen aus Teil 1: Einstiegsflug von THE AVALANCHE, Umbau von SWEEPERS, zwei statt drei knappe Rettungen.

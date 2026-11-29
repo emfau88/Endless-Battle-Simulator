@@ -565,7 +565,11 @@
     r: 28, T: 20, field: FIELD24, quota: [14, 7, 1],
     // quietStart: keine Einblendung, solange der Spruch zum Start steht (bis 3,2 s). Seit R5 wie THE AVALANCHE ohne
     // Zeitlupe (slowFinal, slowCut) und mit Schein, Konfetti und Effekten (fx), Wunsch des Nutzers
-    rules: { ready: 0.4, release: 0.5, look: 0.22, endHold: 2.6, lateMax: 4, quietStart: 3.2, slowFinal: false, slowCut: false },
+    // lateAny (R5 Teil 2, nach der Rückmeldung des Nutzers): Nachzügler verschwinden 4 s nach ihrem Aus durch eine
+    // Klappe, auch wenn der Abschnitt schon vorbei ist. Ohne die Regel rollten Nachzügler, die nicht in die Grube OUT
+    // fielen, als Ausgeschiedene durch das ganze Level; in 15 von 200 Seeds kam eine vor der Siegerin über die
+    // Ziellinie (auch in der Vorlage, Seed 83) und sah im Video aus wie die Siegerin.
+    rules: { ready: 0.4, release: 0.5, look: 0.22, endHold: 2.6, lateMax: 4, lateAny: true, quietStart: 3.2, slowFinal: false, slowCut: false },
     fx: true,
     // Unter dem Ziel rund 500 frei wie im Turm (das Ziel steht am Ende bei drei Vierteln der Bildhöhe)
     bounds: { x0: 0, y0: 0, x1: 1080, y1: 6140 },

@@ -255,18 +255,19 @@ const TOWER_CAST = [4, 9, 59, 109, 125, 137, 149, 182];
 const castTowerSeed = (seed) => TOWER_CAST.find((s) => s >= seed) ?? TOWER_CAST[0];
 
 // Gesamtlevel TRAP TOWER (Rush, scripts/knockout-casting.mjs --level trap, Seeds 1–200): vollständig heißt höchstens
-// 40 s, Sturz auf dem Falltür-Boden, knappes Finale, Führungswechsel im Finale, kein Anstoß, Aktionswerte erreicht.
-// Seit R5 ohne Zeitlupe (die Zeitlupe änderte die Physik): 14 vollständig, alle mit echtem Fotofinish (Platz 1 und 2
-// unter 0,3 s). Vorher (R2, mit Zeitlupe) 67, 70, 86, 104, 110, 134, 137, 150, 197.
-const TRAP_CAST = [14, 36, 83, 84, 95, 111, 114, 140, 149, 151, 174, 182, 183, 198];
+// 40 s, Sturz auf dem Falltür-Boden, knappes Finale, Führungswechsel im Finale, kein Anstoß, Aktionswerte erreicht und
+// keine Ausgeschiedene vor dem Sieg an der Ziellinie. Seit R5 Teil 2 mit der Klappen-Regel lateAny (vorher rollten
+// ausgeschiedene Murmeln als Geister durchs Ziel, etwa bei 83): 14 vollständig, alle unter 0,3 s. Vorher (R5 Teil 1)
+// 14, 36, 83, 84, 95, 111, 114, 140, 149, 151, 174, 182, 183, 198; (R2, mit Zeitlupe) 67, 70, 86, 104, 110, 134, 137.
+const TRAP_CAST = [41, 45, 49, 72, 95, 111, 121, 126, 134, 138, 146, 182, 195, 199];
 /** Nächster geprüfter Trap-Tower-Seed ab seed (sonst der erste der Liste). */
 const castTrapSeed = (seed) => TRAP_CAST.find((s) => s >= seed) ?? TRAP_CAST[0];
 
 // TRAP TOWER neu im Kaminzimmer (R5 Teil 2, scripts/knockout-casting.mjs --level trapkamin, Seeds 1–200): dieselben
-// Prüfungen wie TRAP TOWER. Die neue Drehbühne ändert das Finale, darum eigene Seeds: 12 vollständig, alle mit echtem
-// Fotofinish (unter 0,3 s). Der erste Eintrag ist die Empfehlung für die Vorlage: Bei 161 liegt OLIVE zwischendurch auf
-// dem letzten der 24 Plätze, geht als Letzte der sieben ins Finale und gewinnt (0,24 s, zwei Führungswechsel, 33,0 s).
-const TRAPKAMIN_CAST = [161, 11, 43, 44, 47, 52, 65, 93, 98, 150, 154, 171];
+// Prüfungen wie TRAP TOWER, ebenfalls mit lateAny. Die neue Drehbühne ändert das Finale, darum eigene Seeds: 13
+// vollständig, alle unter 0,3 s. Der erste Eintrag ist die Empfehlung für die Vorlage: Bei 65 liegt SILVER zwischendurch
+// auf Platz 23 von 24, geht als Fünfte ins Finale und gewinnt knapp vor NAVY (0,17 s, 32,1 s).
+const TRAPKAMIN_CAST = [65, 6, 21, 27, 66, 68, 78, 113, 131, 151, 178, 183, 198];
 /** Empfohlener Seed (Standard-Seed 42 und alles, was nicht in der Liste steht), sonst der gewählte geprüfte Seed. */
 const castTrapKaminSeed = (seed) => (TRAPKAMIN_CAST.includes(seed) ? seed : TRAPKAMIN_CAST[0]);
 
