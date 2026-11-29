@@ -508,8 +508,9 @@
     // intro: Einstiegsflug 4 s, beide Karten im Flug (titleInIntro), Start 1,5 s danach; quietStart: keine Einblendung
     // in den ersten 2,3 s des Rennens (28 Murmeln in der Nagelwand springen zufällig um viele Plätze); Podest wie in
     // THE GAUNTLET
-    // slowFinal: keine Zeitlupe im Finale (Wunsch des Nutzers nach R4), der Sieg bekommt Konfetti (fx)
-    rules: { ready: 1.5, release: 0.6, look: 0.25, endHold: 2.6, lateMax: 4, lateAny: true, quietStart: 3.8, intro: 4, titleInIntro: true, podium: 8, podiumDelay: 1.5, slowFinal: false },
+    // slowFinal, slowCut: keine Zeitlupe, weder im Finale noch an den Schleusen (Wunsch des Nutzers nach R4); der Sieg
+    // bekommt Konfetti (fx)
+    rules: { ready: 1.5, release: 0.6, look: 0.25, endHold: 2.6, lateMax: 4, lateAny: true, quietStart: 3.8, intro: 4, titleInIntro: true, podium: 8, podiumDelay: 1.5, slowFinal: false, slowCut: false },
     // Feste Breite, waagerecht steht die Kamera. Zoom 0,85 zeigte genau die Welt (1920 / 0,85 = 2259 E); auf Wunsch des
     // Nutzers etwas weiter heraus (0,78: 2462 E, links und rechts je rund 100 E Wand neben der Bahn, 9 % mehr Höhe)
     cam: { zmin: 0.78, zmax: 0.78, lockX: true },
@@ -541,8 +542,10 @@
   LEVELS.trap = {
     id: 'trap', title: 'TRAP TOWER', hook: 'PICK YOUR COLOR!', format: 'short',
     r: 28, T: 20, field: FIELD24, quota: [14, 7, 1],
-    // quietStart: keine Einblendung, solange der Spruch zum Start steht (bis 3,2 s)
-    rules: { ready: 0.4, release: 0.5, look: 0.22, endHold: 2.6, lateMax: 4, quietStart: 3.2 },
+    // quietStart: keine Einblendung, solange der Spruch zum Start steht (bis 3,2 s). Seit R5 wie THE AVALANCHE ohne
+    // Zeitlupe (slowFinal, slowCut) und mit Schein, Konfetti und Effekten (fx), Wunsch des Nutzers
+    rules: { ready: 0.4, release: 0.5, look: 0.22, endHold: 2.6, lateMax: 4, quietStart: 3.2, slowFinal: false, slowCut: false },
+    fx: true,
     // Unter dem Ziel rund 500 frei wie im Turm (das Ziel steht am Ende bei drei Vierteln der Bildhöhe)
     bounds: { x0: 0, y0: 0, x1: 1080, y1: 6140 },
     gold: [540, 5550, 1100],                                             // goldener Schimmer ums Ziel

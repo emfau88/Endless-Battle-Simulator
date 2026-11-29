@@ -368,9 +368,10 @@
       } else if (jump) this.notes.push({ kind: 'jump', t: this.t, rid: jump.rid, n: jump.gain });
     }
 
-    /** Zeitlupe, wenn um den letzten freien Platz zwei Murmeln knapp vor dem Becken liegen. */
+    /** Zeitlupe, wenn um den letzten freien Platz zwei Murmeln knapp vor dem Becken liegen.
+     *  rules.slowCut false (R44 R5, Rush, Wunsch des Nutzers): keine Zeitlupe an den Schleusen. */
     checkSlow() {
-      if (this.cfg.slowmo === 'off') return;
+      if (this.cfg.slowmo === 'off' || this.R.slowCut === false) return;
       const free = this.cut - this.placeCount;
       if (free < 1) return;
       const waiting = this.runners.filter((u) => !u.out && !u.finished).sort((a, b) => b.prog - a.prog);

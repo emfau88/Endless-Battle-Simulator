@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 29.11.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R44, Marble Knockout Rush, R5 Teil 1 nach den Antworten des Nutzers: THE AVALANCHE und TRAP TOWER ohne Zeitlupe, weder an den Schleusen (neue Regel `slowCut`) noch im Finale (`slowFinal`). TRAP TOWER bekommt dieselben Effekte wie THE AVALANCHE (`fx`): Schein an der Führenden, Konfetti beim Sieg, kleine Effekte; Konfetti im Hochformat so groß wie quer. THE GAUNTLET und THE TOWER behalten ihre Zeitlupe. Weil die Zeitlupe mit kleineren Schritten rechnete, laufen die Rennen anders: TRAP TOWER neu gecastet (14 von 200 Seeds vollständig, alle mit Fotofinish unter 0,3 s; Vorlage „Short · Trap Tower“ jetzt Seed 83, 32,3 s), THE AVALANCHE mit drei neuen Geschichten (Seed 26, 31, 1) und nur noch zwei knappen Rettungen, weil sich drei in 37 Grund-Seeds nicht fanden; Vorlage „Langvideo · The Avalanche“ jetzt Seed 31 und 1 (4:57 min, ORANGE gewinnt Rennen 2 im Fotofinish und den Titel über das Ergebnis von Rennen 2). Messung (100 Läufe je Level): TRAP TOWER 31,1 s im Median, 1 Lauf mit Anstoß; THE AVALANCHE 141,2 s je Rennen, 11 von 100 Läufen mit Anstoß (neun in SWEEPERS, knapp über dem Ziel, vermerkt). Eine 20-s-Probe des Short-Finales lokal. Gelaufen: `knockout-level` 27 grün, Browser-Prüfung Gesamtlevel grün, Referenz-Hashes identisch. | Branch `murmelrennen/rush-r5` | [Bericht](MARBLE_KNOCKOUT_RUSH_2026-11-27.md#r5--teil-1-rush-ohne-zeitlupe-schein-und-konfetti-auch-in-trap-tower-29112026) |
+
 ## 28.11.2026
 
 | Was | Commit | Bericht |

@@ -2,7 +2,7 @@
   "version": 1,
   "name": "Marble Knockout – Short (Trap Tower, Rush)",
   "scenario": "knockout",
-  "seed": 67,
+  "seed": 83,
   "params": {
     "mode": "level",
     "level": "rush",
