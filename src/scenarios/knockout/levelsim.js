@@ -28,9 +28,11 @@
       this.W = world.w; this.H = world.h; this.portrait = world.h > world.w;
       this.format = this.portrait ? 'short' : 'long';
       // Level-Wahl (R44): params.level 'rush' nimmt TRAP TOWER bzw. THE AVALANCHE (levels-rush.js); solange ein Rush-Level
-      // fehlt, gilt das bisherige. Ohne Angabe wie vorher THE TOWER und THE GAUNTLET.
-      const rush = params.level === 'rush';
-      const spec = this.portrait ? (rush && LEVELS.trap ? LEVELS.trap : LEVELS.tower) : (rush && LEVELS.avalanche ? LEVELS.avalanche : LEVELS.gauntlet);
+      // fehlt, gilt das bisherige. Ohne Angabe wie vorher THE TOWER und THE GAUNTLET. 'kamin' (R5 Teil 2) nimmt hochkant
+      // TRAP TOWER neu (Kaminzimmer, Drehbühne wie im Langvideo), quer wie 'rush' THE AVALANCHE.
+      const kamin = params.level === 'kamin', rush = params.level === 'rush' || kamin;
+      const short = kamin && LEVELS.trapkamin ? LEVELS.trapkamin : LEVELS.trap;
+      const spec = this.portrait ? (rush && short ? short : LEVELS.tower) : (rush && LEVELS.avalanche ? LEVELS.avalanche : LEVELS.gauntlet);
       this.level = spec; this.R = spec.rules; this.r = spec.r; this.T = spec.T;
       this.dt = EBS.DT; this.step = 0; this.t = 0;
       this.events = new Array(512); this.eventSeq = 0;

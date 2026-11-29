@@ -85,7 +85,8 @@ function normalizeParams(input) {
   // Einstiegsflug übers ganze Level (nur THE GAUNTLET, seit G5), abschaltbar
   if (out.mode === 'level') { out.cam = p.cam === 'sections' ? 'sections' : 'ride'; out.intro = p.intro === 'off' ? 'off' : 'on'; }
   // Level (R44): Standard (THE TOWER / THE GAUNTLET) oder Rush (TRAP TOWER / THE AVALANCHE, mehr Murmeln, mehr Aktion)
-  if (out.mode === 'level') out.level = p.level === 'rush' ? 'rush' : 'standard';
+  // 'kamin' (R5 Teil 2): hochkant TRAP TOWER neu im Kaminzimmer, quer wie Rush THE AVALANCHE
+  if (out.mode === 'level') out.level = p.level === 'rush' || p.level === 'kamin' ? p.level : 'standard';
   // Zwei Rennen mit Gesamtwertung (G9, nur im Querformat: THE GAUNTLET, mit Rush THE AVALANCHE): Rennen 2 mit eigenem
   // Seed und Drehbuch
   if (out.mode === 'level') {
@@ -191,7 +192,7 @@ EBS.registerScenario({
     { key: 'mode', label: 'Ablauf', type: 'select', restart: true, rebuildUi: true,
       options: [['race', 'Ganzes Rennen (Bahn für Bahn)'], ['level', 'Gesamtlevel mit Kamerafahrt'], ['stage', 'Eine Bahn'], ['gallery', 'Galerie der Bausteine']] },
     { key: 'level', label: 'Level (Gesamtlevel)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
-      options: [['standard', 'Standard: The Tower / The Gauntlet'], ['rush', 'Rush: Trap Tower / The Avalanche']] },
+      options: [['standard', 'Standard: The Tower / The Gauntlet'], ['rush', 'Rush: Trap Tower / The Avalanche'], ['kamin', 'Rush Kaminzimmer: Trap Tower neu / The Avalanche']] },
     { key: 'cam', label: 'Kamera im Querformat (Gesamtlevel)', type: 'select', restart: true, visible: (p) => p.mode === 'level',
       options: [['ride', 'Fahrt: folgt dem Feld'], ['sections', 'Abschnitte: fest, gleitet zum nächsten']] },
     { key: 'intro', label: 'Einstiegsflug übers Level (Querformat)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
@@ -229,7 +230,7 @@ EBS.registerScenario({
       { key: 'lead', label: 'Vorne', value: s.order[0] || '–' },
       { key: 'out', label: 'Raus', value: s.out.length ? s.out.join(', ') : '–' },
       // Drehbuch (M8, G6): feste Seeds je Bahn bzw. Abschnitt aus dem Casting; gilt nur mit seinem Grund-Seed
-      { key: 'script', label: 'Drehbuch', value: sim.cfg.script ? ((sim.mode === 'level' ? (sim.cfg.level === 'rush' ? EBS.Knockout.AVALANCHE_CAST : EBS.Knockout.GAUNTLET_CAST) : EBS.Knockout.LONG_CAST).some((c) => c.seed === sim.seed) ? 'an' : 'an (anderer Seed)') : 'aus' },
+      { key: 'script', label: 'Drehbuch', value: sim.cfg.script ? ((sim.mode === 'level' ? (sim.cfg.level !== 'standard' ? EBS.Knockout.AVALANCHE_CAST : EBS.Knockout.GAUNTLET_CAST) : EBS.Knockout.LONG_CAST).some((c) => c.seed === sim.seed) ? 'an' : 'an (anderer Seed)') : 'aus' },
     ];
   },
   panelNote: (sim) => sim.snapshot().summary,
@@ -260,6 +261,14 @@ const castTowerSeed = (seed) => TOWER_CAST.find((s) => s >= seed) ?? TOWER_CAST[
 const TRAP_CAST = [14, 36, 83, 84, 95, 111, 114, 140, 149, 151, 174, 182, 183, 198];
 /** Nächster geprüfter Trap-Tower-Seed ab seed (sonst der erste der Liste). */
 const castTrapSeed = (seed) => TRAP_CAST.find((s) => s >= seed) ?? TRAP_CAST[0];
+
+// TRAP TOWER neu im Kaminzimmer (R5 Teil 2, scripts/knockout-casting.mjs --level trapkamin, Seeds 1–200): dieselben
+// Prüfungen wie TRAP TOWER. Die neue Drehbühne ändert das Finale, darum eigene Seeds: 12 vollständig, alle mit echtem
+// Fotofinish (unter 0,3 s). Der erste Eintrag ist die Empfehlung für die Vorlage: Bei 161 liegt OLIVE zwischendurch auf
+// dem letzten der 24 Plätze, geht als Letzte der sieben ins Finale und gewinnt (0,24 s, zwei Führungswechsel, 33,0 s).
+const TRAPKAMIN_CAST = [161, 11, 43, 44, 47, 52, 65, 93, 98, 150, 154, 171];
+/** Empfohlener Seed (Standard-Seed 42 und alles, was nicht in der Liste steht), sonst der gewählte geprüfte Seed. */
+const castTrapKaminSeed = (seed) => (TRAPKAMIN_CAST.includes(seed) ? seed : TRAPKAMIN_CAST[0]);
 
 // Langvideo-Drehbücher (M8, scripts/knockout-casting.mjs --long): je Grund-Seed ein Seed pro Bahn. Geschichte: Die
 // Außenseiterin entkommt dreimal knapp und kommt ins Finale, der frühe Spitzenreiter stürzt auf Bahn 7 am Hammer,
@@ -332,12 +341,12 @@ const AVALANCHE_SERIES_CAST = [
   { seed: 31, seed2: 1 },
 ];
 
-/** Paarung zum Grund-Seed (sonst die erste) samt beiden Drehbüchern; level 'rush' nimmt THE AVALANCHE. */
+/** Paarung zum Grund-Seed (sonst die erste) samt beiden Drehbüchern; level 'rush' und 'kamin' nehmen THE AVALANCHE. */
 const castSeries = (seed, level = 'standard') => {
-  const rush = level === 'rush', list = rush ? AVALANCHE_SERIES_CAST : SERIES_CAST, one = rush ? castAvalanche : castGauntlet;
+  const rush = level === 'rush' || level === 'kamin', list = rush ? AVALANCHE_SERIES_CAST : SERIES_CAST, one = rush ? castAvalanche : castGauntlet;
   const c = list.find((x) => x.seed === seed) || list[0];
   return { seed: c.seed, script: one(c.seed).script.slice(), seed2: c.seed2, script2: one(c.seed2).script.slice() };
 };
 
-EBS.Knockout = { normalizeParams, simWorld, SHORT_CAST, castShortSeed, TOWER_CAST, castTowerSeed, TRAP_CAST, castTrapSeed, LONG_CAST, castLong, GAUNTLET_CAST, castGauntlet, SERIES_CAST, castSeries, AVALANCHE_CAST, castAvalanche, AVALANCHE_SERIES_CAST };
+EBS.Knockout = { normalizeParams, simWorld, SHORT_CAST, castShortSeed, TOWER_CAST, castTowerSeed, TRAP_CAST, castTrapSeed, TRAPKAMIN_CAST, castTrapKaminSeed, LONG_CAST, castLong, GAUNTLET_CAST, castGauntlet, SERIES_CAST, castSeries, AVALANCHE_CAST, castAvalanche, AVALANCHE_SERIES_CAST };
 })();

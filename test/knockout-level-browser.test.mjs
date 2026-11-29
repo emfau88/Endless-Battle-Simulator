@@ -22,7 +22,9 @@ const sha = (b64) => createHash('sha256').update(b64).digest('hex');
 // einbrechende Brücke (61 s); seit G5 liegt alles um die 7 s des Flugs später. TRAP TOWER (Rush, R44): Start, offene
 // Falltüren, Gefängnis mit Gefangenen, Kehrarme, Drehbühne, Ziel (Seed 3 gewinnt bei rund 30 s). THE AVALANCHE (Rush,
 // seit R4 mit Einstiegsflug von 4 s): beide Karten im Flug, Falltüren mit Gefängnis, Fallschacht, geparkter Kehrarm,
-// Ziel kurz nach dem Sieg (Seed 2 gewinnt bei rund 131 s: goldener Schimmer, Siegerzeile).
+// Ziel kurz nach dem Sieg (Seed 2 gewinnt bei rund 131 s: goldener Schimmer, Siegerzeile). TRAP TOWER neu (R5 Teil 2,
+// Kaminzimmer hochkant): Start, Falltüren, Kehrarme, Murmeln auf dem Ring, Ausgang der Bühne, Konfetti nach dem Sieg
+// (Seed 7 gewinnt bei rund 29,4 s).
 test('Gesamtlevel (G2): Chromium rechnet wie Node; Seek-Regel mit Kamera an sechs Zeitpunkten je Format', async () => {
   const EBS = loadKnockout();
   for (const [aspect, seed, marks, extra = {}] of [
@@ -30,8 +32,9 @@ test('Gesamtlevel (G2): Chromium rechnet wie Node; Seek-Regel mit Kamera an sech
     ['16:9', 3, [0.4, 4.1, 10.3, 16.6, 49.0, 61.0]],
     ['9:16', 3, [0.4, 4.6, 8.0, 14.5, 23.0, 30.5], { level: 'rush' }],
     ['16:9', 2, [0.4, 3.0, 24.0, 50.0, 64.0, 132.0], { level: 'rush' }],
+    ['9:16', 7, [0.4, 5.4, 13.1, 21.5, 25.4, 30.6], { level: 'kamin' }],
   ]) {
-    const params = { mode: 'level', ...extra }, name = extra.level ? `${aspect} Rush` : aspect;
+    const params = { mode: 'level', ...extra }, name = extra.level ? `${aspect} ${extra.level}` : aspect;
     const sim = makeSim(EBS, { seed, aspect, params }), node = [];
     for (const t of [5, 12]) { while (sim.step < t * 60) sim.stepOnce(); node.push(sim.stateHash()); }
     const a = await open(seed, aspect, params), web = [];

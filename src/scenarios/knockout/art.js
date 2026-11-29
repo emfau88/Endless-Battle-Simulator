@@ -205,6 +205,8 @@
       },
       // Ebene 2 (0,5-fach): Holzvertäfelung mit Fugen, alle 1400 E eine Leiste mit zwei Wandlampen. Die Lampen bleiben
       // blass (Schirm 45 % Deckkraft), damit sie niemand für ein Hindernis hält; ihr Licht macht die Stimmung.
+      // lamps: je Lampe [linker Rand, Spielraum] der Lage in Ebenen-Koordinaten (Lage aus der Hash-Funktion)
+      lamps: [[260, 520], [900, 520]],
       mid(g, v) {
         const bw = 150, c0 = Math.floor(v.x0 / bw) - 1, c1 = Math.ceil(v.x1 / bw) + 1;
         for (let c = c0; c <= c1; c++) {
@@ -219,7 +221,7 @@
           g.fillStyle = 'rgba(30,14,6,0.55)'; g.fillRect(v.x0, y, v.x1 - v.x0, 26);
           g.fillStyle = 'rgba(255,200,140,0.12)'; g.fillRect(v.x0, y, v.x1 - v.x0, 4);
           for (const k of [0, 1]) {
-            const x = (k === 0 ? 260 : 900) + 520 * hash(r * 3 + k, 41), ly = y + 300;
+            const x = this.lamps[k][0] + this.lamps[k][1] * hash(r * 3 + k, 41), ly = y + 300;
             const halo = g.createRadialGradient(x, ly, 0, x, ly, 380);
             halo.addColorStop(0, 'rgba(255,190,110,0.30)'); halo.addColorStop(0.4, 'rgba(255,170,90,0.10)'); halo.addColorStop(1, 'rgba(255,170,90,0)');
             g.fillStyle = halo; g.fillRect(x - 380, ly - 380, 760, 760);
@@ -233,6 +235,9 @@
       },
     },
   };
+  // Kaminzimmer hochkant (TRAP TOWER neu): Die Ebene 2 zeigt bei 1080 Bildbreite nur rund x −270 bis 810. Mit den Lagen
+  // aus dem Querformat stand die zweite Lampe halb am rechten Rand oder fehlte; hier beide Lampen ganz im Bild.
+  LOOKS.kaminHoch = { ...LOOKS.kamin, lamps: [[-140, 220], [460, 220]] };
   /** Optik eines Gesamtlevels einstellen (id aus spec.look) oder mit null zurück zum Grundstil. */
   function useLook(id) {
     const L = (id && LOOKS[id]) || null;

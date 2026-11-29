@@ -253,10 +253,12 @@ function castLongMain() {
 // Rush-Plan, Abschnitt 2 (im Spiel, bewegt im Bild, ruhige Zeit, längster Abschnitt):
 //   node scripts/knockout-casting.mjs --level trap [--from 1 --to 200 --list]
 // THE AVALANCHE (R4): Werte aus dem Rush-Plan, Abschnitt 2 (längster Abschnitt 18 s wie beim längsten Lauf erlaubt)
-const RUSH_ACTION = { trap: { live: 13, mIn: 9, quiet: 2, sec: 13 }, avalanche: { live: 15, mIn: 8, quiet: 12, sec: 18 } };
+// TRAP TOWER neu (R5 Teil 2, trapkamin): Schalter „kamin“, sonst dieselben Werte wie TRAP TOWER
+//   node scripts/knockout-casting.mjs --level trapkamin [--from 1 --to 200 --list]
+const RUSH_ACTION = { trap: { live: 13, mIn: 9, quiet: 2, sec: 13 }, trapkamin: { live: 13, mIn: 9, quiet: 2, sec: 13 }, avalanche: { live: 15, mIn: 8, quiet: 12, sec: 18 } };
 function castLevelMain() {
   const id = arg('level', 'tower'), spec = EBS.KnockoutLevels.LEVELS[id], aspect = spec.format === 'short' ? '9:16' : '16:9';
-  const act0 = RUSH_ACTION[id], level = act0 ? 'rush' : 'standard';
+  const act0 = RUSH_ACTION[id], level = id === 'trapkamin' ? 'kamin' : act0 ? 'rush' : 'standard';
   const MAX_LEN = spec.format === 'short' ? 40 : 600, GAP = Number(arg('photo', act0 ? 0.3 : 0.8)), CUT = Number(arg('cut', 1.5)), gold = argv.includes('--gold'), rows = [];
   for (let seed = from; seed <= to; seed++) {
     const sim = makeSim(EBS, { seed, aspect, params: { mode: 'level', level } });

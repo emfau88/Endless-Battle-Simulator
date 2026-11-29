@@ -593,3 +593,71 @@ test('TRAP TOWER (R44): Zeichnen verändert den Zustand nicht', () => {
   }
   if (painter.dispose) painter.dispose();
 });
+
+// ---------------------------------------------------------------- TRAP TOWER neu (R5 Teil 2)
+test('TRAP TOWER neu (R5 Teil 2): eigene Wahl „kamin“, Drehbühne mit Einstieg durch die Lücken, altes TRAP TOWER bleibt', () => {
+  assert.equal(sc.normalizeParams({ mode: 'level', level: 'kamin' }).level, 'kamin');
+  const s = create(1, { level: 'kamin' }, PORT), old = create(1, { level: 'rush' }, PORT);
+  assert.deepEqual([s.level.id, old.level.id, create(1, { level: 'kamin' }, LAND).level.id], ['trapkamin', 'trap', 'avalanche']);
+  // Gleich wie TRAP TOWER: Feld, Regeln und die ersten zwei Abschnitte; nur das Finale ist anders
+  assert.deepEqual([s.roster.length, s.level.rules], [24, old.level.rules]);
+  assert.deepEqual(Array.from(s.sections, (q) => [q.id, !!q.hazard, q.keep]), Array.from(old.sections, (q) => [q.id, !!q.hazard, q.keep]));
+  const els = (sim, q) => sim.stage.elements.slice(q.els[0], q.els[1]);
+  assert.deepEqual(els(s, s.sections[0]).map((e) => e.type), els(old, old.sections[0]).map((e) => e.type));
+  assert.deepEqual(els(s, s.sections[1]).map((e) => e.type), els(old, old.sections[1]).map((e) => e.type));
+  // Drehbühne wie in THE AVALANCHE: vier Lücken, 0,12 U/s, Ring und Speichen auf der Ebene der Bahnen, keine Zone, die
+  // zwei Trichterbahnen enden auf dem Ring. Das alte Finale behält den Einstieg von vorn (Zone).
+  const mz = els(s, s.sections[2]).find((e) => e.type === 'maze'), mo = els(old, old.sections[2]).find((e) => e.type === 'maze');
+  assert.deepEqual([mz.rps, mo.rps], [0.12, 0.2]);
+  assert.ok(mz.bodies[0].shapes.every((q) => q.mask & 1), 'Ring und Speichen auf der Ebene der Bahnen');
+  assert.ok(!s.stage.zones.some((z) => Math.hypot(z.x - mz.x, z.y - mz.y) < 1), 'keine Zone: kein Einstieg von vorn');
+  assert.ok(old.stage.zones.some((z) => Math.hypot(z.x - mo.x, z.y - mo.y) < 1), 'altes Finale unverändert');
+  const ends = s.stage.tracks.flatMap((t) => [t.pts[0], t.pts[t.pts.length - 1]]).map(([x, y]) => Math.hypot(x - mz.x, y - mz.y) - mz.R);
+  assert.equal(ends.filter((e) => e > 0 && e < 2 * s.r).length, 2, 'zwei Trichterbahnen enden am Ring');
+  // Ziel und Bahnen in der Welt; unter dem Ziel rund 500 frei wie im alten Turm
+  const free = s.bounds.y1 - s.stage.finish.by, freeOld = old.bounds.y1 - old.stage.finish.by;
+  assert.ok(Math.abs(free - freeOld) < 5 && s.stage.tracks.every((t) => t.pts.every(([x, y]) => x >= 0 && x <= 1080 && y <= s.bounds.y1)), `frei ${free} / ${freeOld}`);
+  // Kaminzimmer hochkant: die Wandlampen ganz in Ebene 2 (bei 1080 Bildbreite rund x −270 bis 810), quer wie bisher
+  const A = EBS.KnockoutArt, vx0 = s.cam.x * 0.5 - 540, vx1 = s.cam.x * 0.5 + 540;
+  assert.equal(s.level.look, 'kaminHoch');
+  for (const [a, w] of A.LOOKS.kaminHoch.lamps) assert.ok(a - 40 >= vx0 && a + w + 40 <= vx1, `Lampe ${a}+${w} in ${vx0}…${vx1}`);
+  assert.equal(JSON.stringify(A.LOOKS.kamin.lamps), '[[260,520],[900,520]]');
+  const before = JSON.stringify(A.S), painter = new EBS.KnockoutRender.LevelPainter(s, 1), orig = A.levelDepth;
+  let seen = null;
+  A.levelDepth = function (...a) { seen = A.S.track.base; return orig.apply(this, a); };
+  try { painter.paint(stub()); } finally { A.levelDepth = orig; }
+  assert.equal(seen, A.LOOKS.kamin.S.track.base, 'beim Zeichnen Kaminzimmer');
+  assert.equal(JSON.stringify(A.S), before, 'danach wieder der Grundstil');
+  painter.dispose();
+});
+
+test('TRAP TOWER neu (R5 Teil 2): geprüfte Seeds ohne Anstoß unter 40 s, Fotofinish; Zeichnen verändert den Zustand nicht', () => {
+  for (const seed of EBS.Knockout.TRAPKAMIN_CAST.slice(0, 2)) {
+    const s = create(seed, { level: 'kamin' }, PORT), painter = new EBS.KnockoutRender.LevelPainter(s, 1), g = stub();
+    let k = 0;
+    while (s.phase !== 'end' && s.t < 45) {
+      s.stepOnce();
+      if (++k % 300) continue;                                          // alle 5 s zeichnen
+      const before = s.stateHash(), seq = s.eventSeq;
+      painter.paint(g);
+      assert.equal(s.stateHash(), before, `Seed ${seed} bei ${s.t.toFixed(1)} s`);
+      assert.equal(s.eventSeq, seq);
+    }
+    painter.dispose();
+    assert.equal(s.phase, 'end');
+    assert.equal(s.runners.reduce((a, u) => a + u.nudges, 0) + s.stats.stuck + s.stats.timeUp, 0, `Seed ${seed}: kein Anstoß`);
+    assert.ok(s.winner >= 0 && s.t <= 40 && s.finalGap < 0.3, `Seed ${seed}: ${s.t.toFixed(1)} s, Fotofinish ${s.finalGap.toFixed(2)} s`);
+    assert.equal(s.stats.slowmo, 0, 'keine Zeitlupe');
+    assert.ok(s.checkInvariants().ok);
+  }
+});
+
+test('Vorlage „Short · Trap Tower neu“ (R5 Teil 2): empfohlener Seed, Datei gleich Oberfläche; die alte Vorlage bleibt', () => {
+  const p = JSON.parse(JSON.stringify(EBS.productionPreset('knockout', 'short-kamin'))), list = EBS.Knockout.TRAPKAMIN_CAST;
+  assert.deepEqual(p, JSON.parse(readFileSync(new URL('../presets/production/knockout-short-kamin.json', import.meta.url), 'utf8')));
+  assert.deepEqual([p.params.mode, p.params.level, p.video.aspect, p.seed], ['level', 'kamin', '9:16', list[0]]);
+  if (list.length > 1) assert.equal(EBS.productionPreset('knockout', 'short-kamin', list[1]).seed, list[1]);
+  assert.equal(EBS.productionPreset('knockout', 'short-rush').params.level, 'rush');
+  assert.throws(() => EBS.productionPreset('scrap', 'short-kamin'));
+  assert.equal(create(p.seed, p.params, PORT).level.id, 'trapkamin');
+});
