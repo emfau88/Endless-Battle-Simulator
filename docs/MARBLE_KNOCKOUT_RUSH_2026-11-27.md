@@ -10,6 +10,7 @@ Paket fortgeschrieben.
 | R3 · THE AVALANCHE Abschnitte 1 bis 5 | erledigt; SWEEPERS und Anstöße knapp über dem Ziel (vermerkt) | `murmelrennen/rush-r3` |
 | R4 · THE AVALANCHE Abschnitte 6 bis 10, Vorlage | erledigt; SWEEPERS aus R3 bleibt der längste Abschnitt (vermerkt); nach dem Anschauen Drehbühne mit Einstieg durch die Lücken und Stil „Kaminzimmer“; danach Krone mit Schein, Konfetti statt Zeitlupe im Finale, Effekte, Kamera weiter heraus | `murmelrennen/rush-r4` |
 | R5 · Abschluss, Geschmacksfragen, README | Teil 1 erledigt: keine Zeitlupe mehr in Rush, Schein und Konfetti auch in TRAP TOWER, Drehbücher neu; Teil 2 erledigt: TRAP TOWER neu im Kaminzimmer mit der Drehbühne aus dem Langvideo, als eigene Wahl neben dem alten; Geister im Ziel behoben (beide Short-Level neu gecastet); offen: Einstiegsflug, SWEEPERS | `murmelrennen/rush-r5`, `murmelrennen/rush-short-kamin` |
+| R6 · Zwei neue Elemente THE WAVE und FLIPPERS | erledigt: im neuen Short statt SWEEPERS, in THE AVALANCHE als Abschnitt 3 und 9 (zwölf Abschnitte), beide Vorlagen neu gecastet; ruhige Zeit im Langvideo 13 s (vermerkt) | `murmelrennen/rush-elemente` |
 
 ---
 
@@ -962,3 +963,149 @@ gilt.
 - Anstöße in der Mulde vor dem Ring (8 von 100 Läufen): die Vorlagen sind frei davon; eine eigene Warte-Regel am Ring
   wäre ein Eingriff in die gemeinsame Regel für alle Level.
 - Weiter offen aus Teil 1: Einstiegsflug von THE AVALANCHE, Umbau von SWEEPERS, zwei statt drei knappe Rettungen.
+
+## R6 · Zwei neue Elemente: THE WAVE und FLIPPERS (30.11.2026)
+
+### Kurzfassung
+
+Auf Wunsch des Nutzers („noch 2 weitere Elemente für long und short“) gibt es zwei neue Bausteine. Beide sind im
+neuen Short (TRAP TOWER neu, Kaminzimmer) und im Langvideo THE AVALANCHE eingebaut.
+
+- **D5 Wellenboden „THE WAVE“** (`wave`): eine Reihe schmaler Leisten, über die eine Welle läuft. Jede Leiste hebt
+  sich und kippt dabei mit der Welle. Die Murmeln fahren in den Tälern mit und hüpfen über die Kämme.
+- **D6 Klappweichen „FLIPPERS“** (`flippers`): ein versetztes Raster aus kurzen Balken. Jeder Balken schlägt im Takt
+  zwischen links und rechts um, und der Takt läuft als Welle über das Raster. Die Murmeln werden hin und her geworfen.
+
+Im neuen Short ersetzen die beiden Elemente SWEEPERS: vier Abschnitte statt drei. THE AVALANCHE bekommt sie als zwei
+zusätzliche Abschnitte, also zwölf statt zehn. Das alte TRAP TOWER bleibt unverändert, ebenso seine Vorlage. Beide
+Vorlagen sind neu gecastet.
+
+### Was gebaut ist
+
+- `elements.js`: `wave({ x0, y0, n, w, slope, amp, len, period, dir })` und `flippers({ x0, y0, cols, rows, dx, dy,
+  len, ang, period })`. Die Bewegung hängt nur von der Zeit und dem Seed-Versatz ab (Seek-Regel), mit
+  KnockoutMath-Winkeln.
+- `art.js`: Die Wellenleisten bekommen eine eigene Zeichnung: Stößel auf einer festen Nockenwelle, darüber die
+  Planken. Die Klappweichen werden wie die übrigen Holzbalken gezeichnet, mit einer Nabe in der Mitte.
+- `gallery.js`: D5 und D6 in der Galerie der Bausteine, jetzt 23 Elemente.
+- `levels-rush.js`:
+  - TRAP TOWER neu: TRAPDOORS (24 → 14), THE WAVE (→ 10), FLIPPERS (→ 7), FINAL mit der Drehbühne (→ 1).
+  - THE AVALANCHE: FLIPPERS als Abschnitt 3 (22 → 20, 13 × 6 Balken über die ganze Breite) und THE WAVE als
+    Abschnitt 9 (10 → 9, 41 Leisten über die ganze Breite). Das Ziel liegt dadurch 2559 E tiefer.
+- `knockout.js`, Vorlagen und Oberfläche:
+  - neue Seeds und Drehbücher
+  - Knopftexte mit den neuen Längen (Short rund 35 s, Langvideo rund 5½ min)
+
+### Abweichungen vom Plan (nach Messung)
+
+| Erster Stand | Jetzt | Grund |
+|---|---|---|
+| THE WAVE als Abschnitt 3 direkt nach TRAPDOORS | FLIPPERS als 3, THE WAVE als 9 nach SHIFTING FLOORS | Die Welle lieferte die Murmeln ganz rechts ab. Dadurch fiel THE STAIRS aus, und bei Seed 8, 9 und 11 klemmte eine Murmel bei x 2104. |
+| FLIPPERS-Trichter ohne Schutz | zwei Schutzwände unter dem Hals | Schnelle Murmeln sprangen unter der Gegenbahn durch oder über die Rückwand und fielen in den nächsten Abschnitt (Seed 3 und 11, viele Anstöße). |
+| ROTATING MAZE 120 E unter dem Becken | 230 E | Die Klappen der Schleuse nach THE WAVE hingen in den Trichter der Drehbühne (4 von 12 Seeds festgesessen). |
+| Aktionsschwellen im Short-Casting wie TRAP TOWER | 8,5 Murmeln in Bewegung und 2,5 s ruhig | Mit vier Abschnitten bewegen sich im Median 8,6 statt 9,5 Murmeln im Bild. Mit den alten Schwellen bestanden 5 von 50 Läufen, mit den neuen 36 von 50. |
+
+### Messwerte (je 100 Läufe, nur Simulation, `scripts/knockout-action.mjs`)
+
+| Wert (Median) | TRAP TOWER neu R5 | TRAP TOWER neu R6 | THE AVALANCHE R5 | THE AVALANCHE R6 | Ziel |
+|---|---|---|---|---|---|
+| Video | 31,1 s | 34,6 s | 141,2 s | 161,6 s | – |
+| Im Spiel | 13,7 | 13,1 | 15,6 | 15,2 | – |
+| In Bewegung im Bild | 9,5 | 8,7 | 9,5 | 9,1 | – |
+| Ruhige Zeit | 1,0 s | 1,5 s | 9,5 s | **13,0 s** | Short 2,5 s, Langvideo 12 s |
+| THE WAVE (längster Lauf) | – | 6,9 s (8,3 s) | – | 11,0 s (15,6 s) | – |
+| FLIPPERS (längster Lauf) | – | 6,0 s (7,3 s) | – | 8,9 s (10,2 s) | – |
+| FINAL (längster Lauf) | 9,9 s (13,1 s) | 9,4 s (12,4 s) | – | – | – |
+| Längster Abschnitt je Lauf | 10,3 s | 10,1 s | 15,8 s | 15,9 s (SWEEPERS) | – |
+| Läufe mit Anstoß | 8 / 100 | 0 / 100 | 11 / 100 | 7 / 100 | – |
+
+Die Anstöße im Langvideo liegen alle außerhalb der neuen Abschnitte:
+
+- SWEEPERS: Seed 45, 51 und 66
+- Stau an TRAPDOORS: Seed 41
+- THE STAIRS: Seed 12
+- ROTATING MAZE: Seed 4 und 53
+
+Die ruhige Zeit im Langvideo liegt mit 13,0 s knapp über dem Ziel von 12 s. Der Grund ist vor allem die lange Welle
+mit 41 Leisten. Eine kürzere Welle wäre eine Geschmacksfrage (siehe Offen).
+
+### Casting
+
+**TRAP TOWER neu** (`scripts/knockout-casting.mjs --level trapkamin`, Seeds 1 bis 200, mit den neuen Schwellen):
+9 vollständig. Vorher, mit den Schwellen von TRAP TOWER, war es 1 von 100.
+
+| Seed | Länge | Abstand 1–2 | Führungswechsel | Siegerin | Platz am Finale | schlechtester Platz |
+|---|---|---|---|---|---|---|
+| 20 | 35,8 s | 0,24 s | 2 | LILAC | 6 | 15 |
+| **28 (Vorlage)** | 34,6 s | 0,17 s | 1 | MINT | 6 | **19** |
+| 54 | 37,4 s | 0,21 s | 2 | BLUE | 1 | 14 |
+| 63 | 33,8 s | 0,20 s | 1 | RED | 7 | 15 |
+| 85 | 34,6 s | 0,18 s | 1 | LILAC | 4 | 18 |
+| 131 | 33,0 s | 0,18 s | 2 | LILAC | 6 | 15 |
+| 152 | 34,2 s | 0,18 s | 1 | ORANGE | 1 | 24 |
+| 170 | 33,6 s | 0,20 s | 2 | RUST | 4 | 9 |
+| 200 | 33,6 s | 0,24 s | 2 | NAVY | 7 | 17 |
+
+Die Vorlage nimmt Seed 28. MINT liegt zwischendurch auf Platz 19, geht als Sechste von sieben ins Finale und gewinnt
+mit 0,17 s Vorsprung. An der Schleuse nach FLIPPERS trennt nur gut eine Murmelbreite die Letzte drinnen von der
+Ersten draußen.
+
+**THE AVALANCHE** (`--story --level avalanche --escapes 2`, Grund-Seeds 1 bis 10): fünf Geschichten vollständig
+(2, 3, 5, 8, 10). Seed 1 und 4 scheitern, Seed 6, 7 und 9 wurden nach rund 300 Probeläufen abgebrochen. In vier der
+fünf entkommt die Außenseiterin das erste Mal knapp an der Schleuse nach FLIPPERS.
+
+| Seed | Außenseiterin | knapp entkommen in | Ergebnis | Favoritin stürzt in | Länge |
+|---|---|---|---|---|---|
+| 2 | ROSE | 3 und 8 | Sieg, 0,089 s | SWEEPERS (MINT) | 2:43 min |
+| 3 | MAROON | 3 und 11 | Sieg, 0,104 s | SHIFTING FLOORS (ORANGE) | 2:38 min |
+| 5 | RUST | 3 und 4 | Sieg, 0,136 s | SWEEPERS (SAND) | 2:40 min |
+| 8 | LILAC | 1 und 10 | Zweite, 0,128 s | SWEEPERS (BROWN) | 2:44 min |
+| 10 | BROWN | 3 und 11 | Zweite, 0,097 s | SWEEPERS (WHITE) | 2:41 min |
+
+Vorlage für zwei Rennen: Seed 3, dann Seed 2. MAROON gewinnt Rennen 1, ROSE gewinnt Rennen 2 mit 0,089 s vor OLIVE.
+Beide haben danach 25 Punkte. ROSE wird Gesamtsiegerin, weil sie im letzten Rennen vorn war. Dritte ist OLIVE mit
+18 Punkten. Das Video dauert rund 5:41 min (vorher 4:57 min). Geprüft sind die 12 Paarungen aus Seed 2, 3, 5 und 10
+(`series-a.txt`). In 6 davon entscheidet das Fotofinish des zweiten Rennens den Titel.
+
+### Kapitel im Export
+
+In der Vorlage des Langvideos fehlt FLIPPERS in beiden Rennen als eigenes Kapitel. Das ist gewollt: Ein Kapitel, auf
+das nach weniger als 10 s schon das nächste folgt, entfällt, weil YouTube mindestens 10 s je Kapitel verlangt.
+FLIPPERS dauert im Median 8,9 s. Im Short (ein Rennen, keine Serie) gilt die 10-s-Regel nicht, dort stehen alle vier
+Abschnitte in der Liste.
+
+### Nachweise (lokal in `output/knockout-lab/r6/`, nicht im Repository)
+
+- 20-s-Proben, alle mit „Prüfung OK“:
+  - `kamin-28-20s.mp4`: Vorlage „Short · Trap Tower neu“, Seed 28, 1080 × 1920
+  - `av-flippers-20s.mp4`: Langvideo ab FLIPPERS, 1920 × 1080
+  - `av-wave-20s.mp4`: Langvideo ab THE WAVE, 1920 × 1080
+- Bilderbögen:
+  - `short-neu-1.jpg` und `short-wave-1.jpg` (Short)
+  - `long-flip-*.jpg` und `long-wave-*.jpg` (Langvideo)
+  - `flip-*.jpg` und `wave-*.jpg` (Galerie)
+- Messwerte:
+  - `act-tk.txt` und `act-av.txt` (Messung)
+  - `cast-kamin-*.txt`, `trapk-spannung3.txt`, `story-*.txt`, `series-a.txt` (Casting)
+  - `anstoss-*.txt` (Anstöße je Seed)
+
+### Gelaufen
+
+- `node --test test/knockout-elements.test.mjs`: 3 Tests, alle grün.
+- `node --test test/knockout-level.test.mjs`: 30 Tests. Im ersten Lauf waren 2 rot, weil sie noch zehn Abschnitte und das alte Drehbuch mit Seed 26 erwarteten. Beide sind angepasst (12 STAGES, Drehbuch Seed 2) und danach gezielt grün.
+- `node --test test/knockout-level-browser.test.mjs`: grün (gleiches Ergebnis in Chromium, Seek-Regel für beide Vorlagen an je sechs Zeitpunkten).
+- `npm run golden`: identisch mit der Referenz (36 Fälle).
+- Simulation: Casting und Messung wie oben, je 100 Läufe.
+- Export: drei 20-s-Proben, Exportprüfung OK.
+- Nicht gelaufen:
+  - voller `npm test`
+  - die ganzen Videos, also das Short mit rund 35 s und das Langvideo mit rund 5:41 min (über 20 s nur mit Freigabe)
+  - keine neue Probe vom alten TRAP TOWER (unverändert)
+
+### Offen
+
+- **Längen:** Das Short dauert jetzt rund 35 s (vorher 32 s), das Langvideo rund 5:41 min (vorher 4:57 min).
+- **SWEEPERS** ist im neuen Short entfallen. Es bleibt im alten TRAP TOWER und in THE AVALANCHE.
+- **Ruhige Zeit im Langvideo:** 13,0 s, knapp über dem Ziel. Eine kürzere Welle würde das senken.
+- **Namen und Optik** der neuen Elemente: „THE WAVE“ und „FLIPPERS“.
+- Weiter offen aus R5: Einstiegsflug von THE AVALANCHE und Umbau von SWEEPERS.

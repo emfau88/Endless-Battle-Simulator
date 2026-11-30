@@ -792,6 +792,16 @@
         hubDot(g, cx, cy, 22);
         return;
       }
+      case 'wave': {
+        // Wellenboden (R6): unter jeder Leiste ein Stößel auf einer festen Nockenwelle, darüber die Leiste als Planke
+        const drop = el.amp + 34, first = el.homes[0], last = el.homes[el.n - 1];
+        const ax = first[0] - el.w * 0.5 * el.cs, ay = first[1] - el.w * 0.5 * el.sn + drop, bx = last[0] + el.w * 0.5 * el.cs, by = last[1] + el.w * 0.5 * el.sn + drop;
+        el.bodies.forEach((b, i) => { const [hx, hy] = el.homes[i]; metalBar(g, b.x, b.y, hx, hy + drop, 5); });
+        metalBar(g, ax, ay, bx, by, 9);
+        el.bodies.forEach((b, i) => { const [hx, hy] = el.homes[i]; hubDot(g, hx, hy + drop, 6.5); });
+        for (const b of el.bodies) woodShapes(g, b, 0);
+        return;
+      }
       case 'floors':
         // Nur zwischen den Turmwänden zeichnen: Die Böden gleiten hinter den Wänden weiter
         g.save(); g.beginPath(); g.rect(el.xl, -1e6, el.xr - el.xl, 2e6); g.clip();   // (THE AVALANCHE ist über 10 000 E hoch)

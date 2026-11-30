@@ -264,10 +264,13 @@ const TRAP_CAST = [41, 45, 49, 72, 95, 111, 121, 126, 134, 138, 146, 182, 195, 1
 const castTrapSeed = (seed) => TRAP_CAST.find((s) => s >= seed) ?? TRAP_CAST[0];
 
 // TRAP TOWER neu im Kaminzimmer (R5 Teil 2, scripts/knockout-casting.mjs --level trapkamin, Seeds 1–200): dieselben
-// Prüfungen wie TRAP TOWER, ebenfalls mit lateAny. Die neue Drehbühne ändert das Finale, darum eigene Seeds: 13
-// vollständig, alle unter 0,3 s. Der erste Eintrag ist die Empfehlung für die Vorlage: Bei 65 liegt SILVER zwischendurch
-// auf Platz 23 von 24, geht als Fünfte ins Finale und gewinnt knapp vor NAVY (0,17 s, 32,1 s).
-const TRAPKAMIN_CAST = [65, 6, 21, 27, 66, 68, 78, 113, 131, 151, 178, 183, 198];
+// Prüfungen wie TRAP TOWER, ebenfalls mit lateAny. Seit R6 mit THE WAVE und FLIPPERS statt SWEEPERS, darum neu gecastet
+// (Aktionswerte angepasst, siehe RUSH_ACTION im Casting): 9 vollständig, alle unter 0,3 s. Der erste Eintrag ist die
+// Empfehlung für die Vorlage: Bei 28 liegt MINT zwischendurch auf Platz 19 von 24, geht als Sechste von sieben ins
+// Finale und gewinnt (0,17 s, 34,6 s); an der Schleuse nach FLIPPERS trennt nur gut eine Murmelbreite die Letzte drinnen
+// von der Ersten draußen.
+// Vorher (R5 Teil 2): 65, 6, 21, 27, 66, 68, 78, 113, 131, 151, 178, 183, 198.
+const TRAPKAMIN_CAST = [28, 20, 54, 63, 85, 131, 152, 170, 200];
 /** Empfohlener Seed (Standard-Seed 42 und alles, was nicht in der Liste steht), sonst der gewählte geprüfte Seed. */
 const castTrapKaminSeed = (seed) => (TRAPKAMIN_CAST.includes(seed) ? seed : TRAPKAMIN_CAST[0]);
 
@@ -318,28 +321,35 @@ const SERIES_CAST = [
 // GAUNTLET, der frühe Spitzenreiter stürzt in SWEEPERS oder SHIFTING FLOORS (spec.story.fall). Der erste Eintrag ist
 // die Empfehlung für die Vorlage.
 const AVALANCHE_CAST = [
-  // Seit R5 ohne Zeitlupe (sie änderte die Physik; die alten Geschichten mit Seed 26 und 29 hielten nicht mehr). Gesucht
-  // mit --escapes 2: Drei knappe Rettungen fanden sich ohne Zeitlupe in 37 Grund-Seeds nicht (fünf scheiterten erst im
-  // Finale nach 900 Probeläufen).
-  // ORANGE entkommt in Abschnitt 3 und 8 knapp und gewinnt das Fotofinish (0,141 s), MINT stürzt in SWEEPERS,
-  // Podest ORANGE, ROSE, GOLD, Video 2:21 min
-  { seed: 26, script: [0, 0, 0, 0, 3850873983, 0, 0, 2726794446], underdog: 'ORANGE', leader: 'MINT' },
-  // GOLD entkommt in Abschnitt 3 und 7 knapp und wird Zweite, LILAC stürzt in SWEEPERS, Fotofinish 0,117 s,
-  // Podest PEACH, GOLD, MAGENTA, Video 2:18 min
-  { seed: 31, script: [0, 0, 0, 0, 841654319, 0, 2604989393, 239283514, 0, 3055342396], underdog: 'GOLD', leader: 'LILAC' },
-  // ORANGE entkommt in Abschnitt 1 und 8 knapp und gewinnt das Fotofinish (0,118 s), GOLD stürzt in SWEEPERS,
-  // Podest ORANGE, WHITE, PINK, Video 2:18 min
-  { seed: 1, script: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1171130868], underdog: 'ORANGE', leader: 'GOLD' },
+  // R6: zwölf Abschnitte (FLIPPERS nach TRAPDOORS, THE WAVE nach SHIFTING FLOORS), darum alle Geschichten neu, wie seit
+  // R5 mit --escapes 2. Grund-Seeds 1 bis 10: fünf vollständig (2, 3, 5, 8, 10), 1 und 4 scheitern, 6, 7 und 9 nach
+  // rund 300 Probeläufen abgebrochen. Vorher Seed 26, 31 und 1 mit zehn Abschnitten. In vier der fünf entkommt die
+  // Außenseiterin das erste Mal knapp an der Schleuse nach FLIPPERS.
+  // ROSE entkommt in Abschnitt 3 und 8 knapp und gewinnt das Fotofinish (0,089 s), MINT stürzt in SWEEPERS,
+  // Podest ROSE, OLIVE, PINK, Video 2:43 min
+  { seed: 2, script: [0, 0, 560042335, 0, 0, 1668988668, 0, 0, 0, 1545596660, 2928010898, 1023548566], underdog: 'ROSE', leader: 'MINT' },
+  // MAROON entkommt in Abschnitt 3 und 11 knapp und gewinnt das Fotofinish (0,104 s), ORANGE stürzt in SHIFTING FLOORS,
+  // Podest MAROON, YELLOW, LIME, Video 2:38 min
+  { seed: 3, script: [0, 0, 275532917, 0, 0, 3452797727, 0, 3679287, 0, 0, 1756220991, 484102277], underdog: 'MAROON', leader: 'ORANGE' },
+  // BROWN entkommt in Abschnitt 3 und 11 knapp und wird Zweite (0,097 s), WHITE stürzt in SWEEPERS,
+  // Podest PEACH, BROWN, PURPLE, Video 2:41 min
+  { seed: 10, script: [0, 0, 3394803858, 0, 0, 743878456, 0, 0, 0, 0, 0, 3668196692], underdog: 'BROWN', leader: 'WHITE' },
+  // RUST entkommt in Abschnitt 3 und 4 knapp und gewinnt das Fotofinish (0,136 s), SAND stürzt in SWEEPERS,
+  // Podest RUST, RED, YELLOW, Video 2:40 min
+  { seed: 5, script: [0, 0, 2660670600, 0, 0, 475763253, 0, 125221501, 0, 0, 1190940769, 2861796363], underdog: 'RUST', leader: 'SAND' },
+  // LILAC entkommt in Abschnitt 1 und 10 knapp und wird Zweite (0,128 s), BROWN stürzt in SWEEPERS,
+  // Podest BLUE, LILAC, CYAN, Video 2:44 min
+  { seed: 8, script: [0, 0, 0, 0, 0, 3461673830, 0, 355922617, 0, 0, 4270540016, 1663988866], underdog: 'LILAC', leader: 'BROWN' },
 ];
 /** Drehbuch zum Grund-Seed (sonst das erste, die Empfehlung). */
 const castAvalanche = (seed) => AVALANCHE_CAST.find((c) => c.seed === seed) || AVALANCHE_CAST[0];
 // Zwei Rennen durch THE AVALANCHE (scripts/knockout-casting.mjs --series --level avalanche): Paarungen aus AVALANCHE_CAST
 const AVALANCHE_SERIES_CAST = [
-  // Rennen 1 (Seed 31): PEACH gewinnt, GOLD wird nach zwei knappen Rettungen Zweite, ORANGE holt keinen Punkt.
-  // Rennen 2 (Seed 1): ORANGE schlägt WHITE im Fotofinish (0,118 s) und ist mit 25 Punkten punktgleich mit PEACH, aber
-  // im letzten Rennen vorn: Gesamtsiegerin vor PEACH (25) und WHITE (18). Als Zweite hätte ORANGE den Titel verloren.
-  // Video rund 4:57 min (seit R5 ohne Zeitlupe; vorher Seed 29 und 26)
-  { seed: 31, seed2: 1 },
+  // R6 (zwölf Abschnitte): Rennen 1 (Seed 3): MAROON gewinnt, ROSE holt keinen Punkt. Rennen 2 (Seed 2): MAROON scheidet
+  // schon in Abschnitt 1 aus, ROSE schlägt OLIVE im Fotofinish (0,089 s) und ist mit 25 Punkten punktgleich mit MAROON,
+  // aber im letzten Rennen vorn: Gesamtsiegerin. Als Zweite hätte ROSE den Titel verloren. Video rund 5:41 min.
+  // Vorher (R5) Seed 31 und 1, davor Seed 29 und 26.
+  { seed: 3, seed2: 2 },
 ];
 
 /** Paarung zum Grund-Seed (sonst die erste) samt beiden Drehbüchern; level 'rush' und 'kamin' nehmen THE AVALANCHE. */
