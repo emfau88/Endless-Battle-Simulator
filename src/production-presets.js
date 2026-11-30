@@ -4,11 +4,12 @@
   'use strict';
   const labels = { naval: 'Seeschlacht', marble: 'Kugelfabrik', scrap: 'Scrap Wars', mycelium: 'Myzel', pyramid: 'Pyramide', territory: 'Territory Wars / Hex Dominion', marbleworks: 'Marble Works', waterpark: 'Wasserpark', cloudwars: 'Cloud Wars', knockout: 'Marble Knockout' };
   EBS.productionPreset = (scenario, kind, seed = 42) => {
-    // Marble Knockout hat dazu die Vorlagen 'short-rush' (R44: TRAP TOWER) und 'long-rush' (THE AVALANCHE)
-    const kinds = scenario === 'knockout' ? ['short', 'long', 'short-rush', 'long-rush'] : ['short', 'long'];
+    // Marble Knockout hat dazu die Vorlagen 'short-rush' (R44: TRAP TOWER), 'short-kamin' (TRAP TOWER neu im
+    // Kaminzimmer) und 'long-rush' (THE AVALANCHE)
+    const kinds = scenario === 'knockout' ? ['short', 'long', 'short-rush', 'short-kamin', 'long-rush'] : ['short', 'long'];
     if (!Object.hasOwn(labels, scenario) || !kinds.includes(kind)) throw new Error('Unbekannte Produktionsvorlage.');
     if (scenario === 'marbleworks') return EBS.MarbleProduction.preset(kind, seed);
-    const short = kind === 'short' || kind === 'short-rush';
+    const short = kind === 'short' || kind === 'short-rush' || kind === 'short-kamin';
     if (scenario === 'waterpark') return {
       version: 1, name: `Wasserpark – ${short ? 'Vier Tiere (30 Sekunden)' : 'Ein Parktag (10 Minuten)'}`,
       scenario, seed,
@@ -42,6 +43,14 @@
     if (scenario === 'knockout' && kind === 'short-rush') return {
       version: 1, name: `${labels[scenario]} – Short (Trap Tower, Rush)`, scenario, seed: EBS.Knockout.castTrapSeed(seed),
       params: { mode: 'level', level: 'rush', slowmo: 'on', marks: 'on', display: 'on', videoEnd: 'finish' },
+      video: { aspect: '9:16', resolution: 1080, fps: 30, durationSec: 40, tempo: 1, audio: true, volume: { master: 100 },
+        quality: { crf: 20, preset: 'medium', bitrate: null } },
+      view: { hud: true, camera: false },
+    };
+    // TRAP TOWER neu (R5 Teil 2): Kaminzimmer und Drehbühne wie im Langvideo, eigener geprüfter Seed, sonst wie oben
+    if (scenario === 'knockout' && kind === 'short-kamin') return {
+      version: 1, name: `${labels[scenario]} – Short (Trap Tower neu, Kaminzimmer)`, scenario, seed: EBS.Knockout.castTrapKaminSeed(seed),
+      params: { mode: 'level', level: 'kamin', slowmo: 'on', marks: 'on', display: 'on', videoEnd: 'finish' },
       video: { aspect: '9:16', resolution: 1080, fps: 30, durationSec: 40, tempo: 1, audio: true, volume: { master: 100 },
         quality: { crf: 20, preset: 'medium', bitrate: null } },
       view: { hud: true, camera: false },

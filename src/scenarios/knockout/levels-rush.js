@@ -6,7 +6,7 @@
  * Plan: docs/MARBLE_KNOCKOUT_RUSH_PLAN_2026-11-27.md, Abschnitte 2 bis 6.
  *
  * Stand Paket R4: TRAP TOWER und THE AVALANCHE komplett (zehn Abschnitte, Einstiegsflug mit beiden Karten, Podest,
- * Serie aus zwei Rennen). Geschmacksfragen folgen gesammelt in R5.
+ * Serie aus zwei Rennen). R5 Teil 2: TRAP TOWER neu (trapkamin) im Kaminzimmer mit der Drehbühne aus THE AVALANCHE.
  */
 (function (global) {
   'use strict';
@@ -129,8 +129,15 @@
     const R = 7 * d, cy = ny + R + 90;
     b.wall([[nl, ny], [nl, cy - 0.6 * d]], { front: true }); b.wall([[nr, ny], [nr, cy - 0.6 * d]], { front: true });
     b.maze({ x: cx, y: cy, R, rps: 0.2, rings: [0.5], spokes: 3, exits: 3 });
+    const run = trapRunOut(b, c, cx, cy + R);
+    return { path: [[x0, y0 + 10], [cx, ny - 0.3 * d], [cx, cy], ...run], fin: b.finish, entry: c.prev.exit, exit: null };
+  }
+  // Unter der Drehbühne (beide Fassungen des Finales gleich): Fangbahn, Steilabfahrt, Zielgerade und Schiene; yb ist die
+  // Unterkante der Bühne. Rückgabe: Ideallinie ab der Fangbahn.
+  function trapRunOut(b, c, cx, yb) {
+    const d = c.d;
     // Fangbahn unter der Bühne nach links (12°); am Ende 90 Luft zur Wand zum Durchfallen
-    const kA = tand(12), yA = cy + R + 150, rowA = (x) => yA + (1050 - x) * kA, xa = 120;
+    const kA = tand(12), yA = yb + 150, rowA = (x) => yA + (1050 - x) * kA, xa = 120;
     b.track([[1050, rowA(1050)], [xa, rowA(xa)]]);
     // Steilabfahrt nach rechts (13°) mit zwei Mulden (22°, Gegenhang 10°), endet 90 vor der Wand
     const kB = tand(13), kD = tand(22), kU = tand(10), Bp = [[30, rowA(xa) + 130]];
@@ -145,8 +152,22 @@
     const lo = rowC(xf) - b.rad, hi = lo - 3 * d;
     b.finishLine({ ax: xf, ay: hi, bx: xf, by: lo });
     const o = 0.7 * d;
-    const path = [[x0, y0 + 10], [cx, ny - 0.3 * d], [cx, cy], [cx, rowA(cx) - o], [xa, rowA(xa) - o], [60, rowB(60) - o],
+    return [[cx, rowA(cx) - o], [xa, rowA(xa) - o], [60, rowB(60) - o],
       ...Bp.slice(1).map(([x]) => [x, rowB(x) - o]), [1000, rowC(1000) - o], [xf, rowC(xf) - o]];
+  }
+  // 3 · FINAL im Kaminzimmer (TRAP TOWER neu, R5 Teil 2): Drehbühne wie in THE AVALANCHE (Abschnitt 8). Die
+  // Trichterbahnen (20°) enden links und rechts auf dem Ring (45° vom Scheitel, eine Viertel-Murmel Luft); die Murmeln
+  // warten in den Mulden auf dem drehenden Ring und kommen nur durch eine Lücke hinein und unten wieder hinaus (R 7 d,
+  // vier Lücken 2,2 Murmeln breit, ein Ring, drei Speichen, 0,12 U/s). Die Turmwände stehen so weit weg wie dort die
+  // Seitenwände (Bühnenrand plus 2,3 d). Darunter alles wie im alten Finale.
+  function trapFinalGap(b, c) {
+    const d = c.d, cx = 540, [x0, y0] = c.prev.exit, k20 = tand(20);
+    const Fy = y0 + 120, R = 7 * d, th = Math.PI / 4;
+    const Rc = R + 0.75 * b.rad + b.rad + 0.25 * d, xe = cx - Rc * Math.sin(th), yE = Fy + (xe - 30) * k20, cy = yE + Rc * Math.cos(th);
+    b.track([[30, Fy], [xe, yE]]); b.track([[1050, Fy], [2 * cx - xe, yE]]);
+    b.maze({ x: cx, y: cy, R, rps: 0.12, rings: [0.5], spokes: 3, exits: 4, gapW: 2.2 * d, gapEntry: true });
+    const o = 0.7 * d, run = trapRunOut(b, c, cx, cy + R);
+    const path = [[x0, y0 + 10], [x0, Fy + (x0 < cx ? x0 - 30 : 1050 - x0) * k20 - o], [cx, cy - R - d], [cx, cy], ...run];
     return { path, fin: b.finish, entry: c.prev.exit, exit: null };
   }
 
@@ -544,7 +565,11 @@
     r: 28, T: 20, field: FIELD24, quota: [14, 7, 1],
     // quietStart: keine Einblendung, solange der Spruch zum Start steht (bis 3,2 s). Seit R5 wie THE AVALANCHE ohne
     // Zeitlupe (slowFinal, slowCut) und mit Schein, Konfetti und Effekten (fx), Wunsch des Nutzers
-    rules: { ready: 0.4, release: 0.5, look: 0.22, endHold: 2.6, lateMax: 4, quietStart: 3.2, slowFinal: false, slowCut: false },
+    // lateAny (R5 Teil 2, nach der Rückmeldung des Nutzers): Nachzügler verschwinden 4 s nach ihrem Aus durch eine
+    // Klappe, auch wenn der Abschnitt schon vorbei ist. Ohne die Regel rollten Nachzügler, die nicht in die Grube OUT
+    // fielen, als Ausgeschiedene durch das ganze Level; in 15 von 200 Seeds kam eine vor der Siegerin über die
+    // Ziellinie (auch in der Vorlage, Seed 83) und sah im Video aus wie die Siegerin.
+    rules: { ready: 0.4, release: 0.5, look: 0.22, endHold: 2.6, lateMax: 4, lateAny: true, quietStart: 3.2, slowFinal: false, slowCut: false },
     fx: true,
     // Unter dem Ziel rund 500 frei wie im Turm (das Ziel steht am Ende bei drei Vierteln der Bildhöhe)
     bounds: { x0: 0, y0: 0, x1: 1080, y1: 6140 },
@@ -553,6 +578,22 @@
       { id: 'trapdoors', title: 'TRAPDOORS', world: 'petrol', hazard: true, trapsAt: 5, build: trapDoors },
       { id: 'sweepers', title: 'SWEEPERS', world: 'plum', build: trapSweepers },
       { id: 'final', title: 'FINAL', world: 'gold', build: trapFinal },
+    ],
+  };
+
+  // TRAP TOWER neu (R5 Teil 2, Wunsch des Nutzers): das Short wie das Langvideo umgebaut, als eigene Wahl (Schalter
+  // params.level = 'kamin'); TRAP TOWER bleibt daneben unverändert. Gleich: Regeln, Feld, TRAPDOORS und SWEEPERS. Neu:
+  // Stil Kaminzimmer (hochkant mit den Wandlampen im Bild) und im FINAL die Drehbühne mit Einstieg durch die Lücken.
+  LEVELS.trapkamin = {
+    ...LEVELS.trap, id: 'trapkamin', rules: { ...LEVELS.trap.rules },
+    look: 'kaminHoch',
+    // Die neue Bühne und das Ziel sitzen 266 E höher (wie in THE AVALANCHE); unter dem Ziel bleiben rund 500 frei
+    bounds: { x0: 0, y0: 0, x1: 1080, y1: 5873 },
+    gold: [540, 5283, 1100],
+    sections: [
+      { id: 'trapdoors', title: 'TRAPDOORS', world: 'petrol', hazard: true, trapsAt: 5, build: trapDoors },
+      { id: 'sweepers', title: 'SWEEPERS', world: 'plum', build: trapSweepers },
+      { id: 'final', title: 'FINAL', world: 'gold', build: trapFinalGap },
     ],
   };
 

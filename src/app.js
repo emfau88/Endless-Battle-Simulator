@@ -125,7 +125,7 @@ async function bootLive() {
     acc = 0; fit(); save(); buildScenarioUi(); syncUi();
   });
   // Marble Knockout hat dazu eigene Vorlagen für die Rush-Level (R44); die Knöpfe erscheinen nur dort
-  for (const [id, kind] of [['btnShortPreset', 'short'], ['btnLongPreset', 'long'], ['btnShortRushPreset', 'short-rush'], ['btnLongRushPreset', 'long-rush']]) {
+  for (const [id, kind] of [['btnShortPreset', 'short'], ['btnLongPreset', 'long'], ['btnShortRushPreset', 'short-rush'], ['btnShortKaminPreset', 'short-kamin'], ['btnLongRushPreset', 'long-rush']]) {
     $(id).addEventListener('click', () => {
       const preset = EBS.productionPreset(session.cfg.scenario, kind, session.cfg.seed);
       session.start(normalizeConfig(preset));
@@ -403,8 +403,9 @@ async function bootLive() {
       : c.scenario === 'scrap' ? 'Short · eine Runde (rund 30 Sekunden)' : c.scenario === 'knockout' ? 'Short · Turm (rund 38 Sekunden)' : 'Short · 1 Minute';
     $('btnLongPreset').textContent = production ? 'Langvideo · Vollständiger Auftrag'
       : c.scenario === 'scrap' ? 'Langvideo · Turnier (8 Runden)' : c.scenario === 'knockout' ? 'Langvideo · The Gauntlet (rund 3½ Minuten)' : 'Langvideo · 10 Minuten';
-    $('rushPresetRow').hidden = c.scenario !== 'knockout';
-    $('btnShortRushPreset').textContent = 'Short · Trap Tower (Rush, rund 32 Sekunden)';
+    $('rushPresetRow').hidden = $('rushLongPresetRow').hidden = c.scenario !== 'knockout';
+    $('btnShortRushPreset').textContent = 'Short · Trap Tower (Rush, rund 30 Sekunden)';
+    $('btnShortKaminPreset').textContent = 'Short · Trap Tower neu (Kaminzimmer, rund 32 Sekunden)';
     $('btnLongRushPreset').textContent = 'Langvideo · The Avalanche (Rush, zwei Rennen, rund 5 Minuten)';
     for (const ctl of session.scenario.controls) {
       const el = $('p-' + ctl.key), v = c.params[ctl.key];
