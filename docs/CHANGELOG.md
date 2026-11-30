@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 30.11.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R44, Marble Knockout Rush, R6 auf Wunsch des Nutzers („noch 2 weitere Elemente für long und short“): zwei neue Bausteine. D5 Wellenboden THE WAVE (`wave`): Leisten, über die eine Welle läuft; jede Leiste hebt sich und kippt mit, die Murmeln fahren in den Tälern mit. D6 Klappweichen FLIPPERS (`flippers`): versetztes Raster aus Balken, die im Takt umschlagen, als Welle über das Raster. Beide in der Galerie (jetzt 23 Elemente). TRAP TOWER neu: THE WAVE und FLIPPERS statt SWEEPERS, vier Abschnitte (24 → 14 → 10 → 7 → 1); das alte TRAP TOWER bleibt unverändert. THE AVALANCHE: FLIPPERS als Abschnitt 3 und THE WAVE als Abschnitt 9, je über die ganze Breite, zwölf statt zehn Abschnitte. Nach Messung umgebaut: Reihenfolge getauscht (die Welle direkt nach TRAPDOORS ließ THE STAIRS ausfallen), Schutzwände unter dem FLIPPERS-Trichter, ROTATING MAZE tiefer. Casting neu: TRAP TOWER neu 9 von 200 Seeds vollständig (Aktionsschwellen angepasst und begründet), Vorlage Seed 28 (MINT kommt von Platz 19, 0,17 s, 34,6 s); THE AVALANCHE fünf neue Geschichten, Vorlage Seed 3 und 2 (5:41 min, ROSE gewinnt Rennen 2 im Fotofinish und den Titel bei Punktgleichheit). Messung (je 100 Läufe): Short 34,6 s, 8,7 in Bewegung im Bild, 1,5 s ruhig, kein Anstoß; Langvideo 161,6 s je Rennen, 9,1 in Bewegung im Bild, 13,0 s ruhig (knapp über 12 s, vermerkt), 7 von 100 Läufen mit Anstoß, keiner in den neuen Abschnitten. Drei 20-s-Proben lokal. Gelaufen: `knockout-elements` 3 grün, `knockout-level` 30 grün (zwei Tests auf zwölf Abschnitte und das neue Drehbuch angepasst), Browser-Prüfung Gesamtlevel grün, Referenz-Hashes identisch. | Branch `murmelrennen/rush-elemente` | [Bericht](MARBLE_KNOCKOUT_RUSH_2026-11-27.md#r6--zwei-neue-elemente-the-wave-und-flippers-30112026) |
+
 ## 29.11.2026
 
 | Was | Commit | Bericht |

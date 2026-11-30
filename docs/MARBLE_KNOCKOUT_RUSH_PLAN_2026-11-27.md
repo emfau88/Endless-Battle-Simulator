@@ -238,6 +238,13 @@ Kamera wie im Turm (nur senkrecht, Zoom 0,85 bis 1,0). Erstes Bild: 24 Murmeln i
 | D4 Drehbühne | fertig, im alten Short C mit drei Murmeln (4 bis 6 Runden, längste 13 s) | TRAP TOWER 3, AVALANCHE 8 | Nagelfeld über Trichter |
 | G7 Breite Treppe | im Gesamtlevel-Plan beschrieben, nie gebaut; nur Bahnstücke | AVALANCHE 3 | zweite Nagelwand |
 | A6 Bumper, A3 Nagelfeld, D3 Böden, B6 Flip-Flop, C1 Tor, G1 Schleuse, G2 Fallschacht, Starttor, Zielgerade | bewährt in THE TOWER und THE GAUNTLET | beide Level | – |
+| D5 Wellenboden (`wave`, neu in R6) | Leisten, über die eine Welle läuft; jede Leiste hebt sich und kippt mit der Welle, die Murmeln fahren in den Tälern mit (Galerie: längste Runde 11 s) | TRAP TOWER neu 2, AVALANCHE 9 | – |
+| D6 Klappweichen (`flippers`, neu in R6) | versetztes Raster aus Balken, die im Takt zwischen ±40° umschlagen, als Welle über das Raster (Galerie: längste Runde 6 bis 11 s) | TRAP TOWER neu 3, AVALANCHE 3 | – |
+
+**Nachtrag R6 (30.11.2026):** Auf Wunsch des Nutzers („noch 2 weitere Elemente für long und short“) kamen D5 und D6
+als neue Bausteine dazu. Im neuen Short (TRAP TOWER neu) ersetzen sie SWEEPERS, in THE AVALANCHE sind sie zwei
+zusätzliche Abschnitte (zwölf statt zehn). Das alte TRAP TOWER bleibt unverändert. Maße und Messungen stehen im
+[Bericht](MARBLE_KNOCKOUT_RUSH_2026-11-27.md), Abschnitt R6.
 
 **Neue Schalter** (Standardwert = altes Verhalten):
 

@@ -256,7 +256,10 @@ function castLongMain() {
 // THE AVALANCHE (R4): Werte aus dem Rush-Plan, Abschnitt 2 (längster Abschnitt 18 s wie beim längsten Lauf erlaubt)
 // TRAP TOWER neu (R5 Teil 2, trapkamin): Schalter „kamin“, sonst dieselben Werte wie TRAP TOWER
 //   node scripts/knockout-casting.mjs --level trapkamin [--from 1 --to 200 --list]
-const RUSH_ACTION = { trap: { live: 13, mIn: 9, quiet: 2, sec: 13 }, trapkamin: { live: 13, mIn: 9, quiet: 2, sec: 13 }, avalanche: { live: 15, mIn: 8, quiet: 12, sec: 18 } };
+// TRAP TOWER neu seit R6 mit vier Abschnitten (THE WAVE und FLIPPERS statt SWEEPERS, eine Schleuse mehr): im Median
+// 8,6 statt 9,5 Murmeln in Bewegung im Bild und 1,5 statt 1,0 s ruhig. Mit den Schwellen von TRAP TOWER bestanden nur 5
+// von 50 Läufen (Casting: 1 von 100 Seeds vollständig), mit 8,5 und 2,5 s bestehen 36 von 50.
+const RUSH_ACTION = { trap: { live: 13, mIn: 9, quiet: 2, sec: 13 }, trapkamin: { live: 13, mIn: 8.5, quiet: 2.5, sec: 13 }, avalanche: { live: 15, mIn: 8, quiet: 12, sec: 18 } };
 function castLevelMain() {
   const id = arg('level', 'tower'), spec = EBS.KnockoutLevels.LEVELS[id], aspect = spec.format === 'short' ? '9:16' : '16:9';
   const act0 = RUSH_ACTION[id], level = id === 'trapkamin' ? 'kamin' : act0 ? 'rush' : 'standard';
@@ -319,8 +322,9 @@ function castLevelMain() {
 // Kandidat 0 kommt zuerst, so bleibt ein Abschnitt, der schon passt, wie ohne Drehbuch. Pflicht in jedem Abschnitt:
 // kein Anstoß, niemand sitzt fest, kein Zeitlimit. Die Gegenprobe rechnet das ganze Rennen am Stück.
 // Level fürs Drehbuch: gauntlet (Standard) oder avalanche (Rush); Verzweigungen je Level vor den letzten Abschnitten
+// (THE AVALANCHE seit R6 mit zwölf Abschnitten: ROTATING MAZE und SPLIT sind 9 und 10, vorher 7 und 8)
 const STORY_ID = arg('level', 'gauntlet'), STORY_LEVEL = STORY_ID === 'avalanche' ? 'rush' : 'standard';
-const STORY = { escD: 2.5, branch: STORY_ID === 'avalanche' ? { 7: 6, 8: 10 } : { 5: 6, 8: 10 }, budget: Number(arg('budget', 900)), keep: Number(arg('keep', 0)) };
+const STORY = { escD: 2.5, branch: STORY_ID === 'avalanche' ? { 9: 6, 10: 10 } : { 5: 6, 8: 10 }, budget: Number(arg('budget', 900)), keep: Number(arg('keep', 0)) };
 
 /** Abschnitt i rechnen: aus dem Zustand snap (null: von vorn) mit dem Drehbuch script bis zur nächsten Freigabe. */
 function runSection(base, script, i, snap) {

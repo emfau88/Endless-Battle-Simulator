@@ -328,7 +328,7 @@ test('Rush (R44): Schalter „level“ nur im Gesamtlevel; ohne ihn und mit „s
   assert.deepEqual([two('rush'), two('standard'), two('rush', PORT)], ['KnockoutSeriesScenarioSim', 'KnockoutSeriesScenarioSim', 'KnockoutLevelScenarioSim']);
 });
 
-test('THE AVALANCHE (R44, R3/R4): 28 Farben, Käfig mit zwei Reihen, zehn Abschnitte, feste Breite', () => {
+test('THE AVALANCHE (R44, R3/R4/R6): 28 Farben, Käfig mit zwei Reihen, zwölf Abschnitte, feste Breite', () => {
   const s = create(1, { level: 'rush' }, LAND);
   assert.deepEqual([s.level.id, s.level.title, s.roster.length], ['avalanche', 'THE AVALANCHE', 28]);
   assert.equal(new Set(s.roster.map((m) => m.color)).size, 28, 'jede Farbe einmal');
@@ -340,19 +340,23 @@ test('THE AVALANCHE (R44, R3/R4): 28 Farben, Käfig mit zwei Reihen, zehn Abschn
   for (let i = 0; i < slots.length; i++) for (let j = i + 1; j < slots.length; j++) {
     assert.ok(Math.hypot(slots[i][0] - slots[j][0], slots[i][1] - slots[j][1]) >= 2 * r, `Plätze ${i} und ${j} überlappen`);
   }
+  // Seit R6 zwölf: FLIPPERS nach TRAPDOORS, THE WAVE nach SHIFTING FLOORS
   assert.deepEqual(Array.from(s.sections, (q) => [q.id, !!q.hazard, q.keep, !!q.placeholder]), [
-    ['avalanche', false, 25, false], ['trapdoors', true, 22, false], ['stairs', false, 19, false],
+    ['avalanche', false, 25, false], ['trapdoors', true, 22, false], ['flippers', false, 20, false], ['stairs', false, 18, false],
     ['bigdrop', false, 16, false], ['sweepers', true, 14, false], ['pinball', false, 12, false],
-    ['floors', true, 10, false], ['maze', false, 8, false], ['split', false, 6, false], ['final', false, 1, false]]);
-  assert.ok(s.sections[9].fin && s.sections[9].hold, 'Finale mit Ziel und Starttor');
+    ['floors', true, 10, false], ['wave', false, 9, false], ['maze', false, 8, false], ['split', false, 6, false], ['final', false, 1, false]]);
+  assert.ok(s.sections[11].fin && s.sections[11].hold, 'Finale mit Ziel und Starttor');
   const els = (q) => s.stage.elements.slice(q.els[0], q.els[1]);
   assert.equal(els(s.sections[1]).filter((e) => e.type === 'trapdoors').map((e) => e.n).join(), '8,8');
+  // FLIPPERS: sechs Reihen, abwechselnd 13 und 12 Balken; THE WAVE: 41 Leisten über die ganze Breite
+  assert.equal(els(s.sections[2]).find((e) => e.type === 'flippers').bodies.length, 75);
+  assert.equal(els(s.sections[8]).find((e) => e.type === 'wave').n, 41);
   // Drei Kehrarme, einer gegen den Strom mit Parken
-  const arms = els(s.sections[4]).filter((e) => e.type === 'turnstile');
+  const arms = els(s.sections[5]).filter((e) => e.type === 'turnstile');
   assert.deepEqual(Array.from(arms, (e) => [e.arms, e.arm / s.r / 2, 'closedAt' in e]), [[2, 3.6, false], [2, 3.6, true], [2, 3.6, false]]);
   // Drehbühne (R4, nach der Rückmeldung): kein Einstieg von vorn mehr. Ring und Speichen stoßen mit jeder Murmel
   // zusammen, keine Zone um die Bühne, die zwei Trichterbahnen enden auf dem Ring (weniger als eine Murmelbreite Luft)
-  const mz = els(s.sections[7]).find((e) => e.type === 'maze');
+  const mz = els(s.sections[9]).find((e) => e.type === 'maze');
   assert.ok(mz.bodies[0].shapes.every((q) => q.mask & 1), 'Ring und Speichen auf der Ebene der Bahnen');
   assert.ok(!s.stage.zones.some((z) => Math.hypot(z.x - mz.x, z.y - mz.y) < 1), 'keine Zone: kein Einstieg von vorn');
   const ends = s.stage.tracks.flatMap((t) => [t.pts[0], t.pts[t.pts.length - 1]]).map(([x, y]) => Math.hypot(x - mz.x, y - mz.y) - mz.R);
@@ -367,8 +371,9 @@ test('THE AVALANCHE (R44, R3/R4): 28 Farben, Käfig mit zwei Reihen, zehn Abschn
   assert.equal(create(1, { level: 'rush', cam: 'sections' }, LAND).cam.mode, 'ride');
 });
 
-test('THE AVALANCHE (R44, R3): bis zur fünften Schleuse ohne Anstoß, Stürze in den Gefahren, Kehrarm parkt; Sichern, Laden, Zeichnen', () => {
-  // Seit R4 mit Einstiegsflug (4 s) und weiteren Abschnitten: geprüft wird bis zur Freigabe nach SWEEPERS
+test('THE AVALANCHE (R44, R3): bis zur Schleuse nach SWEEPERS ohne Anstoß, Stürze in den Gefahren, Kehrarm parkt; Sichern, Laden, Zeichnen', () => {
+  // Seit R4 mit Einstiegsflug (4 s) und weiteren Abschnitten: geprüft wird bis zur Freigabe nach SWEEPERS (seit R6
+  // Abschnitt 6)
   const s = create(2, { level: 'rush' }, LAND), painter = new EBS.KnockoutRender.LevelPainter(s, 1), g = stub();
   const arm = s.stage.elements.find((e) => e.type === 'turnstile' && 'closedAt' in e);
   let snap = null, at = -1, ref = null;
@@ -378,7 +383,7 @@ test('THE AVALANCHE (R44, R3): bis zur fünften Schleuse ohne Anstoß, Stürze i
     assert.equal(s.stateHash(), before, `Zeichnen bei ${s.t.toFixed(1)} s`);
     assert.equal(s.eventSeq, seq);
   };
-  while (s.phase !== 'end' && s.secNo < 5 && s.t < 120) {
+  while (s.phase !== 'end' && s.secNo < 6 && s.t < 120) {
     s.stepOnce();
     if (marks.length && s.t >= marks[0]) { marks.shift(); paint(); }
     if (s.phase !== 'intro') assert.ok(Math.abs(s.cam.z - s.level.cam.zmin) < 1e-9 && Math.abs(s.cam.x - 1128) < 1e-6, 'feste Breite');
@@ -388,7 +393,7 @@ test('THE AVALANCHE (R44, R3): bis zur fünften Schleuse ohne Anstoß, Stürze i
   }
   assert.equal(s.runners.reduce((a, u) => a + u.nudges, 0) + s.stats.stuck + s.stats.timeUp, 0, 'kein Anstoß, niemand sitzt fest');
   const falls = (i) => s.roster.filter((m) => m.how === 'fell' && m.outStage === i).length;
-  assert.ok(falls(1) >= 3 && falls(4) >= 2, `Stürze ${falls(1)} und ${falls(4)}`);
+  assert.ok(falls(1) >= 3 && falls(5) >= 2, `Stürze ${falls(1)} und ${falls(5)}`);
   assert.equal(s.notes.filter((n) => n.kind === 'traps').length, 2, 'TRAPS CLOSED zweimal');
   // Stürzen zwei fast gleichzeitig, als die Deckel schließen, kommen weniger als 14 an (Seed 2: 13)
   const alive = s.roster.filter((m) => m.alive).length;
@@ -412,15 +417,15 @@ test('THE AVALANCHE (R44, R4): Flug mit beiden Karten, keine Einblendung kurz na
   const at = (t) => { while (s.t < t) s.stepOnce(); texts.length = 0; painter.paint(rec()); return texts.slice(); };
   assert.deepEqual([s.introT, s.R.ready, s.level.gold.length], [4, 1.5, 3]);
   const first = at(1), second = at(3), ready = at(4.8), race = at(6.5);
-  assert.ok(first.includes('28 MARBLES. ONE COURSE.') && !first.includes('10 STAGES. ONE CHAMPION.') && !first.includes(undefined), 'erste Karte im Flug, einzeilig');
-  assert.ok(second.includes('10 STAGES. ONE CHAMPION.') && !second.includes('28 MARBLES. ONE COURSE.'), 'zweite Karte ab der Mitte des Flugs');
-  assert.ok(ready.includes('10 STAGES. ONE CHAMPION.'), 'zweite Karte bis zum Start');
-  assert.ok(!race.includes('10 STAGES. ONE CHAMPION.') && race.includes('STAGE 1'), 'nach dem Start die Stufe');
+  assert.ok(first.includes('28 MARBLES. ONE COURSE.') && !first.includes('12 STAGES. ONE CHAMPION.') && !first.includes(undefined), 'erste Karte im Flug, einzeilig');
+  assert.ok(second.includes('12 STAGES. ONE CHAMPION.') && !second.includes('28 MARBLES. ONE COURSE.'), 'zweite Karte ab der Mitte des Flugs');
+  assert.ok(ready.includes('12 STAGES. ONE CHAMPION.'), 'zweite Karte bis zum Start');
+  assert.ok(!race.includes('12 STAGES. ONE CHAMPION.') && race.includes('STAGE 1'), 'nach dem Start die Stufe');
   // quietStart zählt ab dem Ende des Flugs: in den ersten 2,3 s des Rennens keine Führung und kein Sprung
   at(s.introT + s.R.quietStart + 0.5);
   assert.equal(s.notes.filter((n) => (n.kind === 'leader' || n.kind === 'jump') && n.t < s.introT + s.R.quietStart).length, 0);
   // Der Schimmer liegt ums Ziel
-  const fin = s.sections[9].fin, [gx, gy] = s.level.gold;
+  const fin = s.sections[11].fin, [gx, gy] = s.level.gold;
   assert.ok(Math.hypot(gx - fin.bx, gy - fin.by) < 50, `Schimmer ${gx} ${gy}`);
   if (painter.dispose) painter.dispose();
 });
@@ -440,7 +445,7 @@ test('THE AVALANCHE (R44, R4): eigene Optik „Kaminzimmer“ nur beim Zeichnen,
 });
 
 test('THE AVALANCHE (R44, R4/R5): weiter heraus, keine Zeitlupe, Schein, Konfetti und Effekte nur mit spec.fx', () => {
-  const A = EBS.KnockoutArt, c = EBS.Knockout.castAvalanche(26), s = create(26, { level: 'rush', script: c.script }, LAND);
+  const A = EBS.KnockoutArt, c = EBS.Knockout.castAvalanche(2), s = create(2, { level: 'rush', script: c.script }, LAND);
   assert.deepEqual([s.level.fx, s.R.slowFinal, s.R.slowCut, s.cam.o.zmin, s.cam.o.zmax], [true, false, false, 0.78, 0.78]);
   assert.equal(create(1, {}, LAND).level.fx, undefined, 'THE GAUNTLET ohne Effekte');
   // Seit R5 auch TRAP TOWER (Short) ohne Zeitlupe und mit Effekten
@@ -557,7 +562,7 @@ function runWatchingFinish(s, tmax = 60) {
   return [...seen];
 }
 
-test('Vorlage „Langvideo · The Avalanche“ (R44, R4/R5): zwei Rennen nach Drehbuch, die Geschichte hält, Datei gleich Oberfläche', () => {
+test('Vorlage „Langvideo · The Avalanche“ (R44, R4/R5/R6): zwei Rennen nach Drehbuch, die Geschichte hält, Datei gleich Oberfläche', () => {
   const p = JSON.parse(JSON.stringify(EBS.productionPreset('knockout', 'long-rush')));
   assert.deepEqual(p, JSON.parse(readFileSync(new URL('../presets/production/knockout-long-rush.json', import.meta.url), 'utf8')));
   const cast = JSON.parse(JSON.stringify(EBS.Knockout.castSeries(p.seed, 'rush')));
@@ -566,10 +571,11 @@ test('Vorlage „Langvideo · The Avalanche“ (R44, R4/R5): zwei Rennen nach Dr
   assert.ok(EBS.Knockout.AVALANCHE_CAST.some((c) => c.seed === p.seed) && EBS.Knockout.AVALANCHE_CAST.some((c) => c.seed === p.params.seed2));
   assert.throws(() => EBS.productionPreset('scrap', 'long-rush'));
   const s = create(p.seed, p.params, LAND);
-  assert.deepEqual([s.cur.level.id, ...s.cur.labels.ready], ['avalanche', 'THE AVALANCHE', 'RACE 1 OF 2 · 10 STAGES']);
+  assert.deepEqual([s.cur.level.id, ...s.cur.labels.ready], ['avalanche', 'THE AVALANCHE', 'RACE 1 OF 2 · 12 STAGES']);
   while (s.phase !== 'end' && s.t < 600) s.stepOnce();
   assert.equal(s.phase, 'end');
-  assert.ok(s.t > 270 && s.t < 340, `Länge ${s.t.toFixed(1)} s (4,5 bis 5,7 min)`);
+  // Seit R6 mit zwölf Abschnitten rund 5:41 min (vorher 4:57 min)
+  assert.ok(s.t > 300 && s.t < 380, `Länge ${s.t.toFixed(1)} s (5 bis 6,3 min)`);
   const names = s.runs[0].roster.map((m) => m.name), name = (rid) => names[rid];
   // Jedes Rennen ohne Anstoß und ohne Zeitlupe, Fotofinish unter 0,15 s, die Außenseiterin unter den ersten zwei; alle 28
   // gewertet, je 101 Punkte
@@ -580,14 +586,14 @@ test('Vorlage „Langvideo · The Avalanche“ (R44, R4/R5): zwei Rennen nach Dr
     assert.equal(r.stats.slowmo, 0, 'keine Zeitlupe');
     assert.ok(r.podium.slice(0, 2).map(name).includes(c.underdog), 'Außenseiterin im Fotofinish');
     const L = r.roster[names.indexOf(c.leader)];
-    assert.ok(L.how === 'fell' && r.sections[L.outStage].id === 'sweepers', `${c.leader} stürzt in SWEEPERS`);
+    assert.ok(L.how === 'fell' && ['sweepers', 'floors'].includes(r.sections[L.outStage].id), `${c.leader} stürzt in SWEEPERS oder SHIFTING FLOORS`);
   });
   for (const o of s.results) assert.deepEqual(o.slice().sort((a, b) => a - b), names.map((_, i) => i));
   assert.equal(s.tables[1].reduce((a, r) => a + r.total, 0), 2 * 101);
-  // ORANGE (Rennen 1 ohne Punkte) gewinnt Rennen 2 knapp vor WHITE und ist punktgleich mit PEACH (Siegerin von Rennen 1),
-  // aber im letzten Rennen vorn; als Zweite hätte ORANGE den Titel verloren
+  // ROSE (Rennen 1 ohne Punkte) gewinnt Rennen 2 knapp vor OLIVE und ist punktgleich mit MAROON (Siegerin von Rennen 1),
+  // aber im letzten Rennen vorn; als Zweite hätte ROSE den Titel verloren (seit R6, vorher ORANGE vor PEACH)
   const [a, b, c] = s.tables[1];
-  assert.deepEqual([name(a.rid), a.total, name(b.rid), b.total, name(c.rid), c.total], ['ORANGE', 25, 'PEACH', 25, 'WHITE', 18]);
+  assert.deepEqual([name(a.rid), a.total, name(b.rid), b.total, name(c.rid), c.total], ['ROSE', 25, 'MAROON', 25, 'OLIVE', 18]);
   assert.ok(a.p[0] + EBS.KnockoutSeries.POINTS[1] < b.total, 'das Fotofinish entscheidet die Wertung');
   // Zeichnen verändert den Zustand nicht
   const painter = new EBS.KnockoutRender.SeriesPainter(s, 1), h = s.stateHash();
@@ -609,19 +615,22 @@ test('TRAP TOWER (R44): Zeichnen verändert den Zustand nicht', () => {
 });
 
 // ---------------------------------------------------------------- TRAP TOWER neu (R5 Teil 2)
-test('TRAP TOWER neu (R5 Teil 2): eigene Wahl „kamin“, Drehbühne mit Einstieg durch die Lücken, altes TRAP TOWER bleibt', () => {
+test('TRAP TOWER neu (R5 Teil 2, R6): eigene Wahl „kamin“, THE WAVE, FLIPPERS, Drehbühne mit Einstieg durch die Lücken, altes TRAP TOWER bleibt', () => {
   assert.equal(sc.normalizeParams({ mode: 'level', level: 'kamin' }).level, 'kamin');
   const s = create(1, { level: 'kamin' }, PORT), old = create(1, { level: 'rush' }, PORT);
   assert.deepEqual([s.level.id, old.level.id, create(1, { level: 'kamin' }, LAND).level.id], ['trapkamin', 'trap', 'avalanche']);
-  // Gleich wie TRAP TOWER: Feld, Regeln und die ersten zwei Abschnitte; nur das Finale ist anders
+  // Gleich wie TRAP TOWER: Feld, Regeln und der erste Abschnitt. Seit R6 statt SWEEPERS die Abschnitte THE WAVE (17
+  // Leisten) und FLIPPERS (fünf Reihen, abwechselnd fünf und vier Balken); im Finale die neue Drehbühne
   assert.deepEqual([s.roster.length, s.level.rules], [24, old.level.rules]);
-  assert.deepEqual(Array.from(s.sections, (q) => [q.id, !!q.hazard, q.keep]), Array.from(old.sections, (q) => [q.id, !!q.hazard, q.keep]));
+  assert.deepEqual(Array.from(s.sections, (q) => [q.id, !!q.hazard, q.keep]), [['trapdoors', true, 14], ['wave', false, 10], ['flippers', false, 7], ['final', false, 1]]);
+  assert.deepEqual(Array.from(old.sections, (q) => q.id), ['trapdoors', 'sweepers', 'final']);
   const els = (sim, q) => sim.stage.elements.slice(q.els[0], q.els[1]);
   assert.deepEqual(els(s, s.sections[0]).map((e) => e.type), els(old, old.sections[0]).map((e) => e.type));
-  assert.deepEqual(els(s, s.sections[1]).map((e) => e.type), els(old, old.sections[1]).map((e) => e.type));
+  assert.equal(els(s, s.sections[1]).find((e) => e.type === 'wave').n, 17);
+  assert.equal(els(s, s.sections[2]).find((e) => e.type === 'flippers').bodies.length, 23);
   // Drehbühne wie in THE AVALANCHE: vier Lücken, 0,12 U/s, Ring und Speichen auf der Ebene der Bahnen, keine Zone, die
   // zwei Trichterbahnen enden auf dem Ring. Das alte Finale behält den Einstieg von vorn (Zone).
-  const mz = els(s, s.sections[2]).find((e) => e.type === 'maze'), mo = els(old, old.sections[2]).find((e) => e.type === 'maze');
+  const mz = els(s, s.sections[3]).find((e) => e.type === 'maze'), mo = els(old, old.sections[2]).find((e) => e.type === 'maze');
   assert.deepEqual([mz.rps, mo.rps], [0.12, 0.2]);
   assert.ok(mz.bodies[0].shapes.every((q) => q.mask & 1), 'Ring und Speichen auf der Ebene der Bahnen');
   assert.ok(!s.stage.zones.some((z) => Math.hypot(z.x - mz.x, z.y - mz.y) < 1), 'keine Zone: kein Einstieg von vorn');

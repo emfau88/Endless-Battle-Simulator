@@ -195,6 +195,26 @@
     return { spawn: [cx, cy - R - 4 * d] };
   });
 
+  add('wave', 'D5 Wellenboden', 'THE WAVE', (b, c) => {
+    const cx = c.W / 2, d = c.d, y = c.H * 0.5, n = 16, w = 0.9 * d, k = tand(3), x0 = cx - n * w / 2, lead = Math.min(7 * d, x0 - 0.6 * d);
+    b.track([[x0 - lead, y - lead * 0.38], [x0 - 0.15 * d, y - 0.05 * d]]);
+    b.wave({ x0, y0: y, n, w, slope: 3, amp: 1.0 * d, len: 10, period: 1.1, dir: 1 });
+    const xe = x0 + n * w, ye = y + n * w * k;
+    b.track([[xe + 0.15 * d, ye + 0.4 * d], [Math.min(c.W - 0.5 * d, xe + 6 * d), ye + 2 * d]]);
+    return { spawn: [x0 - lead + 0.6 * d, y - lead * 0.38 - 1.5 * d] };
+  });
+  add('flippers', 'D6 Klappweichen', 'FLIPPERS', (b, c) => {
+    // Wände 1,5 d neben den äußeren Balken der geraden Reihen; an den ungeraden Reihen Abweiser (sonst fielen Murmeln
+    // an der Wand vorbei). Zu eng an der Wand klemmte eine Murmel zwischen Balkenende und Wand und hüpfte dort im Takt.
+    const cx = c.W / 2, d = c.d, y0 = c.H * 0.3, dx = 3.2 * d, dy = 2.4 * d, rows = 5, len = 1.8 * d, ang = 0.7;
+    const half = 1.5 * dx + (len / 2) * cos(ang) + 1.5 * d, xl = cx - half, xr = cx + half, yb = y0 + rows * dy;
+    b.wall([[xl, y0 - 3 * d], [xl, yb]]); b.wall([[xr, y0 - 3 * d], [xr, yb]]);
+    for (let j = 1; j < rows; j += 2) { const y = y0 + j * dy; b.wall([[xl, y - 0.9 * d], [xl + 1.5 * d, y]]); b.wall([[xr, y - 0.9 * d], [xr - 1.5 * d, y]]); }
+    b.flippers({ x0: cx - 1.5 * dx, y0, cols: 4, rows, dx, dy, len, ang, period: 1.6 });
+    b.track([[xl, yb], [cx - 1.1 * d, yb + 2.5 * d]]); b.track([[xr, yb], [cx + 1.1 * d, yb + 2.5 * d]]);
+    return { spawn: [cx - 0.3 * d, y0 - 2 * d] };
+  });
+
   EBS.KnockoutGallery = G;
   EBS.KnockoutHelpers = { zigzag, deg, tand };
   void sin; void cos;

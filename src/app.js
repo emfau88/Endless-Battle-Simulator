@@ -405,8 +405,8 @@ async function bootLive() {
       : c.scenario === 'scrap' ? 'Langvideo · Turnier (8 Runden)' : c.scenario === 'knockout' ? 'Langvideo · The Gauntlet (rund 3½ Minuten)' : 'Langvideo · 10 Minuten';
     $('rushPresetRow').hidden = $('rushLongPresetRow').hidden = c.scenario !== 'knockout';
     $('btnShortRushPreset').textContent = 'Short · Trap Tower (Rush, rund 30 Sekunden)';
-    $('btnShortKaminPreset').textContent = 'Short · Trap Tower neu (Kaminzimmer, rund 32 Sekunden)';
-    $('btnLongRushPreset').textContent = 'Langvideo · The Avalanche (Rush, zwei Rennen, rund 5 Minuten)';
+    $('btnShortKaminPreset').textContent = 'Short · Trap Tower neu (Kaminzimmer, rund 35 Sekunden)';
+    $('btnLongRushPreset').textContent = 'Langvideo · The Avalanche (Rush, zwei Rennen, rund 5½ Minuten)';
     for (const ctl of session.scenario.controls) {
       const el = $('p-' + ctl.key), v = c.params[ctl.key];
       if (!el) continue;

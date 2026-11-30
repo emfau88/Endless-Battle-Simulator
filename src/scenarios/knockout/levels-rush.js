@@ -7,6 +7,8 @@
  *
  * Stand Paket R4: TRAP TOWER und THE AVALANCHE komplett (zehn Abschnitte, Einstiegsflug mit beiden Karten, Podest,
  * Serie aus zwei Rennen). R5 Teil 2: TRAP TOWER neu (trapkamin) im Kaminzimmer mit der Drehbühne aus THE AVALANCHE.
+ * R6: zwei neue Elemente, Wellenboden (THE WAVE) und Klappweichen (FLIPPERS), im neuen Short statt SWEEPERS und in
+ * THE AVALANCHE als zwei zusätzliche Abschnitte (zwölf statt zehn).
  */
 (function (global) {
   'use strict';
@@ -155,7 +157,7 @@
     return [[cx, rowA(cx) - o], [xa, rowA(xa) - o], [60, rowB(60) - o],
       ...Bp.slice(1).map(([x]) => [x, rowB(x) - o]), [1000, rowC(1000) - o], [xf, rowC(xf) - o]];
   }
-  // 3 · FINAL im Kaminzimmer (TRAP TOWER neu, R5 Teil 2): Drehbühne wie in THE AVALANCHE (Abschnitt 8). Die
+  // 4 · FINAL im Kaminzimmer (TRAP TOWER neu, R5 Teil 2): Drehbühne wie in THE AVALANCHE (ROTATING MAZE). Die
   // Trichterbahnen (20°) enden links und rechts auf dem Ring (45° vom Scheitel, eine Viertel-Murmel Luft); die Murmeln
   // warten in den Mulden auf dem drehenden Ring und kommen nur durch eine Lücke hinein und unten wieder hinaus (R 7 d,
   // vier Lücken 2,2 Murmeln breit, ein Ring, drei Speichen, 0,12 U/s). Die Turmwände stehen so weit weg wie dort die
@@ -169,6 +171,45 @@
     const o = 0.7 * d, run = trapRunOut(b, c, cx, cy + R);
     const path = [[x0, y0 + 10], [x0, Fy + (x0 < cx ? x0 - 30 : 1050 - x0) * k20 - o], [cx, cy - R - d], [cx, cy], ...run];
     return { path, fin: b.finish, entry: c.prev.exit, exit: null };
+  }
+
+  // 2 · THE WAVE (R6, 14 → TOP 10): Die Murmeln fallen aus der Schleuse direkt auf den Wellenboden (17 Leisten zu 0,9 d
+  // ab der linken Wand, 6° nach rechts, Hub 1 d, Welle 10 Leisten lang, period s), der sie nach rechts trägt. Am Ende
+  // fallen sie von oben in die Schleuse darunter.
+  // Abweichung nach den ersten Läufen (je 12): Mit 3° und 1,1 s lief die Welle schneller (460 E/s), als eine Murmel
+  // anrollen kann; die Kämme liefen unter den Murmeln durch, sie kamen nur mit rund 100 E/s voran (Abschnitt 16 s). Mit
+  // mehr Gefälle und langsamerer Welle liegen sie in den Tälern und fahren mit. Eine Fangbahn nach links vor der Welle
+  // staute die 14 zu einer Schlange (12 s), eine Rampe zurück zur Schleuse kostete noch einmal gut 1 s.
+  function trapWave(b, c) {
+    const d = c.d, [x0, y0] = c.prev.exit, k = tand(WAVE_S.slope), amp = 1.0 * d;
+    // Oberkante der Leisten 260 E unter dem Becken darüber (die offenen Klappen hängen gut 110 E herunter)
+    const n = 17, w = 0.9 * d, wx = 34, yW = y0 + 260, W = (x) => yW + (x - wx) * k, wxe = wx + n * w * cos(WAVE_S.slope * PI / 180);
+    b.wave({ x0: wx, y0: yW, n, w, slope: WAVE_S.slope, amp, len: 10, period: WAVE_S.period, dir: 1 });
+    // Schleuse unter dem Ende der Welle: Öffnung von der rechten Wand nach links, 2 d unter der Welle
+    const ex = 1040, ey = W(wxe) + 2.2 * d;
+    const sch = LV.schleuse(b, c, { ex, ey, dir: -1, slope: 6, keep: c.keep, outLen: 1.4 * d, pitW: 2.4, sign: 'out' });
+    const o = 0.7 * d;
+    const path = [[x0, y0 + 10], [x0, W(x0) - amp - o], [wxe - 0.5 * d, W(wxe - 0.5 * d) - amp - o], ...sch.path];
+    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY] };
+  }
+  const WAVE_S = { slope: 6, period: 1.4 };
+
+  // 3 · FLIPPERS (R6, 10 → TOP 7): Raster aus Klappweichen über die ganze Breite (fünf Reihen, abwechselnd fünf und vier
+  // Balken zu 1,8 d, ±40°, Umschlag alle 0,8 s als Welle über das Raster). An den Turmwänden neben den Reihen mit vier
+  // Balken Abweiser, sonst fielen Murmeln an der Wand vorbei. Darunter ein Trichter (12°) mit Hals in der Mitte, der
+  // direkt in die Schleuse fällt.
+  function trapFlippers(b, c) {
+    const d = c.d, cx = 540, [x0, y0] = c.prev.exit, dx = 3.2 * d, dy = 2.4 * d, rows = 5, gy = y0 + 230, k12 = tand(12);
+    b.flippers({ x0: cx - 2 * dx, y0: gy, cols: 5, rows, dx, dy, len: 1.8 * d, ang: 0.7, period: 1.6 });
+    for (let j = 1; j < rows; j += 2) { const y = gy + j * dy; b.wall([[20, y - 0.9 * d], [20 + 1.5 * d, y]]); b.wall([[1060, y - 0.9 * d], [1060 - 1.5 * d, y]]); }
+    const Fy = gy + (rows - 1) * dy + 1.6 * d, hw = 1.1 * d + b.rad, ny = Fy + (cx - hw - 30) * k12;
+    b.track([[30, Fy], [cx - hw, ny]]); b.track([[1050, Fy], [cx + hw, ny]]);
+    // 3 d unter dem Hals: Die Rückwand der Schleuse fährt 2,4 d hoch und stand sonst im Trichter (Murmeln stauten davor)
+    const ex = cx + 2.2 * d, ey = ny + 3.0 * d;
+    const sch = LV.schleuse(b, c, { ex, ey, dir: -1, slope: 6, keep: c.keep, outLen: 1.4 * d, pitW: 2.4, sign: 'out' });
+    const o = 0.7 * d;
+    const path = [[x0, y0 + 10], [cx, gy - d], [cx, Fy - d], [cx, ny], ...sch.path];
+    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY] };
   }
 
   // ======================================================================= THE AVALANCHE (Langvideo)
@@ -273,7 +314,36 @@
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
   }
 
-  // 3 · THE STAIRS (22 → TOP 19): fünf Treppen übereinander, jede steigt nach rechts ab (Stufe 3 d breit, 1 d tiefer als
+  // 3 · FLIPPERS (R6, 22 → TOP 20): Raster aus Klappweichen über die ganze Breite (sechs Reihen, abwechselnd 13 und 12
+  // Balken zu 1,8 d, ±40°, Umschlag alle 0,8 s als Welle über das Raster), Abweiser an den Wänden neben den Reihen mit
+  // zwölf Balken. Darunter ein Trichter (12°) von beiden Wänden zum Hals bei 760, der direkt in die Schleuse fällt; so
+  // landen die Murmeln wie vorher links auf THE STAIRS. Spalten 3,1 d statt 3,2 d wie im Short: So bleiben zwischen
+  // Balkenspitze und Wand 1,5 d (mit weniger klemmten in der Galerie Murmeln fest).
+  // Nach den ersten Läufen (je 12, damals nach SHIFTING FLOORS mit dem Hals in der Mitte): Über den langen Trichter
+  // kamen Murmeln so schnell an, dass sie quer durch den Hals unter der Gegenbahn hindurch oder über die Rückwand der
+  // Schleuse flogen und bis in den übernächsten Abschnitt fielen. Seitdem schließen zwei Wände den Raum unter dem Hals:
+  // rechts bis an die Bahn, links bis an die hochgefahrene Rückwand.
+  function avFlippers(b, c) {
+    const d = c.d, [x0, y0] = c.prev.exit, cols = 13, rows = 6, dx = 3.1 * d, dy = 2.4 * d, gy = y0 + 260, k12 = tand(12);
+    b.flippers({ x0: AX - (cols - 1) / 2 * dx, y0: gy, cols, rows, dx, dy, len: 1.8 * d, ang: 0.7, period: 1.6 });
+    for (let j = 1; j < rows; j += 2) { const y = gy + j * dy; b.wall([[IL, y - 0.9 * d], [IL + 1.5 * d, y]]); b.wall([[IR, y - 0.9 * d], [IR - 1.5 * d, y]]); }
+    // Trichter: rechts lang, links kurz, beide 12°, Hals bei N (innen 2,2 d)
+    const N = 760, hw = 1.1 * d + b.rad, Fy = gy + (rows - 1) * dy + 1.6 * d, ny = Fy + (IR - N - hw) * k12;
+    const F = (x) => ny - Math.max(0, Math.abs(x - N) - hw) * k12;
+    b.track([[IL, F(IL)], [N - hw, ny]]); b.track([[IR, Fy], [N + hw, ny]]);
+    // 3 d unter dem Hals: Die Rückwand der Schleuse fährt 2,4 d hoch (wie im Short)
+    const ex = N + 2.2 * d, ey = ny + 3.0 * d;
+    const sch = LV.schleuse(b, c, { ex, ey, dir: -1, slope: 6, keep: c.keep, perLayer: 9, outLen: 1.4 * d, pitW: 2.0 });
+    // Wände unter dem Hals; die linke endet an der Oberkante der hochgefahrenen Rückwand, damit nach dem Schließen alle
+    // über den Deckel ins Aus rollen
+    b.wall([[ex, F(ex)], [ex, ey]]);
+    b.wall([[sch.fx, F(sch.fx)], [sch.fx, sch.fy - 2.4 * d]]);
+    const o = 0.7 * d;
+    const path = [[x0, y0 + 10], [x0, F(x0) - o], [N, ny], ...sch.path];
+    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
+  }
+
+  // 4 · THE STAIRS (20 → TOP 18): fünf Treppen übereinander, jede steigt nach rechts ab (Stufe 3 d breit, 1 d tiefer als
   // die vorige, Lücke 1,4 d). Die Reihen sind um eine halbe Stufe versetzt: Wer durch eine Lücke fällt, landet auf der
   // Treppe darunter; viele springen gleichzeitig. Darunter eine Sammelbahn mit dem Gefälle der Treppen in die Schleuse.
   function avStairs(b, c) {
@@ -294,7 +364,7 @@
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
   }
 
-  // 4 · BIG DROP (19 → TOP 16): Fallschacht 14 d breit, rund zwei Bildhöhen tief, Stifte alle 3 d, sechs Bumper,
+  // 5 · BIG DROP (18 → TOP 16): Fallschacht 14 d breit, rund zwei Bildhöhen tief, Stifte alle 3 d, sechs Bumper,
   // Abweiser an beiden Wänden. Boden 12° nach links in die Schleuse neben dem Schacht. Die Kamera fährt mit.
   function avBigDrop(b, c) {
     const d = c.d, [x0, y0] = c.prev.exit, xl = 1400, xr = 2072, xm = (xl + xr) / 2, top = y0 + 30;
@@ -330,7 +400,7 @@
     b.track([[xs, at(xs)], [xb, at(xb)]]);
   }
 
-  // 5 · SWEEPERS (16 → TOP 14, Sturz zählt): zwei Simse übereinander (7°, gegenläufig), drei Löcher mit Deckel über
+  // 6 · SWEEPERS (16 → TOP 14, Sturz zählt): zwei Simse übereinander (7°, gegenläufig), drei Löcher mit Deckel über
   // einem Schacht, drei Kehrarme (Arme 3,6 d, 0,25 U/s). Oben nach rechts: ein Kehrarm mit dem Strom, ein Loch, ein
   // Kehrarm dagegen kurz vor dem Ende (wirft zurück ins Loch); durch den Spalt an der Wand auf den unteren Sims nach
   // links: zwei Löcher, ein Kehrarm mit dem Strom dazwischen. Nach zwei Stürzen schließen die Deckel (trapsAt), und der
@@ -355,7 +425,7 @@
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
   }
 
-  // 6 · PINBALL (14 → TOP 12): Fangbahn unter der Schleuse nach rechts (10°) auf ein Dach, das den Strom nach links und
+  // 7 · PINBALL (14 → TOP 12): Fangbahn unter der Schleuse nach rechts (10°) auf ein Dach, das den Strom nach links und
   // rechts teilt. Darunter das Bumperfeld zwischen zwei schrägen Wänden: 12 Bumper in drei versetzten Reihen (5, 4, 3),
   // dazwischen lockere Stifte. Unten ein Trichter mit zwei Hälsen auf die Rampe (9°) nach rechts in die Schleuse.
   function avPinball(b, c) {
@@ -392,7 +462,7 @@
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
   }
 
-  // 7 · SHIFTING FLOORS (12 → TOP 10, Sturz zählt): vier wandernde Böden zwischen zwei Wänden (640 E breit, 12°,
+  // 8 · SHIFTING FLOORS (12 → TOP 10, Sturz zählt): vier wandernde Böden zwischen zwei Wänden (640 E breit, 12°,
   // travel 3 d, Perioden 1,8 bis 2,8 s) unter der Schleuse rechts; der oberste wirft gleich rechts ab, der zweite und
   // dritte haben ein Loch als Abkürzung, der unterste wirft links ab. Darunter ein Sims nach links (12°) mit Loch und
   // flacher Kante wie im Turm (Sturz = raus, Deckel schließt), dann die Schleuse.
@@ -420,7 +490,24 @@
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
   }
 
-  // 8 · ROTATING MAZE (10 → TOP 8): Trichter über die ganze Breite (20°), dessen Bahnen links und rechts auf dem Ring
+  // 9 · THE WAVE (R6, 10 → TOP 9): wie im Short. Die Murmeln fallen aus der Schleuse direkt auf den Wellenboden (41
+  // Leisten zu 0,9 d ab der linken Wand, 6° nach rechts, Hub 1 d, Welle 10 Leisten lang, 1,4 s), der sie über die ganze
+  // Breite nach rechts trägt; am Ende fallen sie in die Schleuse an der rechten Wand und von dort auf die rechte Bahn
+  // des Trichters über der Drehbühne. (Direkt nach TRAPDOORS landeten sie so rechts auf THE STAIRS und ließen fast alle
+  // Stufen aus; eine klemmte zwischen Grube und Wand.)
+  function avWave(b, c) {
+    const d = c.d, [x0, y0] = c.prev.exit, sl = 6, k = tand(sl), amp = 1.0 * d;
+    // Oberkante der Leisten 280 E unter dem Becken darüber (die offenen Klappen hängen gut 110 E herunter)
+    const n = 41, w = 0.9 * d, wx = IL + 6, yW = y0 + 280, W = (x) => yW + (x - wx) * k, wxe = wx + n * w * cos(sl * PI / 180);
+    b.wave({ x0: wx, y0: yW, n, w, slope: sl, amp, len: 10, period: 1.4, dir: 1 });
+    const ex = IR - 20, ey = W(wxe) + 2.2 * d;
+    const sch = LV.schleuse(b, c, { ex, ey, dir: -1, slope: 6, keep: c.keep, perLayer: 5, outLen: 1.4 * d, pitW: 2.0 });
+    const o = 0.7 * d;
+    const path = [[x0, y0 + 10], [x0, W(x0) - amp - o], [wxe - 0.5 * d, W(wxe - 0.5 * d) - amp - o], ...sch.path];
+    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
+  }
+
+  // 10 · ROTATING MAZE (9 → TOP 8): Trichter über die ganze Breite (20°), dessen Bahnen links und rechts auf dem Ring
   // der Drehbühne enden (45° vom Scheitel). Die Murmeln warten in den zwei Mulden auf dem drehenden Ring und kommen nur
   // durch eine Lücke hinein, drinnen um den inneren Ring herum und unten wieder durch eine Lücke hinaus (R 8 d, vier
   // Lücken 2,2 Murmeln breit, ein Ring, drei Speichen, 0,12 U/s). Seitenwände links und rechts der Bühne, darunter eine
@@ -431,9 +518,11 @@
   // weniger: Dort wartet nur eine Murmel auf dem Ring.
   // Die Seitenwände kamen nach den ersten Läufen dazu: Die Bühne warf Murmeln über die Fangbahn hinaus in die Grube OUT
   // oder bis in den nächsten Abschnitt.
+  // Seit R6 kommen die Murmeln von rechts (nach THE WAVE). Der Trichter beginnt deshalb 230 statt 120 E unter dem Becken
+  // darüber: An der Wand hingen die offenen Klappen der Schleuse in die Bahn und hielten die Murmeln fest.
   function avMaze(b, c) {
     const d = c.d, [x0, y0] = c.prev.exit, k20 = tand(20), k10 = tand(10);
-    const Fy = y0 + 120, R = 8 * d, th = Math.PI / 4;
+    const Fy = y0 + 230, R = 8 * d, th = Math.PI / 4;
     // Ende der Trichterbahnen: eine Viertel-Murmel Luft zum Ring (Ringstärke 0,75 · Bahnradius), Mitte der Bühne darunter
     const Rc = R + 0.75 * b.rad + b.rad + 0.25 * d, xe = AX - Rc * Math.sin(th), yE = Fy + (xe - IL) * k20, cy = yE + Rc * Math.cos(th);
     b.track([[IL, Fy], [xe, yE]]); b.track([[IR, Fy], [2 * AX - xe, yE]]);
@@ -444,12 +533,12 @@
     b.track([[xw, yA], [ex, A(ex)]]);
     const sch = LV.schleuse(b, c, { ex, ey: A(ex), dir: -1, slope: 10, keep: c.keep, perLayer: 4, outLen: 1.4 * d, pitW: 2.0 });
     const o = 0.7 * d;
-    const path = [[x0, y0 + 10], [x0, Fy + (x0 - IL) * k20 - o], [AX, cy - R - d], [AX, cy], [AX, cy + R + 0.5 * d], [AX, A(AX) - o],
+    const path = [[x0, y0 + 10], [x0, fun(x0) - o], [AX, cy - R - d], [AX, cy], [AX, cy + R + 0.5 * d], [AX, A(AX) - o],
       [ex + 0.5 * d, A(ex + 0.5 * d) - o], ...sch.path];
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
   }
 
-  // 9 · SPLIT (8 → TOP 6): Trichter unter der Schleuse zur Mitte, die Weiche schickt abwechselnd nach links und rechts
+  // 11 · SPLIT (8 → TOP 6): Trichter unter der Schleuse zur Mitte, die Weiche schickt abwechselnd nach links und rechts
   // auf zwei gleich lange Spiegelwege (6°) mit je einem Ampeltor, Takt gegenläufig. Am Ende fallen beide auf eine Bahn
   // zurück zur Mitte (8°); dort treffen sich die Ströme an einem Hals und fallen auf die Rampe nach rechts in die Schleuse.
   // Die Ideallinie läuft senkrecht durch die Mitte: Gezählt wird, wie tief eine Murmel schon ist, auf beiden Wegen gleich.
@@ -482,7 +571,7 @@
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], frame: { x0: 0, y0: y0 - 100, x1: 2256, y1: sch.floorY + 150 } };
   }
 
-  // 10 · GRAND FINAL (6 → Platz 1 bis 3): Fangbahn unter der Schleuse nach rechts mit einem Kehrarm (mit dem Strom), an
+  // 12 · GRAND FINAL (6 → Platz 1 bis 3): Fangbahn unter der Schleuse nach rechts mit einem Kehrarm (mit dem Strom), an
   // der Wand hinab auf die Bahn nach links mit dem Starttor (FINAL SPRINT: öffnet 0,6 s, nachdem alle warten, spätestens
   // 4 s nach der Ersten). Dahinter ein Nagelfeld mit fünf Reihen über einem Trichter (Hals innen 2,2 Murmeln breit),
   // dann die offene Zielgerade (5°) nach links und die Schiene bis an die Wand.
@@ -525,7 +614,7 @@
 
   LEVELS.avalanche = {
     id: 'avalanche', title: 'THE AVALANCHE', format: 'long',
-    r: 24, T: 16, field: FIELD28, quota: [25, 22, 19, 16, 14, 12, 10, 8, 6, 1], stages: 10,
+    r: 24, T: 16, field: FIELD28, quota: [25, 22, 20, 18, 16, 14, 12, 10, 9, 8, 6, 1], stages: 12,
     // intro: Einstiegsflug 4 s, beide Karten im Flug (titleInIntro), Start 1,5 s danach; quietStart: keine Einblendung
     // in den ersten 2,3 s des Rennens (28 Murmeln in der Nagelwand springen zufällig um viele Plätze); Podest wie in
     // THE GAUNTLET
@@ -540,20 +629,23 @@
     fx: true,
     // Eigene Optik (R4, Wahl des Nutzers aus drei Vorschlägen): Kaminzimmer mit Holzvertäfelung, Wandlampen und Messing
     look: 'kamin',
-    // Seit der neuen Drehbühne (R4) liegt das Ziel 267 E höher; der Rand bleibt (die Außenwände reichen bis dorthin, eine
-    // andere Länge ändert in der Physik die letzten Stellen und damit jedes gecastete Rennen), der Schimmer wandert mit
-    bounds: { x0: 0, y0: 0, x1: 2256, y1: 16800 },
-    gold: [540, 15983, 1100],                                            // goldener Schimmer ums Ziel
+    // Mit THE WAVE und FLIPPERS (R6) liegt das Ziel 2559 E tiefer; unter dem Ziel bleiben wie vorher 817 E frei. Die
+    // Außenwände reichen bis zum Rand, eine andere Länge ändert in der Physik die letzten Stellen und damit jedes
+    // gecastete Rennen (seit R6 ohnehin alle neu gecastet).
+    bounds: { x0: 0, y0: 0, x1: 2256, y1: 19359 },
+    gold: [540, 18542, 1100],                                            // goldener Schimmer ums Ziel
     // story: Gefahren-Abschnitte, in denen beim Drehbuch-Casting ein früher Spitzenreiter stürzt
     story: { fall: ['sweepers', 'floors'] },
     sections: [
       { id: 'avalanche', title: 'THE AVALANCHE', world: 'night', build: avDrop },
       { id: 'trapdoors', title: 'TRAPDOORS', world: 'petrol', hazard: true, trapsAt: 3, build: avTrapdoors },
+      { id: 'flippers', title: 'FLIPPERS', world: 'dusk', build: avFlippers },
       { id: 'stairs', title: 'THE STAIRS', world: 'sand', build: avStairs },
       { id: 'bigdrop', title: 'BIG DROP', world: 'forest', build: avBigDrop },
       { id: 'sweepers', title: 'SWEEPERS', world: 'slate', hazard: true, trapsAt: 2, build: avSweepers },
       { id: 'pinball', title: 'PINBALL', world: 'dusk', build: avPinball },
       { id: 'floors', title: 'SHIFTING FLOORS', world: 'ice', hazard: true, build: avFloors },
+      { id: 'wave', title: 'THE WAVE', world: 'ice', build: avWave },
       { id: 'maze', title: 'ROTATING MAZE', world: 'violet', build: avMaze },
       { id: 'split', title: 'SPLIT', world: 'plum', build: avSplit },
       { id: 'final', title: 'GRAND FINAL', world: 'gold', build: avFinal },
@@ -582,17 +674,21 @@
   };
 
   // TRAP TOWER neu (R5 Teil 2, Wunsch des Nutzers): das Short wie das Langvideo umgebaut, als eigene Wahl (Schalter
-  // params.level = 'kamin'); TRAP TOWER bleibt daneben unverändert. Gleich: Regeln, Feld, TRAPDOORS und SWEEPERS. Neu:
-  // Stil Kaminzimmer (hochkant mit den Wandlampen im Bild) und im FINAL die Drehbühne mit Einstieg durch die Lücken.
+  // params.level = 'kamin'); TRAP TOWER bleibt daneben unverändert. Gleich: Regeln, Feld und TRAPDOORS. Neu: Stil
+  // Kaminzimmer (hochkant mit den Wandlampen im Bild), im FINAL die Drehbühne mit Einstieg durch die Lücken und seit R6
+  // statt SWEEPERS die Abschnitte THE WAVE und FLIPPERS.
   LEVELS.trapkamin = {
     ...LEVELS.trap, id: 'trapkamin', rules: { ...LEVELS.trap.rules },
     look: 'kaminHoch',
-    // Die neue Bühne und das Ziel sitzen 266 E höher (wie in THE AVALANCHE); unter dem Ziel bleiben rund 500 frei
-    bounds: { x0: 0, y0: 0, x1: 1080, y1: 5873 },
-    gold: [540, 5283, 1100],
+    // Unter dem Ziel bleiben rund 500 frei wie im Turm (seit R6 mit vier Abschnitten)
+    bounds: { x0: 0, y0: 0, x1: 1080, y1: 6318 },
+    gold: [540, 5727, 1100],
+    // R6 (Wunsch des Nutzers: zwei neue Elemente): statt SWEEPERS die Abschnitte THE WAVE und FLIPPERS
+    quota: [14, 10, 7, 1],
     sections: [
       { id: 'trapdoors', title: 'TRAPDOORS', world: 'petrol', hazard: true, trapsAt: 5, build: trapDoors },
-      { id: 'sweepers', title: 'SWEEPERS', world: 'plum', build: trapSweepers },
+      { id: 'wave', title: 'THE WAVE', world: 'ice', build: trapWave },
+      { id: 'flippers', title: 'FLIPPERS', world: 'dusk', build: trapFlippers },
       { id: 'final', title: 'FINAL', world: 'gold', build: trapFinalGap },
     ],
   };

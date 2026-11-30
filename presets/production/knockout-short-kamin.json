@@ -2,7 +2,7 @@
   "version": 1,
   "name": "Marble Knockout – Short (Trap Tower neu, Kaminzimmer)",
   "scenario": "knockout",
-  "seed": 65,
+  "seed": 28,
   "params": {
     "mode": "level",
     "level": "kamin",

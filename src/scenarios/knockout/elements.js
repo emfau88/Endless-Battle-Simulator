@@ -539,6 +539,43 @@
       if (!gapEntry) this.zone(x, y, R * rings[rings.length - 1] - rad - this.r - 2, R + rad + this.r + 4);
       return this._add({ type: 'maze', x, y, R, rps, bodies: [body] });
     }
+    /** D5 Wellenboden (R44 R6): n schmale Leisten ab (x0, y0), je w breit, entlang der Neigung slope (Grad, + fällt nach
+     *  rechts). Jede Leiste fährt senkrecht um amp hoch und wieder herunter; die Welle ist len Leisten lang und läuft
+     *  in Richtung dir (+1 nach rechts) mit period Sekunden je Welle. Jede Leiste neigt sich dabei wie die Welle an ihrer
+     *  Stelle: Flach liegende Leisten stießen nur senkrecht, die Murmeln hüpften auf der Stelle (erste Probe in der
+     *  Galerie). Geneigt schieben die Flanken die Murmeln in den Tälern mit. y0 ist die Oberkante in der tiefsten Lage. */
+    wave({ x0, y0, n, w, slope = 0, amp, len = 8, period = 1.2, dir = 1, gap = 4 }) {
+      const rad = this.rad, sl = slope * PI / 180, cs = cos(sl), sn = sin(sl), hl = w / 2 - gap / 2 - rad;
+      const ph = this.phase(period), el = { type: 'wave', x0, y0, n, w, slope, amp, len, period, dir, cs, sn, homes: [], bodies: [] };
+      const phi = (i, t) => TAU * ((t + ph) / period - dir * i / len), tilt = amp * 0.5 * TAU * dir / (len * w);
+      el.lift = (i, t) => amp * 0.5 * (1 - cos(phi(i, t)));
+      for (let i = 0; i < n; i++) {
+        const hx = x0 + (i + 0.5) * w * cs, hy = y0 + (i + 0.5) * w * sn + rad;   // Mitte der Leiste in der tiefsten Lage
+        el.homes.push([hx, hy]);
+        el.bodies.push(this._body([{ ax: -hl * cs, ay: -hl * sn, bx: hl * cs, by: hl * sn, rad }],
+          (t) => ({ x: hx, y: hy - el.lift(i, t), a: tilt * sin(phi(i, t)) }), { look: 'wave', tag: 'wave' }));
+      }
+      return this._add(el);
+    }
+    /** D6 Klappweichen (R44 R6): versetztes Raster aus kurzen Balken (Länge len) um ihre Mitte. Jeder Balken steht schräg
+     *  (+ang oder −ang, Bogenmaß) und schlägt alle period/2 Sekunden in snap Sekunden auf die andere Seite um. Der Takt
+     *  läuft als Welle über das Raster (wave Sekunden je Spalte, die Hälfte je Reihe) mit Versatz aus dem Seed.
+     *  Reihe j hat cols Balken ab x0 (ungerade Reihen um dx/2 versetzt, einer weniger); skip(x, y) lässt Plätze frei. */
+    flippers({ x0, y0, cols, rows, dx, dy, len, ang = 0.7, period = 1.6, snap = 0.16, wave = 0.12, skip }) {
+      const rad = this.rad * 0.8, hl = len / 2 - rad, h = period / 2, el = { type: 'flippers', bodies: [] };
+      for (let j = 0; j < rows; j++) {
+        const odd = j % 2 === 1;
+        for (let i = 0; i < cols - (odd ? 1 : 0); i++) {
+          const x = x0 + i * dx + (odd ? dx / 2 : 0), y = y0 + j * dy;
+          if (skip && skip(x, y)) continue;
+          const ph = fmod(i * wave + j * wave * 0.5 + this.phase(period), period);
+          // +1 nach dem ersten Umschlag (Balken fällt nach rechts), −1 nach dem zweiten
+          const side = (t) => { const u = fmod(t + ph, period); return u < h ? (u < snap ? -1 + 2 * ease(u / snap) : 1) : (u - h < snap ? 1 - 2 * ease((u - h) / snap) : -1); };
+          el.bodies.push(this._body([{ ax: -hl, ay: 0, bx: hl, by: 0, rad }], (t) => ({ x, y, a: ang * side(t) }), { look: 'flipper', hub: rad * 1.6, tag: 'flipper' }));
+        }
+      }
+      return this._add(el);
+    }
 
     /** Ergebnis für Simulation und Darstellung. */
     result() {
