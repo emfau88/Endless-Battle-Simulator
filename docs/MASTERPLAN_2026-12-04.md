@@ -24,15 +24,15 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird nach jedem Paket im se
 | Prüfung von Stabilität und Effizienz | **Erledigt** | 04.12.2026, Ergebnis in Abschnitt 7 |
 | Designbuch: Optik, Rennablauf, Mechanismen, Strecken | **Erledigt** (Entwurf) | 04.12.2026, [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md); Geschmacksfragen dort in Abschnitt 11 |
 | Designbuch ergänzt: Auswertung von sechs Top-Videos, Regel „nie nur warten“, Varianten je Bauteil, Spiel mit der Physik, Augen mit Gefühlen, Kader als Option | **Erledigt** (Optionen zur Auswahl) | 04.12.2026, Designbuch Abschnitt 1.1, 2.5, 5.4, 5.5, 6.8, 6.9 |
-| L0 Vorschau des Kaders | **Offen** | |
+| L0 Vorschau des Kaders | **Erledigt** | 04.12.2026: Kader vom Nutzer gewählt (STEEL mit dunklem Band, ONYX mit hellem Ring, alle mit Augen); Vorschau-Bilder lokal |
 | L1 Level-Register | **Offen** | |
 | L2 Kader im Simulator | **Offen** | |
 | L3 Anzeige für die Liga | **Offen** | |
-| L4 Liga-Fassung von THE AVALANCHE und TRAP TOWER | **Offen** | |
+| L4 Prüfstand: THE AVALANCHE und TRAP TOWER mit dem Kader (kein Spieltag) | **Offen** | |
 | L5 Folgen-Datei und Saisontabelle | **Offen** | |
 | L6 Ein Befehl je Folge | **Offen** | |
 | L7 Prüflauf entlasten | **Offen** | |
-| L8 Neue Mechanismen und Strecken für Spieltag 2 bis 8 | **Offen** | |
+| L8 Neue Mechanismen und Strecken, Spieltag 1 bis 7; zuerst CLOCKWORK | **Offen** | |
 | L9 Flucht-Rennen mit Jäger | **Offen** | erst nach der ersten Auswertung |
 
 ## 1 · Kurzfassung
@@ -164,8 +164,8 @@ Gemusterte Murmeln heißen nach dem, wonach sie aussehen. Die endgültige Auswah
 
 | Nr. | Name | Aussehen | Nr. | Name | Aussehen |
 |---|---|---|---|---|---|
-| 1 | RUBY | rot | 13 | STEEL | silber |
-| 2 | EMBER | orange | 14 | ONYX | schwarz |
+| 1 | RUBY | rot | 13 | STEEL | silber mit dunklem Band |
+| 2 | EMBER | orange | 14 | ONYX | schwarz mit hellem Ring |
 | 3 | SUNNY | gelb | 15 | GOLDIE | gold |
 | 4 | LIME | hellgrün | 16 | TIGER | orange mit schwarzen Streifen |
 | 5 | FERN | grün | 17 | ZEBRA | weiß mit schwarzen Streifen |
@@ -177,24 +177,32 @@ Gemusterte Murmeln heißen nach dem, wonach sie aussehen. Die endgültige Auswah
 | 11 | COCOA | braun | 23 | GALAXY | lila mit Punkten |
 | 12 | GHOST | weiß | 24 | PANDA | weiß mit schwarzen Punkten |
 
+**Entschieden am 04.12.2026:** Der Nutzer hat den Kader nach der Vorschau so gewählt, mit dem Band für STEEL (sonst zu
+ähnlich zu GHOST) und dem Ring für ONYX (verschwindet sonst auf dunklem Grund). Alle Murmeln haben Augen
+([Designbuch](LIGA_DESIGNBUCH_2026-12-04.md), Abschnitt 6.8).
+
 Der Kader bleibt über eine Saison gleich. Auf- und Absteiger zwischen den Saisons sind eine spätere Möglichkeit.
 
 ### 5.6 Saison 1 (Vorschlag)
 
-Acht Spieltage, jeder in einer eigenen Welt mit einem eigenen Erkennungszeichen. Die Strecken stehen Etappe für
+Sieben Spieltage, jeder auf einer **neuen Strecke** in einer eigenen Welt mit einem eigenen Erkennungszeichen. Die Strecken stehen Etappe für
 Etappe im [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md), Abschnitt 7. Ein anderer Seed oder eine andere Farbe allein ist
 keine neue Folge (siehe [Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md), Abschnitt 2).
 
 | Spieltag | Strecke (16:9) | Welt | Erkennungszeichen | Sprint-Turm (9:16) | Aufwand |
 |---|---|---|---|---|---|
-| 1 | THE AVALANCHE | Kaminzimmer | Lawine aus dem Käfig, Kehrarme | TRAP TOWER | klein, vorhanden |
-| 2 | TOY PARK | Spielzeugzimmer | Sprung über das Bällebad | TOY TOWER | mittel, Turm vorhanden |
-| 3 | CLOCKWORK | Uhrwerk | Riesenrad und Zahnradwand | CLOCK TOWER | groß |
-| 4 | THE FACTORY | Fabrik | Presse und Sortierer | FACTORY TOWER | groß |
-| 5 | PINBALL | Arcade | Bumper-Stadt und Glücksfächer | BUMPER TOWER | groß |
-| 6 | FROZEN PEAK | Polarnacht | Dünnes Eis, Finale in der Arena | ICE TOWER | groß |
-| 7 | LOST TEMPLE | Tempel | Felskugel als Jäger | TEMPLE TOWER | groß |
-| 8 | GRAND FINAL | Stadion | das Beste aus allen, drei Rennen | FINAL TOWER | mittel |
+| Prüfstand | THE AVALANCHE | Kaminzimmer | Lawine aus dem Käfig, Kehrarme | TRAP TOWER | vorhanden; kein Spieltag |
+| 1 | CLOCKWORK | Uhrwerk | Riesenrad mit verschiedenen Gondeln, Zahnradwand | CLOCK TOWER | groß |
+| 2 | THE FACTORY | Fabrik | Presse und Sortierer | FACTORY TOWER | groß |
+| 3 | PINBALL | Arcade | Bumper-Stadt und Glücksfächer | BUMPER TOWER | groß |
+| 4 | TOY PARK | Spielzeugzimmer | Sprung über das Bällebad | TOY TOWER | mittel, Turm vorhanden |
+| 5 | FROZEN PEAK | Polarnacht | Dünnes Eis, Finale in der Arena | ICE TOWER | groß |
+| 6 | LOST TEMPLE | Tempel | Felskugel als Jäger | TEMPLE TOWER | groß |
+| 7 | GRAND FINAL | Stadion | das Beste aus allen, drei Rennen | FINAL TOWER | mittel |
+
+**Geändert am 04.12.2026 nach der Rückmeldung des Nutzers:** Die Liga läuft nur auf neuen Strecken mit neuen
+Elementen. THE AVALANCHE und TRAP TOWER sind kein Spieltag mehr, sondern der Prüfstand für Kader, Augen und Anzeige.
+Der erste Spieltag ist CLOCKWORK. Ein achter Spieltag ist frei für eine Strecke rund um das Spiel mit der Physik.
 
 **Geändert am 04.12.2026:** THE GAUNTLET ist keine Liga-Strecke. Mit 24 Murmeln verstopft er (Messung vom 27.11. im
 [Rush-Plan](MARBLE_KNOCKOUT_RUSH_PLAN_2026-11-27.md), Abschnitt 1). Seine besten Etappen wandern in die neuen Strecken,
@@ -312,15 +320,16 @@ Ein Paket ist ein Commit. Optik kommt immer zuerst als Vorschau-Bild. Nach jedem
 | **L1 Level-Register** | Anmeldung `EBS.KnockoutLevels.register(spec)`; Auswahlliste, Zuordnung und Vorlagen lesen aus dem Register. Neue Einstellung `levelId`; `level` bleibt als alter Name. | Keine Verhaltensänderung. | Zustands-Hashes aller bestehenden Level und Vorlagen unverändert; betroffene Knockout-Tests und einmal die Referenz-Hashes grün. |
 | **L2 Kader** | `cast.js` mit `league24`; Muster in der Darstellung; Namensschild. Neue Level nennen `cast`, alte behalten ihre Farblisten. | Reihenfolge im Kader fest (sie bestimmt die Startplätze). | Vorschau-Bild aus dem echten Renderer entspricht L0; alte Level bit-gleich. |
 | **L3 Anzeige** | Kader-Tafel, Still-in-Leiste, „Pick a new one“, Tabelle. Erst als Vorschau-Bilder. | Short ohne Leisten; Langvideo mit schmaler Rangliste. Anzeige fest, Kamera unabhängig. | **Stopp:** Nutzer nimmt die Vorschau ab; danach Seek-Prüfung grün. |
-| **L4 Liga-Fassungen** | THE AVALANCHE und TRAP TOWER als neue Level-Dateien für die 24 Murmeln des Kaders. Casting. | Quote nach Designbuch 2.1; Etappen unverändert. | 100 Läufe ohne Hänger; 20-Sekunden-Probe mit Ton je Level. **Stopp:** Urteil des Nutzers. |
+| **L4 Prüfstand** | THE AVALANCHE und TRAP TOWER als neue Level-Dateien für die 24 Murmeln des Kaders. Nur zum Prüfen von Kader, Augen und Anzeige; kein Spieltag, kein Video ohne ausdrücklichen Wunsch. | Quote nach Designbuch 2.1; Etappen unverändert. | 100 Läufe ohne Hänger; eine 20-Sekunden-Probe mit Ton. **Stopp:** Urteil des Nutzers zu Kader, Augen und Anzeige. |
 | **L5 Folge und Tabelle** | `episodes/<saison>/<spieltag>.json`; der Export schreibt das Ergebnis ins Rezept; die Tabelle rechnet aus den Rezepten der Saison. | Punkte wie in `series.js`. | Spieltag 2 zeigt am Ende die Summe aus Spieltag 1 und 2. |
 | **L6 Ein Befehl** | `node scripts/episode.mjs <folge>`: Casting, 20-Sekunden-Probe, auf Auftrag ganzer Export, dazu Titel, Beschreibung und Kapitel als Textdatei. | Ganzer Export nur mit ausdrücklichem Schalter. | Eine Folge entsteht ohne Handarbeit an Programmdateien. |
 | **L7 Prüflauf entlasten** | Bei Pull Requests laufen nur die Gruppen der geänderten Bereiche und der Kern; alles zusammen weiter auf `main`. Ein gemeinsamer Test prüft jedes angemeldete Level statt einer Testdatei je Level. | Zuordnung über Dateipfade. | Ein reiner Level-Pull-Request ist in unter zehn Minuten geprüft. |
-| **L8 Neue Mechanismen und Strecken** | Spieltag 2 bis 8 nach dem Designbuch, Abschnitt 5.2 und 7, je Strecke eine Datei. Welt zuerst als Vorschau, jede neue Mechanik zuerst allein gemessen. | Etappenlisten, Farben und Reihenfolge der Mechanismen aus dem Designbuch. Jede Etappe erfüllt die Regel „nie nur warten“ (Designbuch 2.5); Varianten und Spiel mit der Physik aus 5.4 und 5.5 nach Wahl des Nutzers. | Je Strecke: Messwerte und Casting nach Designbuch Abschnitt 9, Probe von 20 Sekunden, Urteil des Nutzers. |
+| **L8 Neue Mechanismen und Strecken** | Spieltag 1 bis 7 nach dem Designbuch, zuerst CLOCKWORK (L8a), Abschnitt 5.2 und 7, je Strecke eine Datei. Welt zuerst als Vorschau, jede neue Mechanik zuerst allein gemessen. | Etappenlisten, Farben und Reihenfolge der Mechanismen aus dem Designbuch. Jede Etappe erfüllt die Regel „nie nur warten“ (Designbuch 2.5); Varianten und Spiel mit der Physik aus 5.4 und 5.5 nach Wahl des Nutzers. | Je Strecke: Messwerte und Casting nach Designbuch Abschnitt 9, Probe von 20 Sekunden, Urteil des Nutzers. |
 | **L9 Flucht-Rennen** | Jäger auf der Ideallinie als Regel eines Levels. | Erst Vorschau-Bilder für drei Jäger. | Nach der ersten Auswertung neu entscheiden. |
 
-Reihenfolge: L0, L1, L2, L3, L4, dann der erste Spieltag. L5 und L6 vor Spieltag 2. L7, sobald der Prüflauf stört.
-L8 laufend.
+Reihenfolge (geändert am 04.12.2026): L0, L1, L2, dann **zwei Stränge nebeneinander**: die Anzeige am Prüfstand (L3,
+L4) und die erste neue Strecke CLOCKWORK (L8a: Teile einzeln messen, Strecke zusammensetzen). Der erste Spieltag ist
+CLOCKWORK. L5 und L6 vor Spieltag 2. L7, sobald der Prüflauf stört. L8 laufend.
 
 **Übergang:** Bis die Liga steht, erscheinen weiter Murmelrennen aus den vorhandenen Leveln. Neue Themen kommen
 nicht dazu.
@@ -360,7 +369,7 @@ als einem Drittel angesehen. Es gibt erstmals sichtbar wiederkehrende Zuschauer.
 ## 11 · Offene Entscheidungen
 
 1. **Liga-Name.** Vorschlag: CASCADE CUP.
-2. **Kader:** 24 Murmeln und die Namen aus Abschnitt 5.5, nach der Vorschau (L0).
+2. ~~Kader~~ **Entschieden am 04.12.2026:** 24 Murmeln und Namen aus Abschnitt 5.5, mit Augen.
 3. **Andere Szenarien ruhen lassen** bis zur Auswertung nach Spieltag 4 (E8)?
 4. **Takt:** ein langes Video und zwei Shorts je Woche (E9)?
 5. **Sprint-Bonus:** Nimmt der Sieger des Shorts Punkte mit in den Spieltag?
