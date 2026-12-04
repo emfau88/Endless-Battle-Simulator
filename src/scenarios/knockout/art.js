@@ -1038,8 +1038,99 @@
     g.fillStyle = '#e8343a'; g.beginPath(); g.arc(0, -h * 0.3, s * 0.09, 0, TAU); g.fill();
     g.restore();
   }
+  /** Kader-Muster (Murmel-Liga, L2): auf die Kugel geschnitten, dreht mit der Murmel; danach Schatten zur Kante hin.
+   *  m: Eintrag aus cast.js (pat, color, c2, c3). */
+  function castPattern(g, x, y, r, spin, m) {
+    const c2 = m.c2, PI = Math.PI;
+    g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.translate(x, y); g.rotate(spin);
+    if (m.pat === 'stripes') {
+      g.strokeStyle = c2; g.lineWidth = r * 0.25; g.lineCap = 'butt';
+      for (const k of [-0.62, 0, 0.62]) { g.beginPath(); g.moveTo(k * r - r * 0.14, -r * 1.1); g.quadraticCurveTo(k * r + r * 0.26, 0, k * r - r * 0.14, r * 1.1); g.stroke(); }
+    } else if (m.pat === 'bands') {
+      g.fillStyle = c2; g.fillRect(-r, -r * 0.56, 2 * r, r * 0.36); g.fillRect(-r, r * 0.2, 2 * r, r * 0.36);
+    } else if (m.pat === 'band') {
+      g.fillStyle = c2; g.fillRect(-r, -r * 0.21, 2 * r, r * 0.42);
+    } else if (m.pat === 'ring') {
+      g.strokeStyle = c2; g.lineWidth = r * 0.17; g.beginPath(); g.arc(0, 0, r * 0.6, 0, TAU); g.stroke();
+    } else if (m.pat === 'wedges') {
+      g.fillStyle = c2;
+      for (let i = 0; i < 4; i++) { const a = i * TAU / 4; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r * 1.1, a, a + TAU / 8); g.closePath(); g.fill(); }
+      g.fillStyle = m.color; g.beginPath(); g.arc(0, 0, r * 0.16, 0, TAU); g.fill();
+    } else if (m.pat === 'swirl') {
+      g.strokeStyle = c2; g.lineWidth = r * 0.3; g.lineCap = 'round';
+      g.beginPath(); g.arc(0, -r * 0.5, r * 0.5, -PI / 2, PI / 2); g.arc(0, r * 0.5, r * 0.5, -PI / 2, PI / 2, true); g.stroke();
+    } else if (m.pat === 'yin') {
+      g.fillStyle = c2; g.beginPath(); g.arc(0, 0, r * 1.05, -PI / 2, PI / 2);
+      g.arc(0, r * 0.525, r * 0.525, PI / 2, -PI / 2, true); g.arc(0, -r * 0.525, r * 0.525, PI / 2, -PI / 2); g.closePath(); g.fill();
+    } else if (m.pat === 'core') {
+      g.fillStyle = '#f4f8e8'; g.beginPath(); g.arc(0, 0, r * 0.74, 0, TAU); g.fill();
+      g.fillStyle = c2; g.beginPath(); g.arc(0, 0, r * 0.62, 0, TAU); g.fill();
+      g.fillStyle = m.c3;
+      for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + 0.3; g.beginPath(); g.ellipse(Math.cos(a) * r * 0.36, Math.sin(a) * r * 0.36, r * 0.1, r * 0.06, a, 0, TAU); g.fill(); }
+    } else if (m.pat === 'dots') {
+      g.fillStyle = c2;
+      for (const [dx, dy, k] of [[-0.5, -0.3, 0.13], [0.1, -0.55, 0.1], [0.55, -0.15, 0.12], [-0.15, 0.05, 0.15], [0.35, 0.4, 0.13], [-0.55, 0.4, 0.1], [0.0, 0.68, 0.09], [0.72, 0.3, 0.07]]) {
+        g.beginPath(); g.arc(dx * r, dy * r, k * r, 0, TAU); g.fill();
+      }
+    } else if (m.pat === 'patches') {
+      g.fillStyle = c2;
+      for (const [dx, dy, k] of [[-0.5, -0.4, 0.34], [0.55, -0.25, 0.3], [0.05, 0.6, 0.36]]) { g.beginPath(); g.arc(dx * r, dy * r, k * r, 0, TAU); g.fill(); }
+    }
+    g.restore();
+    const sh = g.createRadialGradient(x - r * 0.2, y - r * 0.25, r * 0.5, x, y, r);
+    sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.42)');
+    g.fillStyle = sh; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  /** Augen der Kader-Murmeln mit Ausdruck (Designbuch 6.8). Aufrecht, drehen nicht mit. o.mood: '' rollt normal,
+   *  'fall' freier Fall, 'fear' unter dem Strich, 'lead' führt, 'hit' Aufprall, 'dizzy' schwindlig, 'out' raus, 'win'
+   *  Sieg. o.look: fester Blick statt Fahrtrichtung. Alles nur aus Zustand und Zeit (Seek-Regel). */
+  function castEyes(g, x, y, r, o, base) {
+    const OUT = (LOOK && LOOK.outline) || '#1b1630', mood = o.mood || '';
+    const sp = Math.hypot(o.vx || 0, o.vy || 0), k = Math.min(1, sp / 260);
+    let lx = sp > 1 ? (o.vx / sp) * k : 0, ly = sp > 1 ? (o.vy / sp) * k : -0.3;
+    if (o.look) { lx = o.look[0]; ly = o.look[1]; }
+    const blink = !mood && o.t !== undefined && ((o.t * 0.31 + hash(o.id || 0, 17)) % 1) < 0.03;
+    const big = mood === 'fall' ? 1.18 : mood === 'fear' ? 1.1 : 1, tiny = mood === 'fall' || mood === 'fear';
+    const ex = r * 0.34, ey = -r * 0.14, rx = r * 0.27 * big, ry = r * 0.33 * big;
+    const lwE = Math.max(1, r * 0.06), lwL = Math.max(1.4, r * 0.1), lid = mixA(base, '#ffffff', 0.62);
+    const closed = blink || mood === 'hit' || mood === 'win' || mood === 'out';
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const s of [-1, 1]) {
+      const cx = x + s * ex + lx * r * 0.06, cy = y + ey + ly * r * 0.05;
+      const line = (w) => { g.lineWidth = w; g.strokeStyle = OUT; g.stroke(); };
+      // Geschlossene Augen: helles Lid in der Farbe der Murmel, darauf die Linie; so liest man es auch auf Mustern
+      g.fillStyle = closed ? lid : '#ffffff'; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill();
+      if (blink) { g.beginPath(); g.moveTo(cx - rx * 0.8, cy); g.lineTo(cx + rx * 0.8, cy); line(Math.max(1.2, r * 0.08)); }
+      else if (mood === 'hit') { g.beginPath(); g.moveTo(cx + s * rx * 0.55, cy - ry * 0.5); g.lineTo(cx - s * rx * 0.5, cy); g.lineTo(cx + s * rx * 0.55, cy + ry * 0.5); line(lwL); }
+      else if (mood === 'win') { g.beginPath(); g.arc(cx, cy + ry * 0.38, rx * 0.72, Math.PI * 1.14, Math.PI * 1.86); line(lwL); }
+      else if (mood === 'out') { g.beginPath(); g.arc(cx, cy - ry * 0.4, rx * 0.72, Math.PI * 0.16, Math.PI * 0.84); line(lwL); }
+      else if (mood === 'dizzy') {
+        g.save(); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.clip(); g.beginPath(); g.moveTo(cx, cy);
+        for (let q = 1; q <= 44; q++) { const a = q * 0.32 + (o.t || 0) * 6 * s, rr = (q / 44) * rx * 0.9; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * ry / rx); }
+        line(Math.max(1, r * 0.055)); g.restore();
+      } else {
+        const pr = r * (tiny ? 0.085 : 0.14), px = cx + lx * rx * 0.45, py = cy + ly * ry * 0.4;
+        g.fillStyle = '#1a1433'; g.beginPath(); g.arc(px, py, pr, 0, TAU); g.fill();
+        g.fillStyle = '#ffffff'; g.beginPath(); g.arc(px - pr * 0.36, py - pr * 0.42, pr * 0.32, 0, TAU); g.fill();
+        if (mood === 'lead') {                                            // zufrieden: Lid halb gesenkt
+          g.save(); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.clip();
+          g.fillStyle = lid; g.fillRect(cx - rx - 1, cy - ry - 1, 2 * rx + 2, ry * 0.92); g.restore();
+          g.beginPath(); g.moveTo(cx - rx * 0.98, cy - ry * 0.08); g.lineTo(cx + rx * 0.98, cy - ry * 0.08); line(lwE * 1.2);
+        }
+      }
+      g.lineWidth = lwE; g.strokeStyle = OUT; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.stroke();
+      // Brauen: ängstlich und traurig steigen sie zur Mitte hin an
+      if (mood === 'fear' || mood === 'out') {
+        g.beginPath(); g.moveTo(cx + s * rx * 0.95, cy - ry * 1.08); g.lineTo(cx - s * rx * 0.55, cy - ry * 1.5);
+        g.lineWidth = lwL * 0.8 + lwE * 1.4; g.strokeStyle = 'rgba(255,255,255,0.8)'; g.stroke(); line(lwL * 0.8);
+      }
+    }
+    g.restore();
+  }
   function marble(g, x, y, r, name, color, spin, o = {}) {
-    const base = color, gold = name === 'GOLD', silver = name === 'SILVER';
+    // Kader der Murmel-Liga (o.cm, Eintrag aus cast.js): Muster, Metallglanz und Augen; ohne o.cm alles wie bisher
+    const CM = o.cm || null, PAT = !!(CM && CM.pat);
+    const base = color, gold = name === 'GOLD' || !!(CM && CM.metal === 'gold'), silver = name === 'SILVER' || !!(CM && CM.metal === 'silver');
     if (!o.noShadow) {
       g.save(); g.filter = `blur(${(r * 0.2).toFixed(1)}px)`; g.fillStyle = S.marbleShadow;
       g.beginPath(); g.ellipse(x + r * 0.28, y + r * 0.8, r * 0.82, r * 0.3, 0, 0, TAU); g.fill(); g.restore();
@@ -1052,6 +1143,7 @@
       gr.addColorStop(0.86, mixA(base, '#000000', 0.32)); gr.addColorStop(1, mixA(base, '#000000', 0.55));
     }
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    if (PAT) castPattern(g, x, y, r, spin, CM);
     // Gesamtlevel: weißes Band um die Mitte (Farben mit ähnlichem Nachbarn), dreht mit der Murmel; die Ränder des Bands
     // werden zur Kugelkante hin dunkler, damit es rund wirkt
     if (o.band) {
@@ -1062,19 +1154,22 @@
       sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.42)');
       g.fillStyle = sh; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
     }
-    g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.translate(x, y); g.rotate(spin); g.lineCap = 'round';
-    g.strokeStyle = gold ? 'rgba(255,250,220,0.38)' : 'rgba(255,255,255,0.32)'; g.lineWidth = r * 0.17;
-    g.beginPath(); g.arc(r * 0.18, r * 0.08, r * 0.56, -0.5, 1.4); g.stroke();
-    g.strokeStyle = gold ? 'rgba(110,70,10,0.3)' : mixA(base, '#000000', 0.4, 0.45); g.lineWidth = r * 0.1;
-    g.beginPath(); g.arc(-r * 0.12, -r * 0.04, r * 0.44, 2.3, 3.9); g.stroke();
-    g.restore();
+    if (!PAT) {                                                           // Schlieren nur ohne Muster
+      g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.translate(x, y); g.rotate(spin); g.lineCap = 'round';
+      g.strokeStyle = gold ? 'rgba(255,250,220,0.38)' : 'rgba(255,255,255,0.32)'; g.lineWidth = r * 0.17;
+      g.beginPath(); g.arc(r * 0.18, r * 0.08, r * 0.56, -0.5, 1.4); g.stroke();
+      g.strokeStyle = gold ? 'rgba(110,70,10,0.3)' : mixA(base, '#000000', 0.4, 0.45); g.lineWidth = r * 0.1;
+      g.beginPath(); g.arc(-r * 0.12, -r * 0.04, r * 0.44, 2.3, 3.9); g.stroke();
+      g.restore();
+    }
     const toon = LOOK && LOOK.eyes, lw = Math.max(1, r * (toon ? 0.08 : 0.05));
     g.lineWidth = lw; g.strokeStyle = toon ? LOOK.outline : gold ? 'rgba(90,60,10,0.55)' : 'rgba(0,0,0,0.35)';
     g.beginPath(); g.arc(x, y, r - lw / 2, 0, TAU); g.stroke();
     g.save(); g.translate(x - r * 0.36, y - r * 0.42); g.rotate(-0.62); g.fillStyle = 'rgba(255,255,255,0.92)';
     g.beginPath(); g.ellipse(0, 0, r * 0.27, r * 0.15, 0, 0, TAU); g.fill(); g.restore();
     g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.ellipse(x + r * 0.38, y + r * 0.4, r * 0.12, r * 0.07, -0.6, 0, TAU); g.fill();
-    if (toon) eyes(g, x, y, r, o);
+    if (CM) castEyes(g, x, y, r, o, gold ? '#c48d1f' : silver ? '#8f9aa3' : base);
+    else if (toon) eyes(g, x, y, r, o);
     if (o.danger) {
       const k = o.danger;
       g.save(); g.shadowColor = 'rgba(255,60,45,0.95)'; g.shadowBlur = r * 0.6;
