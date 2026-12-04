@@ -3,6 +3,12 @@
 **Stand:** 04.12.2026. **Status:** Entwurf. Alles zur Optik ist ein Vorschlag, bis der Nutzer eine gerenderte Vorschau
 abgenommen hat. Die Etappenlisten sind Entwürfe; über Maße und Reihenfolge entscheidet die Messung.
 
+**Ergänzt am 04.12.2026 nach der Rückmeldung des Nutzers** („es soll grundsätzlich schon viel Action haben“, auch
+**während** eines Riesenrads soll etwas passieren; mehr mit der Physik spielen; Augen mit Gefühl; mehrere Kader, auch
+Tiere): Auswertung von sechs Top-Videos (1.1), Regel „nie nur warten“ (2.5), Varianten je Bauteil (5.4), Spiel mit
+der Physik (5.5), Augen und Gefühle (6.8), Kader als Option (6.9). Das sind **Optionen zur Auswahl**, noch keine
+Entscheidungen.
+
 Der [Masterplan](MASTERPLAN_2026-12-04.md) sagt, **was** der Kanal zeigt und **warum**. Dieses Buch sagt, **wie die
 Videos aussehen, wie ein Rennen abläuft und was darin passiert**. Es ist die Vorgabe für jeden, der eine Strecke
 baut, auch für einen neuen Chat ohne Vorwissen.
@@ -35,9 +41,40 @@ Sieben Quellen von Spannung. Jede Strecke muss alle sieben bedienen; die rechte 
 | **Schauwert** | „Das will ich sehen.“ | Jede Etappe hat **einen** Moment, den man in einem Satz erzählen kann. Jede Strecke hat ein Erkennungszeichen, das es nur dort gibt. |
 | **Knappes Ende** | „Wer gewinnt?“ | Das Finale ist bis zur letzten Sekunde offen: offene Zielgerade oder Überleben in der Arena. |
 
-Was Spannung zerstört und deshalb verboten ist: Warten ohne Bewegung, Schlangen in einer Spur, eine Spitze, die
-uneinholbar davonzieht, und Gefahren, die immer dieselben treffen (zum Beispiel immer die Ersten oder immer die
-Letzten).
+Was Spannung zerstört und deshalb verboten ist: Warten ohne Bewegung, Mitfahren ohne dass etwas passiert (Abschnitt
+2.5), Schlangen in einer Spur, eine Spitze, die uneinholbar davonzieht, und Gefahren, die immer dieselben treffen
+(zum Beispiel immer die Ersten oder immer die Letzten).
+
+### 1.1 Was erfolgreiche Videos zeigen (Auswertung vom 04.12.2026)
+
+Sechs der meistgesehenen Videos aus sechs erfolgreichen Kanälen der Nische, angesehen in Standbildern (ein Bild alle
+5 bis 10 Sekunden, ohne Ton). Über Ton und Bewegung sagt das nichts aus. Kanäle und Links stehen nur in der lokalen
+Marktrecherche.
+
+| Video-Art | Länge | Was darin passiert |
+|---|---|---|
+| A · Team-Ausscheidung in 2D, Murmeln verdoppeln sich | 14 min | 16 Runden von je rund 50 s. Je Runde **ein** Bauteil, das den ganzen Bildschirm füllt, feste Kamera. Die Menge wächst von Dutzenden auf Zehntausende. Unten eine feste Leiste: Haken für jede Farbe, die durch ist. |
+| B · Überleben in 2D mit Figuren (Radfahrer) | 10,5 min | Ein langer Hindernislauf: Sägen, Stacheln, Buckel. Die Figuren **wechseln je Abschnitt die Gestalt** (Räder, Stachelkugeln). Beginn mit der Frage „Who survives?“. |
+| C · Ausscheidung in 2D mit bekannten Spielfiguren | 9 min | Rund 30 Mini-Etappen von je 15 bis 20 s, **jede kostet genau eine Figur**. Dazu eine Karte mit Bild, Platz und Name. Unten Zähler „places left“ und alle Figuren als Reihe. Beginn mit „Choose your …“. |
+| D · Liga in 3D im Stadion mit Ländern | 22,5 min | Sieben kurze Rennen (Gruppen, dann Finale) mit kleinen Feldern. Kontrollpunkte, an denen die Letzte in eine rote Kiste fällt. Viele Kamerawinkel, Fotofinish, am Ende Tabelle und Rangliste. Der Titel stellt eine Frage zu einem Favoriten. |
+| E · Ausscheidung in 3D in Neon | 33 min | Mehrere Vorläufe und ein Finale, davor eine Karte mit der Startaufstellung. Leuchtende Murmeln, Murmeln als Publikum, viele Schnitte. |
+| F · Flucht vor steigender Lava in 2D, Länder mit Beinen | 8 min | **Ein** durchgehender Schlangenweg nach oben, die Lava steigt die ganze Zeit. Die Figuren laufen auf Beinen. Rangliste an beiden Bildrändern. |
+
+Was wir daraus mitnehmen:
+
+| Beobachtung | Folge für die Liga |
+|---|---|
+| **Dichte entsteht durch kurze Etappen.** Nichts bleibt länger als rund eine Minute im Bild, oft nur 15 bis 20 s. | Unsere Grenze von 15 s je Etappe passt. Lange Bauteile (Riesenrad, Heber) brauchen eine zweite Ebene oder werden gekürzt (2.5). |
+| **Die Gefahr ist ständig im Bild** (Lava, Sägen, rote Kiste). | Mehr Etappen vom Typ Flucht und Sieb; als Option ein Jäger, der über mehrere Etappen folgt (3.4). |
+| **Jedes Aus bekommt einen Namen**, oft mit Bild und Platz. | Option: kleine Karte `16th · COMET` statt nur Schrift (3.4, Geschmacksfrage). |
+| **Figuren statt blanker Kugeln** in vier von sechs Videos (Radfahrer, Spielfiguren, Länder, Länder mit Beinen). | Augen und Gefühle (6.8), Tier-Kader als Sonderfolge (6.9). |
+| **Die Physik wird für den Spaß verbogen:** Verdoppeln, Gestalt wechseln, Beine. | Spiel mit der Physik als eigene Palette (5.5). |
+| **Der Anfang ist eine Frage oder ein Aufruf.** | Bleibt wie geplant: Frage im ersten Bild, Kader-Tafel zum Aussuchen. |
+| **Die Optik ist in vier von sechs Videos sehr schlicht** (schwarzer Grund, eine Farbe für Hindernisse). | Unsere Welten sind schon reicher. Lesbar bleibt wichtiger als prächtig (6.1). |
+
+Was in keinem der sechs Videos zu sehen war: **mehrere verschiedene Dinge zugleich in einem Bauteil** (zum Beispiel
+jede Gondel anders) und Figuren mit wechselndem Gesichtsausdruck. Die Kanäle lösen das über viele kurze Etappen. Beides
+wäre bei uns also etwas Eigenes und kein Nachbau.
 
 ## 2 · Ablauf eines Rennens
 
@@ -93,6 +130,31 @@ Wenig, kurz, englisch, höchstens eine Einblendung alle 4 Sekunden:
 - seltene Ausrufe: `NEW LEADER: TIGER`, `+6 PLACES!`, `PHOTO FINISH`, `TRAPS CLOSED`
 - nach jeder Schleuse die Leiste `STILL IN` (nur Langvideo), einmal je Rennen `YOUR MARBLE IS OUT? PICK A NEW ONE`
 
+### 2.5 Zweite Ebene: nie nur warten
+
+Wunsch des Nutzers vom 04.12.: Auch **während** eines Riesenrads soll etwas passieren. Daraus wird eine Regel für
+jede Etappe:
+
+> **In jeder Etappe läuft neben der Hauptmechanik eine zweite Sache, die Plätze kosten oder bringen kann. Keine
+> Murmel fährt länger als 3 Sekunden nur mit.**
+
+Fünf Arten der zweiten Ebene. Jede Etappe bekommt mindestens eine:
+
+| Art | Was passiert | Beispiel |
+|---|---|---|
+| **Zwischenfall im Bauteil** | Das Bauteil selbst tut unterwegs etwas, und zwar nicht überall dasselbe. | Jede Gondel des Riesenrads ist anders (5.4). |
+| **Störer von außen** | Etwas Zweites kreuzt die Hauptmechanik. | Ein Pendel schwingt durch das Rad; ein Zug fährt quer über die Treppe. |
+| **Abkürzung mit Risiko** | Ein kurzer Weg, der nur kurz offen ist oder gefährlich ist. | Goldene Gondel; Klappe, die nur drei Murmeln durchlässt. |
+| **Jäger im Nacken** | Etwas kommt von hinten, man darf nicht trödeln. | Walze, steigendes Bällebad, schließende Wand. |
+| **Regelwechsel mittendrin** | Nach der Hälfte dreht sich etwas um. | Das Rad wechselt die Richtung; der Boden kippt zur anderen Seite. |
+
+Grenzen, damit es lesbar bleibt:
+
+- Höchstens **zwei Dinge zugleich** im Bild. Drei werden zum Wimmelbild, und niemand findet seine Murmel.
+- Wer einer Murmel folgt, muss im Standbild sehen können, **warum** sie Plätze verloren hat.
+- Auch die zweite Ebene kündigt sich an (Lämpchen, Schwung holen, Schild).
+- Sie trifft nicht immer dieselben (nicht immer die Ersten, nicht immer die Letzten).
+
 ## 3 · Rennformen
 
 Abwechslung entsteht nicht nur durch Bauteile, sondern auch dadurch, **wie** man ausscheidet und **wie** das Rennen
@@ -139,6 +201,9 @@ unberührt. Für die Liga kommt eine Ebene dazu. Das Casting achtet zusätzlich 
 | **Umgekehrte Startaufstellung** in Rennen 2. | Die Verlierer von Rennen 1 bekommen eine Chance; neue Geschichte. | klein |
 | **Gast-Kader** (Monate, Planeten, Früchte) als Sonderfolge. | Gegenprobe, ob ein bekanntes Thema mehr zieht. | klein |
 | **Team-Wertung:** je vier Murmeln bilden eine Farbfamilie. | Zweite Ebene zum Mitfiebern. | mittel |
+| **Dauer-Jäger:** Etwas folgt dem Feld über mehrere Etappen (steigende Flut, rollende Walze) und ist immer am Bildrand zu sehen. | Die Gefahr ist ständig im Bild, wie in den Flucht-Videos (1.1). | groß (L9) |
+| **Flucht-Rennen als eigene Rennform:** ein durchgehender Weg ohne Schleusen, raus ist nur, wen der Jäger holt. | Abwechslung zwischen zwei Liga-Rennen; gut als Sonderfolge. | groß |
+| **Karte beim Ausscheiden** mit Murmel, Platz und Name (`16th · COMET`). | Jedes Aus wird ein kleiner Moment; man lernt die Namen. | klein |
 
 ## 4 · Etappen-Typen
 
@@ -152,7 +217,7 @@ Jede Etappe hat genau eine Rolle. Die Rolle steht in der Etappenliste jeder Stre
 | **Takt** | Wer den Rhythmus trifft, kommt durch. | Presse, Schiebetore, Drehkreuze, Hemmung |
 | **Wahl** | Zwei Wege: kurz mit Risiko oder lang und sicher. | Weiche, Rohre, Druckplatte |
 | **Flug** | Ein Sprung entscheidet. | Sprungschanze, Buckelpiste |
-| **Heber** | Das Feld fährt gemeinsam nach oben und sammelt sich. | Riesenrad, Treppenheber |
+| **Heber** | Das Feld fährt nach oben, und **unterwegs passiert etwas** (2.5, 5.4). Kein Ruhepunkt. | Riesenrad mit verschiedenen Gondeln, Treppenheber mit Lücken |
 | **Flucht** | Die Strecke bricht weg oder ein Jäger kommt. | Einsturz-Brücke, Schneeball |
 | **Tempo** | Freie Abfahrt, das Feld zieht sich auseinander. | Treppe, Eisrutsche |
 | **Finale** | Siehe Abschnitt 3.2. | |
@@ -212,7 +277,7 @@ Baustein; groß = neue Regel oder neue Fähigkeit der Simulation. Jede neue Mech
 | N6 | **THE PRESS** | Takt | Drei Stempel senken sich im Takt auf eine breite Bahn. Sie sperren, sie quetschen nicht. | Wer knapp durchschlüpft, gewinnt drei Plätze; wer wartet, verliert sie. | klein | bis 18 |
 | N7 | **SORTER** | Sieb | Kolben schieben von der Seite über eine breite Bahn. Wer erwischt wird, fällt in die Rinne REJECTED. | Die Maschine „sortiert aus“; jeder Hub kann die eigene Murmel treffen. | klein | bis 18 |
 | N8 | **BUCKET LINE** | Glück | Drei Eimer sammeln je vier Murmeln, kippen dann und schütten sie gemeinsam aus. | Große gemeinsame Momente; wer zuletzt in den Eimer fällt, liegt beim Ausschütten oben und ist vorn. | mittel | bis 16 |
-| N9 | **STAIR LIFT** | Heber | Breite Stufen heben und senken sich abwechselnd und tragen das Feld nach oben. | Ruhiger Moment zum Durchzählen: Wer ist noch dabei? Danach geht es gemeinsam weiter. | mittel | bis 14 |
+| N9 | **STAIR LIFT** | Heber | Breite Stufen heben und senken sich abwechselnd und tragen das Feld nach oben. | Jede Stufe kann die eigene Murmel eine Stufe zurückwerfen: Einzelne Stufen klappen mit Ansage weg, wer dort steht, rutscht nach unten und muss neu hoch. | mittel | bis 14 |
 | N10 | **BOUNCE HOUSE** | Glück | Geschlossener Raum mit federndem Boden und federnden Wänden, Ausgang oben in der Ecke. | Alles hüpft, eine nach der anderen springt heraus. Lustig und unberechenbar. | klein | bis 20 |
 | N11 | **CROSSING** | Takt | Ein Zug aus Klötzen fährt im Takt quer über die Bahn. Wer getroffen wird, landet auf der unteren, langsameren Spur; als Gefahr schiebt der Zug sie ins Depot, und sie ist raus. | Wie eine Straße überqueren: Man sieht die Lücke kommen. | klein | bis 18 |
 | N12 | **MUSIC STAIRS** | Tempo | Breite Treppe; jede Stufe spielt beim Aufprall einen weichen Ton. | Das Feld spielt eine kleine Melodie. Stark für den Ton und für Kinder. | klein | bis 24 |
@@ -222,18 +287,97 @@ Baustein; groß = neue Regel oder neue Fähigkeit der Simulation. Jede neue Mech
 | N16 | **MOGULS** | Flug | Steile, breite Abfahrt mit Buckeln; das Feld hebt immer wieder ab. | Viele kleine Sprünge, ständig Überholungen in der Luft. | klein | bis 24 |
 | N17 | **ESCAPEMENT** | Takt | Ein Anker wippt im Sekundentakt und lässt je Tick zwei Murmeln auf zwei Spuren durch. | Tick-tack als Rhythmus des Rennens; wer den Tick trifft, ist durch. | mittel | bis 12 |
 | N18 | **KICKBACKS** | Glück | Trichter mit kurzen Schlägern an den Seiten, die Murmeln wieder nach oben werfen. | Wer fast durch war, fliegt zurück ins Gewimmel. | klein | bis 14 |
-| N19 | **THE BOWL** | Masse | Große Schüssel; das Feld schwappt hin und her, im Boden öffnet im Takt ein Ausgang. | Ein ruhiger, hübscher Moment mit plötzlichem Ende. | klein | bis 20 |
+| N19 | **THE BOWL** | Masse | Große Schüssel; das Feld schwappt hin und her, im Boden öffnet im Takt ein Ausgang. | Alle schwappen gemeinsam, und bei jedem Takt fallen zwei oder drei durch. Wer gerade am Rand ist, verpasst den Takt. | klein | bis 20 |
 
 ### 5.3 Was nicht geht oder nicht gewollt ist
 
 | Idee | Warum nicht |
 |---|---|
 | Lose Teile, die von Murmeln geschoben werden (Dominosteine, Kisten, Wippen mit Gewicht) | Bewegte Teile folgen der Zeit oder einem Ereignis; Murmeln bewegen sie nicht. Lösung: Teile, die auf ein **Ereignis** reagieren (Eimer kippt nach der vierten Murmel). |
-| Wasser, Seile, Wind | Die Simulation kennt keine Flüssigkeit und keine Kraftfelder. Wind wäre eine neue Fähigkeit: erst nach einer Probe. |
-| Teleporter, umgekehrte Schwerkraft | Man kann den Weg nicht mehr verfolgen. |
-| Boosts und Power-ups für einzelne Murmeln | Sieht unfair aus. Alles wirkt auf jede Murmel gleich. |
+| Wasser, Seile | Die Simulation kennt keine Flüssigkeit und keine Seile. |
+| Sprung ohne sichtbaren Weg (Teleporter ohne Rohr) | Man kann den Weg nicht mehr verfolgen. Erlaubt ist die Rohrpost mit sichtbarem Rohr (5.5, P9). |
+| Boosts und Power-ups für **einzelne** Murmeln | Sieht unfair aus. Erlaubt ist alles, was an einem **Ort** auf jede Murmel gleich wirkt (5.5). |
+| Murmeln verdoppeln oder zerteilen | Jede Murmel ist eine Figur mit Namen; sie bleibt eine. |
 | Bildwackeln, Zeitlupe, Explosionen | Entschieden: Sieg mit Konfetti, kein Wackeln, keine Zeitlupe. |
 | Strecken, Figuren oder Namen anderer Kanäle und Spiele nachbauen | Wir übernehmen Formate, keine Inhalte. |
+
+Geändert am 04.12.2026: Wind, andere Schwerkraft und Sprünge durch ein Rohr standen hier als „nicht gewollt“. Nach
+dem Wunsch des Nutzers, mehr mit der Physik zu spielen, sind sie jetzt Optionen in 5.5, jeweils mit Probe.
+
+### 5.4 Varianten: aus einem Bauteil werden viele
+
+Ein Bauteil ist kein fertiges Bild, sondern ein Baukasten. Jede Variante ändert, **was unterwegs passiert**. So
+entsteht aus zwölf Bauteilen eine große Auswahl, und dasselbe Teil sieht in zwei Strecken nicht gleich aus.
+
+**Riesenrad** (das Beispiel des Nutzers: in jeder Gondel passiert etwas anderes). Ein Rad hat sechs bis acht Gondeln;
+je Rad werden drei oder vier Arten gemischt. Die Art erkennt man an Farbe und Zeichen der Gondel.
+
+| Gondel | Was passiert | Wirkung | Aufwand |
+|---|---|---|---|
+| **Normal** (Holz) | Fährt bis oben und kippt aus. | Vergleichsmaß | vorhanden |
+| **Falltür** (gelb-schwarz, Lämpchen) | Der Boden klappt auf halber Höhe auf. | Wer drin sitzt, fällt auf die untere Bahn und muss noch einmal einsteigen; als Sieb ist es das Aus. | klein |
+| **Trampolin** (Orange) | Federnder Boden, die Murmeln hüpfen die ganze Fahrt. | Wer zu hoch hüpft, landet in der Nachbargondel oder draußen. | klein |
+| **Gold** (nur eine je Rad) | Kippt schon früh auf eine Rutsche aus. | Abkürzung: drei bis fünf Plätze gewonnen. Alle wollen hinein, es passen nur zwei. | klein |
+| **Schaukel** | Die Gondel schwingt stark und schüttelt bei jeder Schwingung eine Murmel heraus. | Ständig fällt jemand; kein ruhiger Moment. | mittel |
+| **Eng** (schmal) | Nimmt nur zwei Murmeln mit. | Wer nicht hineinpasst, wartet nicht, sondern rollt weiter zur nächsten Gondel. | klein |
+| **Käfig** (Gitter) | Schließt sich und lässt erst nach einer ganzen Runde wieder aus. | Sicher, aber langsam: eine Wahl zwischen Risiko und Zeit. | klein |
+
+Dazu für das ganze Rad: ein **Pendel**, das durch die Lücke zwischen zwei Gondeln schwingt; ein **Richtungswechsel**
+mit Ansage nach der Hälfte; ein **Doppelrad**, bei dem ein Rad die Murmeln an das zweite übergibt.
+
+**Andere Bauteile** (je zwei bis vier Varianten zur Auswahl):
+
+| Bauteil | Varianten |
+|---|---|
+| **Nagelwand** | Nägel wandern langsam seitwärts · eine Reihe verschwindet im Takt und das Feld sackt durch · eine Kanone am Boden schießt die Untersten wieder nach oben · ein goldener Nagel öffnet bei Treffer eine Klappe |
+| **Falltüren** | öffnen als Lauflicht von links nach rechts · als Welle von der Mitte aus · eine sichere Insel, die wandert · Türen, die nur unter mehr als zwei Murmeln nachgeben |
+| **Trampoline** | drei Stärken in drei Farben · ein Super-Trampolin, das auf die obere Abkürzung schießt · Trampoline, die seitwärts fahren |
+| **Treppe** | Stufen klappen im Takt zur Rutsche um · ein Fass rollt die Treppe herunter, dem Feld entgegen · jede dritte Stufe federt |
+| **Drehbühne** | wechselt die Richtung · ein innerer Ring dreht gegenläufig · ein Ausgang, der nur kurz offen ist |
+| **Sprungschanze** | Landeplatz fährt hin und her · zwei Landeplätze (weit = kurz, nah = lang) · Katapult statt Schanze, das alle zwei Sekunden auslöst |
+| **Weiche** | schaltet nach jeder Murmel um · der kurze Weg bekommt eine Gefahr, die nach Zeit einschaltet · drei Wege statt zwei |
+| **Einsturz-Brücke** | bricht von beiden Enden zur Mitte · bricht in der Reihenfolge der Lämpchen · eine Planke bleibt als schmaler Steg |
+| **Wellenboden** | zwei Wellen laufen gegeneinander · die Welle wird nach der Hälfte doppelt so hoch |
+| **Kehrarme** | zwei Arme in Gegenrichtung · ein Arm wird im Lauf des Abschnitts schneller |
+| **Trommel** | Löcher in der Trommelwand, durch die man früh herausfällt (Abkürzung oder Grube) · zwei Trommeln hintereinander mit Gegendrehung |
+| **Eimer** (N8) | jeder Eimer kippt in eine andere Richtung · ein Eimer hat ein Loch |
+
+Regeln für Varianten: Eine Variante wird wie ein neues Bauteil zuerst allein gemessen (Abschnitt 10). Dieselbe
+Variante kommt in einer Saison höchstens zweimal vor.
+
+### 5.5 Spiel mit der Physik (Optionen)
+
+„Es ist ein Universum, über das wir bestimmen können“ (Nutzer, 04.12.). Jede Idee hier ist ein Ort oder ein Tor auf
+der Strecke, an dem die Welt kurz anders ist. Die Etappe bleibt dieselbe, aber alle verhalten sich plötzlich komisch.
+
+| Nr. | Name im Video | Was man sieht | Warum es lustig oder spannend ist | Wie es geht | Aufwand |
+|---|---|---|---|---|---|
+| P1 | **CANNON** | Ein Rohr schluckt je eine Murmel, schwenkt und schießt sie im hohen Bogen auf eine von drei Bahnen. | Der Schuss ist der Moment; wohin das Rohr gerade zeigt, ist Glück. | Abstoß (`kick`) an einem Teil, das sich nach Zeit dreht | klein |
+| P2 | **STICKY FLOOR** | Rosa Fläche wie Kaugummi; wer hineinrollt, kriecht. Daneben ein schmaler freier Streifen. | Die Führende klebt fest, das Feld zieht außen vorbei. | Reibung und Tempo je Fläche | klein |
+| P3 | **ICE** | Spiegelglatte Fläche, niemand kann bremsen oder lenken; Kurven werden zu Rutschpartien. | Alle rutschen übereinander, die Reihenfolge würfelt sich neu. | Reibung je Fläche | klein |
+| P4 | **RUBBER ROOM** | Ein Raum, in dem alles doppelt so stark federt, auch Wände und Decke. | Reines Durcheinander für ein paar Sekunden. | Federung (`rest`) je Fläche | klein |
+| P5 | **SPEED STRIP** | Pfeil-Streifen auf der Bahn; wer darüberrollt, schießt los. | Überholen wie auf einer Rennbahn; der Streifen liegt auf dem riskanten Weg. | Tempo je Fläche | klein |
+| P6 | **GIANT** | Eine große graue Kugel rollt mitten im Feld mit und schiebt alles zur Seite. | Ein Störer, der zu niemandem gehört; man will sehen, wen er als Nächstes wegdrückt. | bewegtes Teil auf festem Weg | klein bis mittel |
+| P7 | **TUBE MAIL** | Durchsichtiges Rohr: Die Murmel wird eingesaugt, man sieht sie als Schatten durchsausen, sie kommt weiter vorn oder weiter hinten wieder heraus. | Überraschung mit sichtbarem Weg; welches Rohr wohin führt, lernt man erst beim Zusehen. | überdachte, schnelle Bahn | klein |
+| P8 | **MOON ZONE** | Ein markierter Bereich mit schwacher Schwerkraft: Alles schwebt langsam, Sprünge werden riesig. | Sieht sofort anders aus; kleine Stöße haben große Folgen. | **neue Fähigkeit:** Schwerkraft je Zone | mittel, erst Probe |
+| P9 | **BLOWER** | Gebläse im Boden pusten im Takt nach oben; die Murmeln tanzen über einer Lücke. | Wer beim Aussetzen über der Lücke ist, fällt. | **neue Fähigkeit:** Kraft je Zone | mittel, erst Probe |
+| P10 | **MAGNET** | Ein großer Magnet zieht das Feld an die Decke und lässt im Takt los. | Alle hängen kopfüber und fallen gemeinsam. | Kraft je Zone (wie P9) | mittel, erst Probe |
+| P11 | **UPSIDE DOWN** | Eine Etappe lang zeigt die Schwerkraft nach oben; die Bahn läuft an der Decke weiter. Pfeile blinken vorher. | Der große Überraschungsmoment einer Strecke, höchstens einmal je Saison. | Schwerkraft je Zone (wie P8) | mittel, erst Probe |
+| P12 | **BIG & SMALL** | Ein Tor macht die Murmeln bis zur nächsten Schleuse groß (schieben andere weg, passen nicht durch die Abkürzung) oder klein (schlüpfen durch ein Gitter). | Man erkennt seine Murmel noch, aber sie spielt plötzlich anders. | **neue Fähigkeit:** Radius ändert sich im Lauf | groß, erst Probe |
+
+Regeln für jedes Spiel mit der Physik:
+
+1. **Es wirkt an einem Ort auf jede Murmel gleich.** Nie auf eine einzelne.
+2. **Es hat eine feste Farbe in jeder Welt**, damit man es sofort erkennt: Rosa klebt, Hellblau rutscht, Orange
+   federt, Violett ändert die Schwerkraft, Pfeile beschleunigen.
+3. **Eines je Etappe, höchstens drei je Strecke.** Sonst wird aus dem Rennen ein Zufallsgenerator.
+4. **Der Weg jeder Murmel bleibt sichtbar.**
+5. **Es bleibt reproduzierbar:** nur Zeit, Ereignisse und Seed-Zufall.
+6. **Neue Fähigkeiten** (P8 bis P12) kommen zuerst als einzelne Probe im Labor. Sie sind nur aktiv, wenn ein Level sie
+   benutzt; die Referenz-Hashes der vorhandenen Level bleiben gleich.
+
+Empfohlene Reihenfolge: P1 CANNON, P2 STICKY FLOOR und P4 RUBBER ROOM zuerst (klein, sofort sichtbar), dann P7 TUBE
+MAIL und P6 GIANT, danach eine Probe für die Schwerkraft je Zone (öffnet P8, P10 und P11 auf einmal).
 
 ## 6 · Optik
 
@@ -277,8 +421,8 @@ derselben Szene und allen 24 Murmeln im Bild. Nach der Wahl kommt ein kleines Re
   dem Kader.
 - **Zwei ähnliche Farben nie ohne Unterschied im Muster** (bisher: weißes Band).
 - **Markierungen:** Schein an der Führenden, roter Ring unter dem Strich. Mehr Markierungen gibt es nicht.
-- **Augen** (wie im Spielzeugzimmer) sind eine offene Geschmacksfrage für die Liga: Sie machen aus Murmeln Figuren,
-  rücken das Video aber näher an Kinder-Inhalte.
+- **Augen** (wie im Spielzeugzimmer) machen aus Murmeln Figuren. Der Nutzer findet sie witzig und wünscht sich
+  „im weitesten Sinne etwas Emotion“. Wie das aussehen kann, steht in 6.8; entschieden wird an einer Vorschau.
 
 ### 6.4 Effekte
 
@@ -319,6 +463,58 @@ Jeder Effekt hängt nur an der Zeit und an Ereignissen der Simulation (Seek-Rege
 - Jedes Erkennungszeichen hat **einen eigenen Klang** (Ratschen der Zahnräder, Zischen der Presse, Feder des
   Trampolins).
 - Neue Dateien nach `assets/audio/` mit Lizenznachweis.
+
+### 6.8 Augen und Gefühle (Option)
+
+Mit zwei Augen lässt sich viel zeigen: Größe der Augen, Größe der Pupille, Blickrichtung, Lid. Ein Mund ist nicht
+nötig. Die Augen stehen immer aufrecht; nur das Muster dreht sich mit der Murmel.
+
+| Zustand im Rennen | Augen | Dauer |
+|---|---|---|
+| Rollt normal | schauen in Fahrtrichtung, blinzeln gelegentlich (gibt es schon) | dauernd |
+| Freier Fall, Sprung, Abschuss | weit auf, Pupillen klein | solange in der Luft |
+| Harter Aufprall | kurz zugekniffen | 0,2 s |
+| Unter dem Strich kurz vor der Schleuse | ängstlich: groß, Blick zur Schleuse | solange unter dem Strich |
+| Führt | zufrieden: Lider halb gesenkt | solange vorn |
+| Jäger oder Pendel kommt | Blick zurück zur Gefahr | solange die Gefahr nah ist |
+| Fährt im Heber mit | schaut sich um, zum Nachbarn, nach unten | solange im Bauteil |
+| Nach Trommel oder Drehbühne | Kringel-Augen | 1 s |
+| Gerade noch durch die Schleuse | erleichtert: Augen kurz zu, dann groß | 0,6 s |
+| Ausgeschieden | Augen zu, traurig nach unten | bis sie aus dem Bild ist |
+| Sieg | fröhliche Bögen | bis zum Ende |
+
+Regeln:
+
+- Es gilt immer nur **ein** Ausdruck. Rangfolge: Sieg und Aus zuerst; dann die kurzen Reaktionen (Aufprall, Kringel,
+  Erleichterung); dann Gefahr (Fall, Blick zurück, Angst unter dem Strich); dann die Lage (führt, fährt mit); sonst
+  „rollt normal“.
+- Der Ausdruck hängt nur am Zustand der Simulation und an der Zeit, nie an der Zahl der gezeichneten Bilder
+  (Seek-Regel). Er verändert die Simulation nicht.
+- Er muss bei 24 E Radius lesbar sein. Was man bei dieser Größe nicht erkennt, entfällt.
+- Aufwand: klein bis mittel. Augen mit Blickrichtung und Blinzeln gibt es im Spielzeugzimmer schon; neu sind die
+  Zustände.
+
+Zu bedenken: Augen rücken das Video näher an Kinder-Inhalte, und damit stellt sich die Frage der Einstufung „für
+Kinder“ (siehe [Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md), Abschnitt 6). Das ist nicht falsch, sollte aber eine
+bewusste Entscheidung sein. **Empfehlung:** zuerst eine Vorschau mit vier Zuständen im Kaminzimmer und im Spielzeugzimmer;
+danach ein Spieltag mit Augen (TOY PARK) im Vergleich zu einem ohne.
+
+### 6.9 Kader als Option: mehrere Kader, auch Tiere
+
+- **Ein Hauptkader je Saison.** Die Tabelle lebt davon, dass man dieselben 24 wiedersieht. Der Hauptkader bleibt eine
+  Saison lang gleich.
+- **Brücke im Hauptkader:** TIGER, ZEBRA, BEE und PANDA sind schon Tiermuster. Mit Augen sind sie fast Figuren.
+- **Tier-Kader als Sonderfolge oder zweite Liga.** 24 stilisierte kleine Tiere im Stil der vorhandenen Tier-Shorts:
+  runder Körper, der rollt; Gesicht, Ohren und Schwanz stehen aufrecht und drehen nicht mit. Gleiche Strecken, gleiche
+  Regeln, eigene Tabelle. Zuerst **eine** Sonderfolge als Test gegen eine normale Folge derselben Strecke.
+- **Gast-Kader** (Früchte, Planeten, Monate) wie im Ideen-Speicher 3.4, nach demselben Muster.
+- **Auf- und Abstieg:** Am Saisonende gehen die letzten vier, vier Neue kommen. Das gibt jedem Saisonstart neue
+  Gesichter, ohne den Kader zu wechseln.
+- Die eigenen Messwerte sprechen bisher eher für Murmeln als für Tiere als Hauptkader; die Stichprobe ist klein.
+  Deshalb Test statt Umstieg.
+
+Technisch ist ein Kader eine Liste aus Name, Farbe, Muster und Zeichenweise. Ein zweiter Kader ist eine zweite Liste,
+keine zweite Strecke.
 
 ## 7 · Strecken der Saison 1
 
@@ -396,7 +592,7 @@ Gefühl: Im Inneren einer großen Uhr. Alles dreht sich, alles hat einen Takt. D
 | 3 | PENDULUMS ⚠ | Sieb | Drei große Pendel über einem Deck mit Löchern. | neu N5 |
 | 4 | GEAR WALL | Glück | Zahnradpaare tragen die Murmeln in den Lücken nach unten. | neu N4 |
 | 5 | CUCKOO DOORS ⚠ | Sieb | Falltüren als Türchen, die zur vollen Sekunde aufspringen. | vorhanden |
-| 6 | THE BIG WHEEL | Heber | Das Riesenrad hebt das Feld; Totale. | vorhanden |
+| 6 | THE BIG WHEEL | Heber | Das Riesenrad hebt das Feld; Totale. Gondeln gemischt (Normal, Falltür, Trampolin, eine goldene), dazu ein Pendel durch das Rad (5.4). | vorhanden, Gondel-Arten neu |
 | 7 | ESCAPEMENT | Takt | Der Anker lässt je Tick zwei durch. | neu N17 |
 | 8 | SLIDING PLATES ⚠ | Sieb | Wandernde Böden als Uhrplatten. | vorhanden |
 | 9 | THE DRUM | Glück | Trommel mit einem Ausgang. | vorhanden |
@@ -419,7 +615,7 @@ Gefühl: Eine Maschine prüft die Murmeln. Wer durchfällt, landet in der Rinne 
 | 5 | BUCKET LINE | Glück | Eimer sammeln und kippen. | neu N8 |
 | 6 | FLOOR HATCHES ⚠ | Sieb | Falltüren als Bodenluken mit Warnlicht. | vorhanden |
 | 7 | PIPES | Wahl | Drei Rohre: kurz mit Tor, mittel, lang und frei. | vorhanden (Tor, Weiche) |
-| 8 | STAIR LIFT | Heber | Stufen heben das Feld nach oben. | neu N9 |
+| 8 | STAIR LIFT | Heber | Stufen heben das Feld nach oben; einzelne Stufen klappen mit Ansage weg. | neu N9 |
 | 9 | HAMMER LINE ⚠ | Sieb | Zwei Spuren, drei Hämmer. | vorhanden, zweispurig neu |
 | 10 | THE MIXER | Glück | Trommel mit Rippen. | vorhanden |
 | 11 | QUALITY CHECK | Wahl | Weiche auf zwei Bahnen mit Ampeltoren. | vorhanden |
@@ -461,7 +657,7 @@ Gefühl: Abfahrt von einem Berg bei Nacht. Rutschig, schnell, und am Ende bleibt
 | 3 | THIN ICE ⚠ | Sieb | Platten reißen und brechen. | neu N2 |
 | 4 | ICE SLIDE | Tempo | Breite Rutsche mit sehr wenig Reibung. | vorhanden (Reibung je Bahn) |
 | 5 | SNOW PLOUGH ⚠ | Sieb | Kehrarme als Schneepflug schieben das Feld über Spalten. | vorhanden (Kehrarm) |
-| 6 | SKI LIFT | Heber | Gondeln tragen das Feld hinauf. | vorhanden (Riesenrad) |
+| 6 | SKI LIFT | Heber | Gondeln tragen das Feld hinauf; Schaukel-Gondeln und enge Gondeln gemischt (5.4). | vorhanden (Riesenrad), Gondel-Arten neu |
 | 7 | CREVASSE ⚠ | Flug | Sprung über die Gletscherspalte. | vorhanden (Schanze) |
 | 8 | SNOW DUNES | Tempo | Wellenboden. | vorhanden |
 | 9 | ICE FLOES ⚠ | Sieb | Wandernde Böden als Eisschollen. | vorhanden |
@@ -527,6 +723,11 @@ Arbeitspferde; sie brauchen deshalb in jeder Welt ein deutlich anderes Aussehen.
 | Läufe mit Anstoß oder festsitzender Murmel | 0 von 100 als Ziel, höchstens 10 | ebenso |
 | Stürze in einer Gefahren-Etappe | Median mindestens 1, nie mehr als die Quote erlaubt | ebenso |
 | Jedes Aus im Bild | immer | immer |
+| Zweite Ebene (2.5): längste Zeit, in der eine Murmel nur mitfährt | höchstens 3 s | höchstens 3 s |
+| Zweite Ebene: Platzwechsel **innerhalb** der Hauptmechanik je Etappe | Median mindestens 3 | Median mindestens 3 |
+
+„Nur mitfahren“ heißt: Die Murmel liegt in einem bewegten Teil und kann in dieser Zeit weder Plätze gewinnen noch
+verlieren. Die zwei letzten Werte sind neu und müssen in `scripts/knockout-action.mjs` ergänzt werden.
 
 Gemessen wird mit `scripts/knockout-action.mjs`.
 
@@ -551,6 +752,8 @@ Gesucht wird mit `scripts/knockout-casting.mjs`.
   umgebaut oder gestrichen.
 - Man erkennt in einem Standbild aus jeder Etappe ohne Text, was hier die Aufgabe ist.
 - Man kann drei beliebige Murmeln im Standbild benennen.
+- In keinem Standbild sieht man nur Murmeln, die warten oder mitfahren. In jedem ist etwas im Gang, das gleich
+  jemanden Plätze kostet oder bringt.
 - Das Urteil über Aussehen und Ton fällt der Nutzer an einer Probe von 20 Sekunden.
 
 ## 10 · Arbeitsweise
@@ -574,11 +777,18 @@ zuletzt die großen: N14 Jäger und N15 Arena.
 
 1. Welten: Reihenfolge und Auswahl. Welche der fünf neuen Welten zuerst als Vorschau?
 2. FROZEN PEAK als Polarnacht (dunkel, Empfehlung) oder als Schneetag (hell)?
-3. Augen an den Murmeln in der Liga, nur im Spielzeugzimmer oder gar nicht?
+3. Augen mit Gefühlen (6.8): in der ganzen Liga, nur im Spielzeugzimmer oder gar nicht? Entscheidung an einer
+   Vorschau mit vier Zuständen.
 4. Namen der Strecken und Etappen.
 5. Second Chance und umgekehrte Startaufstellung: testen oder lassen?
 6. Arena-Finale: Darf ein Spieltag ohne Ziellinie enden?
 7. Drittes Rennen je Spieltag für längere Videos?
+8. Riesenrad: Welche Gondel-Arten gefallen (5.4)? Empfehlung für den Anfang: Normal, Falltür, Trampolin, eine goldene.
+9. Spiel mit der Physik (5.5): Wie verrückt darf es werden? Empfehlung: P1, P2 und P4 sofort; Schwerkraft je Zone als
+   Probe; UPSIDE DOWN höchstens einmal je Saison.
+10. Tier-Kader (6.9): als eine Sonderfolge testen, als zweite Liga aufbauen oder lassen?
+11. Karte beim Ausscheiden mit Murmel, Platz und Name (3.4) statt nur Schrift?
+12. Auf- und Abstieg am Saisonende (6.9)?
 
 ## 12 · Quellen
 

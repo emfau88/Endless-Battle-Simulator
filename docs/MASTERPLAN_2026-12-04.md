@@ -23,6 +23,7 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird nach jedem Paket im se
 | Kanalauswertung und Marktrecherche | **Erledigt** | 04.12.2026, Ergebnis in Abschnitt 2 und 3 |
 | Prüfung von Stabilität und Effizienz | **Erledigt** | 04.12.2026, Ergebnis in Abschnitt 7 |
 | Designbuch: Optik, Rennablauf, Mechanismen, Strecken | **Erledigt** (Entwurf) | 04.12.2026, [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md); Geschmacksfragen dort in Abschnitt 11 |
+| Designbuch ergänzt: Auswertung von sechs Top-Videos, Regel „nie nur warten“, Varianten je Bauteil, Spiel mit der Physik, Augen mit Gefühlen, Kader als Option | **Erledigt** (Optionen zur Auswahl) | 04.12.2026, Designbuch Abschnitt 1.1, 2.5, 5.4, 5.5, 6.8, 6.9 |
 | L0 Vorschau des Kaders | **Offen** | |
 | L1 Level-Register | **Offen** | |
 | L2 Kader im Simulator | **Offen** | |
@@ -315,7 +316,7 @@ Ein Paket ist ein Commit. Optik kommt immer zuerst als Vorschau-Bild. Nach jedem
 | **L5 Folge und Tabelle** | `episodes/<saison>/<spieltag>.json`; der Export schreibt das Ergebnis ins Rezept; die Tabelle rechnet aus den Rezepten der Saison. | Punkte wie in `series.js`. | Spieltag 2 zeigt am Ende die Summe aus Spieltag 1 und 2. |
 | **L6 Ein Befehl** | `node scripts/episode.mjs <folge>`: Casting, 20-Sekunden-Probe, auf Auftrag ganzer Export, dazu Titel, Beschreibung und Kapitel als Textdatei. | Ganzer Export nur mit ausdrücklichem Schalter. | Eine Folge entsteht ohne Handarbeit an Programmdateien. |
 | **L7 Prüflauf entlasten** | Bei Pull Requests laufen nur die Gruppen der geänderten Bereiche und der Kern; alles zusammen weiter auf `main`. Ein gemeinsamer Test prüft jedes angemeldete Level statt einer Testdatei je Level. | Zuordnung über Dateipfade. | Ein reiner Level-Pull-Request ist in unter zehn Minuten geprüft. |
-| **L8 Neue Mechanismen und Strecken** | Spieltag 2 bis 8 nach dem Designbuch, Abschnitt 5.2 und 7, je Strecke eine Datei. Welt zuerst als Vorschau, jede neue Mechanik zuerst allein gemessen. | Etappenlisten, Farben und Reihenfolge der Mechanismen aus dem Designbuch. | Je Strecke: Messwerte und Casting nach Designbuch Abschnitt 9, Probe von 20 Sekunden, Urteil des Nutzers. |
+| **L8 Neue Mechanismen und Strecken** | Spieltag 2 bis 8 nach dem Designbuch, Abschnitt 5.2 und 7, je Strecke eine Datei. Welt zuerst als Vorschau, jede neue Mechanik zuerst allein gemessen. | Etappenlisten, Farben und Reihenfolge der Mechanismen aus dem Designbuch. Jede Etappe erfüllt die Regel „nie nur warten“ (Designbuch 2.5); Varianten und Spiel mit der Physik aus 5.4 und 5.5 nach Wahl des Nutzers. | Je Strecke: Messwerte und Casting nach Designbuch Abschnitt 9, Probe von 20 Sekunden, Urteil des Nutzers. |
 | **L9 Flucht-Rennen** | Jäger auf der Ideallinie als Regel eines Levels. | Erst Vorschau-Bilder für drei Jäger. | Nach der ersten Auswertung neu entscheiden. |
 
 Reihenfolge: L0, L1, L2, L3, L4, dann der erste Spieltag. L5 und L6 vor Spieltag 2. L7, sobald der Prüflauf stört.
@@ -367,7 +368,8 @@ als einem Drittel angesehen. Es gibt erstmals sichtbar wiederkehrende Zuschauer.
    Spieltage. Grund: Wird die Kinder-Optik zum Standard, stellt sich die Frage der Einstufung „für Kinder“ neu
    (siehe [Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md), Abschnitt 6).
 7. **Geschmacksfragen zu Optik und Rennformen:** gesammelt im [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md),
-   Abschnitt 11 (Welten, Augen an den Murmeln, Second Chance, Arena-Finale, drittes Rennen).
+   Abschnitt 11 (Welten, Augen mit Gefühlen, Second Chance, Arena-Finale, drittes Rennen, Gondel-Arten, Spiel mit der
+   Physik, Tier-Kader, Karte beim Ausscheiden, Auf- und Abstieg).
 8. **Alte Branches und Arbeitskopien:** durchsehen, was noch gebraucht wird, den Rest löschen. Löschen braucht die
    Freigabe des Nutzers.
 
