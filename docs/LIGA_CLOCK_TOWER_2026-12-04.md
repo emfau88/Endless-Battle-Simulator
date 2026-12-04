@@ -67,6 +67,13 @@ Casting über dieselben 100 Seeds (`node scripts/knockout-casting.mjs --level cl
 Führungswechsel im Finale in 43 von 100. Für die Probe gewählt: Seed 36 (34,4 s, Abstand im Ziel 0,18 s, drei Stürze,
 GALAXY gewinnt). Der knappste Schnitt an einer Schleuse ist Seed 33 (0,11 Murmelbreiten).
 
+## Rückmeldung des Nutzers zur Probe (04.12.2026)
+
+Pendel sollen sich öfter bewegen, und ihre Stäbe sollen nicht durchlässig sein (in der Probe sah es so aus: Nach zwei
+Stürzen parken die Pendel und stoßen 1,2 s später nicht mehr). Das Gefängnis nimmt zu viel Platz ein. Es fehlt
+Abwechslung: mehr Glück, Pech und ausgefallene Arten auszuscheiden. Die Info-Texte könnten besser formuliert und
+dargestellt sein. Die Aufgaben dazu stehen nach Priorität in der [ROADMAP](ROADMAP.md), Abschnitt 2.
+
 ## Grenzen
 
 - **Zwei Zielwerte knapp verfehlt:** im Spiel 12,0 statt 13 und in Bewegung im Bild 7,9 statt 8,5. Grund: Der erste

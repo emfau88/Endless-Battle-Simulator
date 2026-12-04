@@ -11,6 +11,10 @@ Blöcke; der Aufbau des Simulators steht in [ARCHITEKTUR.md](ARCHITEKTUR.md).
 **Wie die Videos aussehen, wie ein Rennen abläuft und welche Mechanismen und Strecken es gibt, steht im
 [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md).** Es ist die Vorgabe für jeden, der eine Strecke baut.
 
+**Was für die Abwechslung alles gebaut wird und in welcher Reihenfolge, steht im
+[Bauplan](LIGA_BAUPLAN_2026-12-05.md)** (Entwurf vom 05.12.2026): Vielfalts-Pflicht je Video, Katalog, Grundbausteine,
+Pakete B0 bis B32. Er ist der Einstieg für einen neuen Chat.
+
 Kanalzahlen stehen bewusst nicht hier, weil das Repository öffentlich ist. Die Auswertungen mit Zahlen liegen nur
 lokal unter `output/private-audits/` (drei Kanalaudits und die Marktrecherche vom 04.12.2026).
 
@@ -32,8 +36,9 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird nach jedem Paket im se
 | L5 Folgen-Datei und Saisontabelle | **Offen** | |
 | L6 Ein Befehl je Folge | **Offen** | |
 | L7 Prüflauf entlasten | **Offen** | |
-| L8 Neue Mechanismen und Strecken, Spieltag 1 bis 7; zuerst CLOCKWORK | **Läuft** | 04.12.2026, L8a Teil 1: Sprint-Turm CLOCK TOWER (Short) mit drei neuen Teilen TURNSTILE ROW, GEAR WALL, PENDULUMS in der Welt „Uhrwerk“, gemessen über 100 Läufe, [Bericht](LIGA_CLOCK_TOWER_2026-12-04.md). Offen: Urteil des Nutzers zur 20-Sekunden-Probe, Riesenrad mit Gondel-Arten, ESCAPEMENT, die lange Strecke CLOCKWORK |
-| L9 Flucht-Rennen mit Jäger | **Offen** | erst nach der ersten Auswertung |
+| L8 Neue Mechanismen und Strecken, Spieltag 1 bis 7; zuerst CLOCKWORK | **Läuft** | 04.12.2026, L8a Teil 1: Sprint-Turm CLOCK TOWER (Short) mit drei neuen Teilen TURNSTILE ROW, GEAR WALL, PENDULUMS in der Welt „Uhrwerk“, gemessen über 100 Läufe, [Bericht](LIGA_CLOCK_TOWER_2026-12-04.md). Probe vom Nutzer angesehen; seine Rückmeldung (Pendel, mehr Glück und Pech, Gefängnis, Info-Texte) steht nach Priorität in der [ROADMAP](ROADMAP.md). Offen: diese Punkte, Riesenrad mit Gondel-Arten, ESCAPEMENT, die lange Strecke CLOCKWORK |
+| L9 Flucht-Rennen mit Jäger | **Offen** | erst nach der ersten Auswertung; im Bauplan Paket B29 |
+| Bauplan: Vielfalt-Katalog und Arbeitsauftrag | **Läuft** (Entwurf, Abnahme durch den Nutzer offen) | 05.12.2026, [Bauplan](LIGA_BAUPLAN_2026-12-05.md). Er teilt L3 und L5 bis L9 in die Pakete B0 bis B32 auf; deren Stand steht dort in Abschnitt 0 |
 
 ## 1 · Kurzfassung
 
@@ -327,6 +332,9 @@ Ein Paket ist ein Commit. Optik kommt immer zuerst als Vorschau-Bild. Nach jedem
 | **L8 Neue Mechanismen und Strecken** | Spieltag 1 bis 7 nach dem Designbuch, zuerst CLOCKWORK (L8a), Abschnitt 5.2 und 7, je Strecke eine Datei. Welt zuerst als Vorschau, jede neue Mechanik zuerst allein gemessen. | Etappenlisten, Farben und Reihenfolge der Mechanismen aus dem Designbuch. Jede Etappe erfüllt die Regel „nie nur warten“ (Designbuch 2.5); Varianten und Spiel mit der Physik aus 5.4 und 5.5 nach Wahl des Nutzers. | Je Strecke: Messwerte und Casting nach Designbuch Abschnitt 9, Probe von 20 Sekunden, Urteil des Nutzers. |
 | **L9 Flucht-Rennen** | Jäger auf der Ideallinie als Regel eines Levels. | Erst Vorschau-Bilder für drei Jäger. | Nach der ersten Auswertung neu entscheiden. |
 
+**Seit dem 05.12.2026** sind L3 und L5 bis L9 im [Bauplan](LIGA_BAUPLAN_2026-12-05.md) in kleinere Pakete aufgeteilt
+(L3 = B17, L5 = B18, L6 = B19, L7 = B20, L8 = Welle 1, 2 und 4, L9 = B29). Die Reihenfolge dort gilt.
+
 Reihenfolge (geändert am 04.12.2026): L0, L1, L2, dann **zwei Stränge nebeneinander**: die Anzeige am Prüfstand (L3,
 L4) und die erste neue Strecke CLOCKWORK (L8a: Teile einzeln messen, Strecke zusammensetzen). Der erste Spieltag ist
 CLOCKWORK. L5 und L6 vor Spieltag 2. L7, sobald der Prüflauf stört. L8 laufend.
@@ -376,7 +384,9 @@ als einem Drittel angesehen. Es gibt erstmals sichtbar wiederkehrende Zuschauer.
 6. **Standard-Optik der Liga.** Vorschlag: neutral (Holz oder Kaminzimmer); die Spielzeug-Optik nur für einzelne
    Spieltage. Grund: Wird die Kinder-Optik zum Standard, stellt sich die Frage der Einstufung „für Kinder“ neu
    (siehe [Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md), Abschnitt 6).
-7. **Geschmacksfragen zu Optik und Rennformen:** gesammelt im [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md),
+7. **Geschmacksfragen zur Vielfalt** (wie frech ein Aus sein darf, Fundstücke, Rückkehr, neue Welten, andere
+   Rennformen): [Bauplan](LIGA_BAUPLAN_2026-12-05.md), Abschnitt 16.
+   **Geschmacksfragen zu Optik und Rennformen:** gesammelt im [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md),
    Abschnitt 11 (Welten, Augen mit Gefühlen, Second Chance, Arena-Finale, drittes Rennen, Gondel-Arten, Spiel mit der
    Physik, Tier-Kader, Karte beim Ausscheiden, Auf- und Abstieg).
 8. **Alte Branches und Arbeitskopien:** durchsehen, was noch gebraucht wird, den Rest löschen. Löschen braucht die
