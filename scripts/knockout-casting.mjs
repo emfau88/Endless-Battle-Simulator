@@ -259,10 +259,14 @@ function castLongMain() {
 // TRAP TOWER neu seit R6 mit vier Abschnitten (THE WAVE und FLIPPERS statt SWEEPERS, eine Schleuse mehr): im Median
 // 8,6 statt 9,5 Murmeln in Bewegung im Bild und 1,5 statt 1,0 s ruhig. Mit den Schwellen von TRAP TOWER bestanden nur 5
 // von 50 Läufen (Casting: 1 von 100 Seeds vollständig), mit 8,5 und 2,5 s bestehen 36 von 50.
-const RUSH_ACTION = { trap: { live: 13, mIn: 9, quiet: 2, sec: 13 }, trapkamin: { live: 13, mIn: 8.5, quiet: 2.5, sec: 13 }, avalanche: { live: 15, mIn: 8, quiet: 12, sec: 18 } };
+// TOY TOWER (R7, Kinder-Level, Schalter „kids“): im Median 12,7 Murmeln im Spiel (zwei Stürze ins Bällebad schon im
+// zweiten Abschnitt), sonst dieselben Werte wie TRAP TOWER neu
+//   node scripts/knockout-casting.mjs --level toytower [--from 1 --to 200 --list]
+const RUSH_ACTION = { trap: { live: 13, mIn: 9, quiet: 2, sec: 13 }, trapkamin: { live: 13, mIn: 8.5, quiet: 2.5, sec: 13 }, avalanche: { live: 15, mIn: 8, quiet: 12, sec: 18 },
+  toytower: { live: 12.5, mIn: 8.5, quiet: 2.5, sec: 13 } };
 function castLevelMain() {
   const id = arg('level', 'tower'), spec = EBS.KnockoutLevels.LEVELS[id], aspect = spec.format === 'short' ? '9:16' : '16:9';
-  const act0 = RUSH_ACTION[id], level = id === 'trapkamin' ? 'kamin' : act0 ? 'rush' : 'standard';
+  const act0 = RUSH_ACTION[id], level = id === 'trapkamin' ? 'kamin' : id === 'toytower' || id === 'toyavalanche' ? 'kids' : act0 ? 'rush' : 'standard';
   const MAX_LEN = spec.format === 'short' ? 40 : 600, GAP = Number(arg('photo', act0 ? 0.3 : 0.8)), CUT = Number(arg('cut', 1.5)), gold = argv.includes('--gold'), rows = [];
   for (let seed = from; seed <= to; seed++) {
     const sim = makeSim(EBS, { seed, aspect, params: { mode: 'level', level } });

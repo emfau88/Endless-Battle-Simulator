@@ -6,10 +6,11 @@
   EBS.productionPreset = (scenario, kind, seed = 42) => {
     // Marble Knockout hat dazu die Vorlagen 'short-rush' (R44: TRAP TOWER), 'short-kamin' (TRAP TOWER neu im
     // Kaminzimmer) und 'long-rush' (THE AVALANCHE)
-    const kinds = scenario === 'knockout' ? ['short', 'long', 'short-rush', 'short-kamin', 'long-rush'] : ['short', 'long'];
+    // und seit R7 'short-kids' (TOY TOWER, Kinder-Level in der Spielzeug-Optik)
+    const kinds = scenario === 'knockout' ? ['short', 'long', 'short-rush', 'short-kamin', 'short-kids', 'long-rush'] : ['short', 'long'];
     if (!Object.hasOwn(labels, scenario) || !kinds.includes(kind)) throw new Error('Unbekannte Produktionsvorlage.');
     if (scenario === 'marbleworks') return EBS.MarbleProduction.preset(kind, seed);
-    const short = kind === 'short' || kind === 'short-rush' || kind === 'short-kamin';
+    const short = kind === 'short' || kind === 'short-rush' || kind === 'short-kamin' || kind === 'short-kids';
     if (scenario === 'waterpark') return {
       version: 1, name: `Wasserpark – ${short ? 'Vier Tiere (30 Sekunden)' : 'Ein Parktag (10 Minuten)'}`,
       scenario, seed,
@@ -51,6 +52,14 @@
     if (scenario === 'knockout' && kind === 'short-kamin') return {
       version: 1, name: `${labels[scenario]} – Short (Trap Tower neu, Kaminzimmer)`, scenario, seed: EBS.Knockout.castTrapKaminSeed(seed),
       params: { mode: 'level', level: 'kamin', slowmo: 'on', marks: 'on', display: 'on', videoEnd: 'finish' },
+      video: { aspect: '9:16', resolution: 1080, fps: 30, durationSec: 40, tempo: 1, audio: true, volume: { master: 100 },
+        quality: { crf: 20, preset: 'medium', bitrate: null } },
+      view: { hud: true, camera: false },
+    };
+    // TOY TOWER (R7): Kinder-Level mit Trampolinen und Sprungschanze, eigener geprüfter Seed, sonst wie oben
+    if (scenario === 'knockout' && kind === 'short-kids') return {
+      version: 1, name: `${labels[scenario]} – Short (Toy Tower, Kinder)`, scenario, seed: EBS.Knockout.castToyTowerSeed(seed),
+      params: { mode: 'level', level: 'kids', slowmo: 'on', marks: 'on', display: 'on', videoEnd: 'finish' },
       video: { aspect: '9:16', resolution: 1080, fps: 30, durationSec: 40, tempo: 1, audio: true, volume: { master: 100 },
         quality: { crf: 20, preset: 'medium', bitrate: null } },
       view: { hud: true, camera: false },

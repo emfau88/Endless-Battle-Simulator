@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Marble Knockout · Aktionswerte der Gesamtlevel (R44): nur Simulation in Node, kein Bild.
-//   node scripts/knockout-action.mjs --level tower|gauntlet|trap|trapkamin|avalanche [--seeds 1-8] [--script 3,0,7] [--intro off]
+//   node scripts/knockout-action.mjs --level tower|gauntlet|trap|trapkamin|avalanche|toytower|toyavalanche [--seeds 1-8] [--script 3,0,7] [--intro off]
 //
 // Je Lauf und als Median über die Läufe:
 //   im Spiel        Murmeln, die noch nicht ausgeschieden sind (Durchschnitt über das Rennen bis zum Sieg)
@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { loadKnockout, makeSim, measureAction } from './knockout-lab.mjs';
 
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
-const LEVEL = { tower: ['9:16', 'standard'], trap: ['9:16', 'rush'], trapkamin: ['9:16', 'kamin'], gauntlet: ['16:9', 'standard'], avalanche: ['16:9', 'rush'] };
+const LEVEL = { tower: ['9:16', 'standard'], trap: ['9:16', 'rush'], trapkamin: ['9:16', 'kamin'], gauntlet: ['16:9', 'standard'], avalanche: ['16:9', 'rush'], toytower: ['9:16', 'kids'], toyavalanche: ['16:9', 'kids'] };
 const id = arg('level', 'tower');
 if (!LEVEL[id]) { console.error(`Unbekanntes Level ${id}; erlaubt: ${Object.keys(LEVEL).join(', ')}`); process.exit(1); }
 const [aspect, level] = LEVEL[id];

@@ -192,7 +192,8 @@
       // Höchstens drei Stöße je Schritt, die stärksten zuerst (feste Reihenfolge bei Gleichstand)
       const pick = list.filter((s) => s.speed > 90).sort((a, b) => b.speed - a.speed || a.i - b.i || a.j - b.j).slice(0, 3);
       for (const s of pick) {
-        const type = s.tag === 'marble' ? 'hit_marble' : s.tag === 'peg' ? 'peg' : s.tag === 'bumper' ? 'bumper' : 'hit_track';
+        // tramp (R7): Trampolin im Kinder-Level (eigener Klang, „BOING!“ und Matte federt in der Darstellung)
+        const type = s.tag === 'marble' ? 'hit_marble' : s.tag === 'peg' ? 'peg' : s.tag === 'bumper' ? 'bumper' : s.tag === 'tramp' ? 'tramp' : 'hit_track';
         const rid = this.world.marbles[s.i] && this.world.marbles[s.i].rid;
         this.emit(type, s.x, s.y, Math.min(1, s.speed / 900), rid === undefined ? -1 : rid);
       }

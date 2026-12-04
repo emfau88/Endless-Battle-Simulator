@@ -32,6 +32,8 @@ const AUDIO_EVENTS = {
   bumper: { label: 'Bumper', samples: ['mw-soft-body-0', 'mw-soft-body-1'], gain: 0.26, ref: 0.6, detune: 0.5, minGap: 0.1 },
   flip: { label: 'Weiche', samples: ['mw-soft-switch-1'], gain: 0.16, detune: 0.3, minGap: 0.15 },
   nudge: { label: 'Rütteln', samples: ['mw-soft-switch-0'], gain: 0.12, semis: -3, detune: 0.3, minGap: 0.5 },
+  // R7 Kinder-Level: weiches Federn (im Code erzeugt, lib/audio.mjs), leise und nicht öfter als alle 0,12 s
+  tramp: { label: 'Trampolin', samples: ['synth:boing'], gain: 0.13, ref: 0.6, detune: 1.2, minGap: 0.12 },
 };
 const AUDIO_ORDER = Object.keys(AUDIO_EVENTS), AUDIO_KEY = 8;     // die ersten acht haben Vorrang
 /** Fester Mischplan: höchstens drei Klänge je 0,3 s (wichtige zuerst), Stereo nach Ort im Bild. */
@@ -86,7 +88,8 @@ function normalizeParams(input) {
   if (out.mode === 'level') { out.cam = p.cam === 'sections' ? 'sections' : 'ride'; out.intro = p.intro === 'off' ? 'off' : 'on'; }
   // Level (R44): Standard (THE TOWER / THE GAUNTLET) oder Rush (TRAP TOWER / THE AVALANCHE, mehr Murmeln, mehr Aktion)
   // 'kamin' (R5 Teil 2): hochkant TRAP TOWER neu im Kaminzimmer, quer wie Rush THE AVALANCHE
-  if (out.mode === 'level') out.level = p.level === 'rush' || p.level === 'kamin' ? p.level : 'standard';
+  // 'kids' (R7): Kinder-Level TOY TOWER / TOY AVALANCHE in der Spielzeug-Optik
+  if (out.mode === 'level') out.level = p.level === 'rush' || p.level === 'kamin' || p.level === 'kids' ? p.level : 'standard';
   // Zwei Rennen mit Gesamtwertung (G9, nur im Querformat: THE GAUNTLET, mit Rush THE AVALANCHE): Rennen 2 mit eigenem
   // Seed und Drehbuch
   if (out.mode === 'level') {
@@ -192,7 +195,7 @@ EBS.registerScenario({
     { key: 'mode', label: 'Ablauf', type: 'select', restart: true, rebuildUi: true,
       options: [['race', 'Ganzes Rennen (Bahn für Bahn)'], ['level', 'Gesamtlevel mit Kamerafahrt'], ['stage', 'Eine Bahn'], ['gallery', 'Galerie der Bausteine']] },
     { key: 'level', label: 'Level (Gesamtlevel)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
-      options: [['standard', 'Standard: The Tower / The Gauntlet'], ['rush', 'Rush: Trap Tower / The Avalanche'], ['kamin', 'Rush Kaminzimmer: Trap Tower neu / The Avalanche']] },
+      options: [['standard', 'Standard: The Tower / The Gauntlet'], ['rush', 'Rush: Trap Tower / The Avalanche'], ['kamin', 'Rush Kaminzimmer: Trap Tower neu / The Avalanche'], ['kids', 'Kids: Toy Tower / Toy Avalanche (quer in Arbeit)']] },
     { key: 'cam', label: 'Kamera im Querformat (Gesamtlevel)', type: 'select', restart: true, visible: (p) => p.mode === 'level',
       options: [['ride', 'Fahrt: folgt dem Feld'], ['sections', 'Abschnitte: fest, gleitet zum nächsten']] },
     { key: 'intro', label: 'Einstiegsflug übers Level (Querformat)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
@@ -273,6 +276,14 @@ const castTrapSeed = (seed) => TRAP_CAST.find((s) => s >= seed) ?? TRAP_CAST[0];
 const TRAPKAMIN_CAST = [28, 20, 54, 63, 85, 131, 152, 170, 200];
 /** Empfohlener Seed (Standard-Seed 42 und alles, was nicht in der Liste steht), sonst der gewählte geprüfte Seed. */
 const castTrapKaminSeed = (seed) => (TRAPKAMIN_CAST.includes(seed) ? seed : TRAPKAMIN_CAST[0]);
+
+// TOY TOWER (R7, Kinder-Level, scripts/knockout-casting.mjs --level toytower, Seeds 1–200): dieselben Prüfungen wie
+// TRAP TOWER neu (Aktionswerte angepasst, siehe RUSH_ACTION im Casting): 9 vollständig, alle unter 0,3 s. Der erste
+// Eintrag ist die Empfehlung für die Vorlage: Bei 16 geht ORANGE als Sechste von sieben ins Finale und gewinnt (0,16 s,
+// 34,8 s); bei 122 lag CYAN zwischendurch auf Platz 23 von 24.
+const TOYTOWER_CAST = [16, 122, 180, 188, 139, 150, 20, 103, 29];
+/** Empfohlener Seed (Standard-Seed 42 und alles, was nicht in der Liste steht), sonst der gewählte geprüfte Seed. */
+const castToyTowerSeed = (seed) => (TOYTOWER_CAST.includes(seed) ? seed : TOYTOWER_CAST[0]);
 
 // Langvideo-Drehbücher (M8, scripts/knockout-casting.mjs --long): je Grund-Seed ein Seed pro Bahn. Geschichte: Die
 // Außenseiterin entkommt dreimal knapp und kommt ins Finale, der frühe Spitzenreiter stürzt auf Bahn 7 am Hammer,
@@ -359,5 +370,5 @@ const castSeries = (seed, level = 'standard') => {
   return { seed: c.seed, script: one(c.seed).script.slice(), seed2: c.seed2, script2: one(c.seed2).script.slice() };
 };
 
-EBS.Knockout = { normalizeParams, simWorld, SHORT_CAST, castShortSeed, TOWER_CAST, castTowerSeed, TRAP_CAST, castTrapSeed, TRAPKAMIN_CAST, castTrapKaminSeed, LONG_CAST, castLong, GAUNTLET_CAST, castGauntlet, SERIES_CAST, castSeries, AVALANCHE_CAST, castAvalanche, AVALANCHE_SERIES_CAST };
+EBS.Knockout = { normalizeParams, simWorld, SHORT_CAST, castShortSeed, TOWER_CAST, castTowerSeed, TRAP_CAST, castTrapSeed, TRAPKAMIN_CAST, castTrapKaminSeed, TOYTOWER_CAST, castToyTowerSeed, LONG_CAST, castLong, GAUNTLET_CAST, castGauntlet, SERIES_CAST, castSeries, AVALANCHE_CAST, castAvalanche, AVALANCHE_SERIES_CAST };
 })();

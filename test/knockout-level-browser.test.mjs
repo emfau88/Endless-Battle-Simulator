@@ -24,7 +24,9 @@ const sha = (b64) => createHash('sha256').update(b64).digest('hex');
 // seit R4 mit Einstiegsflug von 4 s): beide Karten im Flug, Falltüren mit Gefängnis, Klappweichen, Wellenboden, Ziel
 // kurz nach dem Sieg (seit R6 zwölf Abschnitte; Seed 2 gewinnt bei rund 155 s: goldener Schimmer, Siegerzeile). TRAP
 // TOWER neu (R5 Teil 2, Kaminzimmer hochkant, seit R6 mit THE WAVE und FLIPPERS): Start, Falltüren, Wellenboden,
-// Klappweichen, Murmeln auf dem Ring, Konfetti nach dem Sieg (Seed 7 gewinnt bei rund 35,9 s).
+// Klappweichen, Murmeln auf dem Ring, Konfetti nach dem Sieg (Seed 7 gewinnt bei rund 35,9 s). TOY TOWER (R7,
+// Kinder-Level, Spielzeug-Optik mit Augen): Start, Trampoline mit „BOING“ und eingedrückter Matte, Sturz ins Bällebad
+// an der Schanze, Klappweichen, Finale, Konfetti nach dem Sieg (Seed 16 gewinnt bei rund 32,2 s).
 test('Gesamtlevel (G2): Chromium rechnet wie Node; Seek-Regel mit Kamera an sechs Zeitpunkten je Format', async () => {
   const EBS = loadKnockout();
   for (const [aspect, seed, marks, extra = {}] of [
@@ -33,6 +35,7 @@ test('Gesamtlevel (G2): Chromium rechnet wie Node; Seek-Regel mit Kamera an sech
     ['9:16', 3, [0.4, 4.6, 8.0, 14.5, 23.0, 30.5], { level: 'rush' }],
     ['16:9', 2, [0.4, 3.0, 24.0, 36.0, 108.0, 156.0], { level: 'rush' }],
     ['9:16', 7, [0.4, 5.4, 12.5, 19.5, 27.0, 36.6], { level: 'kamin' }],
+    ['9:16', 16, [0.4, 2.0, 10.7, 19.0, 26.0, 33.0], { level: 'kids' }],
   ]) {
     const params = { mode: 'level', ...extra }, name = extra.level ? `${aspect} ${extra.level}` : aspect;
     const sim = makeSim(EBS, { seed, aspect, params }), node = [];
