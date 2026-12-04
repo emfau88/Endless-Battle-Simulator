@@ -31,10 +31,8 @@
       // fehlt, gilt das bisherige. Ohne Angabe wie vorher THE TOWER und THE GAUNTLET. 'kamin' (R5 Teil 2) nimmt hochkant
       // TRAP TOWER neu (Kaminzimmer, Drehbühne wie im Langvideo), quer wie 'rush' THE AVALANCHE.
       // 'kids' (R7): Kinder-Level TOY TOWER bzw. TOY AVALANCHE (levels-kids.js) in der Spielzeug-Optik
-      const kamin = params.level === 'kamin', kids = params.level === 'kids', rush = params.level === 'rush' || kamin;
-      const short = kamin && LEVELS.trapkamin ? LEVELS.trapkamin : LEVELS.trap;
-      const spec = kids ? (this.portrait ? LEVELS.toytower : LEVELS.toyavalanche)
-        : this.portrait ? (rush && short ? short : LEVELS.tower) : (rush && LEVELS.avalanche ? LEVELS.avalanche : LEVELS.gauntlet);
+      // Seit L1 (Murmel-Liga) steht die Zuordnung in levels.js (resolve); params.levelId nimmt ein angemeldetes Level
+      const spec = EBS.KnockoutLevels.resolve(params, this.portrait);
       this.level = spec; this.R = spec.rules; this.r = spec.r; this.T = spec.T;
       this.dt = EBS.DT; this.step = 0; this.t = 0;
       this.events = new Array(512); this.eventSeq = 0;
