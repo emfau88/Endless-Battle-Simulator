@@ -577,6 +577,16 @@
       return this._add(el);
     }
 
+    /** D7 Trampolin (R7, Kinder-Level): kurze, feste Sprungfläche der Breite w um (x, y), um ang Grad geneigt
+     *  (positiv: rechte Seite tiefer). Wer sie trifft, springt mit mindestens kick E/s senkrecht zur Fläche ab, auch
+     *  aus dem Stand (wie ein Bumper, nur flach). Zeichnung über decor 'tramp' (Matte, Federn, Beine). */
+    trampoline({ x, y, w, ang = 0, kick = 760, rest = 0.85 }) {
+      const a = ang * PI / 180, hx = cos(a) * w / 2, hy = sin(a) * w / 2, rad = this.rad * 0.6;
+      const sh = this.world.addStatic({ ax: x - hx, ay: y - hy, bx: x + hx, by: y + hy, rad, rest, kick, tag: 'tramp' });
+      this.decor.push({ kind: 'tramp', x, y, w, a, rad });
+      return sh;
+    }
+
     /** Ergebnis für Simulation und Darstellung. */
     result() {
       return { tracks: this.tracks, pegs: this.pegs, elements: this.elements, zones: this.zones, pits: this.pits, signs: this.signs,

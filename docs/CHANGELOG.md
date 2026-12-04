@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 04.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R45, Marble Knockout Kids, K1 auf Wunsch des Nutzers (ein Unter-Szenario für die Murmeln, das in Farben kindgerechter aussieht, mit lustigen Elementen wie Sprüngen): neue Wahl „Kids“ (`level: 'kids'`). Optik „Spielzeugzimmer“ (`LOOKS.toy`, nach zwei Vorschaubildern gewählt): bunte Plastikbahnen mit dunklem Rand, Himmel von Hellblau bis Rosa mit Wolken, Murmeln mit Augen (schauen in Laufrichtung, blinzeln), Schriften mit Rand, Bällebad statt Gefängnis; Stil B „Süßigkeiten“ (`LOOKS.candy`) liegt bereit. Neue Bausteine: Trampolin (`trampoline`, Mindest-Abstoß `kick`, nachgebende Matte, „BOING!“, Federklang) und Sprungschanze über ein Bällebad (Sturz zählt, Brett schließt die Lücke nach zwei Stürzen). Short „TOY TOWER“ (`toytower`, 24 Murmeln): TRAMPOLINES, BIG JUMP, FLIPPERS, FINAL mit Drehbühne. Casting 9 von 200, alle 200 ohne Anstoß; Vorlage „Short · Toy Tower“ Seed 16 (rund 35 s). Quer vorerst THE AVALANCHE in der Spielzeug-Optik (`toyavalanche`, in Arbeit). Andere Level unverändert, Referenz-Hashes identisch. | Branch `murmelrennen/kids` | [Bericht](MARBLE_KNOCKOUT_KIDS_2026-12-04.md) |
+
 ## 30.11.2026
 
 | Was | Commit | Bericht |

@@ -54,7 +54,9 @@
     }
     g.globalAlpha = o.alpha === undefined ? 1 : o.alpha;
     g.shadowColor = S.textShadow; g.shadowBlur = size * 0.35; g.shadowOffsetY = size * 0.05;
-    if (o.outline) { g.lineWidth = size * 0.14; g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineJoin = 'round'; g.strokeText(s, x, y); }
+    // Kinder-Optik: Auf dem hellen Himmel bekommt jede Schrift einen dunklen Rand (sonst kaum lesbar)
+    const toon = LOOK && LOOK.eyes;
+    if (o.outline || toon) { g.lineWidth = size * (toon ? 0.16 : 0.14); g.strokeStyle = toon ? alpha(LOOK.outline, 0.8) : 'rgba(0,0,0,0.55)'; g.lineJoin = 'round'; g.strokeText(s, x, y); }
     g.fillStyle = o.color || S.text; g.fillText(s, x, y);
     g.restore();
   }
@@ -238,6 +240,113 @@
   // Kaminzimmer hochkant (TRAP TOWER neu): Die Ebene 2 zeigt bei 1080 Bildbreite nur rund x −270 bis 810. Mit den Lagen
   // aus dem Querformat stand die zweite Lampe halb am rechten Rand oder fehlte; hier beide Lampen ganz im Bild.
   LOOKS.kaminHoch = { ...LOOKS.kamin, lamps: [[-140, 220], [460, 220]] };
+
+  // ---- Kinder-Optik (R7, Wunsch des Nutzers: „kids-mäßiger“, bunte Farben). Wie eine Spielzeug-Kugelbahn: Bahnstücke
+  // aus buntem Kunststoff mit dunklem Rand (wie gezeichnet), bunte Stifte, gelbe Teile statt Stahl, heller Himmel mit
+  // Wolken, Murmeln mit Augen. Farbe je Bahnstück und Stift aus der Hash-Funktion über die Lage (Seek-Regel).
+  /** Weiche Wolke aus fünf Kreisen um (x, y), Breite etwa 2,6 R. */
+  function cloud(g, x, y, R, a) {
+    g.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
+    g.beginPath();
+    for (const [dx, dy, k] of [[-0.9, 0.18, 0.55], [-0.35, -0.12, 0.78], [0.3, -0.25, 0.9], [0.95, 0.12, 0.6], [0.1, 0.25, 0.7]]) {
+      g.moveTo(x + dx * R + k * R, y + dy * R); g.arc(x + dx * R, y + dy * R, k * R, 0, TAU);
+    }
+    g.fill();
+  }
+  /** Funkelstern mit vier Spitzen. */
+  function sparkle(g, x, y, s) {
+    g.beginPath(); g.moveTo(x, y - s);
+    g.quadraticCurveTo(x, y, x + s, y); g.quadraticCurveTo(x, y, x, y + s); g.quadraticCurveTo(x, y, x - s, y); g.quadraticCurveTo(x, y, x, y - s);
+    g.fill();
+  }
+  const TOY_PAL = ['#ff5b5b', '#ffb52e', '#3fa9f5', '#4ccf6a', '#a46cf5', '#ff7ac0'];
+  LOOKS.toy = {
+    S: {
+      track: { base: '#ff9b3d', top: '#ffd08a', bottom: '#d0661c', grain: 'rgba(0,0,0,0)', shadow: 'rgba(40,30,90,0.28)' },
+      wall: { base: '#ffffff', top: '#ffffff', bottom: '#c9d3f2' },
+      metal: { light: '#fff8d6', base: '#ffcf33', dark: '#3a2a6a', accent: '#ff5fa8' },
+      rope: '#6b4bb5', vignette: 'rgba(40,30,110,0.32)', marbleShadow: 'rgba(40,30,90,0.32)',
+      pit: 'rgba(40,30,90,0.35)', pitDeep: 'rgba(30,20,70,0.6)',
+    },
+    // Himmel von Hellblau über Flieder nach Rosa; unten (Finale) warm
+    depth: [[0, '#6cc8ff'], [0.3, '#7fb1ff'], [0.55, '#a39cff'], [0.8, '#d796f0'], [1, '#ffa8c8']],
+    gold: 0.30,
+    plastic: TOY_PAL, outline: '#2b2160', eyes: true,
+    // Ebene 1 (0,15-fach): Wolken und Funkelsterne
+    far(g, v) {
+      const cell = 520, gx0 = Math.floor(v.x0 / cell) - 1, gx1 = Math.floor(v.x1 / cell) + 1, gy0 = Math.floor(v.y0 / cell) - 1, gy1 = Math.floor(v.y1 / cell) + 1;
+      for (let cy = gy0; cy <= gy1; cy++) for (let cx = gx0; cx <= gx1; cx++) {
+        const h1 = hash(cx + 31, cy + 5), h2 = hash(cy + 77, cx + 3), h3 = hash(cx * 5 + 2, cy * 3 + 9);
+        if (h3 < 0.55) cloud(g, (cx + h1) * cell, (cy + h2) * cell, 60 + 70 * h3, 0.30 + 0.25 * h3);
+        g.fillStyle = 'rgba(255,255,255,0.75)';
+        sparkle(g, (cx + hash(cx, cy + 50)) * cell, (cy + hash(cy, cx + 90)) * cell, 7 + 9 * h2);
+      }
+    },
+    // Ebene 2 (0,5-fach): große, blasse Seifenblasen in Pastell (deutlich größer als jede Murmel, ohne Kante)
+    mid(g, v) {
+      const cell = 600, gx0 = Math.floor(v.x0 / cell) - 1, gx1 = Math.floor(v.x1 / cell) + 1, gy0 = Math.floor(v.y0 / cell) - 1, gy1 = Math.floor(v.y1 / cell) + 1;
+      for (let cy = gy0; cy <= gy1; cy++) for (let cx = gx0; cx <= gx1; cx++) {
+        const h = hash(cx * 11 + 4, cy * 7 + 1);
+        if (h > 0.6) continue;
+        const x = (cx + hash(cx + 9, cy)) * cell, y = (cy + hash(cy + 9, cx)) * cell, R = 110 + 140 * hash(cx, cy * 3);
+        const col = TOY_PAL[Math.floor(hash(cy, cx * 13) * TOY_PAL.length)];
+        const rg = g.createRadialGradient(x - R * 0.3, y - R * 0.35, R * 0.1, x, y, R);
+        rg.addColorStop(0, 'rgba(255,255,255,0.20)'); rg.addColorStop(0.6, alpha(col, 0.10)); rg.addColorStop(1, alpha(col, 0.16));
+        g.fillStyle = rg; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+      }
+    },
+  };
+  // Süßigkeiten (zweiter Vorschlag): Pastell-Rosa und Minze, Bahnen wie Zuckerstangen, Streusel im Hintergrund
+  const CANDY_PAL = ['#ff6fa5', '#47c9b5', '#ff9a52', '#9b7bff', '#ffd23f'];
+  LOOKS.candy = {
+    ...LOOKS.toy,
+    S: { ...LOOKS.toy.S, wall: { base: '#fff4fa', top: '#ffffff', bottom: '#f2c6dc' }, metal: { light: '#ffffff', base: '#7fe0cf', dark: '#5a2448', accent: '#ff6fa5' },
+      vignette: 'rgba(110,30,80,0.30)', marbleShadow: 'rgba(90,30,70,0.32)' },
+    depth: [[0, '#ffd6e8'], [0.35, '#ffc4dc'], [0.65, '#d8c4ff'], [1, '#b9ecdf']],
+    plastic: CANDY_PAL, outline: '#5a2448', stripes: true,
+    far(g, v) {
+      const s = 90, c0 = Math.floor(v.x0 / s) - 1, c1 = Math.ceil(v.x1 / s), r0 = Math.floor(v.y0 / s) - 1, r1 = Math.ceil(v.y1 / s);
+      g.lineCap = 'round'; g.lineWidth = 7;
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const h = hash(c * 3 + 1, r * 5 + 2);
+        if (h > 0.5) continue;
+        const x = (c + hash(c, r + 4)) * s, y = (r + hash(r, c + 4)) * s, a = h * 12, L = 9;
+        g.strokeStyle = alpha(CANDY_PAL[Math.floor(hash(r, c) * CANDY_PAL.length)], 0.45);
+        g.beginPath(); g.moveTo(x - Math.cos(a) * L, y - Math.sin(a) * L); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();
+      }
+    },
+  };
+  // Hochkant: dieselben Optiken (die Ebenen hängen nicht an der Bildbreite)
+  LOOKS.toyHoch = LOOKS.toy; LOOKS.candyHoch = LOOKS.candy;
+  /** Bahnstück aus Kunststoff (Kinder-Optik): Farbe aus der Palette nach der Lage, dunkler Rand, Glanz oben. */
+  function plasticTrack(g, pts, T, kind) {
+    const L = LOOK, a = pts[0], z = pts[pts.length - 1];
+    const col = kind === 'wall' ? S.wall.base : L.plastic[Math.floor(hash(Math.round(a[0]) + 7 * Math.round(z[0]), Math.round(a[1]) + 3 * Math.round(z[1])) * L.plastic.length)];
+    let vx = 0, vy = 0;
+    for (let i = 1; i < pts.length; i++) { vx += Math.abs(pts[i][0] - pts[i - 1][0]); vy += Math.abs(pts[i][1] - pts[i - 1][1]); }
+    const vert = vy > vx * 1.4, o = (d) => (vert ? [d, 0] : [0, d]);
+    g.save(); g.shadowColor = S.track.shadow; g.shadowBlur = T * 0.7; g.shadowOffsetX = T * 0.25; g.shadowOffsetY = T * 0.45;
+    stroke(g, pts, T + 5, L.outline); g.restore();
+    stroke(g, pts, T, col);
+    if (L.stripes && kind !== 'wall') { g.save(); g.setLineDash([T * 0.8, T * 0.8]); stroke(g, pts, T, 'rgba(255,255,255,0.85)', 0, 0, 'butt'); g.restore(); }
+    stroke(g, pts, T * 0.26, mixA(col, '#000000', 0.2, 0.8), ...o(T * 0.3), 'butt');
+    stroke(g, pts, T * 0.2, 'rgba(255,255,255,0.6)', ...o(-T * 0.22), 'butt');
+  }
+  /** Augen für die Kinder-Optik: aufrecht (drehen nicht mit), Pupillen schauen in Fahrtrichtung, ab und zu ein
+   *  Blinzeln (nur aus der Zeit t und der Nummer, Seek-Regel). */
+  function eyes(g, x, y, r, o) {
+    const sp = Math.hypot(o.vx || 0, o.vy || 0), k = Math.min(1, sp / 260), lx = sp > 1 ? (o.vx / sp) * k : 0, ly = sp > 1 ? (o.vy / sp) * k : -0.3;
+    const blink = o.t !== undefined && ((o.t * 0.31 + hash(o.id || 0, 17)) % 1) < 0.03;
+    const ex = r * 0.34, ey = -r * 0.14, rx = r * 0.27, ry = r * 0.33;
+    for (const s of [-1, 1]) {
+      const cx = x + s * ex + lx * r * 0.06, cy = y + ey + ly * r * 0.05;
+      if (blink) { g.lineWidth = Math.max(1.2, r * 0.08); g.strokeStyle = LOOK.outline; g.beginPath(); g.moveTo(cx - rx, cy); g.lineTo(cx + rx, cy); g.stroke(); continue; }
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill();
+      g.lineWidth = Math.max(1, r * 0.06); g.strokeStyle = LOOK.outline; g.stroke();
+      g.fillStyle = '#1a1433'; g.beginPath(); g.arc(cx + lx * rx * 0.45, cy + ly * ry * 0.4, r * 0.14, 0, TAU); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx + lx * rx * 0.45 - r * 0.05, cy + ly * ry * 0.4 - r * 0.06, r * 0.045, 0, TAU); g.fill();
+    }
+  }
   /** Optik eines Gesamtlevels einstellen (id aus spec.look) oder mit null zurück zum Grundstil. */
   function useLook(id) {
     const L = (id && LOOKS[id]) || null;
@@ -489,10 +598,86 @@
   /** Gefängnis unter einem Falltür-Boden (R44), j = { x0, x1, ya, yb (Boden oben links/rechts), ja, jb (Grund
    *  links/rechts) } aus decor 'jail'. Hinten (in den Kacheln): dunkle Steinwand mit Fugen, Grund aus Metall. Vorn (vor
    *  den Murmeln): Gitterstäbe, zwei Querbänder mit Nieten und das Schild JAIL; einmal gezeichnet, dann aus cache. */
+  // ---- Bällebad (R7, Kinder-Optik): statt des Gefängnisses ein Becken voller bunter Bälle. Wer hineinfällt, liegt
+  // sichtbar zwischen den Bällen (hinten Bälle bis knapp unter die Murmelmitte, vorn eine Reihe, die sie halb verdeckt).
+  /** Bälle in Reihen über dem Grund ga(x); rows Reihen, rb Radius; Lage und Farbe aus der Hash-Funktion. */
+  function pitBalls(g, j, ga, rows, rb, row0 = 0) {
+    const L = LOOK, n = Math.floor((j.x1 - j.x0 - 2 * rb) / (1.85 * rb));
+    for (let k = row0; k < row0 + rows; k++) for (let i = 0; i <= n; i++) {
+      const x = j.x0 + rb + i * 1.85 * rb + (k % 2) * 0.9 * rb + (hash(i, k + 31) - 0.5) * 0.5 * rb;
+      if (x > j.x1 - rb) continue;
+      const y = ga(x) - rb * (1 + 1.55 * k) - hash(k, i + 7) * 0.4 * rb, col = L.plastic[Math.floor(hash(i * 3 + 1, k * 5 + 2) * L.plastic.length)];
+      g.fillStyle = L.outline; g.beginPath(); g.arc(x, y, rb + 1.8, 0, TAU); g.fill();
+      const gr = g.createRadialGradient(x - rb * 0.35, y - rb * 0.4, rb * 0.1, x, y, rb);
+      gr.addColorStop(0, mixA(col, '#ffffff', 0.6)); gr.addColorStop(0.6, col); gr.addColorStop(1, mixA(col, '#000000', 0.2));
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rb, 0, TAU); g.fill();
+    }
+  }
+  function ballPitBack(g, j) {
+    const top = Math.min(j.ya, j.yb), bot = Math.max(j.ja, j.jb), L = j.x1 - j.x0, ga = (x) => j.ja + (x - j.x0) * (j.jb - j.ja) / L;
+    g.save(); jailShape(g, j); g.clip();
+    const v = g.createLinearGradient(0, top, 0, bot);
+    v.addColorStop(0, 'rgba(255,255,255,0.55)'); v.addColorStop(1, 'rgba(255,214,236,0.85)');
+    g.fillStyle = v; g.fillRect(j.x0, top, L, bot - top + 20);
+    pitBalls(g, j, ga, 2, 15);
+    g.restore();
+  }
+  function ballPitFront(g, j, cache) {
+    const top = Math.min(j.ya, j.yb) - 70, bot = Math.max(j.ja, j.jb) + (j.signBelow ? 80 : 14), w = Math.max(j.x1 - j.x0, 200) + 40, h = bot - top;
+    const img = cache.front || (cache.front = layerImg(w, h, 2, (q) => {
+      q.translate(20 - j.x0, -top);
+      const L = j.x1 - j.x0, ga = (x) => j.ja + (x - j.x0) * (j.jb - j.ja) / L, at = (x) => j.ya + (x - j.x0) * (j.yb - j.ya) / L;
+      pitBalls(q, { x0: j.x0 + 8, x1: j.x1 - 8 }, ga, 1, 14);
+      // Polsterrand: links, unten, rechts (dick, bunt, dunkler Rand)
+      const rim = [[j.x0, at(j.x0) + 6], [j.x0, ga(j.x0) + 4], [j.x1, ga(j.x1) + 4], [j.x1, at(j.x1) + 6]];
+      stroke(q, rim, 19, LOOK.outline); stroke(q, rim, 14, '#ff7ac0'); stroke(q, rim, 4, 'rgba(255,255,255,0.6)', -2, -2);
+      // Schild BALL PIT über der Mitte
+      // signBelow: Schild unter dem Becken (über der Öffnung fliegen die Murmeln der Schanze)
+      const cx = (j.x0 + j.x1) / 2, cy = j.signBelow ? ga(cx) + 44 : at(cx) + 52, sw = 190, sh = 50;
+      q.save(); q.shadowColor = 'rgba(40,30,90,0.35)'; q.shadowBlur = 8; q.shadowOffsetY = 3;
+      q.beginPath(); q.roundRect(cx - sw / 2, cy - sh / 2, sw, sh, 25); q.fillStyle = '#ffcf33'; q.fill(); q.restore();
+      q.lineWidth = 4; q.strokeStyle = LOOK.outline; q.beginPath(); q.roundRect(cx - sw / 2, cy - sh / 2, sw, sh, 25); q.stroke();
+      q.fillStyle = LOOK.outline; q.font = `900 30px ${S.font}`; q.textAlign = 'center'; q.textBaseline = 'middle';
+      if ('letterSpacing' in q) q.letterSpacing = '3px';
+      q.fillText('BALL PIT', cx + 2, cy + 2);
+    }, 1, 0));
+    g.drawImage(img, j.x0 - 20, top, w, h);
+  }
+  // ---- Trampolin (R7): Beine, bunter Rahmen und dunkle Matte; sq (0 bis 1) lässt die Matte kurz einfedern
+  function tramp(g, t, sq) {
+    const L = LOOK || { outline: '#1d1830', plastic: ['#e8574a'] }, w = t.w, col = L.plastic[Math.floor(hash(Math.round(t.x), Math.round(t.y) + 9) * L.plastic.length)];
+    g.save(); g.translate(t.x, t.y); g.rotate(t.a); g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const s of [-1, 1]) {                                          // Beine
+      g.lineWidth = 9; g.strokeStyle = L.outline; g.beginPath(); g.moveTo(s * 0.36 * w, 10); g.lineTo(s * 0.44 * w, 34); g.stroke();
+      g.lineWidth = 5; g.strokeStyle = '#9aa3c7'; g.beginPath(); g.moveTo(s * 0.36 * w, 10); g.lineTo(s * 0.44 * w, 34); g.stroke();
+    }
+    g.lineWidth = 15; g.strokeStyle = L.outline; g.beginPath(); g.moveTo(-w / 2, 9); g.lineTo(w / 2, 9); g.stroke();   // Rahmen
+    g.lineWidth = 10; g.strokeStyle = col; g.beginPath(); g.moveTo(-w / 2, 9); g.lineTo(w / 2, 9); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,0.65)'; g.beginPath(); g.moveTo(-w / 2 + 3, 7); g.lineTo(w / 2 - 3, 7); g.stroke();
+    const dip = 12 * sq;                                                // Matte
+    g.lineWidth = 2 * t.rad + 3; g.strokeStyle = L.outline; g.beginPath(); g.moveTo(-w / 2 + 4, 1); g.quadraticCurveTo(0, 1 + 2 * dip, w / 2 - 4, 1); g.stroke();
+    g.lineWidth = 2 * t.rad - 2; g.strokeStyle = '#3b4fb8'; g.beginPath(); g.moveTo(-w / 2 + 4, 1); g.quadraticCurveTo(0, 1 + 2 * dip, w / 2 - 4, 1); g.stroke();
+    for (const s of [-1, 1]) { g.fillStyle = L.outline; g.beginPath(); g.arc(s * w / 2, 5, 8, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(s * w / 2, 5, 5, 0, TAU); g.fill(); }
+    g.restore();
+  }
+  /** Einfedern eines Trampolins aus den Ereignissen (Stoß in den letzten 0,3 s auf seiner Fläche), Seek-Regel. */
+  function trampSquash(sim, t) {
+    let sq = 0;
+    const c = Math.cos(t.a), s = Math.sin(t.a);
+    for (const e of sim.events) {
+      if (!e || e.type !== 'tramp') continue;
+      const age = sim.t - e.t;
+      if (!(age >= 0 && age < 0.3)) continue;
+      const dx = e.wx - t.x, dy = e.wy - t.y, u = dx * c + dy * s, n = -dx * s + dy * c;
+      if (Math.abs(u) < t.w / 2 + 10 && Math.abs(n) < 50) sq = Math.max(sq, (1 - age / 0.3) * Math.min(1, 0.4 + e.p));
+    }
+    return sq;
+  }
   function jailShape(g, j) {
     g.beginPath(); g.moveTo(j.x0, j.ya + 10); g.lineTo(j.x1, j.yb + 10); g.lineTo(j.x1, j.jb); g.lineTo(j.x0, j.ja); g.closePath();
   }
   function jailBack(g, j) {
+    if (LOOK && LOOK.plastic) { ballPitBack(g, j); return; }
     const top = Math.min(j.ya, j.yb), bot = Math.max(j.ja, j.jb), u = 56;
     g.save(); jailShape(g, j); g.clip();
     const v = g.createLinearGradient(0, top, 0, bot);
@@ -513,6 +698,7 @@
     metalBar(g, j.x0, j.ja + 4, j.x1, j.jb + 4, 14);                    // Grund: Metallschiene
   }
   function jailFront(g, j, cache) {
+    if (LOOK && LOOK.plastic) { ballPitFront(g, j, cache); return; }
     const top = Math.min(j.ya, j.yb) + 10, bot = Math.max(j.ja, j.jb) + 8, w = j.x1 - j.x0 + 24, h = bot - top + 4;
     const img = cache.front || (cache.front = layerImg(w, h, 2, (q) => {
       q.translate(12 - j.x0, -top);
@@ -576,6 +762,7 @@
   // ---------------------------------------------------------------- feste Bahnteile
   /** Holzbahn als Polylinie: Licht oben, Schatten unten (Richtung nach der Steilheit). */
   function woodTrack(g, pts, T, kind) {
+    if (LOOK && LOOK.plastic) { plasticTrack(g, pts, T, kind); return; }
     const t = kind === 'wall' ? { ...S.track, ...S.wall } : S.track;
     let vx = 0, vy = 0;
     for (let i = 1; i < pts.length; i++) { vx += Math.abs(pts[i][0] - pts[i - 1][0]); vy += Math.abs(pts[i][1] - pts[i - 1][1]); }
@@ -598,7 +785,21 @@
     g.save(); g.setLineDash([T * 0.6, T * 0.9]); g.lineDashOffset = -(pos || 0); stroke(g, pts, T * 0.55, '#6a727d', 0, 0, 'butt'); g.restore();
     for (const p of [pts[0], pts[pts.length - 1]]) { g.fillStyle = S.metal.dark; g.beginPath(); g.arc(p[0], p[1], T * 0.7, 0, TAU); g.fill(); g.fillStyle = S.metal.accent; g.beginPath(); g.arc(p[0], p[1], T * 0.25, 0, TAU); g.fill(); }
   }
+  /** Stift und Bumper in der Kinder-Optik: bunte Knöpfe mit dunklem Rand; Bumper als dicker Ring mit Stern. */
+  function toyPeg(g, p) {
+    const L = LOOK, col = L.plastic[Math.floor(hash(Math.round(p.x), Math.round(p.y) + 5) * L.plastic.length)];
+    g.save(); g.shadowColor = S.track.shadow; g.shadowBlur = 6; g.shadowOffsetX = 2; g.shadowOffsetY = 3;
+    g.fillStyle = L.outline; g.beginPath(); g.arc(p.x, p.y, p.rad + 2.5, 0, TAU); g.fill(); g.restore();
+    const gr = g.createRadialGradient(p.x - p.rad * 0.35, p.y - p.rad * 0.4, p.rad * 0.1, p.x, p.y, p.rad);
+    gr.addColorStop(0, mixA(col, '#ffffff', 0.6)); gr.addColorStop(0.55, col); gr.addColorStop(1, mixA(col, '#000000', 0.25));
+    g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, p.rad, 0, TAU); g.fill();
+    if (p.kind === 'bumper') {
+      g.lineWidth = p.rad * 0.22; g.strokeStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(p.x, p.y, p.rad * 0.66, 0, TAU); g.stroke();
+      g.fillStyle = '#ffffff'; sparkle(g, p.x, p.y, p.rad * 0.38);
+    }
+  }
   function peg(g, p) {
+    if (LOOK && LOOK.plastic) { toyPeg(g, p); return; }
     if (p.kind === 'bumper') {
       const gr = g.createRadialGradient(p.x - p.rad * 0.3, p.y - p.rad * 0.35, p.rad * 0.1, p.x, p.y, p.rad);
       gr.addColorStop(0, '#fff0d0'); gr.addColorStop(0.4, S.metal.accent); gr.addColorStop(1, '#7a5a16');
@@ -867,12 +1068,13 @@
     g.strokeStyle = gold ? 'rgba(110,70,10,0.3)' : mixA(base, '#000000', 0.4, 0.45); g.lineWidth = r * 0.1;
     g.beginPath(); g.arc(-r * 0.12, -r * 0.04, r * 0.44, 2.3, 3.9); g.stroke();
     g.restore();
-    const lw = Math.max(1, r * 0.05);
-    g.lineWidth = lw; g.strokeStyle = gold ? 'rgba(90,60,10,0.55)' : 'rgba(0,0,0,0.35)';
+    const toon = LOOK && LOOK.eyes, lw = Math.max(1, r * (toon ? 0.08 : 0.05));
+    g.lineWidth = lw; g.strokeStyle = toon ? LOOK.outline : gold ? 'rgba(90,60,10,0.55)' : 'rgba(0,0,0,0.35)';
     g.beginPath(); g.arc(x, y, r - lw / 2, 0, TAU); g.stroke();
     g.save(); g.translate(x - r * 0.36, y - r * 0.42); g.rotate(-0.62); g.fillStyle = 'rgba(255,255,255,0.92)';
     g.beginPath(); g.ellipse(0, 0, r * 0.27, r * 0.15, 0, 0, TAU); g.fill(); g.restore();
     g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.ellipse(x + r * 0.38, y + r * 0.4, r * 0.12, r * 0.07, -0.6, 0, TAU); g.fill();
+    if (toon) eyes(g, x, y, r, o);
     if (o.danger) {
       const k = o.danger;
       g.save(); g.shadowColor = 'rgba(255,60,45,0.95)'; g.shadowBlur = r * 0.6;
@@ -963,6 +1165,13 @@
           g.fillStyle = `rgba(246,228,194,${(0.34 * (1 - q)).toFixed(3)})`;
           g.beginPath(); g.arc(x, y, r * (0.45 + 0.8 * q) * (0.6 + 0.6 * h2), 0, TAU); g.fill();
         }
+      } else if (e.type === 'tramp' && age < 0.55 && e.p > 0.6 && hash(e.seq, 11) < 0.12) {
+        // R7: ab und zu ein „BOING!“ über dem Trampolin (springt auf, steigt und blendet aus)
+        const q = age / 0.55, k = q < 0.2 ? 0.6 + 2.5 * q : 1.1 - 0.1 * q, sz = r * 0.95 * k, rot = (hash(e.seq, 5) - 0.5) * 0.5;
+        g.save(); g.translate(e.wx + (hash(e.seq, 9) - 0.5) * r, e.wy - r * 1.8 - 40 * q); g.rotate(rot); g.globalAlpha = 1 - q * q;
+        g.font = `900 ${sz.toFixed(1)}px ${S.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+        g.lineWidth = sz * 0.22; g.strokeStyle = LOOK ? LOOK.outline : '#1d1830'; g.strokeText('BOING!', 0, 0);
+        g.fillStyle = '#ffe14d'; g.fillText('BOING!', 0, 0); g.restore();
       } else if (e.type === 'knockout' && age < 0.5) {
         const q = age / 0.5;
         g.lineWidth = 2 + 3 * (1 - q); g.strokeStyle = `rgba(255,96,78,${(0.7 * (1 - q)).toFixed(3)})`;
@@ -1045,6 +1254,6 @@
     if (hid) text(g, `+${hid}`, x, yTop - 60, 26, { align: 'center', weight: 900, spacing: 1, color: S.sub });
   }
 
-  EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
+  EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole };
 })(typeof window !== 'undefined' ? window : globalThis);
