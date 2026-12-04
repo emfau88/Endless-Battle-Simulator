@@ -9,6 +9,10 @@ Tiere): Auswertung von sechs Top-Videos (1.1), Regel „nie nur warten“ (2.5),
 der Physik (5.5), Augen und Gefühle (6.8), Kader als Option (6.9). Das sind **Optionen zur Auswahl**, noch keine
 Entscheidungen.
 
+**Entschieden am 04.12.2026 (Nutzer):** Der Kader gilt mit zwei Änderungen (STEEL mit dunklem Band, ONYX mit hellem
+Ring). Die Murmeln der Liga haben Augen (6.8). **Die Liga läuft auf neuen Strecken mit neuen Elementen;** die
+vorhandenen Strecken sind nur noch Prüfstand (Abschnitt 7).
+
 Der [Masterplan](MASTERPLAN_2026-12-04.md) sagt, **was** der Kanal zeigt und **warum**. Dieses Buch sagt, **wie die
 Videos aussehen, wie ein Rennen abläuft und was darin passiert**. Es ist die Vorgabe für jeden, der eine Strecke
 baut, auch für einen neuen Chat ohne Vorwissen.
@@ -496,8 +500,8 @@ Regeln:
 
 Zu bedenken: Augen rücken das Video näher an Kinder-Inhalte, und damit stellt sich die Frage der Einstufung „für
 Kinder“ (siehe [Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md), Abschnitt 6). Das ist nicht falsch, sollte aber eine
-bewusste Entscheidung sein. **Empfehlung:** zuerst eine Vorschau mit vier Zuständen im Kaminzimmer und im Spielzeugzimmer;
-danach ein Spieltag mit Augen (TOY PARK) im Vergleich zu einem ohne.
+bewusste Entscheidung sein. **Entschieden am 04.12.2026:** Der Nutzer will die Augen in der Liga. Zuerst kommt eine Vorschau
+mit den Zuständen, dann der Einbau.
 
 ### 6.9 Kader als Option: mehrere Kader, auch Tiere
 
@@ -523,25 +527,38 @@ verstopft er (Messung vom 27.11.: Anstöße in acht von acht Läufen). Seine bes
 Pendelhämmer, Ringe) wandern in neue Strecken, und zwar nach hinten, wo das Feld klein genug ist. THE GAUNTLET und
 THE TOWER bleiben unverändert im Programm.
 
+**Geändert am 04.12.2026 nach der Rückmeldung des Nutzers** („dachte wir machen viele ganz neue Maps mit auch neuen
+und spektakulären Elementen“): Die Saison besteht nur aus **neuen Strecken**. THE AVALANCHE und TRAP TOWER sind kein
+Spieltag mehr. Sie dienen als **Prüfstand**, an dem Kader, Augen und Anzeige ausprobiert werden, weil sie gemessen
+sind und sofort laufen. Ein Video entsteht daraus nur, wenn der Nutzer es ausdrücklich will.
+
 | Spieltag | Strecke | Welt | Erkennungszeichen | Finale-Art | Sprint | Aufwand |
 |---|---|---|---|---|---|---|
-| 1 | **THE AVALANCHE** | Kaminzimmer | Lawine aus dem Käfig, Kehrarme | Sprint | TRAP TOWER | klein, Strecke vorhanden |
-| 2 | **TOY PARK** | Spielzeugzimmer | Sprung über das Bällebad | Sprung | TOY TOWER | mittel, Turm vorhanden |
-| 3 | **CLOCKWORK** | Uhrwerk | Riesenrad und Zahnradwand | Drehbühne | CLOCK TOWER | groß |
-| 4 | **THE FACTORY** | Fabrik | Presse und Sortierer | Sprint | FACTORY TOWER | groß |
-| 5 | **PINBALL** | Arcade | Bumper-Stadt und Glücksfächer | Ringausbruch zu fünft | BUMPER TOWER | groß |
-| 6 | **FROZEN PEAK** | Polarnacht | Dünnes Eis und die schrumpfende Scholle | Arena | ICE TOWER | groß, mit einer neuen Regel |
-| 7 | **LOST TEMPLE** | Tempel | Felskugel und Hängebrücke | Verfolgung | TEMPLE TOWER | groß |
-| 8 | **GRAND FINAL** | Stadion | Die beste Etappe aus jeder Strecke | Sprint, drei Rennen | FINAL TOWER | mittel |
+| Prüfstand | THE AVALANCHE | Kaminzimmer | Lawine aus dem Käfig, Kehrarme | Sprint | TRAP TOWER | vorhanden; kein Spieltag |
+| 1 | **CLOCKWORK** | Uhrwerk | Riesenrad mit verschiedenen Gondeln, Zahnradwand | Drehbühne | CLOCK TOWER | groß |
+| 2 | **THE FACTORY** | Fabrik | Presse und Sortierer | Sprint | FACTORY TOWER | groß |
+| 3 | **PINBALL** | Arcade | Bumper-Stadt und Glücksfächer | Ringausbruch zu fünft | BUMPER TOWER | groß |
+| 4 | **TOY PARK** | Spielzeugzimmer | Sprung über das Bällebad | Sprung | TOY TOWER | mittel, Turm vorhanden |
+| 5 | **FROZEN PEAK** | Polarnacht | Dünnes Eis und die schrumpfende Scholle | Arena | ICE TOWER | groß, mit einer neuen Regel |
+| 6 | **LOST TEMPLE** | Tempel | Felskugel und Hängebrücke | Verfolgung | TEMPLE TOWER | groß |
+| 7 | **GRAND FINAL** | Stadion | Die beste Etappe aus jeder Strecke | Sprint, drei Rennen | FINAL TOWER | mittel |
+
+Ein achter Spieltag ist frei für eine Strecke rund um das Spiel mit der Physik (Arbeitstitel ZERO G: MOON ZONE,
+UPSIDE DOWN, TUBE MAIL, CANNON aus 5.5). Sie wird erst entworfen, wenn die Probe für die Schwerkraft je Zone
+gelungen ist.
+
+CLOCKWORK ist die erste Strecke, weil ihre Welt schon als Vorschau vorliegt und weil sie das Riesenrad mit den
+Gondel-Arten zeigt. Die Abschnitte 7.1 bis 7.8 behalten ihre Nummern; die Reihenfolge der Spieltage steht in dieser
+Tabelle.
 
 ⚠ heißt: Gefahr, ein Sturz zählt als Aus. „neu“ verweist auf die Nummer in Abschnitt 5.2. Wo eine Etappe mit etwas
 mehr Murmeln geplant ist, als in Abschnitt 5.1 erprobt, entscheidet die Einzelmessung; notfalls tauscht sie den
 Platz mit einer Nachbarin.
 
-### 7.1 THE AVALANCHE (Spieltag 1, vorhanden)
+### 7.1 THE AVALANCHE (Prüfstand, vorhanden, kein Spieltag)
 
-Alle zwölf Etappen gibt es und sie sind gemessen. Für die Liga ändert sich nur das Feld (24 Murmeln aus dem Kader) und
-die Quote.
+Alle zwölf Etappen gibt es und sie sind gemessen. Für den Prüfstand ändert sich nur das Feld (24 Murmeln aus dem
+Kader) und die Quote.
 
 | Nr. | Etappe | Typ | Der Moment |
 |---|---|---|---|
@@ -560,7 +577,7 @@ die Quote.
 
 Sprint **TRAP TOWER** (vorhanden): TRAPDOORS ⚠, THE WAVE, FLIPPERS, FINAL mit Drehbühne.
 
-### 7.2 TOY PARK (Spieltag 2)
+### 7.2 TOY PARK (Spieltag 4)
 
 Gefühl: Kinderzimmer, alles hüpft und klingt. Die Gefahr ist ein Bällebad, kein Abgrund.
 
@@ -581,7 +598,7 @@ Gefühl: Kinderzimmer, alles hüpft und klingt. Die Gefahr ist ein Bällebad, ke
 
 Sprint **TOY TOWER** (vorhanden): TRAMPOLINES, BIG JUMP ⚠, FLIPPERS, FINAL.
 
-### 7.3 CLOCKWORK (Spieltag 3)
+### 7.3 CLOCKWORK (Spieltag 1)
 
 Gefühl: Im Inneren einer großen Uhr. Alles dreht sich, alles hat einen Takt. Der Ton tickt leise mit.
 
@@ -602,7 +619,7 @@ Gefühl: Im Inneren einer großen Uhr. Alles dreht sich, alles hat einen Takt. D
 
 Sprint **CLOCK TOWER:** TURNSTILE ROW, GEAR WALL, PENDULUMS ⚠, STRIKE TWELVE.
 
-### 7.4 THE FACTORY (Spieltag 4)
+### 7.4 THE FACTORY (Spieltag 2)
 
 Gefühl: Eine Maschine prüft die Murmeln. Wer durchfällt, landet in der Rinne REJECTED.
 
@@ -623,7 +640,7 @@ Gefühl: Eine Maschine prüft die Murmeln. Wer durchfällt, landet in der Rinne 
 
 Sprint **FACTORY TOWER:** THE HOPPER, THE PRESS, SORTER ⚠, FINAL.
 
-### 7.5 PINBALL (Spieltag 5)
+### 7.5 PINBALL (Spieltag 3)
 
 Gefühl: Ein riesiger Flipperautomat. Lämpchen leuchten weich auf, wenn etwas getroffen wird.
 
@@ -646,7 +663,7 @@ Das Finale fahren hier fünf statt sechs (die Ringe vertragen nicht mehr).
 
 Sprint **BUMPER TOWER:** BUMPER CITY, LUCKY SLOTS ⚠, FLIPPERS, JACKPOT.
 
-### 7.6 FROZEN PEAK (Spieltag 6)
+### 7.6 FROZEN PEAK (Spieltag 5)
 
 Gefühl: Abfahrt von einem Berg bei Nacht. Rutschig, schnell, und am Ende bleibt nur eine auf der Scholle.
 
@@ -667,7 +684,7 @@ Gefühl: Abfahrt von einem Berg bei Nacht. Rutschig, schnell, und am Ende bleibt
 
 Sprint **ICE TOWER:** MOGULS, THIN ICE ⚠, CREVASSE ⚠, FINAL.
 
-### 7.7 LOST TEMPLE (Spieltag 7)
+### 7.7 LOST TEMPLE (Spieltag 6)
 
 Gefühl: Flucht durch eine alte Ruine. Die Felskugel ist das Bild für das Vorschaubild.
 
@@ -688,10 +705,10 @@ Gefühl: Flucht durch eine alte Ruine. Die Felskugel ist das Bild für das Vorsc
 
 Sprint **TEMPLE TOWER:** STONE STAIRS, SWINGING LOGS ⚠, LEAP OF FAITH ⚠, FINAL.
 
-### 7.8 GRAND FINAL (Spieltag 8)
+### 7.8 GRAND FINAL (Spieltag 7)
 
-Zwölf Etappen aus den sieben Strecken: je Strecke das Erkennungszeichen und dazu die fünf Etappen mit den besten
-Messwerten der Saison. Drei Rennen statt zwei. Welche Etappen es werden, entscheidet sich nach Spieltag 7 anhand
+Zwölf Etappen aus den sechs neuen Strecken: je Strecke das Erkennungszeichen und dazu die sechs Etappen mit den besten
+Messwerten der Saison. Drei Rennen statt zwei. Welche Etappen es werden, entscheidet sich nach Spieltag 6 anhand
 der Messwerte und der Zuschauerbindung je Kapitel.
 
 ## 8 · Vielfalt sichern
@@ -705,7 +722,7 @@ der Messwerte und der Zuschauerbindung je Kapitel.
   Säulen).
 - Ein anderer Seed oder eine andere Farbe allein ist keine neue Folge.
 
-Wie oft ein vorhandenes Teil in den sieben Strecken vorkommt (ohne GRAND FINAL): Weiche 6, Nagelwand 5, Drehbühne
+Wie oft ein vorhandenes Teil in den Abschnitten 7.1 bis 7.7 vorkommt (mit dem Prüfstand, ohne GRAND FINAL): Weiche 6, Nagelwand 5, Drehbühne
 4, Wellenboden 4, Sprungschanze 4, Kehrarme 4, Falltüren 3, Klappweichen-Raster 3, Einsturz-Brücke 3, wandernde
 Böden 3, Trommel 3, Riesenrad 2. Die neuen Mechanismen kommen je ein- bis zweimal vor. Weiche und Nagelwand sind die
 Arbeitspferde; sie brauchen deshalb in jeder Welt ein deutlich anderes Aussehen.
@@ -773,12 +790,16 @@ Reihenfolge der neuen Mechanismen nach Nutzen je Aufwand: N1 LUCKY SLOTS, N3 TUR
 STAIRS, N5 PENDULUMS, N6 THE PRESS, N10 BOUNCE HOUSE, dann N2 THIN ICE, N4 GEAR WALL, N8 BUCKET LINE, N9 STAIR LIFT,
 zuletzt die großen: N14 Jäger und N15 Arena.
 
+Seit dem 04.12. ist CLOCKWORK der erste Spieltag. Deshalb kommen zuerst ihre Teile: N3 TURNSTILE ROW, N5
+PENDULUMS, N4 GEAR WALL, N17 ESCAPEMENT und die Gondel-Arten für das Riesenrad (5.4). Danach geht es in der
+Reihenfolge der Spieltage weiter.
+
 ## 11 · Geschmacksfragen (gesammelt, am Ende zu entscheiden)
 
 1. Welten: Reihenfolge und Auswahl. Welche der fünf neuen Welten zuerst als Vorschau?
 2. FROZEN PEAK als Polarnacht (dunkel, Empfehlung) oder als Schneetag (hell)?
-3. Augen mit Gefühlen (6.8): in der ganzen Liga, nur im Spielzeugzimmer oder gar nicht? Entscheidung an einer
-   Vorschau mit vier Zuständen.
+3. ~~Augen mit Gefühlen~~ **Entschieden am 04.12.:** Die Murmeln der Liga haben Augen. Offen ist nur noch, welche
+   Zustände aus 6.8 gefallen (Vorschau).
 4. Namen der Strecken und Etappen.
 5. Second Chance und umgekehrte Startaufstellung: testen oder lassen?
 6. Arena-Finale: Darf ein Spieltag ohne Ziellinie enden?
