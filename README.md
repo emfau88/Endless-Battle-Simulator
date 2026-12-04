@@ -87,7 +87,7 @@ Weitere Wasserpark-Vorlagen: Parktag mit [5](presets/waterpark-day-5min.json), [
 
 Vorhandene Exportoptionen bedeuten keine vollständige Abnahme jeder Kombination und Filmlänge. Den Klang von Marble Works hat der Nutzer am 14.11.2026 anhand der Reviewvideos freigegeben ([Kameraton](docs/MARBLEWORKS_CAMERA_AUDIO.md)).
 
-Wie es weitergeht: [Gesamtplan](docs/GESAMTPLAN_2026-11-16.md) · Aufbau: [Architektur](docs/ARCHITEKTUR.md) · Regeln für Assistenten: [AGENTS.md](AGENTS.md)
+Wie es weitergeht: [Masterplan](docs/MASTERPLAN_2026-12-04.md) · [Designbuch der Murmel-Liga](docs/LIGA_DESIGNBUCH_2026-12-04.md) · [Gesamtplan](docs/GESAMTPLAN_2026-11-16.md) · Aufbau: [Architektur](docs/ARCHITEKTUR.md) · Regeln für Assistenten: [AGENTS.md](AGENTS.md)
 
 Hintergrund für Betreiber und Produktionsagenten: [YouTube-Kanalwissen für SimCascade](docs/YOUTUBE_KANALWISSEN_2026-11-18.md) — Qualitätsmaßstab, Variation, Auswertung und Plattformregeln mit Quellen; keine Arbeitsanweisung und kein Kanal-Audit.
 

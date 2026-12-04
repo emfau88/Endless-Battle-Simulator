@@ -156,6 +156,7 @@ Richtwert: Der 20-Minuten-Export der Pyramide in 1080p60 lief mit rund 21 Bilder
 | Fahrplan-Logik viermal einzeln gebaut (Naval-Himmel, Pyramid-Tageslauf, Waterpark-Story, Marble-Works-Meilensteine) | Gemeinsamer Baustein, sobald das nächste Szenario ihn braucht. |
 | 4K-Export langsam (Bildübergabe als JPEG/Base64) | Bei Bedarf (R11). |
 | Für den Wasserpark fehlt der Vorlagen-Exporttest | Nachziehen (R30). |
+| Ein neues Knockout-Level braucht Änderungen an rund acht Stellen (Auswahl, Zuordnung, Optik, Knopf, Vorlagen, Tests); der Prüflauf wächst mit jedem Level | Level-Register, Kader, Folgen-Datei und entlasteter Prüflauf: [Masterplan, Abschnitt 7 und 8](MASTERPLAN_2026-12-04.md#7--technik-befund-und-entscheidung) (R46). |
 
 ## 10 · Geplante gemeinsame Bausteine
 
