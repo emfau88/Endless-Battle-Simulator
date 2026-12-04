@@ -32,7 +32,7 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird nach jedem Paket im se
 | L5 Folgen-Datei und Saisontabelle | **Offen** | |
 | L6 Ein Befehl je Folge | **Offen** | |
 | L7 Prüflauf entlasten | **Offen** | |
-| L8 Neue Mechanismen und Strecken, Spieltag 1 bis 7; zuerst CLOCKWORK | **Läuft** | 04.12.2026, L8a Teil 1: Sprint-Turm CLOCK TOWER (Short) mit drei neuen Teilen TURNSTILE ROW, GEAR WALL, PENDULUMS in der Welt „Uhrwerk“, gemessen über 100 Läufe, [Bericht](LIGA_CLOCK_TOWER_2026-12-04.md). Offen: Urteil des Nutzers zur 20-Sekunden-Probe, Riesenrad mit Gondel-Arten, ESCAPEMENT, die lange Strecke CLOCKWORK |
+| L8 Neue Mechanismen und Strecken, Spieltag 1 bis 7; zuerst CLOCKWORK | **Läuft** | 04.12.2026, L8a Teil 1: Sprint-Turm CLOCK TOWER (Short) mit drei neuen Teilen TURNSTILE ROW, GEAR WALL, PENDULUMS in der Welt „Uhrwerk“, gemessen über 100 Läufe, [Bericht](LIGA_CLOCK_TOWER_2026-12-04.md). Probe vom Nutzer angesehen; seine Rückmeldung (Pendel, mehr Glück und Pech, Gefängnis, Info-Texte) steht nach Priorität in der [ROADMAP](ROADMAP.md). Offen: diese Punkte, Riesenrad mit Gondel-Arten, ESCAPEMENT, die lange Strecke CLOCKWORK |
 | L9 Flucht-Rennen mit Jäger | **Offen** | erst nach der ersten Auswertung |
 
 ## 1 · Kurzfassung
