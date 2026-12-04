@@ -195,7 +195,7 @@ EBS.registerScenario({
     { key: 'mode', label: 'Ablauf', type: 'select', restart: true, rebuildUi: true,
       options: [['race', 'Ganzes Rennen (Bahn für Bahn)'], ['level', 'Gesamtlevel mit Kamerafahrt'], ['stage', 'Eine Bahn'], ['gallery', 'Galerie der Bausteine']] },
     { key: 'level', label: 'Level (Gesamtlevel)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
-      options: [['standard', 'Standard: The Tower / The Gauntlet'], ['rush', 'Rush: Trap Tower / The Avalanche'], ['kamin', 'Rush Kaminzimmer: Trap Tower neu / The Avalanche'], ['kids', 'Kids: Toy Tower / Toy Avalanche (quer in Arbeit)']] },
+      options: [['standard', 'Standard: The Tower / The Gauntlet'], ['rush', 'Rush: Trap Tower / The Avalanche'], ['kamin', 'Rush Kaminzimmer: Trap Tower neu / The Avalanche'], ['kids', 'Kids: Toy Tower / Toy Avalanche']] },
     { key: 'cam', label: 'Kamera im Querformat (Gesamtlevel)', type: 'select', restart: true, visible: (p) => p.mode === 'level',
       options: [['ride', 'Fahrt: folgt dem Feld'], ['sections', 'Abschnitte: fest, gleitet zum nächsten']] },
     { key: 'intro', label: 'Einstiegsflug übers Level (Querformat)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
@@ -362,6 +362,16 @@ const AVALANCHE_SERIES_CAST = [
   // Vorher (R5) Seed 31 und 1, davor Seed 29 und 26.
   { seed: 3, seed2: 2 },
 ];
+// TOY AVALANCHE (R45, Kinder-Level quer, scripts/knockout-casting.mjs --story --level toyavalanche --escapes 2): ein
+// Rennen nach Drehbuch wie bei THE AVALANCHE; die frühe Favoritin stürzt ins Bällebad an der Schanze (BIG JUMP) oder in
+// SHIFTING FLOORS. Der erste Eintrag ist die Empfehlung für die Vorlage.
+const TOYAVALANCHE_CAST = [
+  // ORANGE entkommt in Abschnitt 1 und 11 knapp und gewinnt das Fotofinish (0,110 s), SILVER fliegt an der Schanze ins
+  // Bällebad, Podest ORANGE, BROWN, MINT, Video 2:34 min
+  { seed: 1, script: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1053687535, 0, 7035599], underdog: 'ORANGE', leader: 'SILVER' },
+];
+/** Drehbuch zum Grund-Seed (sonst das erste, die Empfehlung). */
+const castToyAvalanche = (seed) => TOYAVALANCHE_CAST.find((c) => c.seed === seed) || TOYAVALANCHE_CAST[0];
 
 /** Paarung zum Grund-Seed (sonst die erste) samt beiden Drehbüchern; level 'rush' und 'kamin' nehmen THE AVALANCHE. */
 const castSeries = (seed, level = 'standard') => {
@@ -370,5 +380,5 @@ const castSeries = (seed, level = 'standard') => {
   return { seed: c.seed, script: one(c.seed).script.slice(), seed2: c.seed2, script2: one(c.seed2).script.slice() };
 };
 
-EBS.Knockout = { normalizeParams, simWorld, SHORT_CAST, castShortSeed, TOWER_CAST, castTowerSeed, TRAP_CAST, castTrapSeed, TRAPKAMIN_CAST, castTrapKaminSeed, TOYTOWER_CAST, castToyTowerSeed, LONG_CAST, castLong, GAUNTLET_CAST, castGauntlet, SERIES_CAST, castSeries, AVALANCHE_CAST, castAvalanche, AVALANCHE_SERIES_CAST };
+EBS.Knockout = { normalizeParams, simWorld, SHORT_CAST, castShortSeed, TOWER_CAST, castTowerSeed, TRAP_CAST, castTrapSeed, TRAPKAMIN_CAST, castTrapKaminSeed, TOYTOWER_CAST, castToyTowerSeed, LONG_CAST, castLong, GAUNTLET_CAST, castGauntlet, SERIES_CAST, castSeries, AVALANCHE_CAST, castAvalanche, AVALANCHE_SERIES_CAST, TOYAVALANCHE_CAST, castToyAvalanche };
 })();

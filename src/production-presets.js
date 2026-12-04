@@ -6,8 +6,8 @@
   EBS.productionPreset = (scenario, kind, seed = 42) => {
     // Marble Knockout hat dazu die Vorlagen 'short-rush' (R44: TRAP TOWER), 'short-kamin' (TRAP TOWER neu im
     // Kaminzimmer) und 'long-rush' (THE AVALANCHE)
-    // und seit R7 'short-kids' (TOY TOWER, Kinder-Level in der Spielzeug-Optik)
-    const kinds = scenario === 'knockout' ? ['short', 'long', 'short-rush', 'short-kamin', 'short-kids', 'long-rush'] : ['short', 'long'];
+    // und seit R7 'short-kids' (TOY TOWER, Kinder-Level in der Spielzeug-Optik) und 'long-kids' (TOY AVALANCHE, ein Rennen)
+    const kinds = scenario === 'knockout' ? ['short', 'long', 'short-rush', 'short-kamin', 'short-kids', 'long-rush', 'long-kids'] : ['short', 'long'];
     if (!Object.hasOwn(labels, scenario) || !kinds.includes(kind)) throw new Error('Unbekannte Produktionsvorlage.');
     if (scenario === 'marbleworks') return EBS.MarbleProduction.preset(kind, seed);
     const short = kind === 'short' || kind === 'short-rush' || kind === 'short-kamin' || kind === 'short-kids';
@@ -64,6 +64,17 @@
         quality: { crf: 20, preset: 'medium', bitrate: null } },
       view: { hud: true, camera: false },
     };
+    // TOY AVALANCHE (R45, Kinder-Level quer): ein Rennen mit Einstiegsflug und Podest nach gecastetem Drehbuch, rund 2½ min
+    if (scenario === 'knockout' && kind === 'long-kids') {
+      const cast = EBS.Knockout.castToyAvalanche(seed);
+      return {
+        version: 1, name: `${labels[scenario]} – Langvideo (Toy Avalanche, ein Rennen, Kinder)`, scenario, seed: cast.seed,
+        params: { mode: 'level', level: 'kids', cam: 'ride', intro: 'on', slowmo: 'on', marks: 'on', display: 'on', videoEnd: 'finish', script: cast.script.slice() },
+        video: { aspect: '16:9', resolution: 1440, fps: 60, durationSec: 200, tempo: 1, audio: true, volume: { master: 100 },
+          quality: { crf: 16, preset: 'medium', bitrate: null } },
+        view: { hud: true, camera: false },
+      };
+    }
     if (scenario === 'knockout' && kind === 'long-rush') {
       const cast = EBS.Knockout.castSeries(seed, 'rush');
       return {

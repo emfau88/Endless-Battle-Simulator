@@ -93,3 +93,33 @@ test('Vorlage „Short · Toy Tower“ (R7): empfohlener Seed, Datei gleich Ober
   assert.throws(() => EBS.productionPreset('scrap', 'short-kids'));
   assert.equal(create(p.seed, p.params, PORT).level.id, 'toytower');
 });
+
+test('TOY AVALANCHE (R45): quer zwölf Abschnitte wie THE AVALANCHE, TRAMPOLINES und BIG JUMP statt THE STAIRS und SWEEPERS', () => {
+  const s = create(1, { level: 'kids' }, LAND), av = create(1, { level: 'rush' }, LAND);
+  assert.deepEqual([s.level.id, s.level.look, s.roster.length], ['toyavalanche', 'toy', 28]);
+  assert.deepEqual(Array.from(s.sections, (x) => x.id),
+    ['avalanche', 'trapdoors', 'flippers', 'tramps', 'bigdrop', 'jump', 'pinball', 'floors', 'wave', 'maze', 'split', 'final']);
+  assert.deepEqual(Array.from(s.sections, (x) => x.keep), Array.from(av.sections, (x) => x.keep));
+  // Die Nachbarn passen unverändert: Ausgänge wie bei THE STAIRS und SWEEPERS
+  for (const i of [3, 5]) assert.ok(Math.abs(s.sections[i].sch.cx - av.sections[i].sch.cx) < 1, `Abschnitt ${i + 1}`);
+  assert.equal(s.world.statics.filter((x) => x.tag === 'tramp').length, 11);
+  const pits = s.stage.decor.filter((d) => d.kind === 'jail');
+  assert.deepEqual([pits.length, pits.filter((d) => d.signBelow).length], [3, 1], 'zwei Falltür-Gruben und das Bällebad');
+  // THE AVALANCHE selbst bleibt
+  assert.deepEqual([av.level.id, av.sections[3].id, av.sections[5].id], ['avalanche', 'stairs', 'sweepers']);
+});
+
+test('Vorlage „Langvideo · Toy Avalanche“ (R45): ein Rennen nach Drehbuch, Datei gleich Oberfläche, Geschichte hält', () => {
+  const p = JSON.parse(JSON.stringify(EBS.productionPreset('knockout', 'long-kids'))), cast = EBS.Knockout.castToyAvalanche(p.seed);
+  assert.deepEqual(p, JSON.parse(readFileSync(new URL('../presets/production/knockout-long-kids.json', import.meta.url), 'utf8')));
+  assert.deepEqual([p.params.level, p.params.series, p.video.aspect, p.seed], ['kids', undefined, '16:9', EBS.Knockout.TOYAVALANCHE_CAST[0].seed]);
+  assert.deepEqual(p.params.script, Array.from(cast.script));
+  const s = create(p.seed, p.params, LAND);
+  while (s.phase !== 'end' && s.t < 400) s.stepOnce();
+  const id = (n) => s.roster.findIndex((m) => m.name === n), fins = s.runners.filter((u) => u.finished && !u.out).sort((a, b) => a.place - b.place).map((u) => u.rid);
+  assert.equal(s.runners.reduce((a, u) => a + u.nudges, 0) + s.stats.stuck + s.stats.timeUp, 0, 'kein Anstoß');
+  assert.ok(fins.slice(0, 2).includes(id(cast.underdog)), 'Außenseiterin im Fotofinish');
+  const L = s.roster[id(cast.leader)];
+  assert.ok(L.how === 'fell' && ['jump', 'floors'].includes(s.sections[L.outStage].id), 'Spitzenreiter stürzt ins Bällebad oder in SHIFTING FLOORS');
+  assert.ok(s.finalGap >= 0 && s.finalGap < 0.15 && s.checkInvariants().ok);
+});
