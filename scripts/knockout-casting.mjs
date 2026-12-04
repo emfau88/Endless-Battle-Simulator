@@ -263,13 +263,16 @@ function castLongMain() {
 // zweiten Abschnitt), sonst dieselben Werte wie TRAP TOWER neu
 //   node scripts/knockout-casting.mjs --level toytower [--from 1 --to 200 --list]
 const RUSH_ACTION = { trap: { live: 13, mIn: 9, quiet: 2, sec: 13 }, trapkamin: { live: 13, mIn: 8.5, quiet: 2.5, sec: 13 }, avalanche: { live: 15, mIn: 8, quiet: 12, sec: 18 },
-  toytower: { live: 12.5, mIn: 8.5, quiet: 2.5, sec: 13 } };
+  toytower: { live: 12.5, mIn: 8.5, quiet: 2.5, sec: 13 },
+  // CLOCK TOWER (Murmel-Liga): Schwellen nach der Messung über 100 Läufe, siehe docs/LIGA_CLOCK_TOWER_2026-12-04.md
+  clocktower: { live: 11.5, mIn: 7.5, quiet: 3, sec: 13 } };
 function castLevelMain() {
   const id = arg('level', 'tower'), spec = EBS.KnockoutLevels.LEVELS[id], aspect = spec.format === 'short' ? '9:16' : '16:9';
   const act0 = RUSH_ACTION[id], level = id === 'trapkamin' ? 'kamin' : id === 'toytower' || id === 'toyavalanche' ? 'kids' : act0 ? 'rush' : 'standard';
+  const LIGA = !!spec.cast;   // Murmel-Liga (L1): angemeldete Strecken mit Kader laufen über levelId
   const MAX_LEN = spec.format === 'short' ? 40 : 600, GAP = Number(arg('photo', act0 ? 0.3 : 0.8)), CUT = Number(arg('cut', 1.5)), gold = argv.includes('--gold'), rows = [];
   for (let seed = from; seed <= to; seed++) {
-    const sim = makeSim(EBS, { seed, aspect, params: { mode: 'level', level } });
+    const sim = makeSim(EBS, { seed, aspect, params: { mode: 'level', level, ...(LIGA ? { levelId: id } : {}) } });
     const last = sim.sections.length - 1, fl = sim.sections[last].fin, fs = fl && (fl.sense || fl);
     let leads = 0, lastLead = -1, cand = -1, held = 0, sample = 0, f0 = -1, ghost = false;
     // Geist (R5 Teil 2): Eine Ausgeschiedene rollt vor dem Sieg an der Ziellinie (weniger als eine Murmelbreite davon)

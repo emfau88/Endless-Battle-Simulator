@@ -241,6 +241,65 @@
   // aus dem Querformat stand die zweite Lampe halb am rechten Rand oder fehlte; hier beide Lampen ganz im Bild.
   LOOKS.kaminHoch = { ...LOOKS.kamin, lamps: [[-140, 220], [460, 220]] };
 
+  // ---- Uhrwerk (Murmel-Liga, Strecke CLOCKWORK; vom Nutzer nach zwei Vorschauen als „A · Messing & Grün“ geplant):
+  // Nussholz mit Messingkante, Messingteile, dunkelgrüner Grund. Dahinter große Zifferblätter (Ebene 1) und Zahnräder
+  // (Ebene 2); Lage, Größe und Stellung aus der Hash-Funktion (Seek-Regel), sie stehen still.
+  function gear(g, x, y, R, teeth, rot, fill) {
+    const r0 = R * 0.9, tw = TAU / teeth;
+    g.beginPath();
+    for (let i = 0; i < teeth; i++) {
+      const a = rot + i * tw;
+      for (const [k, rr] of [[0, r0], [0.18, R], [0.42, R], [0.6, r0]]) {
+        const px = x + Math.cos(a + k * tw) * rr, py = y + Math.sin(a + k * tw) * rr;
+        if (i === 0 && k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+    }
+    g.closePath();
+    const sp = 5, r1 = R * 0.26, r2 = R * 0.72, gap = 0.16;
+    for (let i = 0; i < sp; i++) {
+      const a0 = rot + i * TAU / sp + gap, a1 = rot + (i + 1) * TAU / sp - gap;
+      g.moveTo(x + Math.cos(a0) * r2, y + Math.sin(a0) * r2);
+      g.arc(x, y, r2, a0, a1); g.arc(x, y, r1, a1, a0, true); g.closePath();
+    }
+    g.moveTo(x + R * 0.09, y); g.arc(x, y, R * 0.09, 0, TAU);
+    g.fillStyle = fill; g.fill('evenodd');
+  }
+  function gearLayer(g, v, rgbv, a0, a1) {
+    const cell = 640, c0 = Math.floor(v.x0 / cell) - 1, c1 = Math.floor(v.x1 / cell) + 1, r0 = Math.floor(v.y0 / cell) - 1, r1 = Math.floor(v.y1 / cell) + 1;
+    for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) {
+      const h = hash(cx * 5 + 11, cy * 3 + 29); if (h < 0.22) continue;
+      const hx = hash(cx + 301, cy + 17), hy = hash(cy + 43, cx + 121), hr = hash(cx * 7 + 2, cy * 11 + 5);
+      const R = 130 + 250 * hr, x = (cx + 0.2 + 0.6 * hx) * cell, y = (cy + 0.2 + 0.6 * hy) * cell;
+      gear(g, x, y, R, Math.max(10, Math.round(R / 13)), h * TAU, `rgba(${rgbv},${(a0 + (a1 - a0) * h).toFixed(3)})`);
+    }
+  }
+  function dial(g, v, rgbv, a) {
+    const cell = 1700, c0 = Math.floor(v.x0 / cell) - 1, c1 = Math.floor(v.x1 / cell) + 1, r0 = Math.floor(v.y0 / cell) - 1, r1 = Math.floor(v.y1 / cell) + 1;
+    g.strokeStyle = `rgba(${rgbv},${a})`; g.lineCap = 'butt';
+    for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) {
+      const x = (cx + 0.3 + 0.4 * hash(cx + 7, cy + 91)) * cell, y = (cy + 0.3 + 0.4 * hash(cy + 5, cx + 63)) * cell, R = 520;
+      g.lineWidth = 8; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+      g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * 0.86, 0, TAU); g.stroke();
+      for (let i = 0; i < 12; i++) {
+        const an = i * TAU / 12; g.lineWidth = i % 3 === 0 ? 14 : 6;
+        g.beginPath(); g.moveTo(x + Math.cos(an) * R * 0.88, y + Math.sin(an) * R * 0.88); g.lineTo(x + Math.cos(an) * R * 0.98, y + Math.sin(an) * R * 0.98); g.stroke();
+      }
+    }
+  }
+  LOOKS.clock = {
+    S: {
+      track: { base: '#96673a', top: '#e3bb58', bottom: '#57381c', grain: 'rgba(40,22,8,0.30)', shadow: 'rgba(2,10,6,0.55)' },
+      wall: { base: '#7c5530', top: '#b99152', bottom: '#4a2f17' },
+      metal: { light: '#fff3c9', base: '#e0b64a', dark: '#7a5a1c', accent: '#c2364a' },
+      rope: '#6b4a2b', vignette: 'rgba(3,12,8,0.62)',
+    },
+    depth: [[0, '#1d3d31'], [0.35, '#152b22'], [0.75, '#0f201a'], [1, '#0a1512']],
+    gold: 0.22,
+    far(g, v) { dial(g, v, '240,214,150', 0.045); glowSpots(g, v, 820, 320, 640, '255,205,120', 0.05, 0.11); },
+    mid(g, v) { gearLayer(g, v, '224,182,74', 0.07, 0.13); },
+  };
+  LOOKS.clockHoch = LOOKS.clock;
+
   // ---- Kinder-Optik (R7, Wunsch des Nutzers: „kids-mäßiger“, bunte Farben). Wie eine Spielzeug-Kugelbahn: Bahnstücke
   // aus buntem Kunststoff mit dunklem Rand (wie gezeichnet), bunte Stifte, gelbe Teile statt Stahl, heller Himmel mit
   // Wolken, Murmeln mit Augen. Farbe je Bahnstück und Stift aus der Hash-Funktion über die Lage (Seek-Regel).
@@ -851,6 +910,35 @@
     for (const s of b.shapes) capsule(g, s, 2 * s.rad, o.base || S.metal.base);
     for (const s of b.shapes) if (s.rad > 2.5) stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], Math.max(1, s.rad * 0.55), S.metal.light, -s.rad * 0.25, -s.rad * 0.3);
   }
+  /** Zahnrad (wheel mit gear, Murmel-Liga): dieselbe Form wie in der Physik (Scheibe mit Radius hubR, Zähne als Stege
+   *  bis R), gezeichnet als Rad eines Uhrwerks mit Kranz, fünf Durchbrüchen und Lagerstein. Das Licht kommt fest von
+   *  links oben, nur Durchbrüche und Zähne drehen mit dem Körper (Seek-Regel: alles aus der Lage des Körpers). */
+  function gearWheel(g, el) {
+    const b = el.bodies[0], [hub, ...teeth] = b.shapes, x = b.x, y = b.y, R0 = hub.rad, rot = b.a;
+    for (const s of teeth) capsule(g, s, 2 * s.rad + 4, S.metal.dark);
+    for (const s of teeth) capsule(g, s, 2 * s.rad, S.metal.base);
+    for (const s of teeth) stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], Math.max(1, s.rad * 0.55), S.metal.light, -s.rad * 0.25, -s.rad * 0.3);
+    const sp = 5, r1 = R0 * 0.36, r2 = R0 * 0.74, gap = 0.2;
+    g.save();
+    g.beginPath(); g.arc(x, y, R0, 0, TAU);
+    for (let i = 0; i < sp; i++) {
+      const a0 = rot + i * TAU / sp + gap, a1 = rot + (i + 1) * TAU / sp - gap;
+      g.moveTo(x + Math.cos(a0) * r2, y + Math.sin(a0) * r2);
+      g.arc(x, y, r2, a0, a1); g.arc(x, y, r1, a1, a0, true); g.closePath();
+    }
+    const gr = g.createRadialGradient(x - R0 * 0.35, y - R0 * 0.4, R0 * 0.1, x, y, R0 * 1.05);
+    gr.addColorStop(0, S.metal.light); gr.addColorStop(0.45, S.metal.base); gr.addColorStop(1, S.metal.dark);
+    g.shadowColor = S.track.shadow; g.shadowBlur = 14; g.shadowOffsetX = 5; g.shadowOffsetY = 8;
+    g.fillStyle = gr; g.fill('evenodd');
+    g.restore();
+    g.lineWidth = 3; g.strokeStyle = S.metal.dark; g.beginPath(); g.arc(x, y, R0, 0, TAU); g.stroke();
+    g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, R0 * 0.86, 0, TAU); g.stroke();
+    g.lineWidth = 2.5; g.strokeStyle = S.metal.light; g.beginPath(); g.arc(x, y, R0 - 5, Math.PI * 1.05, Math.PI * 1.55); g.stroke();
+    // Nieten am Kranz zwischen den Zähnen
+    g.fillStyle = S.metal.dark;
+    for (let i = 0; i < teeth.length; i++) { const a = rot + (i + 0.5) * TAU / teeth.length; g.beginPath(); g.arc(x + Math.cos(a) * R0 * 0.93, y + Math.sin(a) * R0 * 0.93, 2.6, 0, TAU); g.fill(); }
+    hubDot(g, x, y, R0 * 0.17);
+  }
   function hubDot(g, x, y, r) {
     g.fillStyle = S.metal.dark; g.beginPath(); g.arc(x, y, r * 1.15, 0, TAU); g.fill();
     const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
@@ -1015,6 +1103,9 @@
         if (el.lid.enabled) metalShapes(g, el.lid, { base: '#c9cfd4' });
         return;
       }
+      case 'wheel':
+        if (el.gear) { gearWheel(g, el); return; }
+        // sonst wie alle übrigen Teile
       default: {
         for (const b of el.bodies) {
           metalShapes(g, b);
@@ -1038,8 +1129,99 @@
     g.fillStyle = '#e8343a'; g.beginPath(); g.arc(0, -h * 0.3, s * 0.09, 0, TAU); g.fill();
     g.restore();
   }
+  /** Kader-Muster (Murmel-Liga, L2): auf die Kugel geschnitten, dreht mit der Murmel; danach Schatten zur Kante hin.
+   *  m: Eintrag aus cast.js (pat, color, c2, c3). */
+  function castPattern(g, x, y, r, spin, m) {
+    const c2 = m.c2, PI = Math.PI;
+    g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.translate(x, y); g.rotate(spin);
+    if (m.pat === 'stripes') {
+      g.strokeStyle = c2; g.lineWidth = r * 0.25; g.lineCap = 'butt';
+      for (const k of [-0.62, 0, 0.62]) { g.beginPath(); g.moveTo(k * r - r * 0.14, -r * 1.1); g.quadraticCurveTo(k * r + r * 0.26, 0, k * r - r * 0.14, r * 1.1); g.stroke(); }
+    } else if (m.pat === 'bands') {
+      g.fillStyle = c2; g.fillRect(-r, -r * 0.56, 2 * r, r * 0.36); g.fillRect(-r, r * 0.2, 2 * r, r * 0.36);
+    } else if (m.pat === 'band') {
+      g.fillStyle = c2; g.fillRect(-r, -r * 0.21, 2 * r, r * 0.42);
+    } else if (m.pat === 'ring') {
+      g.strokeStyle = c2; g.lineWidth = r * 0.17; g.beginPath(); g.arc(0, 0, r * 0.6, 0, TAU); g.stroke();
+    } else if (m.pat === 'wedges') {
+      g.fillStyle = c2;
+      for (let i = 0; i < 4; i++) { const a = i * TAU / 4; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r * 1.1, a, a + TAU / 8); g.closePath(); g.fill(); }
+      g.fillStyle = m.color; g.beginPath(); g.arc(0, 0, r * 0.16, 0, TAU); g.fill();
+    } else if (m.pat === 'swirl') {
+      g.strokeStyle = c2; g.lineWidth = r * 0.3; g.lineCap = 'round';
+      g.beginPath(); g.arc(0, -r * 0.5, r * 0.5, -PI / 2, PI / 2); g.arc(0, r * 0.5, r * 0.5, -PI / 2, PI / 2, true); g.stroke();
+    } else if (m.pat === 'yin') {
+      g.fillStyle = c2; g.beginPath(); g.arc(0, 0, r * 1.05, -PI / 2, PI / 2);
+      g.arc(0, r * 0.525, r * 0.525, PI / 2, -PI / 2, true); g.arc(0, -r * 0.525, r * 0.525, PI / 2, -PI / 2); g.closePath(); g.fill();
+    } else if (m.pat === 'core') {
+      g.fillStyle = '#f4f8e8'; g.beginPath(); g.arc(0, 0, r * 0.74, 0, TAU); g.fill();
+      g.fillStyle = c2; g.beginPath(); g.arc(0, 0, r * 0.62, 0, TAU); g.fill();
+      g.fillStyle = m.c3;
+      for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + 0.3; g.beginPath(); g.ellipse(Math.cos(a) * r * 0.36, Math.sin(a) * r * 0.36, r * 0.1, r * 0.06, a, 0, TAU); g.fill(); }
+    } else if (m.pat === 'dots') {
+      g.fillStyle = c2;
+      for (const [dx, dy, k] of [[-0.5, -0.3, 0.13], [0.1, -0.55, 0.1], [0.55, -0.15, 0.12], [-0.15, 0.05, 0.15], [0.35, 0.4, 0.13], [-0.55, 0.4, 0.1], [0.0, 0.68, 0.09], [0.72, 0.3, 0.07]]) {
+        g.beginPath(); g.arc(dx * r, dy * r, k * r, 0, TAU); g.fill();
+      }
+    } else if (m.pat === 'patches') {
+      g.fillStyle = c2;
+      for (const [dx, dy, k] of [[-0.5, -0.4, 0.34], [0.55, -0.25, 0.3], [0.05, 0.6, 0.36]]) { g.beginPath(); g.arc(dx * r, dy * r, k * r, 0, TAU); g.fill(); }
+    }
+    g.restore();
+    const sh = g.createRadialGradient(x - r * 0.2, y - r * 0.25, r * 0.5, x, y, r);
+    sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.42)');
+    g.fillStyle = sh; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  /** Augen der Kader-Murmeln mit Ausdruck (Designbuch 6.8). Aufrecht, drehen nicht mit. o.mood: '' rollt normal,
+   *  'fall' freier Fall, 'fear' unter dem Strich, 'lead' führt, 'hit' Aufprall, 'dizzy' schwindlig, 'out' raus, 'win'
+   *  Sieg. o.look: fester Blick statt Fahrtrichtung. Alles nur aus Zustand und Zeit (Seek-Regel). */
+  function castEyes(g, x, y, r, o, base) {
+    const OUT = (LOOK && LOOK.outline) || '#1b1630', mood = o.mood || '';
+    const sp = Math.hypot(o.vx || 0, o.vy || 0), k = Math.min(1, sp / 260);
+    let lx = sp > 1 ? (o.vx / sp) * k : 0, ly = sp > 1 ? (o.vy / sp) * k : -0.3;
+    if (o.look) { lx = o.look[0]; ly = o.look[1]; }
+    const blink = !mood && o.t !== undefined && ((o.t * 0.31 + hash(o.id || 0, 17)) % 1) < 0.03;
+    const big = mood === 'fall' ? 1.18 : mood === 'fear' ? 1.1 : 1, tiny = mood === 'fall' || mood === 'fear';
+    const ex = r * 0.34, ey = -r * 0.14, rx = r * 0.27 * big, ry = r * 0.33 * big;
+    const lwE = Math.max(1, r * 0.06), lwL = Math.max(1.4, r * 0.1), lid = mixA(base, '#ffffff', 0.62);
+    const closed = blink || mood === 'hit' || mood === 'win' || mood === 'out';
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const s of [-1, 1]) {
+      const cx = x + s * ex + lx * r * 0.06, cy = y + ey + ly * r * 0.05;
+      const line = (w) => { g.lineWidth = w; g.strokeStyle = OUT; g.stroke(); };
+      // Geschlossene Augen: helles Lid in der Farbe der Murmel, darauf die Linie; so liest man es auch auf Mustern
+      g.fillStyle = closed ? lid : '#ffffff'; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill();
+      if (blink) { g.beginPath(); g.moveTo(cx - rx * 0.8, cy); g.lineTo(cx + rx * 0.8, cy); line(Math.max(1.2, r * 0.08)); }
+      else if (mood === 'hit') { g.beginPath(); g.moveTo(cx + s * rx * 0.55, cy - ry * 0.5); g.lineTo(cx - s * rx * 0.5, cy); g.lineTo(cx + s * rx * 0.55, cy + ry * 0.5); line(lwL); }
+      else if (mood === 'win') { g.beginPath(); g.arc(cx, cy + ry * 0.38, rx * 0.72, Math.PI * 1.14, Math.PI * 1.86); line(lwL); }
+      else if (mood === 'out') { g.beginPath(); g.arc(cx, cy - ry * 0.4, rx * 0.72, Math.PI * 0.16, Math.PI * 0.84); line(lwL); }
+      else if (mood === 'dizzy') {
+        g.save(); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.clip(); g.beginPath(); g.moveTo(cx, cy);
+        for (let q = 1; q <= 44; q++) { const a = q * 0.32 + (o.t || 0) * 6 * s, rr = (q / 44) * rx * 0.9; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * ry / rx); }
+        line(Math.max(1, r * 0.055)); g.restore();
+      } else {
+        const pr = r * (tiny ? 0.085 : 0.14), px = cx + lx * rx * 0.45, py = cy + ly * ry * 0.4;
+        g.fillStyle = '#1a1433'; g.beginPath(); g.arc(px, py, pr, 0, TAU); g.fill();
+        g.fillStyle = '#ffffff'; g.beginPath(); g.arc(px - pr * 0.36, py - pr * 0.42, pr * 0.32, 0, TAU); g.fill();
+        if (mood === 'lead') {                                            // zufrieden: Lid halb gesenkt
+          g.save(); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.clip();
+          g.fillStyle = lid; g.fillRect(cx - rx - 1, cy - ry - 1, 2 * rx + 2, ry * 0.92); g.restore();
+          g.beginPath(); g.moveTo(cx - rx * 0.98, cy - ry * 0.08); g.lineTo(cx + rx * 0.98, cy - ry * 0.08); line(lwE * 1.2);
+        }
+      }
+      g.lineWidth = lwE; g.strokeStyle = OUT; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.stroke();
+      // Brauen: ängstlich und traurig steigen sie zur Mitte hin an
+      if (mood === 'fear' || mood === 'out') {
+        g.beginPath(); g.moveTo(cx + s * rx * 0.95, cy - ry * 1.08); g.lineTo(cx - s * rx * 0.55, cy - ry * 1.5);
+        g.lineWidth = lwL * 0.8 + lwE * 1.4; g.strokeStyle = 'rgba(255,255,255,0.8)'; g.stroke(); line(lwL * 0.8);
+      }
+    }
+    g.restore();
+  }
   function marble(g, x, y, r, name, color, spin, o = {}) {
-    const base = color, gold = name === 'GOLD', silver = name === 'SILVER';
+    // Kader der Murmel-Liga (o.cm, Eintrag aus cast.js): Muster, Metallglanz und Augen; ohne o.cm alles wie bisher
+    const CM = o.cm || null, PAT = !!(CM && CM.pat);
+    const base = color, gold = name === 'GOLD' || !!(CM && CM.metal === 'gold'), silver = name === 'SILVER' || !!(CM && CM.metal === 'silver');
     if (!o.noShadow) {
       g.save(); g.filter = `blur(${(r * 0.2).toFixed(1)}px)`; g.fillStyle = S.marbleShadow;
       g.beginPath(); g.ellipse(x + r * 0.28, y + r * 0.8, r * 0.82, r * 0.3, 0, 0, TAU); g.fill(); g.restore();
@@ -1052,6 +1234,7 @@
       gr.addColorStop(0.86, mixA(base, '#000000', 0.32)); gr.addColorStop(1, mixA(base, '#000000', 0.55));
     }
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    if (PAT) castPattern(g, x, y, r, spin, CM);
     // Gesamtlevel: weißes Band um die Mitte (Farben mit ähnlichem Nachbarn), dreht mit der Murmel; die Ränder des Bands
     // werden zur Kugelkante hin dunkler, damit es rund wirkt
     if (o.band) {
@@ -1062,19 +1245,22 @@
       sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.42)');
       g.fillStyle = sh; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
     }
-    g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.translate(x, y); g.rotate(spin); g.lineCap = 'round';
-    g.strokeStyle = gold ? 'rgba(255,250,220,0.38)' : 'rgba(255,255,255,0.32)'; g.lineWidth = r * 0.17;
-    g.beginPath(); g.arc(r * 0.18, r * 0.08, r * 0.56, -0.5, 1.4); g.stroke();
-    g.strokeStyle = gold ? 'rgba(110,70,10,0.3)' : mixA(base, '#000000', 0.4, 0.45); g.lineWidth = r * 0.1;
-    g.beginPath(); g.arc(-r * 0.12, -r * 0.04, r * 0.44, 2.3, 3.9); g.stroke();
-    g.restore();
+    if (!PAT) {                                                           // Schlieren nur ohne Muster
+      g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.translate(x, y); g.rotate(spin); g.lineCap = 'round';
+      g.strokeStyle = gold ? 'rgba(255,250,220,0.38)' : 'rgba(255,255,255,0.32)'; g.lineWidth = r * 0.17;
+      g.beginPath(); g.arc(r * 0.18, r * 0.08, r * 0.56, -0.5, 1.4); g.stroke();
+      g.strokeStyle = gold ? 'rgba(110,70,10,0.3)' : mixA(base, '#000000', 0.4, 0.45); g.lineWidth = r * 0.1;
+      g.beginPath(); g.arc(-r * 0.12, -r * 0.04, r * 0.44, 2.3, 3.9); g.stroke();
+      g.restore();
+    }
     const toon = LOOK && LOOK.eyes, lw = Math.max(1, r * (toon ? 0.08 : 0.05));
     g.lineWidth = lw; g.strokeStyle = toon ? LOOK.outline : gold ? 'rgba(90,60,10,0.55)' : 'rgba(0,0,0,0.35)';
     g.beginPath(); g.arc(x, y, r - lw / 2, 0, TAU); g.stroke();
     g.save(); g.translate(x - r * 0.36, y - r * 0.42); g.rotate(-0.62); g.fillStyle = 'rgba(255,255,255,0.92)';
     g.beginPath(); g.ellipse(0, 0, r * 0.27, r * 0.15, 0, 0, TAU); g.fill(); g.restore();
     g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.ellipse(x + r * 0.38, y + r * 0.4, r * 0.12, r * 0.07, -0.6, 0, TAU); g.fill();
-    if (toon) eyes(g, x, y, r, o);
+    if (CM) castEyes(g, x, y, r, o, gold ? '#c48d1f' : silver ? '#8f9aa3' : base);
+    else if (toon) eyes(g, x, y, r, o);
     if (o.danger) {
       const k = o.danger;
       g.save(); g.shadowColor = 'rgba(255,60,45,0.95)'; g.shadowBlur = r * 0.6;

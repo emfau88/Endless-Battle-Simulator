@@ -31,10 +31,8 @@
       // fehlt, gilt das bisherige. Ohne Angabe wie vorher THE TOWER und THE GAUNTLET. 'kamin' (R5 Teil 2) nimmt hochkant
       // TRAP TOWER neu (Kaminzimmer, Drehbühne wie im Langvideo), quer wie 'rush' THE AVALANCHE.
       // 'kids' (R7): Kinder-Level TOY TOWER bzw. TOY AVALANCHE (levels-kids.js) in der Spielzeug-Optik
-      const kamin = params.level === 'kamin', kids = params.level === 'kids', rush = params.level === 'rush' || kamin;
-      const short = kamin && LEVELS.trapkamin ? LEVELS.trapkamin : LEVELS.trap;
-      const spec = kids ? (this.portrait ? LEVELS.toytower : LEVELS.toyavalanche)
-        : this.portrait ? (rush && short ? short : LEVELS.tower) : (rush && LEVELS.avalanche ? LEVELS.avalanche : LEVELS.gauntlet);
+      // Seit L1 (Murmel-Liga) steht die Zuordnung in levels.js (resolve); params.levelId nimmt ein angemeldetes Level
+      const spec = EBS.KnockoutLevels.resolve(params, this.portrait);
       this.level = spec; this.R = spec.rules; this.r = spec.r; this.T = spec.T;
       this.dt = EBS.DT; this.step = 0; this.t = 0;
       this.events = new Array(512); this.eventSeq = 0;
@@ -45,7 +43,15 @@
       this.camStats = { frames: 0, leaderIn: 0, outs: 0, outsIn: 0 };
       this.cuts = [];                                            // je Schleuse: Abstand Letzte drinnen ↔ Erste draußen
       // Feld und Aufstellung
-      this.roster = spec.field.map((name, i) => ({ id: i, name, color: COLORS[name], band: BANDS.includes(name), alive: true, outStage: -1, how: '', place: 0 }));
+      // Kader der Murmel-Liga (L2): spec.cast nennt einen Kader aus cast.js; sein Eintrag hängt als cm an der Murmel und
+      // trägt Muster und Augen (nur Darstellung). Level ohne cast nehmen wie bisher spec.field und die Farbliste
+      const cast = spec.cast ? EBS.KnockoutCast.get(spec.cast) : null;
+      if (spec.cast && !cast) throw new Error(`Marble Knockout: Level ${spec.id} nennt den unbekannten Kader ${spec.cast}`);
+      this.roster = (cast ? cast.field : spec.field).map((name, i) => {
+        const m = { id: i, name, color: cast ? cast.byName[name].color : COLORS[name], band: !cast && BANDS.includes(name), alive: true, outStage: -1, how: '', place: 0 };
+        if (cast) m.cm = cast.byName[name];
+        return m;
+      });
       const rng = new EBS.RNG(EBS.util.hashSeed(this.seed, 'lineup')), order = this.roster.map((m) => m.id);
       for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
       this.lineup = order;

@@ -90,6 +90,8 @@ function normalizeParams(input) {
   // 'kamin' (R5 Teil 2): hochkant TRAP TOWER neu im Kaminzimmer, quer wie Rush THE AVALANCHE
   // 'kids' (R7): Kinder-Level TOY TOWER / TOY AVALANCHE in der Spielzeug-Optik
   if (out.mode === 'level') out.level = p.level === 'rush' || p.level === 'kamin' || p.level === 'kids' ? p.level : 'standard';
+  // Murmel-Liga (L1): ein angemeldetes Level direkt wählen; geht vor level. Ohne Angabe bleibt alles wie bisher
+  if (out.mode === 'level' && typeof p.levelId === 'string' && EBS.KnockoutLevels.LEVELS[p.levelId]) out.levelId = p.levelId;
   // Zwei Rennen mit Gesamtwertung (G9, nur im Querformat: THE GAUNTLET, mit Rush THE AVALANCHE): Rennen 2 mit eigenem
   // Seed und Drehbuch
   if (out.mode === 'level') {
@@ -196,6 +198,8 @@ EBS.registerScenario({
       options: [['race', 'Ganzes Rennen (Bahn für Bahn)'], ['level', 'Gesamtlevel mit Kamerafahrt'], ['stage', 'Eine Bahn'], ['gallery', 'Galerie der Bausteine']] },
     { key: 'level', label: 'Level (Gesamtlevel)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
       options: [['standard', 'Standard: The Tower / The Gauntlet'], ['rush', 'Rush: Trap Tower / The Avalanche'], ['kamin', 'Rush Kaminzimmer: Trap Tower neu / The Avalanche'], ['kids', 'Kids: Toy Tower / Toy Avalanche (quer in Arbeit)']] },
+    { key: 'levelId', label: 'Strecke der Murmel-Liga (in Arbeit)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
+      options: [['', 'keine (Level wie oben)'], ...EBS.KnockoutLevels.menu()] },
     { key: 'cam', label: 'Kamera im Querformat (Gesamtlevel)', type: 'select', restart: true, visible: (p) => p.mode === 'level',
       options: [['ride', 'Fahrt: folgt dem Feld'], ['sections', 'Abschnitte: fest, gleitet zum nächsten']] },
     { key: 'intro', label: 'Einstiegsflug übers Level (Querformat)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',

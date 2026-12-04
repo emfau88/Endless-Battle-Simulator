@@ -474,5 +474,31 @@
     },
   };
 
-  EBS.KnockoutLevels = { LEVELS, COLORS, BANDS, FIELD16, FIELD20, helpers: { turnstileOn, wallNoses } };
+  /** Register (Masterplan L1): Eine Strecke meldet sich mit ihrer id an. Neue Strecken liegen als eigene Datei unter
+   *  levels/ und rufen register(spec); die bisherigen tragen sich weiter direkt in LEVELS ein. */
+  function register(spec) {
+    if (!spec || typeof spec.id !== 'string' || !spec.id) throw new Error('Marble Knockout: Level ohne id');
+    if (LEVELS[spec.id]) throw new Error(`Marble Knockout: Level ${spec.id} ist schon angemeldet`);
+    LEVELS[spec.id] = spec;
+    return spec;
+  }
+  /** Level zur Einstellung. levelId (Register) geht vor: Passt das Format nicht zum Bild, gilt das Gegenstück der
+   *  Strecke (spec.sprint hochkant, spec.course quer), wenn es eines nennt. Ohne levelId die bisherige Zuordnung über
+   *  level: 'rush' nimmt TRAP TOWER bzw. THE AVALANCHE, 'kamin' hochkant TRAP TOWER neu, 'kids' TOY TOWER bzw. TOY
+   *  AVALANCHE, sonst THE TOWER und THE GAUNTLET. */
+  function resolve(params, portrait) {
+    const s = params && params.levelId ? LEVELS[params.levelId] : null;
+    if (s) {
+      const other = portrait ? s.sprint : s.course;
+      return ((s.format === 'short') !== portrait && other && LEVELS[other]) || s;
+    }
+    const kamin = params.level === 'kamin', kids = params.level === 'kids', rush = params.level === 'rush' || kamin;
+    const short = kamin && LEVELS.trapkamin ? LEVELS.trapkamin : LEVELS.trap;
+    return kids ? (portrait ? LEVELS.toytower : LEVELS.toyavalanche)
+      : portrait ? (rush && short ? short : LEVELS.tower) : (rush && LEVELS.avalanche ? LEVELS.avalanche : LEVELS.gauntlet);
+  }
+  /** Strecken für die Auswahlliste: alle angemeldeten mit einem Eintrag menu. */
+  const menu = () => Object.values(LEVELS).filter((l) => l.menu).map((l) => [l.id, l.menu]);
+
+  EBS.KnockoutLevels = { LEVELS, COLORS, BANDS, FIELD16, FIELD20, register, resolve, menu, helpers: { turnstileOn, wallNoses } };
 })(typeof window !== 'undefined' ? window : globalThis);

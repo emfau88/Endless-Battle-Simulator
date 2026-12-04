@@ -145,7 +145,7 @@
         A.text(g, String(i + 1), x, base - h * k + 70, 64, fo({ align: 'center', weight: 900, color: 'rgba(0,0,0,0.55)' }));
         if (pts) A.text(g, `${pts[i]} PTS`, x, base - h * k + 122, 30, fo({ align: 'center', weight: 900, spacing: 2, color: 'rgba(0,0,0,0.6)' }));
         const M = sim.roster[id];
-        A.marble(g, x, base - h * k - r - 4, r, M.name, M.color, 0.3 + i, { crown: i === 0, band: M.band });
+        A.marble(g, x, base - h * k - r - 4, r, M.name, M.color, 0.3 + i, { crown: i === 0, band: M.band, cm: M.cm, mood: i === 0 ? 'win' : '' });
         A.text(g, M.name, x, base - h * k - 2 * r - 40, 40, fo({ align: 'center', weight: 900, spacing: 2 }));
         g.restore();
       }
@@ -287,7 +287,9 @@
         const lead = racing && sim.leader === u.rid && !u.out;
         const danger = racing && !u.out && !u.finished && u.rank > sim.cut ? 0.75 + 0.25 * Math.sin(sim.t * TAU * 1.6) : 0;
         if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
-        A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid });
+        A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid,
+          // Kader (L2): Augen mit Ausdruck aus dem Zustand des Rennens (Designbuch 6.8)
+          cm: M.cm, mood: !M.cm ? '' : u.out ? 'out' : sim.winner === u.rid ? 'win' : lead ? 'lead' : danger ? 'fear' : m.vy > 420 ? 'fall' : '' });
       }
       // Glitzern an der Ziellinie für jede, die gerade durch ist (nur im Finale; in den Schleusen heißt „finished“ drin)
       if (st.finish && sim.sec.fin) for (const u of runners) if (u.finished && !u.out) A.glitter(g, st.finish, rt - u.finishT, u.rid);
@@ -496,7 +498,7 @@
         g.beginPath(); g.roundRect(x0 + dx, y - 27, x1 - x0, 54, 12); g.fill(); g.restore();
         const o = { weight: 900, baseline: 'middle', alpha: al };
         A.text(g, String(k), x0 + 70 + dx, y + 1, 32, { ...o, align: 'right' });
-        g.save(); g.globalAlpha = al; A.marble(g, x0 + 116 + dx, y, 20, M.name, M.color, 0.4 + k, { noShadow: true, band: M.band }); g.restore();
+        g.save(); g.globalAlpha = al; A.marble(g, x0 + 116 + dx, y, 20, M.name, M.color, 0.4 + k, { noShadow: true, band: M.band, cm: M.cm }); g.restore();
         A.text(g, M.name, x0 + 158 + dx, y + 1, 32, { ...o, spacing: 2 });
         if (final) {
           const c = { ...o, align: 'center', weight: 800, color: A.S.sub };
