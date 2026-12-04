@@ -6,7 +6,7 @@ lustige Elemente wie Sprünge. Dieser Bericht wird mit jedem Paket fortgeschrieb
 | Paket | Stand | Branch |
 |---|---|---|
 | K1 · Optik, Trampolin, Sprungschanze, Short TOY TOWER, Casting, Vorlage | erledigt | `murmelrennen/kids` |
-| K2 · Querformat TOY AVALANCHE mit eigener Strecke | offen, auf Wunsch des Nutzers | – |
+| K2 · Querformat TOY AVALANCHE: ein Rennen (rund 2½ min) mit Trampolinen und Schanze, Drehbuch, Vorlage | erledigt | `murmelrennen/kids-quer` |
 
 ---
 
@@ -141,6 +141,103 @@ der Schanze ins Bällebad, danach schließt das Brett die Lücke.
 
 - **Dein Urteil zum Short:** Optik A, Augen an den Murmeln, Häufigkeit von „BOING!“, Federklang, Seed 16.
 - **Optik B „Süßigkeiten“** liegt als Stil bereit; auf Wunsch als zweite Kinder-Fassung.
-- **Querformat (K2):** TOY AVALANCHE ist bisher nur THE AVALANCHE in der Spielzeug-Optik. Eine eigene Strecke mit
-  Trampolinen und Schanze folgt nur auf Wunsch; bis dahin trägt die Wahl den Zusatz „quer in Arbeit“.
+- **Querformat:** erledigt in K2 (Trampoline und Schanze auch quer, ein Rennen von rund 2½ Minuten).
 - Das ganze Short ist exportiert (siehe Nachweise); ein weiterer Export nur auf Auftrag.
+
+---
+
+## K2 · Querformat „TOY AVALANCHE“ als ein Rennen von rund 2½ Minuten (04.12.2026)
+
+### Kurzfassung
+
+Auf die Frage des Nutzers nach einem Langvideo oder einem Video von rund 3 Minuten: **ein Rennen** durch TOY AVALANCHE
+mit Einstiegsflug, zwölf Abschnitten, Fotofinish und Podest (die Vorlage „Langvideo · The Avalanche“ zeigt dagegen
+zwei Rennen mit Gesamtwertung, rund 5½ Minuten).
+
+- TOY AVALANCHE ist THE AVALANCHE in der Spielzeug-Optik mit zwei neuen Abschnitten:
+  - **TRAMPOLINES** statt THE STAIRS (Abschnitt 4, 20 → TOP 18): Fangbahn auf ein Dach, das den Strom teilt, darunter
+    elf Trampoline in zwei Reihen über die ganze Breite, dann ein Trichter in die Schleuse.
+  - **BIG JUMP** statt SWEEPERS (Abschnitt 6, 16 → TOP 14, Sturz zählt): die Schanze aus dem Short über ein Bällebad.
+- Beide enden in der Schleuse an derselben Stelle wie die ersetzten Abschnitte; alle anderen Abschnitte sind
+  unverändert. THE AVALANCHE selbst bleibt, wie es ist.
+- Neue Vorlage **„Langvideo · Toy Avalanche“** (`long-kids`): ein Rennen nach gecastetem Drehbuch, 1440p mit 60 fps.
+- Die Wahl „Kids“ trägt nicht mehr den Zusatz „quer in Arbeit“.
+
+### Abweichungen (nach Messung)
+
+| Erster Stand | Jetzt | Grund |
+|---|---|---|
+| Trampoline 130 breit, Abstoß 780, untere Reihe abwechselnd geneigt | Abstoß 700, untere Reihe wirft zum Hals | Alle Fassungen brauchten 13 bis 15 s (THE STAIRS 12,9 s). Breitere Trampoline mit mehr Abstoß (170, 860) brauchten 20,8 s, weil die Murmeln immer weiter hüpften; ein steilerer Trichter (16°) änderte nichts. Gewählt ist die ruhigste Fassung (je 6 Läufe: Median 13,5 s, längstens 14,6 s). |
+
+### Messwerte
+
+Je 24 Läufe, nur Simulation (`scripts/knockout-action.mjs --level toyavalanche`, mit Einstiegsflug und Podest).
+Zum Vergleich THE AVALANCHE nach R6 (100 Läufe, aus dem [Rush-Bericht](MARBLE_KNOCKOUT_RUSH_2026-11-27.md)).
+
+| Wert (Median) | THE AVALANCHE (R6) | TOY AVALANCHE |
+|---|---|---|
+| Video (ein Rennen) | 161,6 s | 156,4 s (149,7 bis 163,9 s) |
+| Im Spiel | 15,2 | 15,3 |
+| In Bewegung im Bild | 9,1 | 9,6 |
+| Ruhige Zeit | 13,0 s | 12,0 s |
+| Längster Abschnitt je Lauf | 15,9 s (SWEEPERS) | 14,8 s |
+| Läufe mit Anstoß | 7 / 100 | 1 / 24 |
+
+| Abschnitt | Dauer (Median) | längster Lauf | in Bewegung im Bild | Stürze (Median) |
+|---|---|---|---|---|
+| 4 TRAMPOLINES (statt THE STAIRS, 12,9 s) | 13,1 s | 15,9 s | 12,2 | 0 |
+| 6 BIG JUMP (statt SWEEPERS, 17,8 s) | 9,5 s | 9,9 s | 10,7 | 2 |
+
+Der eine Anstoß (Seed 5) liegt in ROTATING MAZE, einem unveränderten Abschnitt aus THE AVALANCHE, wo er auch vorher
+vorkam. Das Rennen ist rund 5 s kürzer als THE AVALANCHE, weil BIG JUMP gut 8 s schneller ist als SWEEPERS. Das
+Video dauert damit rund 2½ Minuten, mit Einstiegsflug und Podest; gewünscht waren „vielleicht 3 Minuten“ (siehe Offen).
+
+### Drehbuch-Casting
+
+`scripts/knockout-casting.mjs --story --level toyavalanche --escapes 2` (neu: `--level toyavalanche`), Geschichte wie bei
+THE AVALANCHE: Eine Außenseiterin entkommt zweimal knapp an einer Schleuse (unter 2,5 Murmelbreiten) und kämpft im
+Fotofinish (unter 0,15 s) um den Sieg; eine frühe Favoritin stürzt, jetzt ins Bällebad an der Schanze oder in
+SHIFTING FLOORS (`story.fall`). Grund-Seeds 1 bis 10 in vier parallelen Läufen:
+
+- **Seed 1 vollständig** (485 Probeläufe), Gegenprobe am Stück hält.
+- Seed 2, 4 und 5 scheitern in Abschnitt 3 (keine knappe Rettung in den ersten drei Abschnitten; die sind dieselben
+  wie in THE AVALANCHE, wo Seed 1 und 4 genauso scheiterten).
+- Seed 3 und 6 bis 10 rechneten bei Abgabe noch (Budget 900 Probeläufe je Seed) und sind nicht aufgenommen.
+
+| Seed | Außenseiterin | knapp entkommen in | Ergebnis | Favoritin stürzt in | Länge |
+|---|---|---|---|---|---|
+| **1 (Vorlage)** | ORANGE | 1 (2,1 Breiten) und 11 (1,5 Breiten) | Sieg, 0,110 s | BIG JUMP (SILVER, ins Bällebad) | 2:34 min |
+
+Podest ORANGE, BROWN, MINT. Neben SILVER fällt RUST ins Bällebad; danach schließt das Brett die Lücke.
+
+### Nachweise (lokal in `output/knockout-lab/r7/`, nicht im Repository)
+
+- `toyav-tramps-20s.mp4`: Vorlage „Langvideo · Toy Avalanche“ ab 41 s (TRAMPOLINES), 1920 × 1080, 20 s, Exportprüfung
+  OK (Probe in 1080p statt der 1440p der Vorlage, damit sie schneller fertig ist).
+- `toyav-jump-20s.mp4`: dieselbe Vorlage ab 60 s (BIG JUMP, SILVER und RUST fallen ins Bällebad), Exportprüfung OK.
+- `toyavalanche-bilder.jpg`: sechs Standbilder aus beiden Proben.
+- `q-prev-1.jpg` bis `q-prev-3.jpg`: Vorschaubilder (Trampoline, Schanze, Finale und Podest).
+- `q-act-a.txt`, `q-act-24.txt` (Messung), `q-sec-*.txt` (Fassungen der Trampoline), `story-*.txt` (Casting).
+
+### Gelaufen
+
+- `node --test test/knockout-kids.test.mjs`: 6 Tests grün, davon 2 neu: Aufbau von TOY AVALANCHE (zwölf Abschnitte,
+  Ausgänge wie bei THE AVALANCHE, elf Trampoline, drei Gruben) und die Vorlage mit dem ganzen Rennen nach Drehbuch
+  (kein Anstoß, Außenseiterin im Fotofinish, Favoritin stürzt ins Bällebad oder in SHIFTING FLOORS).
+- `npm run golden`: identisch mit der Referenz (36 Fälle).
+- Simulation: 24 ganze Läufe, Casting wie oben.
+- Export: zwei 20-s-Proben mit `--clip-start`, Exportprüfung OK (Codec, Auflösung, Bildrate, Frameanzahl, Dauer,
+  Simulationszustand).
+- Nicht gelaufen:
+  - voller `npm test`, `knockout-level.test.mjs` (keine Änderung an bestehenden Leveln oder an der Simulation)
+  - Browser-Prüfung der Seek-Regel für TOY AVALANCHE (dieselben Bausteine und dieselbe Darstellung wie im geprüften
+    TOY TOWER)
+  - das ganze Langvideo (über 20 s nur auf Auftrag)
+
+### Offen
+
+- Dein Urteil zum Langvideo (Länge, Trampoline, Schanze, Geschichte).
+- **Länge:** rund 2½ statt 3 Minuten. Für 3 Minuten bräuchte es zwei bis drei weitere Abschnitte (je rund 12 s),
+  zum Beispiel eine zweite Trampolin- oder Sprungstelle; danach müsste das Drehbuch neu gecastet werden.
+- Zwei Rennen mit Gesamtwertung durch TOY AVALANCHE (wie „Langvideo · The Avalanche“) gehen technisch, sind aber
+  nicht gecastet.

@@ -19,6 +19,7 @@
 // Gesamtlevel-Drehbuch (G6): THE GAUNTLET Abschnitt für Abschnitt mit Sichern und Laden, je Grund-Seed; seit R44 R4
 // auch THE AVALANCHE (--level avalanche):
 //   node scripts/knockout-casting.mjs --story [--level avalanche] [--from 1 --to 3 --tries 16 --photo 0.15 --escapes 3]
+// und seit R45 TOY AVALANCHE (--level toyavalanche, ein Rennen, Kinder-Level)
 // --keep N: die ersten N Abschnitte wie im vorhandenen Drehbuch des Grund-Seeds (AVALANCHE_CAST bzw. GAUNTLET_CAST),
 // gesucht wird erst ab Abschnitt N + 1 (nach einem Umbau weiter hinten, R4: Drehbühne mit Einstieg durch die Lücken)
 //
@@ -327,8 +328,10 @@ function castLevelMain() {
 // kein Anstoß, niemand sitzt fest, kein Zeitlimit. Die Gegenprobe rechnet das ganze Rennen am Stück.
 // Level fürs Drehbuch: gauntlet (Standard) oder avalanche (Rush); Verzweigungen je Level vor den letzten Abschnitten
 // (THE AVALANCHE seit R6 mit zwölf Abschnitten: ROTATING MAZE und SPLIT sind 9 und 10, vorher 7 und 8)
-const STORY_ID = arg('level', 'gauntlet'), STORY_LEVEL = STORY_ID === 'avalanche' ? 'rush' : 'standard';
-const STORY = { escD: 2.5, branch: STORY_ID === 'avalanche' ? { 9: 6, 10: 10 } : { 5: 6, 8: 10 }, budget: Number(arg('budget', 900)), keep: Number(arg('keep', 0)) };
+// TOY AVALANCHE (Kinder-Level, --level toyavalanche) hat dieselben zwölf Abschnitte wie THE AVALANCHE, zwei davon ersetzt
+const STORY_ID = arg('level', 'gauntlet'), STORY_AV = STORY_ID === 'avalanche' || STORY_ID === 'toyavalanche';
+const STORY_LEVEL = STORY_ID === 'avalanche' ? 'rush' : STORY_ID === 'toyavalanche' ? 'kids' : 'standard';
+const STORY = { escD: 2.5, branch: STORY_AV ? { 9: 6, 10: 10 } : { 5: 6, 8: 10 }, budget: Number(arg('budget', 900)), keep: Number(arg('keep', 0)) };
 
 /** Abschnitt i rechnen: aus dem Zustand snap (null: von vorn) mit dem Drehbuch script bis zur nächsten Freigabe. */
 function runSection(base, script, i, snap) {
@@ -364,7 +367,7 @@ function castStory(base, K, PHOTO, ESC_N) {
   const FALL = (spec.story ? spec.story.fall : ['hammers']).map((id) => spec.sections.findIndex((s) => s.id === id)).sort((a, b) => a - b);
   const LASTFALL = FALL[FALL.length - 1];
   let tried = 0, deepest = 0;
-  const K0 = STORY.keep ? loadKnockoutScenario().Knockout : null, fixed = K0 ? (STORY_ID === 'avalanche' ? K0.castAvalanche(base) : K0.castGauntlet(base)) : null;
+  const K0 = STORY.keep ? loadKnockoutScenario().Knockout : null, fixed = K0 ? (STORY_ID === 'avalanche' ? K0.castAvalanche(base) : STORY_ID === 'toyavalanche' ? K0.castToyAvalanche(base) : K0.castGauntlet(base)) : null;
   if (fixed && fixed.seed !== base) throw new Error(`--keep: kein Drehbuch für Grund-Seed ${base}`);
   function candidates(st, i) {
     const HAM = FALL.includes(i) && st.leader < 0;                                              // hier darf er stürzen

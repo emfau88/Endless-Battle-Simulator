@@ -125,7 +125,7 @@ async function bootLive() {
     acc = 0; fit(); save(); buildScenarioUi(); syncUi();
   });
   // Marble Knockout hat dazu eigene Vorlagen für die Rush-Level (R44); die Knöpfe erscheinen nur dort
-  for (const [id, kind] of [['btnShortPreset', 'short'], ['btnLongPreset', 'long'], ['btnShortRushPreset', 'short-rush'], ['btnShortKaminPreset', 'short-kamin'], ['btnShortKidsPreset', 'short-kids'], ['btnLongRushPreset', 'long-rush']]) {
+  for (const [id, kind] of [['btnShortPreset', 'short'], ['btnLongPreset', 'long'], ['btnShortRushPreset', 'short-rush'], ['btnShortKaminPreset', 'short-kamin'], ['btnShortKidsPreset', 'short-kids'], ['btnLongRushPreset', 'long-rush'], ['btnLongKidsPreset', 'long-kids']]) {
     $(id).addEventListener('click', () => {
       const preset = EBS.productionPreset(session.cfg.scenario, kind, session.cfg.seed);
       session.start(normalizeConfig(preset));
@@ -408,6 +408,7 @@ async function bootLive() {
     $('btnShortKaminPreset').textContent = 'Short · Trap Tower neu (Kaminzimmer, rund 35 Sekunden)';
     $('btnShortKidsPreset').textContent = 'Short · Toy Tower (Kinder, rund 35 Sekunden)';
     $('btnLongRushPreset').textContent = 'Langvideo · The Avalanche (Rush, zwei Rennen, rund 5½ Minuten)';
+    $('btnLongKidsPreset').textContent = 'Langvideo · Toy Avalanche (Kinder, ein Rennen, rund 2½ Minuten)';
     for (const ctl of session.scenario.controls) {
       const el = $('p-' + ctl.key), v = c.params[ctl.key];
       if (!el) continue;
