@@ -16,12 +16,14 @@ import { loadKnockout, makeSim, measureAction } from './knockout-lab.mjs';
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const LEVEL = { tower: ['9:16', 'standard'], trap: ['9:16', 'rush'], trapkamin: ['9:16', 'kamin'], gauntlet: ['16:9', 'standard'], avalanche: ['16:9', 'rush'], toytower: ['9:16', 'kids'], toyavalanche: ['16:9', 'kids'] };
 const id = arg('level', 'tower');
-if (!LEVEL[id]) { console.error(`Unbekanntes Level ${id}; erlaubt: ${Object.keys(LEVEL).join(', ')}`); process.exit(1); }
-const [aspect, level] = LEVEL[id];
 const [from, to = from] = String(arg('seeds', '1-8')).split('-').map(Number);
 const script = arg('script') ? arg('script').split(',').map(Number) : null;
 
 const EBS = loadKnockout();
+// Murmel-Liga (L1): Neben den festen Namen geht jedes angemeldete Level (--level clocktower); das Format bestimmt das Bild
+const REG = EBS.KnockoutLevels.LEVELS[id];
+if (!LEVEL[id] && !REG) { console.error(`Unbekanntes Level ${id}; erlaubt: ${Object.keys(LEVEL).join(', ')} und jedes angemeldete`); process.exit(1); }
+const [aspect, level] = LEVEL[id] || [REG.format === 'short' ? '9:16' : '16:9', 'standard'];
 const med = (a) => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : NaN; };
 const f1 = (x) => (Number.isFinite(x) ? x.toFixed(1) : '–');
 
@@ -38,6 +40,7 @@ if (arg('merge')) {
 } else {
   for (let seed = from; seed <= to; seed++) {
     const params = { mode: 'level', level, slowmo: 'on', intro: arg('intro', 'on'), cam: 'ride' };
+    if (!LEVEL[id]) params.levelId = id;
     if (script) params.script = script;
     const r = measureAction(EBS, makeSim(EBS, { seed, aspect, params }));
     rows.push({ seed, ...r });

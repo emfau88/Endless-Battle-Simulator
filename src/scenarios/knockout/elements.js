@@ -231,15 +231,18 @@
       el.bodies.push(this._body(shapes, pose, { look: 'arm', hub: rad * 1.9, tag: 'turnstile' }));
       return this._add(el);
     }
-    /** B2 Schaufelrad mit Nabe und Schaufeln; casing: [a0, a1] fester Mantel außen (Bogen in Drehrichtung). */
-    wheel({ x, y, R, hubR, paddles = 8, rps = -0.15, casing, casingGap }) {
+    /** B2 Schaufelrad mit Nabe und Schaufeln; casing: [a0, a1] fester Mantel außen (Bogen in Drehrichtung).
+     *  gear (Murmel-Liga): nur die Zeichnung, als Zahnrad eines Uhrwerks (art.js, gearWheel); die Physik bleibt gleich. */
+    wheel({ x, y, R, hubR, paddles = 8, rps = -0.15, casing, casingGap, gear }) {
       const rad = this.rad * 0.7, shapes = [{ ax: 0, ay: 0, bx: 0, by: 0, rad: hubR }];
       for (let i = 0; i < paddles; i++) { const a = i * TAU / paddles; shapes.push({ ax: hubR * cos(a), ay: hubR * sin(a), bx: R * cos(a), by: R * sin(a), rad }); }
       const ph = this.phase(1 / Math.abs(rps)) * TAU * Math.abs(rps), w = TAU * rps;
       const body = this._body(shapes, (t) => ({ x, y, a: ph + w * t }), { look: 'wheel', hub: hubR, tag: 'wheel' });
       let casingPts = null;
       if (casing) { const Rc = R + (casingGap || this.d + 6) + this.rad; casingPts = arcPts(x, y, Rc, casing[0], casing[1]); this.track(casingPts); }
-      return this._add({ type: 'wheel', x, y, R, hubR, paddles, rps, bodies: [body], casing: casingPts });
+      const el = { type: 'wheel', x, y, R, hubR, paddles, rps, bodies: [body], casing: casingPts };
+      if (gear) el.gear = true;
+      return this._add(el);
     }
     /** G3 Hebe-Rad (Riesenrad): n Gondeln, deren Bodenmitte auf einem Kreis (Radius R um x, y) läuft; die Gondeln
      *  bleiben waagerecht (nur um tilt geneigt, + fällt nach rechts). Eine Gondel ist ein Boden der Breite cw mit einem

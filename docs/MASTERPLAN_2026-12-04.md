@@ -25,14 +25,14 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird nach jedem Paket im se
 | Designbuch: Optik, Rennablauf, Mechanismen, Strecken | **Erledigt** (Entwurf) | 04.12.2026, [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md); Geschmacksfragen dort in Abschnitt 11 |
 | Designbuch ergänzt: Auswertung von sechs Top-Videos, Regel „nie nur warten“, Varianten je Bauteil, Spiel mit der Physik, Augen mit Gefühlen, Kader als Option | **Erledigt** (Optionen zur Auswahl) | 04.12.2026, Designbuch Abschnitt 1.1, 2.5, 5.4, 5.5, 6.8, 6.9 |
 | L0 Vorschau des Kaders | **Erledigt** | 04.12.2026: Kader vom Nutzer gewählt (STEEL mit dunklem Band, ONYX mit hellem Ring, alle mit Augen); Vorschau-Bilder lokal |
-| L1 Level-Register | **Offen** | |
-| L2 Kader im Simulator | **Offen** | |
+| L1 Level-Register | **Erledigt** | 04.12.2026: Anmeldung `register`, Zuordnung `resolve` an einer Stelle, Einstellung `levelId`; alte Level und Referenz-Hashes unverändert |
+| L2 Kader im Simulator | **Erledigt** | 04.12.2026: `cast.js` mit `league24`, Muster und Augen mit Gefühlen in der Darstellung; alte Level bit-gleich. Das Namensschild kommt mit L3; die Gefühle „getroffen“ und „schwindlig“ sind gezeichnet, aber noch nicht angeschlossen |
 | L3 Anzeige für die Liga | **Offen** | |
-| L4 Prüfstand: THE AVALANCHE und TRAP TOWER mit dem Kader (kein Spieltag) | **Offen** | |
+| L4 Prüfstand: THE AVALANCHE und TRAP TOWER mit dem Kader (kein Spieltag) | **Läuft** | 04.12.2026: `bench-tower` und `bench-avalanche` angelegt und laufen bis zum Sieg; offen: 100 Läufe, Probe mit Ton, Urteil zur Anzeige (nach L3) |
 | L5 Folgen-Datei und Saisontabelle | **Offen** | |
 | L6 Ein Befehl je Folge | **Offen** | |
 | L7 Prüflauf entlasten | **Offen** | |
-| L8 Neue Mechanismen und Strecken, Spieltag 1 bis 7; zuerst CLOCKWORK | **Offen** | |
+| L8 Neue Mechanismen und Strecken, Spieltag 1 bis 7; zuerst CLOCKWORK | **Läuft** | 04.12.2026, L8a Teil 1: Sprint-Turm CLOCK TOWER (Short) mit drei neuen Teilen TURNSTILE ROW, GEAR WALL, PENDULUMS in der Welt „Uhrwerk“, gemessen über 100 Läufe, [Bericht](LIGA_CLOCK_TOWER_2026-12-04.md). Offen: Urteil des Nutzers zur 20-Sekunden-Probe, Riesenrad mit Gondel-Arten, ESCAPEMENT, die lange Strecke CLOCKWORK |
 | L9 Flucht-Rennen mit Jäger | **Offen** | erst nach der ersten Auswertung |
 
 ## 1 · Kurzfassung

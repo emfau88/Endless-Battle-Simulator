@@ -241,6 +241,65 @@
   // aus dem Querformat stand die zweite Lampe halb am rechten Rand oder fehlte; hier beide Lampen ganz im Bild.
   LOOKS.kaminHoch = { ...LOOKS.kamin, lamps: [[-140, 220], [460, 220]] };
 
+  // ---- Uhrwerk (Murmel-Liga, Strecke CLOCKWORK; vom Nutzer nach zwei Vorschauen als „A · Messing & Grün“ geplant):
+  // Nussholz mit Messingkante, Messingteile, dunkelgrüner Grund. Dahinter große Zifferblätter (Ebene 1) und Zahnräder
+  // (Ebene 2); Lage, Größe und Stellung aus der Hash-Funktion (Seek-Regel), sie stehen still.
+  function gear(g, x, y, R, teeth, rot, fill) {
+    const r0 = R * 0.9, tw = TAU / teeth;
+    g.beginPath();
+    for (let i = 0; i < teeth; i++) {
+      const a = rot + i * tw;
+      for (const [k, rr] of [[0, r0], [0.18, R], [0.42, R], [0.6, r0]]) {
+        const px = x + Math.cos(a + k * tw) * rr, py = y + Math.sin(a + k * tw) * rr;
+        if (i === 0 && k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+    }
+    g.closePath();
+    const sp = 5, r1 = R * 0.26, r2 = R * 0.72, gap = 0.16;
+    for (let i = 0; i < sp; i++) {
+      const a0 = rot + i * TAU / sp + gap, a1 = rot + (i + 1) * TAU / sp - gap;
+      g.moveTo(x + Math.cos(a0) * r2, y + Math.sin(a0) * r2);
+      g.arc(x, y, r2, a0, a1); g.arc(x, y, r1, a1, a0, true); g.closePath();
+    }
+    g.moveTo(x + R * 0.09, y); g.arc(x, y, R * 0.09, 0, TAU);
+    g.fillStyle = fill; g.fill('evenodd');
+  }
+  function gearLayer(g, v, rgbv, a0, a1) {
+    const cell = 640, c0 = Math.floor(v.x0 / cell) - 1, c1 = Math.floor(v.x1 / cell) + 1, r0 = Math.floor(v.y0 / cell) - 1, r1 = Math.floor(v.y1 / cell) + 1;
+    for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) {
+      const h = hash(cx * 5 + 11, cy * 3 + 29); if (h < 0.22) continue;
+      const hx = hash(cx + 301, cy + 17), hy = hash(cy + 43, cx + 121), hr = hash(cx * 7 + 2, cy * 11 + 5);
+      const R = 130 + 250 * hr, x = (cx + 0.2 + 0.6 * hx) * cell, y = (cy + 0.2 + 0.6 * hy) * cell;
+      gear(g, x, y, R, Math.max(10, Math.round(R / 13)), h * TAU, `rgba(${rgbv},${(a0 + (a1 - a0) * h).toFixed(3)})`);
+    }
+  }
+  function dial(g, v, rgbv, a) {
+    const cell = 1700, c0 = Math.floor(v.x0 / cell) - 1, c1 = Math.floor(v.x1 / cell) + 1, r0 = Math.floor(v.y0 / cell) - 1, r1 = Math.floor(v.y1 / cell) + 1;
+    g.strokeStyle = `rgba(${rgbv},${a})`; g.lineCap = 'butt';
+    for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) {
+      const x = (cx + 0.3 + 0.4 * hash(cx + 7, cy + 91)) * cell, y = (cy + 0.3 + 0.4 * hash(cy + 5, cx + 63)) * cell, R = 520;
+      g.lineWidth = 8; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+      g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * 0.86, 0, TAU); g.stroke();
+      for (let i = 0; i < 12; i++) {
+        const an = i * TAU / 12; g.lineWidth = i % 3 === 0 ? 14 : 6;
+        g.beginPath(); g.moveTo(x + Math.cos(an) * R * 0.88, y + Math.sin(an) * R * 0.88); g.lineTo(x + Math.cos(an) * R * 0.98, y + Math.sin(an) * R * 0.98); g.stroke();
+      }
+    }
+  }
+  LOOKS.clock = {
+    S: {
+      track: { base: '#96673a', top: '#e3bb58', bottom: '#57381c', grain: 'rgba(40,22,8,0.30)', shadow: 'rgba(2,10,6,0.55)' },
+      wall: { base: '#7c5530', top: '#b99152', bottom: '#4a2f17' },
+      metal: { light: '#fff3c9', base: '#e0b64a', dark: '#7a5a1c', accent: '#c2364a' },
+      rope: '#6b4a2b', vignette: 'rgba(3,12,8,0.62)',
+    },
+    depth: [[0, '#1d3d31'], [0.35, '#152b22'], [0.75, '#0f201a'], [1, '#0a1512']],
+    gold: 0.22,
+    far(g, v) { dial(g, v, '240,214,150', 0.045); glowSpots(g, v, 820, 320, 640, '255,205,120', 0.05, 0.11); },
+    mid(g, v) { gearLayer(g, v, '224,182,74', 0.07, 0.13); },
+  };
+  LOOKS.clockHoch = LOOKS.clock;
+
   // ---- Kinder-Optik (R7, Wunsch des Nutzers: „kids-mäßiger“, bunte Farben). Wie eine Spielzeug-Kugelbahn: Bahnstücke
   // aus buntem Kunststoff mit dunklem Rand (wie gezeichnet), bunte Stifte, gelbe Teile statt Stahl, heller Himmel mit
   // Wolken, Murmeln mit Augen. Farbe je Bahnstück und Stift aus der Hash-Funktion über die Lage (Seek-Regel).
@@ -851,6 +910,35 @@
     for (const s of b.shapes) capsule(g, s, 2 * s.rad, o.base || S.metal.base);
     for (const s of b.shapes) if (s.rad > 2.5) stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], Math.max(1, s.rad * 0.55), S.metal.light, -s.rad * 0.25, -s.rad * 0.3);
   }
+  /** Zahnrad (wheel mit gear, Murmel-Liga): dieselbe Form wie in der Physik (Scheibe mit Radius hubR, Zähne als Stege
+   *  bis R), gezeichnet als Rad eines Uhrwerks mit Kranz, fünf Durchbrüchen und Lagerstein. Das Licht kommt fest von
+   *  links oben, nur Durchbrüche und Zähne drehen mit dem Körper (Seek-Regel: alles aus der Lage des Körpers). */
+  function gearWheel(g, el) {
+    const b = el.bodies[0], [hub, ...teeth] = b.shapes, x = b.x, y = b.y, R0 = hub.rad, rot = b.a;
+    for (const s of teeth) capsule(g, s, 2 * s.rad + 4, S.metal.dark);
+    for (const s of teeth) capsule(g, s, 2 * s.rad, S.metal.base);
+    for (const s of teeth) stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], Math.max(1, s.rad * 0.55), S.metal.light, -s.rad * 0.25, -s.rad * 0.3);
+    const sp = 5, r1 = R0 * 0.36, r2 = R0 * 0.74, gap = 0.2;
+    g.save();
+    g.beginPath(); g.arc(x, y, R0, 0, TAU);
+    for (let i = 0; i < sp; i++) {
+      const a0 = rot + i * TAU / sp + gap, a1 = rot + (i + 1) * TAU / sp - gap;
+      g.moveTo(x + Math.cos(a0) * r2, y + Math.sin(a0) * r2);
+      g.arc(x, y, r2, a0, a1); g.arc(x, y, r1, a1, a0, true); g.closePath();
+    }
+    const gr = g.createRadialGradient(x - R0 * 0.35, y - R0 * 0.4, R0 * 0.1, x, y, R0 * 1.05);
+    gr.addColorStop(0, S.metal.light); gr.addColorStop(0.45, S.metal.base); gr.addColorStop(1, S.metal.dark);
+    g.shadowColor = S.track.shadow; g.shadowBlur = 14; g.shadowOffsetX = 5; g.shadowOffsetY = 8;
+    g.fillStyle = gr; g.fill('evenodd');
+    g.restore();
+    g.lineWidth = 3; g.strokeStyle = S.metal.dark; g.beginPath(); g.arc(x, y, R0, 0, TAU); g.stroke();
+    g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, R0 * 0.86, 0, TAU); g.stroke();
+    g.lineWidth = 2.5; g.strokeStyle = S.metal.light; g.beginPath(); g.arc(x, y, R0 - 5, Math.PI * 1.05, Math.PI * 1.55); g.stroke();
+    // Nieten am Kranz zwischen den Zähnen
+    g.fillStyle = S.metal.dark;
+    for (let i = 0; i < teeth.length; i++) { const a = rot + (i + 0.5) * TAU / teeth.length; g.beginPath(); g.arc(x + Math.cos(a) * R0 * 0.93, y + Math.sin(a) * R0 * 0.93, 2.6, 0, TAU); g.fill(); }
+    hubDot(g, x, y, R0 * 0.17);
+  }
   function hubDot(g, x, y, r) {
     g.fillStyle = S.metal.dark; g.beginPath(); g.arc(x, y, r * 1.15, 0, TAU); g.fill();
     const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
@@ -1015,6 +1103,9 @@
         if (el.lid.enabled) metalShapes(g, el.lid, { base: '#c9cfd4' });
         return;
       }
+      case 'wheel':
+        if (el.gear) { gearWheel(g, el); return; }
+        // sonst wie alle übrigen Teile
       default: {
         for (const b of el.bodies) {
           metalShapes(g, b);

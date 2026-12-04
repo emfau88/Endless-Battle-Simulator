@@ -61,3 +61,19 @@ test('Prüfstand: Trap Tower und The Avalanche laufen mit dem Kader bis zum Sieg
   // gleicher Seed, gleiches Rennen
   assert.equal(run(5, { levelId: 'bench-tower' }, PORTRAIT).stateHash(), run(5, { levelId: 'bench-tower' }, PORTRAIT).stateHash());
 });
+
+test('CLOCK TOWER: läuft mit dem Kader bis zum Sieg, jede Murmel wird an der Schleuse gezählt', () => {
+  const lv = LEVELS.clocktower;
+  assert.deepEqual(Array.from(lv.sections, (s) => s.title), ['TURNSTILE ROW', 'GEAR WALL', 'PENDULUMS', 'STRIKE TWELVE']);
+  assert.deepEqual(Array.from(lv.quota), [14, 10, 7, 1]);
+  // Seed 5, 8, 11: Im ersten Entwurf sprangen hier Murmeln am Becken der Zahnradwand vorbei; Seed 13: lag ungezählt im Gefängnis
+  for (const seed of [5, 8, 11, 13]) {
+    const sim = run(seed, { levelId: 'clocktower' }, PORTRAIT), s = sim.snapshot();
+    assert.equal(s.level, 'clocktower');
+    assert.ok(s.ended && s.winner, `Seed ${seed} endet mit Siegerin`);
+    assert.equal(sim.stats.stuck, 0, `Seed ${seed} ohne festsitzende Murmel`);
+    assert.equal(sim.stats.timeUp, 0, `Seed ${seed} ohne Zeitablauf`);
+    assert.ok(sim.t < 60, `Seed ${seed} dauert ${sim.t.toFixed(1)} s`);
+  }
+  assert.equal(run(7, { levelId: 'clocktower' }, PORTRAIT).stateHash(), run(7, { levelId: 'clocktower' }, PORTRAIT).stateHash());
+});
