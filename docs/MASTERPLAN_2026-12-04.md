@@ -8,6 +8,9 @@ Dieser Plan hält fest, **was wir mit dem Kanal vorhaben, warum, und was wir daf
 [Abschnitt 0](#0--umsetzungsstand). Der [Gesamtplan](GESAMTPLAN_2026-11-16.md) bleibt die Übersicht über die älteren
 Blöcke; der Aufbau des Simulators steht in [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
+**Wie die Videos aussehen, wie ein Rennen abläuft und welche Mechanismen und Strecken es gibt, steht im
+[Designbuch](LIGA_DESIGNBUCH_2026-12-04.md).** Es ist die Vorgabe für jeden, der eine Strecke baut.
+
 Kanalzahlen stehen bewusst nicht hier, weil das Repository öffentlich ist. Die Auswertungen mit Zahlen liegen nur
 lokal unter `output/private-audits/` (drei Kanalaudits und die Marktrecherche vom 04.12.2026).
 
@@ -19,15 +22,16 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird nach jedem Paket im se
 |---|---|---|
 | Kanalauswertung und Marktrecherche | **Erledigt** | 04.12.2026, Ergebnis in Abschnitt 2 und 3 |
 | Prüfung von Stabilität und Effizienz | **Erledigt** | 04.12.2026, Ergebnis in Abschnitt 7 |
+| Designbuch: Optik, Rennablauf, Mechanismen, Strecken | **Erledigt** (Entwurf) | 04.12.2026, [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md); Geschmacksfragen dort in Abschnitt 11 |
 | L0 Vorschau des Kaders | **Offen** | |
 | L1 Level-Register | **Offen** | |
 | L2 Kader im Simulator | **Offen** | |
 | L3 Anzeige für die Liga | **Offen** | |
-| L4 Liga-Fassungen der vorhandenen Strecken | **Offen** | |
+| L4 Liga-Fassung von THE AVALANCHE und TRAP TOWER | **Offen** | |
 | L5 Folgen-Datei und Saisontabelle | **Offen** | |
 | L6 Ein Befehl je Folge | **Offen** | |
 | L7 Prüflauf entlasten | **Offen** | |
-| L8 Neue Strecken für Spieltag 3 bis 8 | **Offen** | |
+| L8 Neue Mechanismen und Strecken für Spieltag 2 bis 8 | **Offen** | |
 | L9 Flucht-Rennen mit Jäger | **Offen** | erst nach der ersten Auswertung |
 
 ## 1 · Kurzfassung
@@ -99,7 +103,7 @@ wurde nicht geprüft.
 |---|---|---|---|
 | E1 | **Ein Thema: Murmel-Ausscheidungsrennen** (Szenario `knockout`). | Beste eigene Werte; Zuschauer und YouTube sollen den Kanal einem Interesse zuordnen können. | besprochen |
 | E2 | **Fester eigener Kader** aus 24 Murmeln mit Name, Farbe, Muster, Nummer. | Ein Favorit entsteht erst durch Wiederholung. Neutral, international verständlich, rechtlich frei, eigene Marke. | Wunsch des Nutzers |
-| E3 | **Langes Video als Hauptprodukt** (8 bis 15 Minuten), Shorts als Sprint dazu. | In der Nische tragen lange Videos. Lange Videos zählen für die Wiedergabestunden, Shorts aus dem Feed nicht. | besprochen |
+| E3 | **Langes Video als Hauptprodukt** (zum Start rund 7 bis 8 Minuten mit zwei Rennen; ein drittes Rennen ist die erste Stellschraube für längere Videos), Shorts als Sprint dazu. | In der Nische tragen lange Videos. Lange Videos zählen für die Wiedergabestunden, Shorts aus dem Feed nicht. | besprochen |
 | E4 | **Liga:** Saison, Spieltag, Punktetabelle. | Grund zum Wiederkommen; jede Folge hat einen Platz in einer größeren Geschichte. | besprochen |
 | E5 | **Neuen Favoriten wählen:** Das Video zeigt nach jeder Etappe, wer noch drin ist. | Wunsch des Nutzers. Wer seinen Favoriten verliert, soll nicht abschalten. | Wunsch des Nutzers |
 | E6 | **Länder, Geburtsmonate und Ähnliches höchstens als Sonderfolge.** | Siehe Abschnitt 3. | Wunsch des Nutzers |
@@ -117,9 +121,9 @@ wurde nicht geprüft.
 |---|---|---|
 | Einstieg | bis 10 s | Murmeln fallen schon. Einblendung: Name der Strecke, „24 marbles, only one wins“. |
 | Kader | rund 10 s | Alle 24 mit Name und Muster, Tabellenführer hervorgehoben. „Pick your marble.“ |
-| Rennen 1 | 3 bis 5 min | Etappen mit Schleusen; nach jeder Etappe kurz, wer noch drin ist. |
+| Rennen 1 | rund 3 bis 3,5 min | Zwölf Etappen mit Schleusen; nach jeder Etappe kurz, wer noch drin ist. |
 | Zwischenstand | rund 10 s | Punkte nach Rennen 1. |
-| Rennen 2 | 3 bis 5 min | Dieselbe Strecke, anderer Verlauf. |
+| Rennen 2 | rund 3 bis 3,5 min | Dieselbe Strecke, anderer Verlauf. |
 | Abschluss | rund 20 s | Podest, Tagespunkte, Saisontabelle, Hinweis auf den nächsten Spieltag. |
 
 Punkte je Rennen wie bisher: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1. Zwei Rennen je Spieltag gibt es schon
@@ -176,25 +180,31 @@ Der Kader bleibt über eine Saison gleich. Auf- und Absteiger zwischen den Saiso
 
 ### 5.6 Saison 1 (Vorschlag)
 
-Acht Spieltage. Jede Strecke braucht mindestens zwei Etappen, die es in der Saison noch nicht gab. Ein anderer Seed
-oder eine andere Farbe allein ist keine neue Folge (siehe [Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md),
-Abschnitt 2).
+Acht Spieltage, jeder in einer eigenen Welt mit einem eigenen Erkennungszeichen. Die Strecken stehen Etappe für
+Etappe im [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md), Abschnitt 7. Ein anderer Seed oder eine andere Farbe allein ist
+keine neue Folge (siehe [Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md), Abschnitt 2).
 
-| Spieltag | Strecke (16:9) | Sprint-Turm (9:16) | Bausteine | Aufwand |
-|---|---|---|---|---|
-| 1 | THE GAUNTLET, Liga-Fassung | THE TOWER | vorhanden | klein |
-| 2 | THE AVALANCHE, Liga-Fassung | TRAP TOWER | vorhanden | klein |
-| 3 | TOY AVALANCHE mit eigener Strecke | TOY TOWER | Trampoline, Sprungschanze | in Arbeit |
-| 4 | CLOCKWORK | CLOCK TOWER | Räder, Riesenrad, Trommel, Ringe, Drehkreuze | neu |
-| 5 | THE FACTORY | CONVEYOR TOWER | Förderbänder, Kolben, Hämmer, Tore | neu |
-| 6 | PINBALL | BUMPER TOWER | Bumper, Klappweichen, Stifte, Wippen | neu |
-| 7 | SLIPPERY | ICE TOWER | Kippbretter, Brücke, Wellenboden, wenig Reibung | neu |
-| 8 | GRAND FINAL | FINAL TOWER | das Beste aus allen, drei Rennen | neu |
+| Spieltag | Strecke (16:9) | Welt | Erkennungszeichen | Sprint-Turm (9:16) | Aufwand |
+|---|---|---|---|---|---|
+| 1 | THE AVALANCHE | Kaminzimmer | Lawine aus dem Käfig, Kehrarme | TRAP TOWER | klein, vorhanden |
+| 2 | TOY PARK | Spielzeugzimmer | Sprung über das Bällebad | TOY TOWER | mittel, Turm vorhanden |
+| 3 | CLOCKWORK | Uhrwerk | Riesenrad und Zahnradwand | CLOCK TOWER | groß |
+| 4 | THE FACTORY | Fabrik | Presse und Sortierer | FACTORY TOWER | groß |
+| 5 | PINBALL | Arcade | Bumper-Stadt und Glücksfächer | BUMPER TOWER | groß |
+| 6 | FROZEN PEAK | Polarnacht | Dünnes Eis, Finale in der Arena | ICE TOWER | groß |
+| 7 | LOST TEMPLE | Tempel | Felskugel als Jäger | TEMPLE TOWER | groß |
+| 8 | GRAND FINAL | Stadion | das Beste aus allen, drei Rennen | FINAL TOWER | mittel |
 
-Alle Bausteine der neuen Strecken gibt es schon im Baukasten (`elements.js`). Neue Optiken kommen wie immer zuerst
-als Vorschau-Bild.
+**Geändert am 04.12.2026:** THE GAUNTLET ist keine Liga-Strecke. Mit 24 Murmeln verstopft er (Messung vom 27.11. im
+[Rush-Plan](MARBLE_KNOCKOUT_RUSH_PLAN_2026-11-27.md), Abschnitt 1). Seine besten Etappen wandern in die neuen Strecken,
+und zwar nach hinten, wo das Feld klein ist. Die erste Fassung dieser Tabelle hatte außerdem Strecken aus Teilen
+geplant, die mit großem Feld gemessen stauen (Drehkreuze in einer Spur, Kippbretter, Förderband als Hauptweg). Das
+Designbuch ordnet sie deshalb nach Feldgröße: breite Etappen vorn, enge hinten.
 
 ## 6 · Welche Szenen wir im Simulator entwerfen
+
+Übersicht. Optik, Etappen-Typen, die 19 neuen Mechanismen und die Etappenlisten stehen im
+[Designbuch](LIGA_DESIGNBUCH_2026-12-04.md).
 
 | Szene | Was sie ist | Wann |
 |---|---|---|
@@ -301,11 +311,11 @@ Ein Paket ist ein Commit. Optik kommt immer zuerst als Vorschau-Bild. Nach jedem
 | **L1 Level-Register** | Anmeldung `EBS.KnockoutLevels.register(spec)`; Auswahlliste, Zuordnung und Vorlagen lesen aus dem Register. Neue Einstellung `levelId`; `level` bleibt als alter Name. | Keine Verhaltensänderung. | Zustands-Hashes aller bestehenden Level und Vorlagen unverändert; betroffene Knockout-Tests und einmal die Referenz-Hashes grün. |
 | **L2 Kader** | `cast.js` mit `league24`; Muster in der Darstellung; Namensschild. Neue Level nennen `cast`, alte behalten ihre Farblisten. | Reihenfolge im Kader fest (sie bestimmt die Startplätze). | Vorschau-Bild aus dem echten Renderer entspricht L0; alte Level bit-gleich. |
 | **L3 Anzeige** | Kader-Tafel, Still-in-Leiste, „Pick a new one“, Tabelle. Erst als Vorschau-Bilder. | Short ohne Leisten; Langvideo mit schmaler Rangliste. Anzeige fest, Kamera unabhängig. | **Stopp:** Nutzer nimmt die Vorschau ab; danach Seek-Prüfung grün. |
-| **L4 Liga-Fassungen** | THE GAUNTLET und THE AVALANCHE als neue Level-Dateien für 24 Murmeln, dazu die beiden Türme. Casting. | Quoten neu für 24; Etappen unverändert. | 100 Läufe ohne Hänger; 20-Sekunden-Probe mit Ton je Level. **Stopp:** Urteil des Nutzers. |
+| **L4 Liga-Fassungen** | THE AVALANCHE und TRAP TOWER als neue Level-Dateien für die 24 Murmeln des Kaders. Casting. | Quote nach Designbuch 2.1; Etappen unverändert. | 100 Läufe ohne Hänger; 20-Sekunden-Probe mit Ton je Level. **Stopp:** Urteil des Nutzers. |
 | **L5 Folge und Tabelle** | `episodes/<saison>/<spieltag>.json`; der Export schreibt das Ergebnis ins Rezept; die Tabelle rechnet aus den Rezepten der Saison. | Punkte wie in `series.js`. | Spieltag 2 zeigt am Ende die Summe aus Spieltag 1 und 2. |
 | **L6 Ein Befehl** | `node scripts/episode.mjs <folge>`: Casting, 20-Sekunden-Probe, auf Auftrag ganzer Export, dazu Titel, Beschreibung und Kapitel als Textdatei. | Ganzer Export nur mit ausdrücklichem Schalter. | Eine Folge entsteht ohne Handarbeit an Programmdateien. |
 | **L7 Prüflauf entlasten** | Bei Pull Requests laufen nur die Gruppen der geänderten Bereiche und der Kern; alles zusammen weiter auf `main`. Ein gemeinsamer Test prüft jedes angemeldete Level statt einer Testdatei je Level. | Zuordnung über Dateipfade. | Ein reiner Level-Pull-Request ist in unter zehn Minuten geprüft. |
-| **L8 Neue Strecken** | Spieltag 3 bis 8 aus Abschnitt 5.6, je eine Datei. | Je Strecke mindestens zwei Etappen, die es in der Saison noch nicht gab. | Je Strecke: 100 Läufe ohne Hänger, Probe, Urteil des Nutzers. |
+| **L8 Neue Mechanismen und Strecken** | Spieltag 2 bis 8 nach dem Designbuch, Abschnitt 5.2 und 7, je Strecke eine Datei. Welt zuerst als Vorschau, jede neue Mechanik zuerst allein gemessen. | Etappenlisten, Farben und Reihenfolge der Mechanismen aus dem Designbuch. | Je Strecke: Messwerte und Casting nach Designbuch Abschnitt 9, Probe von 20 Sekunden, Urteil des Nutzers. |
 | **L9 Flucht-Rennen** | Jäger auf der Ideallinie als Regel eines Levels. | Erst Vorschau-Bilder für drei Jäger. | Nach der ersten Auswertung neu entscheiden. |
 
 Reihenfolge: L0, L1, L2, L3, L4, dann der erste Spieltag. L5 und L6 vor Spieltag 2. L7, sobald der Prüflauf stört.
@@ -356,7 +366,9 @@ als einem Drittel angesehen. Es gibt erstmals sichtbar wiederkehrende Zuschauer.
 6. **Standard-Optik der Liga.** Vorschlag: neutral (Holz oder Kaminzimmer); die Spielzeug-Optik nur für einzelne
    Spieltage. Grund: Wird die Kinder-Optik zum Standard, stellt sich die Frage der Einstufung „für Kinder“ neu
    (siehe [Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md), Abschnitt 6).
-7. **Alte Branches und Arbeitskopien:** durchsehen, was noch gebraucht wird, den Rest löschen. Löschen braucht die
+7. **Geschmacksfragen zu Optik und Rennformen:** gesammelt im [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md),
+   Abschnitt 11 (Welten, Augen an den Murmeln, Second Chance, Arena-Finale, drittes Rennen).
+8. **Alte Branches und Arbeitskopien:** durchsehen, was noch gebraucht wird, den Rest löschen. Löschen braucht die
    Freigabe des Nutzers.
 
 ## 12 · Quellen
@@ -365,6 +377,7 @@ als einem Drittel angesehen. Es gibt erstmals sichtbar wiederkehrende Zuschauer.
   `output/private-audits/`, nicht im Repository.
 - YouTube-Suche am 04.12.2026: „marble race elimination“ (letzter Monat), „survival race“, „stickman survival race“,
   „countries marble race“ (letztes Jahr), jeweils nach Aufrufen sortiert.
+- [Designbuch der Murmel-Liga](LIGA_DESIGNBUCH_2026-12-04.md).
 - [YouTube-Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md), [Leitlinien für Shorts](SHORTS_LEITLINIEN.md).
 - Berichte zum Szenario: [Marble Knockout](MARBLE_KNOCKOUT_2026-11-25.md),
   [Rush](MARBLE_KNOCKOUT_RUSH_2026-11-27.md), [Kids](MARBLE_KNOCKOUT_KIDS_2026-12-04.md).
