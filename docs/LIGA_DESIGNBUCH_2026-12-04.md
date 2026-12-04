@@ -13,6 +13,11 @@ Entscheidungen.
 Ring). Die Murmeln der Liga haben Augen (6.8). **Die Liga läuft auf neuen Strecken mit neuen Elementen;** die
 vorhandenen Strecken sind nur noch Prüfstand (Abschnitt 7).
 
+**Ergänzt am 05.12.2026:** Der Nutzer wünscht deutlich mehr Abwechslung. Der Katalog dafür (Arten auszuscheiden,
+Glück, Pech, Gags, weitere Etappen N20 bis N44, Rennformen, Grundrisse, weitere Welten), die Vielfalts-Pflicht je
+Video und die Reihenfolge des Baus stehen im [Bauplan](LIGA_BAUPLAN_2026-12-05.md). Wo er diesem Buch widerspricht,
+gilt der Bauplan (dort Abschnitt 15).
+
 Der [Masterplan](MASTERPLAN_2026-12-04.md) sagt, **was** der Kanal zeigt und **warum**. Dieses Buch sagt, **wie die
 Videos aussehen, wie ein Rennen abläuft und was darin passiert**. Es ist die Vorgabe für jeden, der eine Strecke
 baut, auch für einen neuen Chat ohne Vorwissen.

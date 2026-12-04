@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 05.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R46, Murmel-Liga: Bauplan als Entwurf. Wunsch des Nutzers: viel mehr Abwechslung (Events, Gefahren, lustige Aktionen, verschiedene Map-Designs, Rennen in Varianten) und ein vollständiger, konkreter Plan, den ein neuer Chat abarbeiten kann. Inhalt: Vielfalts-Pflicht je Video, Katalog (28 Arten auszuscheiden in sieben Familien, je 14 Mal Glück und Pech, 18 Gags, Etappen N20 bis N44, 10 Streckenereignisse, 8 Rennformen, 9 Grundrisse, 10 weitere Welten, Vorrats-Türme), acht Grundbausteine (Aus-Arten, Greifer, Zonen, Auslöser, Rückkehr, Verwandlung, Jäger, Vielfalts-Prüfung), Pakete B0 bis B32 in fünf Wellen mit Startwerten und Stopps, Fallstricke, Startauftrag. Die Rückmeldung zur Probe von CLOCK TOWER ist Welle 1. Nur Dokumente; nichts gebaut, keine Tests nötig. | dieser Commit | [LIGA_BAUPLAN_2026-12-05.md](LIGA_BAUPLAN_2026-12-05.md) |
+
 ## 04.12.2026
 
 | Was | Commit | Bericht |
