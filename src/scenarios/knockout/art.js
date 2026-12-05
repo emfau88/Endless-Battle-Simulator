@@ -973,7 +973,7 @@
   function cuckooDoors(g, el, rt, r) {
     const d = 2 * r, w = 1.5 * d, h = 1.7 * d, n = el.order.length, armed = el.t0 >= 0;
     const asleep = armed && el.heldRid < 0 && (el.closedAt >= 0 || el.count >= el.max);
-    const ph = armed ? (rt - el.t0 - el.phase) / el.period : -1, kf = Math.floor(ph), since = (ph - kf) * el.period, toNext = el.period - since;
+    const ph = armed ? (el.tau(rt) - el.t0 - el.phase) / el.period : -1, kf = Math.floor(ph), since = (ph - kf) * el.period, toNext = el.period - since;
     el.spots.forEach(([x, y], i) => {
       let open = 0, shake = 0;
       if (el.heldRid >= 0 && el.heldSpot === i) open = 1;
@@ -1017,6 +1017,21 @@
       else if (shake) text(g, '!', x0 + w / 2, y0 - 16, 40, { weight: 900, align: 'center', color: '#ffd24a', outline: true });
     });
   }
+  /** MYSTERY BOX (Murmel-Liga T4): goldene Kiste mit Fragezeichen, schwebt leicht auf und ab. Nach dem Auslösen platzt
+   *  sie in Konfetti und ist weg. Alles aus Zustand und Zeit. */
+  function mysteryBox(g, el, rt, r) {
+    if (el.firedAt >= 0) { if (rt - el.firedAt < 1.4) confettiBurst(g, el.x, el.y, rt - el.firedAt, 31 + el.id); return; }
+    const s = 1.25 * r, x = el.x, y = el.y + Math.sin(rt * 2.6) * 6, tilt = Math.sin(rt * 1.7) * 0.06;
+    g.save(); g.translate(x, y); g.rotate(tilt);
+    g.shadowColor = 'rgba(255,214,102,0.55)'; g.shadowBlur = 26;
+    const gr = g.createLinearGradient(-s, -s, s, s); gr.addColorStop(0, '#ffe58a'); gr.addColorStop(0.5, '#f2b632'); gr.addColorStop(1, '#b8780c');
+    g.fillStyle = gr; g.beginPath(); g.roundRect(-s, -s, 2 * s, 2 * s, s * 0.28); g.fill();
+    g.shadowColor = 'transparent';
+    g.lineWidth = 4; g.strokeStyle = '#6a4a0c'; g.stroke();
+    g.fillStyle = '#6a4a0c'; for (const [cx, cy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.arc(cx * s * 0.72, cy * s * 0.72, 3.2, 0, TAU); g.fill(); }
+    g.restore();
+    text(g, '?', x, y + s * 0.5, s * 1.5, { weight: 900, align: 'center', color: '#fff8dc', outline: true });
+  }
   /** Goldenes Rohr (Murmel-Liga T2, mode 'carry'): dunkles Inneres, Messingrand, Ringe an beiden Enden, Lampe am
    *  Eingang (grün = offen, rot = gerade benutzt). Die Murmel fährt sichtbar darin. */
   function tubeGrabber(g, el, rt) {
@@ -1040,6 +1055,7 @@
         return;
       }
       case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else cuckooDoors(g, el, rt, sim.r); return; }
+      case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); return; }
       case 'lid': {
         for (const b of el.bodies) if (b.enabled) woodShapes(g, b, 0);
         return;

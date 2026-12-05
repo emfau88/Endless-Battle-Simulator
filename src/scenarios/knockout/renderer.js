@@ -494,6 +494,13 @@
         const color = tick.kind === 'traps' ? '#b8f5c8' : tick.kind === 'leader' ? '#ffe9a8' : '#c9f3ff';
         A.text(g, line, W / 2, big ? H * 0.2 : H * 0.215, big ? 54 : 46, { align: 'center', weight: 900, spacing: 3, outline: true, color, alpha: fade(now - tick.t, 0.15, 1.5, 0.45), max: W * 0.9 });
       }
+      // Streckenereignis (Kiste, HURRY UP!): Band in der oberen Bildhälfte, klein die Quelle, groß die Folge
+      const ev = sim.notes.filter((x) => x.kind === 'event' && now - x.t < 2.4).pop();
+      if (ev && sim.winnerT < 0) {
+        const k = fade(now - ev.t, 0.12, 1.7, 0.5), pop = 1 + 0.25 * Math.max(0, 1 - (now - ev.t) / 0.25);
+        if (ev.title) A.text(g, ev.title, W / 2, H * 0.3, 40, { align: 'center', weight: 900, spacing: 6, outline: true, color: '#ffe08a', alpha: k, max: W * 0.9 });
+        A.text(g, ev.what, W / 2, H * 0.3 + (ev.title ? 78 : 30), 84 * pop, { align: 'center', weight: 900, spacing: 3, outline: true, color: ev.id === 'hurry' ? '#ffb46a' : '#ffffff', alpha: k, max: W * 0.92 });
+      }
       const sprint = sim.notes.find((x) => x.kind === 'sprint' && now - x.t < 2.6);
       if (sprint) A.text(g, 'FINAL SPRINT', W / 2, H * 0.3, 80, { align: 'center', weight: 900, spacing: 4, outline: true, color: '#ffe9a8', alpha: fade(now - sprint.t, 0.15, 1.9, 0.5), max: W * 0.9 });
       // 5 · Sieg

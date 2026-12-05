@@ -21,6 +21,18 @@
   const fmod = (a, m) => a - Math.floor(a / m) * m;
   const lerp = (a, b, u) => a + (b - a) * u;
 
+  /** Zeit-Verzerrung für bewegte Teile (Murmel-Liga T4): Ein Ereignis lässt ein Teil eine Weile schneller oder
+   *  langsamer laufen (HURRY UP!, DOUBLE SPEED!, FREEZE!). Gibt tau(t) zurück: stetig, hängt nur am Zustand des
+   *  Bausteins (warpOff, warpAt, warpUntil, warpK), also Seek-fest. Ohne Ereignis ist tau(t) genau t.
+   *  setWarp(t, k, dur): ab t für dur Sekunden k-fach; ein laufendes Ereignis wird dabei abgelöst. */
+  function warpable(el) {
+    el.warpOff = 0; el.warpAt = 0; el.warpUntil = 0; el.warpK = 1;
+    const cur = (t) => (el.warpK - 1) * Math.max(0, Math.min(t, el.warpUntil) - el.warpAt);
+    el.setWarp = (t, k, dur) => { el.warpOff += cur(t); el.warpAt = t; el.warpUntil = t + dur; el.warpK = k; };
+    el.warpState = () => [el.warpOff, el.warpAt, el.warpUntil, el.warpK];
+    el.tau = (t) => t + el.warpOff + cur(t);
+    return el.tau;
+  }
   /** Pose mit Geschwindigkeiten aus zentralen Differenzen; fn(t) → { x, y, a }. */
   function kin(fn) {
     return (t) => {
@@ -217,9 +229,24 @@
         const f = cum[i] > cum[i - 1] ? (s - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0;
         return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
       };
+      warpable(el);                                // Takt durch Ereignisse änderbar (T4); grabLogic rechnet mit el.tau
       el.arm = (t) => { el.t0 = t; el.lastK = -1; };
       if (mode === 'out') el.closeTraps = (t) => { if (el.closedAt < 0) el.closedAt = t; };
-      el.state = () => [el.t0, el.lastK, el.count, el.closedAt, el.heldRid, el.heldT, el.heldSpot, el.hx, el.hy, el.readyAt];
+      el.state = () => [el.t0, el.lastK, el.count, el.closedAt, el.heldRid, el.heldT, el.heldSpot, el.hx, el.hy, el.readyAt, ...el.warpState()];
+      return this._add(el);
+    }
+    /** T4 Auslöser (Murmel-Liga, Bauplan Abschnitt 12): ein Rechteck, das einmal je Rennen etwas auslöst.
+     *  on 'enter': sobald eine Murmel im Rennen hineinkommt; 'time': at Sekunden nach dem Eintritt in den Abschnitt.
+     *  effect: die Folge { id, text, target, k, dur, close }; outcomes: Liste möglicher Folgen, eine davon wird beim Bau nach
+     *  Seed gewählt (steht also vor dem Rennen fest, das Casting kann sie aussuchen). target nennt die Art der
+     *  Bausteine des Abschnitts, deren Tempo dur Sekunden lang k-fach läuft (warpable); close nennt die Art, deren Fallen
+     *  sofort schließen (closeTraps); ohne beides passiert nur die Meldung. Die Prüfung steht in levelsim.js (triggerLogic). */
+    trigger({ x0, y0, x1, y1, on = 'enter', at = 0, effect, outcomes, skin = 'box', title = '' }) {
+      const pick = outcomes ? outcomes[Math.floor(this.rng.next() * outcomes.length)] : effect, pad = 2 * this.d;
+      const el = { type: 'trigger', on, at, effect: pick, skin, title, x0, y0, x1, y1, x: (x0 + x1) / 2, y: (y0 + y1) / 2,
+        box: { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad }, t0: -1, firedAt: -1, bodies: [] };
+      el.arm = (t) => { el.t0 = t; };
+      el.state = () => [el.t0, el.firedAt];
       return this._add(el);
     }
     /** Ziel: Lichtschranke von a nach b (Murmeln kreuzen sie in Fahrtrichtung). Ein Tor dahinter schließt beim Aus. */
@@ -231,13 +258,16 @@
     // ---------------------------------------------------------------- B · Drehen
     /** B1 Drehkreuz: arms Arme der Länge arm um (x, y); rps < 0 schiebt unten nach rechts. park (R44): beim Schließen
      *  der Fallen dreht es bis zur nächsten flach geneigten Lage weiter und bleibt dort stehen. */
-    turnstile({ x, y, arm, arms = 4, rps = -0.5, phase = 0, rad, park = false }) {
+    turnstile({ x, y, arm, arms = 4, rps = -0.5, phase = 0, rad, park = false, warp = false }) {
       rad = rad || this.rad * 0.75;
       const shapes = [];
       for (let i = 0; i < arms; i++) { const a = i * TAU / arms; shapes.push({ ax: 0, ay: 0, bx: arm * cos(a), by: arm * sin(a), rad }); }
       const ph = phase + this.phase(1 / Math.abs(rps)) * TAU * Math.abs(rps), w = TAU * rps;
       const el = { type: 'turnstile', x, y, arm, arms, rps, bodies: [] };
-      let pose = (t) => ({ x, y, a: ph + w * t });
+      // warp (Murmel-Liga T4): Tempo durch Ereignisse änderbar; nur ohne park
+      const tau = warp && !park ? warpable(el) : null;
+      if (tau) el.state = () => el.warpState();
+      let pose = (t) => ({ x, y, a: ph + w * (tau ? tau(t) : t) });
       if (park) {
         // Ein Kehrarm gegen den Strom kann eine einzelne Murmel im eigenen Takt immer wieder zurückwerfen (Messung
         // THE AVALANCHE, Abschnitt 5); geparkt ist der Weg frei. Schräg (0,5 rad, der untere Arm zeigt gegen die
@@ -266,11 +296,12 @@
       const rad = this.rad * 0.7, shapes = [{ ax: 0, ay: 0, bx: 0, by: 0, rad: hubR }];
       for (let i = 0; i < paddles; i++) { const a = i * TAU / paddles; shapes.push({ ax: hubR * cos(a), ay: hubR * sin(a), bx: R * cos(a), by: R * sin(a), rad }); }
       const ph = this.phase(1 / Math.abs(rps)) * TAU * Math.abs(rps), w = TAU * rps;
-      const body = this._body(shapes, (t) => ({ x, y, a: ph + w * t }), { look: 'wheel', hub: hubR, tag: 'wheel' });
+      let tau = null;                              // nur Zahnräder (gear): Tempo durch Ereignisse änderbar (T4)
+      const body = this._body(shapes, (t) => ({ x, y, a: ph + w * (tau ? tau(t) : t) }), { look: 'wheel', hub: hubR, tag: 'wheel' });
       let casingPts = null;
       if (casing) { const Rc = R + (casingGap || this.d + 6) + this.rad; casingPts = arcPts(x, y, Rc, casing[0], casing[1]); this.track(casingPts); }
       const el = { type: 'wheel', x, y, R, hubR, paddles, rps, bodies: [body], casing: casingPts };
-      if (gear) el.gear = true;
+      if (gear) { el.gear = true; tau = warpable(el); el.state = () => el.warpState(); }
       return this._add(el);
     }
     /** G3 Hebe-Rad (Riesenrad): n Gondeln, deren Bodenmitte auf einem Kreis (Radius R um x, y) läuft; die Gondeln
@@ -364,7 +395,8 @@
     hammer({ px, py, L, amp = 0.87, period = 2.4, phase = 0, headW, headR, keep = false, rod }) {
       const hw = headW || this.d * 1.1, hr = headR || this.d * 0.42, rad = rod || this.rad * 0.5;
       const el = { type: 'hammer', px, py, L, amp, period, ph: phase + this.phase(period), closedAt: -1, park: 0, bodies: [] };
-      const swing = (t) => amp * sin(TAU * (t + el.ph) / period);
+      const tau = keep ? warpable(el) : null;      // keep: Tempo durch Ereignisse änderbar (T4)
+      const swing = (t) => amp * sin(TAU * ((tau ? tau(t) : t) + el.ph) / period);
       el.angle = (t) => {
         if (el.closedAt < 0 || t < el.closedAt) return swing(t);
         return lerp(swing(el.closedAt), el.park, ease((t - el.closedAt) / 0.9));
@@ -379,7 +411,7 @@
         // Ecke zwischen Stiel und Kopf liegen bliebe: Kurz nach dem Parken stößt er deshalb nicht mehr.
         el.update = (st) => { el.bodies[0].enabled = !(el.closedAt >= 0 && st.t > el.closedAt + 1.2); };
       }
-      el.state = () => [el.closedAt, el.park];
+      el.state = () => (keep ? [el.closedAt, el.park, ...el.warpState()] : [el.closedAt, el.park]);
       return this._add(el);
     }
     /** C3 Kolben: schiebt längs (dx, dy) um stroke; Platte quer zur Richtung, Breite w. */

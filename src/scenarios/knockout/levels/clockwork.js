@@ -39,7 +39,7 @@
     const d = c.d, cx = 540, T = TURN;
     b.wall([[20, 110], [20, c.H]]); b.wall([[1060, 110], [1060, c.H]]);   // Turmwände über alle Abschnitte
     b.dropShelf({ x0: 78, x1: 1002, y: 280, n: c.n, flaps: 8, pad: 24, rows: 2 });
-    T.rows.forEach((row) => row.xs.forEach((x, i) => b.turnstile({ x, y: row.y, arm: T.arm, arms: T.arms, rps: row.rps * (i % 2 ? -1 : 1), phase: row.ph * i })));
+    T.rows.forEach((row) => row.xs.forEach((x, i) => b.turnstile({ x, y: row.y, arm: T.arm, arms: T.arms, rps: row.rps * (i % 2 ? -1 : 1), phase: row.ph * i, warp: true })));
     // Abweiser an den Wänden neben der Dreier-Reihe, sonst fiele man an der Wand vorbei
     const y2 = T.rows[1].y, nose = T.rows[1].xs[0] - T.arm - 30 - 0.5 * d;
     if (nose > 20) { b.wall([[20, y2 - 1.6 * d], [20 + nose, y2 - 0.2 * d]]); b.wall([[1060, y2 - 1.6 * d], [1060 - nose, y2 - 0.2 * d]]); }
@@ -133,6 +133,13 @@
     const K = P.cuckoo, mc = b.rad + c.r, spots = [[K.xa, yA(K.xa) - mc], [K.xb, B(K.xb) - mc], [K.xc, C(K.xc) - mc]], order = [0, 1, 2];
     for (let i = 2; i > 0; i--) { const j = Math.floor(b.rng.next() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     b.grabber({ mode: 'out', spots, order, period: K.period, phase: K.phase + b.rng.next() * K.period, warn: 0.6, open: 0.5, reach: K.reach * d, how: 'cuckoo', max: 1, dur: 0.35 });
+    // N38 MYSTERY BOX (Bauplan B4): goldene Kiste am Ende von Sims B (am Ende von Sims A käme die Meldung noch in die
+    // Karte der Etappe). Die Erste, die dort vom Sims fällt, öffnet sie. Eine
+    // von vier Folgen nach Seed: Pendel doppelt so schnell, Löcher zu, der Kuckuck dreht durch, nur Konfetti.
+    // Verworfen nach Messung: „Pendel stehen still“. Ein stehender Stab versperrte den Fallraum, das Feld staute sich
+    // auf Sims A und brauchte Anstöße (4 von 40 Läufen).
+    const bx = b1 - P.box.dx, by = B(b1) + P.box.dy;
+    b.trigger({ x0: bx - P.box.w, y0: by - P.box.h, x1: bx + P.box.w, y1: by + P.box.h, title: 'MYSTERY BOX!', outcomes: P.box.outcomes });
     const path = [[x0, y0 + 10], [x0, yA(x0) - o], [a1, yA(a1) - o], [a1 + 220, B(a1 + 220) - o], [b1, B(b1) - o], [b1 - 220, C(b1 - 220) - o],
       [xe - 0.3 * d, C(xe - 0.3 * d) - o], [990, ramp(990) - o], [ex + 0.5 * d, ramp(ex + 0.5 * d) - o], ...sch.path];
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], cells: { fA, fB } };
@@ -144,6 +151,12 @@
     pend: { L: 300, amp: 0.75, period: 1.7, rod: 9, headW: 0.6, clear: 2.6, ax: 800, bx: 280 },
     cell: 170, rampDrop: 200,
     cuckoo: { xa: 520, xb: 640, xc: 620, period: 1.4, phase: 0.6, reach: 1.1 },
+    box: { dx: 70, dy: 30, w: 60, h: 70, outcomes: [
+      { id: 'double', text: 'DOUBLE SPEED!', target: 'hammer', k: 2, dur: 5 },
+      { id: 'safe', text: 'HOLES CLOSED!', close: 'lid' },
+      { id: 'frenzy', text: 'CUCKOO FRENZY!', target: 'grabber', k: 3, dur: 6 },
+      { id: 'confetti', text: 'JUST CONFETTI!' },
+    ] },
   };
 
   register({
@@ -153,8 +166,10 @@
     gold: [540, 6683, 1100],
     quota: [14, 10, 7, 1],
     sections: [
+      // hurry (Bauplan B4, S1 HURRY UP!): Sind nur noch zwei Plätze frei, laufen die Teile der Etappe so viel schneller.
+      // Nur an der GEAR WALL: an jeder Etappe wäre es dreimal dieselbe Einblendung in 40 Sekunden
       { id: 'turnstiles', title: 'TURNSTILE ROW', world: 'petrol', build: ctTurnstiles },
-      { id: 'gears', title: 'GEAR WALL', world: 'forest', build: ctGears },
+      { id: 'gears', title: 'GEAR WALL', world: 'forest', hurry: 1.5, build: ctGears },
       { id: 'pendulums', title: 'PENDULUMS', world: 'dusk', hazard: true, trapsAt: 2, build: ctPendulums },
       { id: 'final', title: 'STRIKE TWELVE', world: 'gold', build: part('trapkamin', 'final') },
     ],

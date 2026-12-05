@@ -118,3 +118,25 @@ test('Greifer (T2): Kuckuck zählt als Aus, das Rohr trägt und lässt wieder lo
   for (const s of [a, b]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
   assert.equal(a.stateHash(), b.stateHash());
 });
+
+test('Auslöser (T4): die Kiste löst genau einmal aus, HURRY UP! macht die Zahnräder schneller, Laden bleibt gleich', () => {
+  const ids = new Set();
+  for (const seed of [1, 2, 4, 8]) {
+    const sim = run(seed, { levelId: 'clocktower' }, PORTRAIT), ev = sim.notes.filter((n) => n.kind === 'event');
+    assert.equal(ev.filter((n) => n.title === 'MYSTERY BOX!').length, 1, `Seed ${seed}: eine Kiste`);
+    assert.equal(ev.filter((n) => n.id === 'hurry').length, 1, `Seed ${seed}: einmal HURRY UP!`);
+    for (const n of ev) { assert.match(n.what, /^[A-Z !]+$/); ids.add(n.id); }
+    const gears = sim.stage.elements.filter((el) => el.type === 'wheel' && el.gear);
+    assert.ok(gears.length === 5 && gears.every((el) => el.warpK === 1.5), 'alle Zahnräder laufen nach HURRY UP! anderthalbmal so schnell');
+    assert.ok(sim.snapshot().winner);
+  }
+  assert.ok(ids.has('double') && ids.has('safe') && ids.has('frenzy') && ids.has('confetti'), 'jede Folge der Kiste kommt vor');
+  // Sichern kurz nach der Kiste (Pendel laufen doppelt so schnell) und in eine neue Simulation laden
+  const make = () => new Sim({ seed: 2, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT });
+  const a = make();
+  while (!a.notes.some((n) => n.id === 'double') && a.t < 40) a.stepOnce();
+  for (let n = 0; n < 30; n++) a.stepOnce();
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});
