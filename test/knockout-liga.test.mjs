@@ -77,3 +77,21 @@ test('CLOCK TOWER: läuft mit dem Kader bis zum Sieg, jede Murmel wird an der Sc
   }
   assert.equal(run(7, { levelId: 'clocktower' }, PORTRAIT).stateHash(), run(7, { levelId: 'clocktower' }, PORTRAIT).stateHash());
 });
+
+test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
+  const { OUT_KINDS, outKind } = EBS.KnockoutLiga;
+  for (const [how, k] of Object.entries(OUT_KINDS)) {
+    assert.match(k.text, /^[A-Z ]+$/, `${how}: Text in Großbuchstaben`);
+    assert.ok(['gate', 'fall', 'grab', 'morph', 'hunt', 'luck', 'arena', 'other'].includes(k.fam), `${how}: Familie`);
+  }
+  assert.equal(outKind('gibt-es-nicht').text, 'OUT');
+  assert.equal(outKind('fell', true).text, 'LOCKED UP');
+  const sim = run(3, { levelId: 'clocktower' }, PORTRAIT), outs = sim.notes.filter((n) => n.kind === 'out');
+  assert.equal(outs.length, 17);   // 10 + 4 + 3; im Finale scheidet niemand aus
+  for (const n of outs) {
+    assert.ok(OUT_KINDS[n.how], `Grund ${n.how} steht in der Tabelle`);
+    assert.ok(Number.isFinite(n.x) && Number.isFinite(n.y), 'Ort der Meldung');
+    assert.equal(sim.roster[n.rid].how, n.how);
+  }
+  assert.ok(outs.some((n) => n.jail), 'Sturz ins Gefängnis ist markiert');
+});

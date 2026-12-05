@@ -315,7 +315,9 @@
       const m = u.pm, jail = this.killPits.some((p) => p.jail && m.x > p.x0 && m.x < p.x1 && m.y > p.y0 + p.depth && m.y < p.y1);
       if (jail) { u.jailed = true; m.mask = 4; } else m.active = false;
       if (u.out) return;
-      u.fell = true; u.out = true; this.markOut(u, 'fell');
+      // Murmel-Liga T1: Eine Grube kann ihren Grund selbst nennen (o.how, zum Beispiel 'moat'); sonst wie bisher 'fell'
+      const pit = this.killPits.find((p) => p.how && m.x > p.x0 && m.x < p.x1 && m.y > p.y0 + p.depth && m.y < p.y1);
+      u.fell = true; u.out = true; this.markOut(u, pit ? pit.how : 'fell');
       this.emit('knockout', m.x, m.y, 1, u.rid);
       // trapsAt (R44, je Abschnitt in der Level-Beschreibung): Die Fallen schließen schon nach so vielen Stürzen, der
       // Rest wird an der Schleuse entschieden. Ohne Angabe wie bisher erst, wenn genug raus sind.
@@ -333,6 +335,9 @@
     }
     markOut(u, how, group) {
       BASE.markOut.call(this, u, how);
+      // Murmel-Liga T1: Die Meldung trägt Grund und Ort für die Anzeige (notes zählen nicht zum Zustands-Hash)
+      const note = this.notes[this.notes.length - 1];
+      note.how = how; note.x = u.pm.x; note.y = u.pm.y; if (u.jailed) note.jail = true;
       // Kamera-Kennzahl: Ist das Aus im Bild? Schließt die Schleuse, zählt das als ein Aus: die Erste draußen (der
       // Kampf um den letzten Platz). Nachzügler weit dahinter (im Hebe-Rad, am anderen Brettende) passen nicht mit ins Bild.
       if (this.cam && !group) {

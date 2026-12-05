@@ -107,6 +107,7 @@
       if (o.look) p.look = o.look;
       if (o.mouth) p.mouth = o.mouth;
       if (o.jail) p.jail = true;
+      if (o.how) p.how = o.how;                 // Grund für das Aus in dieser Grube (Murmel-Liga T1, liga.js)
       this.pits.push(p);
     }
     sign(x, y, text, o = {}) { this.signs.push({ x, y, text, size: o.size || 24, h: o.h || 50 }); }

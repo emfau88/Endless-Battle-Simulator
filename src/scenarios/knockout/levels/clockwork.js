@@ -135,7 +135,7 @@
 
   register({
     ...LEVELS.trapkamin, id: 'clocktower', title: 'CLOCK TOWER', hook: 'PICK YOUR MARBLE!', rules: { ...LEVELS.trapkamin.rules },
-    field: null, cast: 'league24', look: 'clockHoch',
+    field: null, cast: 'league24', look: 'clockHoch', hud: 'liga',
     bounds: { x0: 0, y0: 0, x1: 1080, y1: 7275 },   // Ziellinie bei y 6599 bis 6767, Abstand wie im TRAP TOWER
     gold: [540, 6683, 1100],
     quota: [14, 10, 7, 1],
