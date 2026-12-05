@@ -20,6 +20,16 @@
   const ease = (u) => { u = clamp01(u); return u * u * (3 - 2 * u); };
   const fmod = (a, m) => a - Math.floor(a / m) * m;
   const lerp = (a, b, u) => a + (b - a) * u;
+  /** Grundwerte der Zonen (T3) je Art; der Baustein area() darf jeden Wert überschreiben. */
+  const AREA_KINDS = {
+    sticky: { vmax: 150, fric: 0.9, report: { kind: 'bad', label: 'STICKY' } },       // U1 / P2: kriecht
+    ice: { fric: 0.01, rest: 0.12 },                                                  // P3: rutscht, bremst nicht
+    rubber: { rest: 0.92 },                                                           // P4: alles federt doppelt
+    speed: { acc: 2600, vcap: 950, report: { kind: 'luck', label: 'SPEED STRIP' } },  // G7 / P5: schießt los
+    moon: { g: 0.25 },                                                                // P8: schwebt
+    blower: { fy: -3000, vcap: 420 },                                                 // P9: pustet nach oben
+    magnet: { pull: null },                                                           // P10
+  };
 
   /** Zeit-Verzerrung für bewegte Teile (Murmel-Liga T4): Ein Ereignis lässt ein Teil eine Weile schneller oder
    *  langsamer laufen (HURRY UP!, DOUBLE SPEED!, FREEZE!). Gibt tau(t) zurück: stetig, hängt nur am Zustand des
@@ -252,6 +262,31 @@
       el.state = () => [el.lastT];
       return this._add(el);
     }
+    /** T3 Zone (Murmel-Liga, Bauplan Abschnitt 12; Physik in physics.js, addArea). Der Name „zone“ ist für die Ebenen von
+     *  Trommel und Ringen vergeben, deshalb area. kind wählt Grundwerte und Bild (Farben nach Designbuch 5.5: Rosa klebt,
+     *  Hellblau rutscht, Orange federt, Violett ändert die Schwerkraft, Pfeile beschleunigen); jede Angabe darf sie
+     *  überschreiben. Form: Rechteck (x0, y0, x1, y1) oder Kreis (cx, cy, R). ang: Richtung der Pfeile und der Kraft beim
+     *  SPEED STRIP (Bogenmaß, 0 = nach rechts). Im Takt: period, duty (Anteil an), phase, warn (Sekunden Ansage vor dem
+     *  Abschalten, nur fürs Bild). surf: Linienzug der Bahn unter der Zone (nur fürs Bild). report: { kind: 'bad' |
+     *  'luck', label } meldet höchstens alle every Sekunden eine Murmel in der Zone (levelsim.js, areaLogic). */
+    area(o) {
+      const P = AREA_KINDS[o.kind] || {}, a = { ...P, ...o };
+      if (a.kind === 'speed' && a.fx === undefined) { const an = a.ang || 0; a.fx = a.acc * cos(an); a.fy = a.acc * sin(an); }
+      const ph = a.period ? (a.phase || 0) + this.phase(a.period) : 0;
+      const on = a.period ? (t) => fmod(t + ph, a.period) < a.duty * a.period : undefined;
+      const z = this.world.addArea({ x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1, cx: a.cx, cy: a.cy, R: a.R, fric: a.fric, rest: a.rest, g: a.g,
+        fx: a.fx, fy: a.fy, vcap: a.vcap, pull: a.pull, swirl: a.swirl, pass: a.pass, vmax: a.vmax, on });
+      const pad = 2 * this.d, circ = a.R !== undefined;
+      const el = { type: 'area', kind: a.kind || '', z, x0: circ ? a.cx - a.R : a.x0, y0: circ ? a.cy - a.R : a.y0, x1: circ ? a.cx + a.R : a.x1, y1: circ ? a.cy + a.R : a.y1,
+        cx: a.cx, cy: a.cy, R: a.R, ang: a.ang || 0, period: a.period || 0, duty: a.duty || 1, ph, warn: a.warn || 0, label: a.label || '',
+        surf: a.surf || null, report: a.report || null, every: a.every || 2.5, lastT: -9, bodies: [] };
+      el.box = { x0: el.x0 - pad, y0: el.y0 - pad, x1: el.x1 + pad, y1: el.y1 + pad };
+      el.isOn = (t) => !on || on(t);
+      /** 0 bis 1: wie weit die Ansage vor dem Abschalten ist (0 = keine Ansage). */
+      el.warnAt = (t) => { if (!on || !on(t) || !el.warn) return 0; const u = fmod(t + ph, a.period), off = a.duty * a.period; return u > off - el.warn ? 1 - (off - u) / el.warn : 0; };
+      el.state = () => [el.lastT];
+      return this._add(el);
+    }
     /** T5 Rückkehr (Murmel-Liga, Bauplan Abschnitt 12): Zelle mit Falltür. delay Sekunden nachdem eine Murmel in der
      *  Zelle (Rechteck) gefangen wurde, ist sie wieder im Rennen (levelsim.js, backLogic und comeBack) und fällt durch
      *  den Zellenboden, der nur Gefangene trägt (Maske 4). Einmal je Rennen. */
@@ -262,7 +297,11 @@
     }
     /** Glücks-Stelle (Murmel-Liga): Rechteck, das nur meldet, wer hineinkommt (BOUNCED BACK über einem Trampolin im
      *  Loch). Je Murmel höchstens alle cool Sekunden. Ohne eigenen Zustand. */
-    luckSpot({ x0, y0, x1, y1, label, cool = 2 }) { return this._add({ type: 'luckspot', x0, y0, x1, y1, label, cool, bodies: [] }); }
+    luckSpot({ x0, y0, x1, y1, label, cool = 2, note }) {
+      const el = { type: 'luckspot', x0, y0, x1, y1, label, cool, bodies: [] };
+      if (note) el.note = note;                  // 'bad' (Galerie der Murmel-Liga): meldet Pech statt Glück, zum Beispiel DETOUR
+      return this._add(el);
+    }
     /** T4 Auslöser (Murmel-Liga, Bauplan Abschnitt 12): ein Rechteck, das einmal je Rennen etwas auslöst.
      *  on 'enter': sobald eine Murmel im Rennen hineinkommt; 'time': at Sekunden nach dem Eintritt in den Abschnitt.
      *  effect: die Folge { id, text, target, k, dur, close }; outcomes: Liste möglicher Folgen, eine davon wird beim Bau nach
@@ -338,16 +377,55 @@
      *  Uhrzeigersinn. Ein- und Ausstieg ohne Klappen: Ein festes Bahnende reicht in die aufsteigenden Gondeln hinein
      *  (der Boden hebt die wartenden Murmeln ab), und die absteigenden Gondeln laufen durch ein Bahnstück, auf dem die
      *  Murmeln liegen bleiben. hang: Höhe des Aufhängepunkts über dem Boden (nur fürs Bild). */
-    ferris({ x, y, R, n = 16, rps = 0.07, cw, lipLo, lipHi, tilt = 0, hang }) {
+    ferris({ x, y, R, n = 16, rps = 0.07, cw, lipLo, lipHi, tilt = 0, hang, kinds, trapAt, dumpAt, dumpA = -0.9, kick = 520 }) {
       const rad = this.rad * 0.8, w = cw || 5 * this.d, lo = lipLo === undefined ? 0.9 * this.d : lipLo, hi = lipHi === undefined ? 0.4 * this.d : lipHi;
       const sR = tilt >= 0 ? lo : hi, sL = tilt >= 0 ? hi : lo;
       const shapes = [{ ax: -w / 2, ay: 0, bx: w / 2, by: 0, rad }, { ax: -w / 2, ay: 0, bx: -w / 2, by: -sL, rad }, { ax: w / 2, ay: 0, bx: w / 2, by: -sR, rad }];
       const ph = this.phase(1 / Math.abs(rps)) * TAU * Math.abs(rps), om = TAU * rps, bodies = [];
+      // Gondel-Arten (Murmel-Liga, Designbuch 5.4), nur wenn kinds angegeben ist; sonst wie bisher. Winkel im Bogenmaß
+      // (Bildwinkel wie a0 + om * t); alles ist eine reine Funktion der Zeit (Seek-Regel, Speichern und Laden).
+      //   trap   Falltür: der Boden sind zwei Klappen, an den Bodenenden gelagert; zwischen trapAt [von, bis] schwingen
+      //          sie nach unten auf
+      //   tramp  Trampolin: federnder Boden, wirft mit mindestens kick E/s
+      //   gold   kippt zwischen dumpAt [von, bis] um dumpA (negativ: linke Seite nach unten) und schüttet früh aus;
+      //          niedriger Rand auf der linken Seite
+      const frac = (a, r) => fmod(a - r[0], TAU) / fmod(r[1] - r[0], TAU);                 // 0 bis 1 im Fenster
+      const ease1 = (a, r) => { const u = frac(a, r); return u >= 1 ? 0 : sin(PI * u); };
+      const flap = (a, r) => { const u = frac(a, r); return u >= 1 ? 0 : Math.min(1, u / 0.2, (1 - u) / 0.2); };
       for (let i = 0; i < n; i++) {
-        const a0 = ph + i * TAU / n;
-        bodies.push(this._body(shapes, (t) => { const a = a0 + om * t; return { x: x + R * cos(a), y: y + R * sin(a), a: tilt }; }, { look: 'cup', tag: 'cup' }));
+        const a0 = ph + i * TAU / n, kind = kinds ? kinds[i % kinds.length] : '';
+        if (!kind || kind === 'normal') {
+          const b = this._body(shapes, (t) => { const a = a0 + om * t; return { x: x + R * cos(a), y: y + R * sin(a), a: tilt }; }, { look: 'cup', tag: 'cup' });
+          if (kinds) b.a0 = a0;
+          bodies.push(b);
+          continue;
+        }
+        const sh = kind === 'gold' ? [shapes[0], { ...shapes[1], by: -0.2 * this.d }, shapes[2]] : kind === 'tramp' ? [{ ...shapes[0], rest: 0.9, kick }, shapes[1], shapes[2]]
+          : [{ ...shapes[0], bx: shapes[0].ax }, shapes[1], shapes[2]];       // Falltür: Boden nur als Punkt (für Bild und Lage)
+        const pose = kind === 'gold' ? (t) => { const a = a0 + om * t; return { x: x + R * cos(a), y: y + R * sin(a), a: tilt + dumpA * ease1(a, dumpAt) }; }
+          : (t) => { const a = a0 + om * t; return { x: x + R * cos(a), y: y + R * sin(a), a: tilt }; };
+        const body = this._body(sh, pose, { look: 'cup', tag: 'cup' });
+        body.kind = kind; body.a0 = a0;
+        if (kind === 'trap') {
+          body.flaps = [-1, 1].map((s) => {
+            const hx = s * w / 2 * cos(tilt), hy = s * w / 2 * sin(tilt);
+            const f = this._body([{ ax: 0, ay: 0, bx: -s * w / 2, by: 0, rad }], (t) => {
+              const a = a0 + om * t; return { x: x + R * cos(a) + hx, y: y + R * sin(a) + hy, a: tilt - s * flap(a, trapAt) * PI / 2 };
+            }, { look: 'cup', tag: 'cup' });
+            f.kind = 'flap'; return f;
+          });
+        }
+        bodies.push(body);
       }
-      return this._add({ type: 'ferris', x, y, R, n, rps, cw: w, hang: hang === undefined ? 1.7 * this.d : hang, bodies });
+      const el = { type: 'ferris', x, y, R, n, rps, cw: w, hang: hang === undefined ? 1.7 * this.d : hang, bodies };
+      if (kinds) {
+        el.kinds = kinds; el.trapAt = trapAt; el.dumpAt = dumpAt;
+        /** Wie weit ist die Falltür dieser Gondel zur Zeit t offen (0 bis 1)? */
+        el.trapOpen = (a0, t) => (trapAt ? flap(a0 + om * t, trapAt) : 0);
+        /** Wie weit kippt die goldene Gondel zur Zeit t (0 bis 1)? */
+        el.dumping = (a0, t) => (dumpAt ? ease1(a0 + om * t, dumpAt) : 0);
+      }
+      return this._add(el);
     }
     /** B3 Drehtrommel: Ring mit Lücken und Rippen innen; Eintritt von vorn über eine Zone.
      *  finAt: Winkel der Rippen (sonst gleichmäßig zwischen den Lücken). rock: { amp, period } lässt die Trommel

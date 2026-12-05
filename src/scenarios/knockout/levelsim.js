@@ -47,7 +47,8 @@
       // trägt Muster und Augen (nur Darstellung). Level ohne cast nehmen wie bisher spec.field und die Farbliste
       const cast = spec.cast ? EBS.KnockoutCast.get(spec.cast) : null;
       if (spec.cast && !cast) throw new Error(`Marble Knockout: Level ${spec.id} nennt den unbekannten Kader ${spec.cast}`);
-      this.roster = (cast ? cast.field : spec.field).map((name, i) => {
+      // castN (Galerie der Murmel-Liga): nur die ersten castN Murmeln des Kaders, um ein Teil mit kleinerem Feld zu messen
+      this.roster = (cast ? (spec.castN ? cast.field.slice(0, spec.castN) : cast.field) : spec.field).map((name, i) => {
         const m = { id: i, name, color: cast ? cast.byName[name].color : COLORS[name], band: !cast && BANDS.includes(name), alive: true, outStage: -1, how: '', place: 0 };
         if (cast) m.cm = cast.byName[name];
         return m;
@@ -71,9 +72,11 @@
       // Auslöser (T4): ebenso; hurryT = Zeitpunkt von HURRY UP! im laufenden Abschnitt
       this.triggers = this.stage.elements.filter((el) => el.type === 'trigger');
       this.stickies = this.stage.elements.filter((el) => el.type === 'sticky');   // klebrige Flecken (U1)
+      this.areas = this.stage.elements.filter((el) => el.type === 'area' && el.report);   // Zonen mit Meldung (T3)
       // Rückkehr (T5): Zellen mit Falltür und Glücks-Stellen
       this.backs = this.stage.elements.filter((el) => el.type === 'release' || el.type === 'luckspot');
-      for (const g of [...this.grabbers, ...this.triggers, ...this.backs]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.wheels = this.stage.elements.filter((el) => el.type === 'ferris' && el.kinds);             // Gondel-Arten
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -208,7 +211,9 @@
       if (this.grabbers.length) this.grabLogic();
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
+      if (this.wheels.length) this.ferrisLogic();
       if (this.stickies.length) this.stickyLogic();
+      if (this.areas.length) this.areaLogic();
       this.ranking();
       this.headlines();
       if (sec.hold && !this.holdOpen) this.holdGate();
@@ -367,6 +372,39 @@
         }
       }
     }
+    /** T3 Zonen (Murmel-Liga): Die Physik der Zone wirkt im Kern (physics.js); hier nur die Meldung, höchstens alle
+     *  every Sekunden eine Murmel, die gerade in der Zone liegt (m.area aus dem letzten Teilschritt). */
+    areaLogic() {
+      if (this.phase !== 'race') return;
+      for (const g of this.areas) {
+        if (this.t - g.lastT <= g.every) continue;
+        const u = this.runners.find((q) => !q.out && !q.finished && q.pm.active && q.pm.collide && q.pm.area === g.z);
+        if (!u) continue;
+        // Zonen mit gleicher Meldung teilen sich die Pause (sonst eine Karte je Klecks)
+        for (const q of this.areas) if (q.report.label === g.report.label) q.lastT = this.t;
+        this.notes.push({ kind: g.report.kind, what: g.report.label, rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y });
+      }
+    }
+    /** Gondel-Arten am Riesenrad (Murmel-Liga): Meldung, wenn unter jemandem die Falltür aufgeht (TRAPDOOR, Pech) oder
+     *  die goldene Gondel ausschüttet (GOLD CAR, Glück). Nur Meldungen; die Physik macht das Rad selbst. */
+    ferrisLogic() {
+      if (this.phase !== 'race' || this.closeT >= 0) return;
+      const d = 2 * this.r, t = this.world.t;
+      for (const g of this.wheels) {
+        if (g.secNo !== this.secNo) continue;
+        for (const b of g.bodies) {
+          const k = b.kind === 'trap' ? g.trapOpen(b.a0, t) : b.kind === 'gold' ? g.dumping(b.a0, t) : 0;
+          if (k < 0.3) continue;
+          for (const u of this.runners) {
+            const m = u.pm;
+            if (u.out || u.finished || !m.active || Math.abs(m.x - b.x) > g.cw / 2 + 0.3 * d || m.y > b.y + 0.8 * d || m.y < b.y - 1.6 * d) continue;
+            if (this.t - (u.luckT >= 0 ? u.luckT : -9) < 2) continue;
+            u.luckT = this.t;
+            this.notes.push({ kind: b.kind === 'trap' ? 'bad' : 'luck', what: b.kind === 'trap' ? 'TRAPDOOR' : 'GOLD CAR', rid: u.rid, t: this.t, x: m.x, y: m.y });
+          }
+        }
+      }
+    }
     /** T5 Rückkehr (Murmel-Liga): SECOND CHANCE (release) und Glücks-Stellen, die nur melden (luckspot). */
     backLogic() {
       if (this.phase !== 'race' || this.closeT >= 0) return;
@@ -376,7 +414,7 @@
         if (g.type === 'luckspot') {
           for (const u of this.runners) {
             if (u.out || u.finished || !u.pm.active || !inside(u.pm) || this.t - (u.luckT >= 0 ? u.luckT : -9) < g.cool) continue;
-            u.luckT = this.t; this.notes.push({ kind: 'luck', what: g.label, rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y });
+            u.luckT = this.t; this.notes.push({ kind: g.note || 'luck', what: g.label, rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y });
           }
           continue;
         }
@@ -733,7 +771,7 @@
     conveyor: ['pos', 'speed'], trapdoors: ['closedAt'], bridge: ['startT', 'closedAt', 'passed', 'npassed'],
     schleuse: ['closedAt', 'openAt'], turnstile: ['closedAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'], wheel: ['warpOff', 'warpAt', 'warpUntil', 'warpK'],
     grabber: ['t0', 'lastK', 'count', 'closedAt', 'heldRid', 'heldT', 'heldSpot', 'hx', 'hy', 'readyAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'],
-    trigger: ['t0', 'firedAt'], release: ['openAt', 'rid'], sticky: ['lastT'],
+    trigger: ['t0', 'firedAt'], release: ['openAt', 'rid'], sticky: ['lastT'], area: ['lastT'],
   };
   const stateOf = (el) => {
     const keys = STATE_KEYS[el.type];

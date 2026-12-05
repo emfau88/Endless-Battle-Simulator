@@ -1235,6 +1235,228 @@
     g.restore();
     lamp(g, a[0], a[1] - w / 2 - 22, 7, ready ? 'green' : 'red');
   }
+  /** Gondel-Arten des Riesenrads (Murmel-Liga, Designbuch 5.4): Falltür gelb-schwarz mit Lämpchen (offen: zwei
+   *  hängende Klappen), Trampolin orange mit Federn, Gold mit Stern. Alles aus der Lage der Gondel und der Zeit. */
+  function cupKind(g, b, base, lips, el, rt) {
+    const ax = base.wax, ay = base.way, bx = base.wbx, by = base.wby, mx = (ax + bx) / 2, my = (ay + by) / 2, L = Math.hypot(bx - ax, by - ay);
+    if (b.kind === 'gold') {
+      stroke(g, [[ax, ay], [bx, by]], 18, '#7a5a10'); stroke(g, [[ax, ay], [bx, by]], 12, '#f2c440'); stroke(g, [[ax, ay - 3], [bx, by - 3]], 3, '#fff2b0');
+      for (const s of lips) { stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], 14, '#7a5a10'); stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], 9, '#f2c440'); }
+      g.save(); g.translate(mx, my + 18); g.fillStyle = '#ffe27a'; g.beginPath();
+      for (let k = 0; k < 10; k++) { const r = k % 2 ? 6 : 14, a = -Math.PI / 2 + k * Math.PI / 5; g.lineTo(r * Math.cos(a), r * Math.sin(a)); }
+      g.closePath(); g.fill(); g.restore();
+      return;
+    }
+    metalShapes(g, { shapes: lips });
+    if (b.kind === 'tramp') {
+      stroke(g, [[ax, ay], [bx, by]], 16, '#7a3a10'); stroke(g, [[ax, ay], [bx, by]], 10, '#ff9a3c');
+      g.save(); g.strokeStyle = '#d9dde2'; g.lineWidth = 2.5; g.beginPath();
+      for (let i = 0; i <= 8; i++) { const u = i / 8; g.lineTo(ax + (bx - ax) * u, ay + (by - ay) * u + (i % 2 ? 16 : 9)); }
+      g.stroke(); g.restore();
+      return;
+    }
+    // Falltür: zwei Klappen (eigene Körper, ihre Lage kommt aus der Zeit), schwarz mit gelben Streifen; kurz vor dem
+    // Öffnen blinkt das Lämpchen
+    for (const f of b.flaps || []) {
+      const s = f.shapes[0], fx = s.wax, fy = s.way, len = Math.hypot(s.wbx - fx, s.wby - fy);
+      g.save(); g.translate(fx, fy); g.rotate(Math.atan2(s.wby - fy, s.wbx - fx));
+      g.beginPath(); g.roundRect(0, -7, len, 14, 5); g.fillStyle = '#1e1e1e'; g.fill(); g.clip();
+      g.strokeStyle = '#f2c440'; g.lineWidth = 6; g.beginPath();
+      for (let x = -14; x < len + 14; x += 16) { g.moveTo(x, 9); g.lineTo(x + 10, -9); }
+      g.stroke(); g.restore();
+      hubDot(g, fx, fy, 4);
+    }
+    const open = el.trapOpen ? el.trapOpen(b.a0, rt) : 0, soon = !open && el.trapOpen && el.trapOpen(b.a0, rt + 0.45) > 0;
+    lamp(g, b.x, b.y + 16, 5, open > 0 ? 'red' : soon && Math.floor(rt * 10) % 2 ? 'red' : 'amber');
+  }
+  /** T3 Zonen (Murmel-Liga): Farbe je Art nach Designbuch 5.5 (Rosa klebt, Hellblau rutscht, Orange federt, Violett
+   *  ändert die Schwerkraft, Pfeile beschleunigen). Alles aus Bauwerten, Zeit und dem Zustand der Murmeln (Seek-Regel). */
+  function areaZone(g, el, sim, rt) {
+    const r = sim.r, on = el.isOn(rt), x0 = el.x0, y0 = el.y0, x1 = el.x1, y1 = el.y1, w = x1 - x0, h = y1 - y0, s = el.surf;
+    const round = (fill, line, dash) => {
+      g.save(); g.beginPath();
+      if (el.R !== undefined) g.arc(el.cx, el.cy, el.R, 0, TAU); else g.roundRect(x0, y0, w, h, 18);
+      if (fill) { g.fillStyle = fill; g.fill(); }
+      if (line) { g.setLineDash(dash || []); g.lineWidth = 3; g.strokeStyle = line; g.stroke(); }
+      g.restore();
+    };
+    switch (el.kind) {
+      case 'sticky': {
+        if (s) {
+          // Streifen auf der Bahn: wie der Kaugummi in CLOCK TOWER (Kleckse, Tropfen, Fäden zu den Murmeln darauf)
+          const [[ax, ay], [bx, by]] = s, L = Math.hypot(bx - ax, by - ay);
+          stickyGum(g, { ax, ay, bx, by, lim: r + 10 + 14, on: (x, y) => { const t = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (L * L); return t >= 0 && t <= 1 && x > x0 && x < x1 && y > y0 && y < y1; } }, sim);
+          return;
+        }
+        if (el.R === undefined) {
+          // Rechteck ohne Bahn (zum Beispiel ein Fach): rosa Masse mit Blasen, Fäden zu den Murmeln darin
+          g.save(); g.beginPath(); g.roundRect(x0 + 4, y0, w - 8, h, 12); g.fillStyle = alpha('#f06aa8', 0.32); g.fill();
+          g.lineWidth = 3; g.strokeStyle = alpha('#8a2f62', 0.8); g.stroke();
+          for (let i = 0; i < 9; i++) { const q = (rt * 0.25 + hash(el.id, i)) % 1, px = x0 + 14 + (w - 28) * hash(i, el.id + 3), py = y1 - 10 - (h - 20) * q;
+            g.fillStyle = `rgba(255,170,210,${0.55 * (1 - q)})`; g.beginPath(); g.arc(px, py, 4 + 5 * hash(i, 9), 0, TAU); g.fill(); }
+          g.lineWidth = 3; g.strokeStyle = '#f582b6';
+          for (const u of sim.runners) { const m = u.pm; if (!m.active || !m.collide || m.area !== el.z) continue;
+            for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx < 0 ? x0 + 6 : x1 - 6, m.y - 14); g.lineTo(m.x + sx * r * 0.7, m.y); g.stroke(); } }
+          g.restore();
+          return;
+        }
+        // Klecks um einen Nagel: rosa Kreis mit dunklem Rand, Glanz und zwei Tropfen; Fäden zu den Murmeln darin
+        const cx = el.cx, cy = el.cy, R = el.R * 0.78;
+        g.save();
+        g.fillStyle = '#8a2f62'; g.beginPath(); g.arc(cx, cy, R + 3, 0, TAU); g.fill();
+        g.fillStyle = '#f06aa8'; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+        for (let i = 0; i < 5; i++) { const a = TAU * hash(el.id, i), q = R * (0.55 + 0.25 * hash(i, el.id)); g.fillStyle = '#f582b6'; g.beginPath(); g.arc(cx + Math.cos(a) * q, cy + Math.sin(a) * q, R * 0.34, 0, TAU); g.fill(); }
+        g.fillStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.ellipse(cx - R * 0.35, cy - R * 0.4, R * 0.3, R * 0.16, -0.5, 0, TAU); g.fill();
+        for (const k of [-0.35, 0.3]) { g.fillStyle = '#f06aa8'; g.beginPath(); g.ellipse(cx + k * R, cy + R * 0.95, 4.5, 8 + 5 * hash(el.id, k > 0 ? 3 : 4), 0, 0, TAU); g.fill(); }
+        g.lineWidth = 3.5; g.strokeStyle = '#f582b6';
+        for (const u of sim.runners) {
+          const m = u.pm;
+          if (!m.active || !m.collide || m.area !== el.z) continue;
+          g.beginPath(); g.moveTo(cx, cy); g.lineTo(m.x, m.y); g.stroke();
+        }
+        g.restore();
+        return;
+      }
+      case 'ice': {
+        // Hellblauer Schimmer über dem Bereich, auf der Bahn eine glänzende Eisschicht mit Lichtkanten und Glitzern
+        round(alpha('#9fdcff', 0.07), null);
+        if (s) {
+          stroke(g, s, 22, 'rgba(150,215,250,0.85)', 0, -4); stroke(g, s, 6, 'rgba(240,252,255,0.9)', 0, -12);
+          for (let i = 0; i < s.length - 1; i++) {
+            const [ax, ay] = s[i], [bx, by] = s[i + 1], L = Math.hypot(bx - ax, by - ay);
+            for (let q = 30; q < L; q += 70) {
+              const u = q / L, px = ax + (bx - ax) * u, py = ay + (by - ay) * u - 10, tw = 0.5 + 0.5 * Math.sin(rt * 3 + q * 0.07 + i);
+              g.fillStyle = `rgba(255,255,255,${0.35 + 0.5 * tw})`; g.beginPath(); g.arc(px, py, 2 + 2 * tw, 0, TAU); g.fill();
+            }
+          }
+        }
+        return;
+      }
+      case 'rubber': {
+        // Orange federt: getönter Raum mit gestricheltem Rand und kleinen Federn an den Ecken
+        round(alpha('#ff9a3c', 0.08), alpha('#ffb15c', 0.75), [14, 10]);
+        g.save(); g.strokeStyle = '#ffb15c'; g.lineWidth = 3;
+        for (const [px, py, sx] of [[x0 + 16, y0 + 16, 1], [x1 - 16, y0 + 16, -1]]) {
+          g.beginPath(); for (let i = 0; i <= 6; i++) g.lineTo(px + sx * (i % 2 ? 9 : 0), py + i * 6); g.stroke();
+        }
+        g.restore();
+        return;
+      }
+      case 'speed': {
+        // Pfeilstreifen auf der Bahn: gelbe Winkel laufen langsam in Fahrtrichtung. Ohne Bahn (Fach, Schacht): mitten
+        // durch den Bereich in Pfeilrichtung
+        let ln = s, lift = 14;
+        if (!ln) {
+          const ux0 = Math.cos(el.ang), uy0 = Math.sin(el.ang), half = Math.abs(ux0) * w / 2 + Math.abs(uy0) * h / 2, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+          ln = [[mx - ux0 * half, my - uy0 * half], [mx + ux0 * half, my + uy0 * half]]; lift = 0;
+        }
+        const [[ax, ay], [bx, by]] = ln, L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, nx = uy, ny = -ux;
+        stroke(g, [[ax + nx * lift, ay + ny * lift], [bx + nx * lift, by + ny * lift]], 26, 'rgba(40,30,10,0.55)');
+        const step = 46, off = ((rt * 90) % step + step) % step;
+        g.save(); g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
+        for (let q = off; q < L - 10; q += step) {
+          const px = ax + ux * q + nx * lift, py = ay + uy * q + ny * lift, k = 0.55 + 0.45 * Math.sin((q - off) / L * PI_2 * 0.5);
+          g.strokeStyle = `rgba(255,${180 + 50 * k | 0},40,${0.7 + 0.3 * k})`;
+          g.beginPath(); g.moveTo(px - ux * 10 + nx * 9, py - uy * 10 + ny * 9); g.lineTo(px + ux * 6, py + uy * 6); g.lineTo(px - ux * 10 - nx * 9, py - uy * 10 - ny * 9); g.stroke();
+        }
+        g.restore();
+        return;
+      }
+      case 'moon': {
+        // Violett: weicher Schleier mit Sternen, die langsam funkeln
+        const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, alpha('#a07bff', 0.16)); gr.addColorStop(1, alpha('#6a3fd8', 0.06));
+        round(gr, alpha('#b99bff', 0.6), [10, 12]);
+        for (let i = 0; i < 26; i++) {
+          const px = x0 + 20 + (w - 40) * hash(i, 17), py = y0 + 20 + (h - 40) * hash(i, 29), tw = 0.5 + 0.5 * Math.sin(rt * 1.7 + i * 2.3);
+          g.fillStyle = `rgba(230,220,255,${0.25 + 0.55 * tw})`; g.beginPath(); g.arc(px, py, 1.6 + 1.6 * tw, 0, TAU); g.fill();
+        }
+        return;
+      }
+      case 'blower': {
+        // Gitter mit Düsen am Boden; an: Luftstreifen steigen auf; Lampe grün, vor dem Aussetzen blinkt sie rot
+        const warn = el.warnAt ? el.warnAt(rt) : 0, gy = y1;
+        g.save();
+        g.fillStyle = '#2a3238'; g.fillRect(x0 - 6, gy, w + 12, 16);
+        g.strokeStyle = '#8f9ba3'; g.lineWidth = 3; for (let x = x0; x <= x1; x += 18) { g.beginPath(); g.moveTo(x, gy); g.lineTo(x, gy + 16); g.stroke(); }
+        if (on) {
+          for (let i = 0; i < 9; i++) {
+            const px = x0 + 14 + (w - 28) * (i + 0.5) / 9, ph = (rt * 1.6 + hash(i, 5)) % 1, top = gy - (gy - y0) * ph;
+            g.strokeStyle = `rgba(210,240,255,${0.32 * (1 - ph)})`; g.lineWidth = 5;
+            g.beginPath(); g.moveTo(px + 6 * Math.sin(rt * 5 + i), top + 70); g.lineTo(px + 6 * Math.sin(rt * 5 + i + 1), top); g.stroke();
+          }
+        }
+        g.restore();
+        const blink = warn > 0 && Math.floor(rt * 8) % 2 === 0;
+        lamp(g, x0 - 22, gy - 14, 8, on && !blink ? 'green' : 'red');
+        lamp(g, x1 + 22, gy - 14, 8, on && !blink ? 'green' : 'red');
+        return;
+      }
+      case 'pass': return;                       // unsichtbar: leere Gondeln lassen Fallende durch (FERRIS WHEEL)
+      case 'geyser': {
+        // Düse im Boden; an: Wassersäule mit Gischt oben; kurz vorher blubbert es und die Lampe blinkt
+        const gy = y1, soon = !on && !!el.warn && el.isOn(rt + el.warn), mx = (x0 + x1) / 2;
+        g.save();
+        g.fillStyle = '#2b2f33'; g.beginPath(); g.roundRect(x0 - 8, gy - 4, w + 16, 18, 5); g.fill();
+        g.fillStyle = '#596670'; g.beginPath(); g.roundRect(x0 + 4, gy - 10, w - 8, 10, 3); g.fill();
+        if (on) {
+          const col = g.createLinearGradient(0, y0, 0, gy);
+          col.addColorStop(0, 'rgba(225,245,255,0.15)'); col.addColorStop(0.25, 'rgba(200,235,255,0.55)'); col.addColorStop(1, 'rgba(150,210,245,0.75)');
+          g.fillStyle = col; g.beginPath(); g.moveTo(x0 + 6, gy - 8);
+          for (let k = 0; k <= 8; k++) { const yy = gy - (gy - y0) * k / 8; g.lineTo(x0 + 6 - 6 * k / 8 + 5 * Math.sin(rt * 9 + k), yy); }
+          for (let k = 8; k >= 0; k--) { const yy = gy - (gy - y0) * k / 8; g.lineTo(x1 - 6 + 6 * k / 8 + 5 * Math.sin(rt * 9 + k + 2), yy); }
+          g.closePath(); g.fill();
+          for (let i = 0; i < 12; i++) {
+            const q = (rt * 1.3 + hash(i, 17)) % 1, a = -Math.PI / 2 + (hash(i, 3) - 0.5) * 2.2, rr = 10 + 70 * q;
+            g.fillStyle = `rgba(230,248,255,${0.7 * (1 - q)})`; g.beginPath(); g.arc(mx + rr * Math.cos(a), y0 + 10 + rr * Math.sin(a) + 60 * q * q, 3 + 3 * hash(i, 8), 0, TAU); g.fill();
+          }
+        } else if (soon) {
+          for (let i = 0; i < 6; i++) {
+            const q = (rt * 2.2 + hash(i, 4)) % 1;
+            g.fillStyle = `rgba(200,235,255,${0.6 * (1 - q)})`; g.beginPath(); g.arc(x0 + 10 + (w - 20) * hash(i, 6), gy - 14 - 30 * q, 3 + 2 * hash(i, 2), 0, TAU); g.fill();
+          }
+        }
+        g.restore();
+        lamp(g, x0 - 18, gy - 12, 6, on ? 'green' : soon && Math.floor(rt * 10) % 2 ? 'amber' : 'red');
+        return;
+      }
+      case 'blackhole': {
+        // All im Ring: dunkles Violett mit Sternen, Spiralarme drehen mit dem Strudel (gegen den Uhrzeigersinn), in der Mitte das Loch mit glühendem Rand
+        const cx = el.cx, cy = el.cy, R = el.R;
+        g.save(); g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip();
+        const sp = g.createRadialGradient(cx, cy, r * 0.6, cx, cy, R);
+        sp.addColorStop(0, 'rgba(30,8,50,0.95)'); sp.addColorStop(0.6, 'rgba(40,18,80,0.78)'); sp.addColorStop(1, 'rgba(60,30,110,0.55)');
+        g.fillStyle = sp; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+        for (let i = 0; i < 40; i++) {
+          const a = hash(i, 21) * TAU, rr = R * Math.sqrt(hash(i, 22)), tw = 0.5 + 0.5 * Math.sin(rt * 3 + i);
+          g.fillStyle = `rgba(255,255,255,${0.25 + 0.5 * tw})`; g.beginPath(); g.arc(cx + rr * Math.cos(a), cy + rr * Math.sin(a), 1.2 + 1.3 * hash(i, 23), 0, TAU); g.fill();
+        }
+        g.lineWidth = 7; g.lineCap = 'round';
+        for (let k = 0; k < 3; k++) {
+          g.strokeStyle = 'rgba(190,140,255,0.35)'; g.beginPath();
+          for (let j = 0; j <= 24; j++) { const u = j / 24, rr = R * (0.95 - 0.8 * u), a = -rt * 1.4 + k * TAU / 3 - u * 3.2; j ? g.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)) : g.moveTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); }
+          g.stroke();
+        }
+        g.restore();
+        const glow = g.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * 2.2);
+        glow.addColorStop(0, 'rgba(0,0,0,1)'); glow.addColorStop(0.42, 'rgba(0,0,0,1)'); glow.addColorStop(0.55, 'rgba(255,190,110,0.95)'); glow.addColorStop(0.75, 'rgba(255,120,60,0.35)'); glow.addColorStop(1, 'rgba(255,120,60,0)');
+        g.fillStyle = glow; g.beginPath(); g.arc(cx, cy, r * 2.2, 0, TAU); g.fill();
+        return;
+      }
+      case 'tooth': {
+        // Goldener Zahn an der Wand: Dreieck aus Fläche und Wand, mit Glanz und einem kleinen Funkeln
+        if (!s) return;
+        const [[ax, ay], [bx, by]] = s;
+        g.save(); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.lineTo(bx, ay); g.closePath();
+        const gr = g.createLinearGradient(ax, by, bx, ay); gr.addColorStop(0, '#fff1a8'); gr.addColorStop(0.5, '#f2c440'); gr.addColorStop(1, '#a87a12');
+        g.fillStyle = gr; g.fill(); g.lineWidth = 3; g.strokeStyle = '#6e4e0a'; g.stroke(); g.restore();
+        stroke(g, [[ax, ay], [bx, by]], 5, '#fff6c8');
+        const q = (rt * 0.7 + hash(el.id, 5)) % 1, sx = ax + (bx - ax) * 0.55, sy = ay + (by - ay) * 0.55 - 10, sz = 9 * Math.sin(Math.PI * q);
+        if (sz > 1) { g.save(); g.strokeStyle = 'rgba(255,255,240,0.95)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(sx - sz, sy); g.lineTo(sx + sz, sy); g.moveTo(sx, sy - sz); g.lineTo(sx, sy + sz); g.stroke(); g.restore(); }
+        return;
+      }
+      default: round(alpha('#ffffff', 0.05), null);
+    }
+  }
   function drawElement(g, el, sim, rt, t) {
     switch (el.type) {
       case 'gate': {
@@ -1249,6 +1471,7 @@
       case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level && sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
       case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); return; }
       case 'sticky': { stickyGum(g, el, sim); return; }
+      case 'area': { areaZone(g, el, sim, rt); return; }
       case 'release': {
         // Falltür im Zellenboden: klappt 1,2 s lang nach unten auf, dazu ein goldener Schein
         const age = el.openAt < 0 ? -1 : rt - el.openAt;
@@ -1354,6 +1577,7 @@
           g.save(); g.lineWidth = 2.2; g.strokeStyle = S.rope; g.beginPath();
           for (const s of lips) { g.moveTo(px, py); g.lineTo(s.wbx, s.wby); }
           g.stroke(); g.restore();
+          if (b.kind) { cupKind(g, b, base, lips, el, rt); hubDot(g, px, py, 5); continue; }
           woodShapes(g, { shapes: [base] }, 0);
           metalShapes(g, { shapes: lips });
           hubDot(g, px, py, 5);
