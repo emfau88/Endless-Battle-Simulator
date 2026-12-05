@@ -1004,7 +1004,7 @@
   }
   /** Feine Fassung der Uhrwerk-Teile (Bauplan B7, parts 'fine'): nur Zeichnung, die Form der Physik bleibt.
    *  Wahl über das Level (parts) oder für eine Vorschau über den Parameter parts ('fine' oder 'plain'). */
-  function fineParts(sim) { const p = sim.cfg && sim.cfg.parts; return p ? p === 'fine' : sim.level.parts === 'fine'; }
+  function fineParts(sim) { const p = sim.cfg && sim.cfg.parts; return p ? p === 'fine' : !!sim.level && sim.level.parts === 'fine'; }   // alte Rennen haben kein Level
   /** Roter Lagerstein in Messingfassung. */
   function jewel(g, x, y, r) {
     hubDot(g, x, y, r);
@@ -1246,7 +1246,7 @@
         if (el.kind === 'gate') lamp(g, el.x, el.y - el.h - 30, 6, f > 0.5 ? 'green' : 'red');
         return;
       }
-      case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
+      case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level && sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
       case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); return; }
       case 'sticky': { stickyGum(g, el, sim); return; }
       case 'release': {
