@@ -285,17 +285,27 @@
       // dabei kurz auf (easeOutBack), damit man sieht, wohin sie gewandert ist
       const hold = sim.t - sim.leaderSince, glowK = Math.min(1, Math.max(0, hold / 0.5));
       const q = Math.min(1, Math.max(0, hold / 0.3)), crownK = fx ? 0.5 + 0.5 * (1 + 2.70158 * (q - 1) ** 3 + 1.70158 * (q - 1) ** 2) : 1;
+      // Gags Stufe 1 (Bauplan B8): alles aus Zustand, Meldungen und Zeit (Seek-Regel)
+      const gag = sim.level.gags ? this.gagState(sim) : null;
       for (const u of order) {
         const m = u.pm, M = sim.roster[u.rid];
         if (!m.active || !near(m, 3 * r)) continue;
         const lead = racing && sim.leader === u.rid && !u.out;
+        // J1 Gefangene schauen der Führenden nach; J2 PHEW! kneift die Augen zu; J5 Kringel-Augen nach Rohr und Trampolin;
+        // „getroffen“ nach einem harten Stoß von Pendel, Rad oder Drehkreuz
+        const gm = gag && M.cm, jail = gm && u.jailed, ph = gm && gag.phew[u.rid] !== undefined ? gag.phew[u.rid] : -1;
+        let look;
+        if (jail && gag.lead) { const dx = gag.lead.x - m.x, dy = gag.lead.y - m.y, dd = Math.hypot(dx, dy) || 1; look = [dx / dd, dy / dd]; }
+        const gagMood = !gm ? '' : (ph >= 0 && ph < 0.5) || gag.hit[u.rid] ? 'hit' : gag.dizzy[u.rid] ? 'dizzy' : '';
         const danger = racing && !u.out && !u.finished && u.rank > sim.cut ? 0.75 + 0.25 * Math.sin(sim.t * TAU * 1.6) : 0;
         if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
         A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid,
           // Kader (L2): Augen mit Ausdruck aus dem Zustand des Rennens (Designbuch 6.8)
           cap: !!u.jailed && this.caps,                           // Sträflingsmütze im Uhrgehäuse-Gefängnis (J11)
-          cm: M.cm, mood: !M.cm ? '' : u.out ? 'out' : sim.winner === u.rid ? 'win' : lead ? 'lead' : danger ? 'fear' : m.vy > 420 ? 'fall' : '' });
+          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger ? 'fear' : m.vy > 420 ? 'fall' : '') });
+        if (ph >= 0 && !u.out) A.phew(g, m.x, m.y, r, ph);
       }
+      if (sim.level.words) A.comicWords(g, sim, v, sim.level.words);   // J4 Comic-Wörter
       // Glitzern an der Ziellinie für jede, die gerade durch ist (nur im Finale; in den Schleusen heißt „finished“ drin)
       if (st.finish && sim.sec.fin) for (const u of runners) if (u.finished && !u.out) A.glitter(g, st.finish, rt - u.finishT, u.rid);
       if (fx) {
@@ -382,6 +392,25 @@
       A.text(g, label, x, y + size * 0.35, size, { align: 'center', weight: 900, spacing: 3, alpha: k, color });
     }
     /** Kleines Bild einer Murmel für Karten (Gesicht „raus“ bei Kader-Murmeln). */
+    /** Gags aus Zustand und Meldungen (B8): wer gerade getroffen wurde, wem schwindlig ist, wer PHEW! hat, wohin die
+     *  Gefangenen schauen. */
+    gagState(sim) {
+      const now = sim.t, hit = {}, dizzy = {}, phew = {};
+      for (const e of sim.events) {
+        if (!e || !(e.c >= 0) || (e.type !== 'hit_track' && e.type !== 'bumper') || e.p < 0.6) continue;
+        const age = now - e.t;
+        if (age >= 0 && age < 0.22) hit[e.c] = 1;
+      }
+      for (let i = sim.notes.length - 1; i >= 0; i--) {
+        const q = sim.notes[i], age = now - q.t;
+        if (age > 3) break;
+        if (age < 0) continue;
+        if (q.kind === 'phew') { if (age < 1.2) phew[q.rid] = age; }
+        else if (q.kind === 'luck' && !q.back && (q.what === 'SHORTCUT' ? age > 0.5 && age < 2.0 : q.what === 'BOUNCED BACK' && age < 1.1)) dizzy[q.rid] = 1;
+      }
+      const L = sim.leader >= 0 ? sim.runners.find((u) => u.rid === sim.leader) : null;
+      return { hit, dizzy, phew, lead: L && L.pm.active ? L.pm : null };
+    }
     chip(g, M, x, y, R, k, mood = 'out') {
       g.save(); g.globalAlpha = k;
       A.marble(g, x, y, R, M.name, M.color, 0, { noShadow: true, cm: M.cm, mood: M.cm ? mood : '', band: M.band, t: 0, id: M.id });
@@ -414,18 +443,20 @@
     }
     /** Sammelkarte für viele auf einmal (Schleuse zu): Überschrift und je Murmel Bild mit Namen, fünf je Reihe. */
     outCard(g, list, reason, k) {
-      const sim = this.sim, W = sim.W, H = sim.H, per = Math.min(5, list.length), rows = Math.ceil(list.length / per), cw = 170, R = 32;
-      const w = per * cw + 40, h = 84 + rows * 118 + 8, x0 = (W - w) / 2, y0 = H * 0.55;
+      const sim = this.sim, W = sim.W, H = sim.H, per = Math.min(5, list.length), rows = Math.ceil(list.length / per), cw = 170, R = 28;
+      // Über dem Becken der Schleuse (B8): Dort liegen die, die es geschafft haben, samt PHEW!; die Karte verdeckt
+      // stattdessen den Trichter mit denen, die sie nennt
+      const w = per * cw + 40, h = 76 + rows * 104 + 8, x0 = (W - w) / 2, y0 = H * 0.35;
       g.save(); g.globalAlpha = k;
       g.fillStyle = 'rgba(30,10,14,0.8)'; g.beginPath(); g.roundRect(x0, y0, w, h, 34); g.fill();
       g.strokeStyle = 'rgba(255,128,112,0.9)'; g.lineWidth = 3; g.stroke();
       g.restore();
-      A.text(g, `${list.length} OUT · ${reason}`, W / 2, y0 + 58, 44, { align: 'center', weight: 900, spacing: 3, alpha: k, color: '#ffd9d4', max: w - 40 });
+      A.text(g, `${list.length} OUT · ${reason}`, W / 2, y0 + 52, 42, { align: 'center', weight: 900, spacing: 3, alpha: k, color: '#ffd9d4', max: w - 40 });
       list.forEach((M, i) => {
         const row = Math.floor(i / per), n = row === rows - 1 ? list.length - row * per : per;
-        const cx = W / 2 + (i % per - (n - 1) / 2) * cw, cy = y0 + 84 + row * 118 + R + 4;
+        const cx = W / 2 + (i % per - (n - 1) / 2) * cw, cy = y0 + 76 + row * 104 + R + 4;
         this.chip(g, M, cx, cy, R, k);
-        A.text(g, M.name, cx, cy + R + 28, 22, { align: 'center', weight: 800, spacing: 1, alpha: k, max: cw - 10 });
+        A.text(g, M.name, cx, cy + R + 26, 22, { align: 'center', weight: 800, spacing: 1, alpha: k, max: cw - 10 });
       });
     }
 
@@ -462,6 +493,8 @@
       }
       // 3 · Aus-Meldungen (2,4 s): Gruppen mit gleicher Zeit; ab drei Zuspätkommern eine Sammelkarte
       const outs = sim.notes.filter((x) => x.kind === 'out' && now - x.t < 2.4);
+      // Läuft gerade das Band eines Ereignisses (Kiste, HURRY UP!), rücken die kleinen Karten darunter
+      const top = sim.winnerT < 0 && sim.notes.some((x) => x.kind === 'event' && now - x.t >= 0 && now - x.t < 2.4) ? H * 0.4 : H * 0.29;
       if (outs.length && big) {
         const names = outs.map((x) => name(x.rid)), kinds = new Set(outs.map((x) => LG.outKind(x.how, x.jail).text)), k = fade(now - outs[0].t, 0.15, 1.7, 0.45);
         const why = kinds.size === 1 ? [...kinds][0] : 'OUT';
@@ -479,7 +512,7 @@
             // Ort des Geschehens im Bild (aus dem Kamera-Zustand); die Karte steigt in 0,4 s ein Stück auf
             const rise = 26 * Math.min(1, age / 0.4), M = sim.roster[q.rid];
             let sx = W / 2 + (q.x - cam.x) * cam.z, sy = H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - rise;
-            sy = Math.max(H * 0.29, Math.min(H * 0.86, sy));
+            sy = Math.max(top, Math.min(H * 0.86, sy));
             let box = this.outTag(g, M, why, sx, sy, k, true);
             for (let n = 0; n < 6 && placed.some((p) => box.x0 < p.x0 + p.w && p.x0 < box.x0 + box.w && box.y0 < p.y0 + p.h + 6 && p.y0 < box.y0 + box.h + 6); n++) { sy -= box.h + 8; box = this.outTag(g, M, why, sx, sy, k, true); }
             placed.push(this.outTag(g, M, why, sx, sy, k));
@@ -491,7 +524,7 @@
         if ((q.kind !== 'luck' && q.kind !== 'bad') || q.back || now - q.t >= 2.0) continue;   // Rückkehr steht schon groß im Band
         const age = now - q.t, k = fade(age, 0.12, 1.4, 0.45), M = sim.roster[q.rid];
         if (big) { A.text(g, `${M.name} · ${q.what}!`, W / 2, H * 0.26, 50, { align: 'center', weight: 900, spacing: 3, outline: true, color: q.kind === 'bad' ? '#ffb3da' : '#ffe08a', alpha: k, max: W * 0.9 }); continue; }
-        const sx = W / 2 + (q.x - cam.x) * cam.z, sy = Math.max(H * 0.29, Math.min(H * 0.86, H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));
+        const sx = W / 2 + (q.x - cam.x) * cam.z, sy = Math.max(top, Math.min(H * 0.86, H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));
         this.outTag(g, M, `${q.what}!`, sx, sy, k, false, q.kind === 'bad' ? 'bad' : true);
       }
       // 4 · Laufzeile unter der Karte: Fallen zu, neue Führende, großer Sprung (die jüngste Meldung gewinnt)

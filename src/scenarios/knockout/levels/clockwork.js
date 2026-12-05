@@ -49,6 +49,7 @@
     // ein Stück; die rechte Seite ist frei.
     const fy = (x) => Fy + (x - 30) * tand(12), G = T.gum;
     b.sticky({ ax: G.x0, ay: fy(G.x0), bx: G.x1, by: fy(G.x1), max: G.max });
+    b.sign(G.sign, fy(G.sign) - 6, 'WET PAINT', { size: 17, h: 40 });   // Schild mit Witz (J14)
     const path = [[cx, 250], ...T.rows.map((r) => [cx, r.y]), [cx, Fy - d], [cx, ny], ...sch.path];
     return { path, sch, exit: [sch.cx, sch.floorY] };
   }
@@ -59,7 +60,7 @@
       { y: 930, xs: [285, 540, 795], rps: -0.3, ph: 0.4 },
       { y: 1220, xs: [157, 412, 668, 923], rps: 0.3, ph: 0.4 },
     ],
-    gum: { x0: 150, x1: 290, max: 150 },
+    gum: { x0: 150, x1: 290, max: 150, sign: 96 },
   };
 
   // 2 · GEAR WALL (N4, 14 → TOP 10): drei große Zahnräder nebeneinander, darunter zwei weitere. Nachbarn drehen
@@ -108,6 +109,7 @@
     // Sims B: Loch an der rechten Wand, dann nach links bis b1
     const yB0 = yA(a1) + P.B.drop, B = (x) => yB0 + (1050 - x) * kB, hB = 1050 - P.B.hole, b1 = P.B.x1;
     b.track([[hB, B(hB)], [b1, B(b1)]]);
+    b.sign(1050 - P.B.sign[0], B(hB) - P.B.sign[1], 'MIND THE GAP', { size: 16, h: 6 });   // Schild mit Witz (J14), an der Wand über dem Loch
     // Deck C: Loch an der linken Wand, dann nach rechts bis xe
     const yC0 = B(b1) + P.C.drop, C = (x) => yC0 + (x - 30) * kC, hC = 30 + P.C.hole, xe = P.C.end;
     b.track([[hC, C(hC)], [xe, C(xe)]]);
@@ -173,7 +175,7 @@
   }
   const PEND = {
     A: { x0: 330, x1: 650, y: 200, slope: 10 },
-    B: { x1: 430, drop: 330, slope: 8, hole: 105 },
+    B: { x1: 430, drop: 330, slope: 8, hole: 105, sign: [64, 150] },
     C: { drop: 330, slope: 12, end: 930, hole: 105 },
     pend: { L: 300, amp: 0.75, period: 1.7, rod: 9, headW: 0.6, clear: 2.6, ax: 800, bx: 280 },
     cell: 170, rampDrop: 200, jail: 'clock',   // Gefängnis: 'clock' = Uhrgehäuse mit Mützen (B6, Fassung B), '' = schlicht (A)
@@ -189,7 +191,7 @@
 
   register({
     ...LEVELS.trapkamin, id: 'clocktower', title: 'CLOCK TOWER', hook: 'PICK YOUR MARBLE!', rules: { ...LEVELS.trapkamin.rules },
-    field: null, cast: 'league24', look: 'clockHoch', hud: 'liga', parts: 'fine',
+    field: null, cast: 'league24', look: 'clockHoch', hud: 'liga', parts: 'fine', gags: true, words: ['TICK', 'TOCK', 'CLANK', 'BONK'],
     bounds: { x0: 0, y0: 0, x1: 1080, y1: 7565 },   // Ziellinie bei y 6889 bis 7057, Abstand wie im TRAP TOWER
     gold: [540, 6973, 1100],
     quota: [14, 10, 7, 1],

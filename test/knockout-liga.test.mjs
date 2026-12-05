@@ -195,3 +195,12 @@ test('STICKY (U1): der Kaugummi bremst, meldet höchstens alle 2,5 s und kostet 
   for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
   assert.equal(a.stateHash(), b.stateHash());
 });
+
+test('Gags (B8): PHEW! meldet je Schleuse genau die Murmel auf dem letzten freien Platz; alte Level melden nichts', () => {
+  const sim = run(3, { levelId: 'clocktower' }, PORTRAIT), ph = sim.notes.filter((q) => q.kind === 'phew');
+  assert.equal(ph.length, 3, 'drei Schleusen, drei Meldungen');
+  for (const q of ph) assert.ok(sim.roster[q.rid], 'Meldung nennt eine Murmel');
+  assert.ok(!sim.notes.some((q) => q.kind === 'out' && q.t <= ph[0].t && q.rid === ph[0].rid), 'wer PHEW! hat, ist an dieser Schleuse nicht raus');
+  const old = run(1, { levelId: 'bench-avalanche' }, PORTRAIT);
+  assert.ok(!old.notes.some((q) => q.kind === 'phew' || q.kind === 'bad'));
+});

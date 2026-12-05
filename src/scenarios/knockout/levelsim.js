@@ -179,7 +179,7 @@
           if (f >= 0) {
             if (this.closeT >= 0) { this.hatch(u, 'late'); continue; }   // erst nach dem Schließen hineingefallen (selten)
             u.finished = true; u.finishT = rt - h + f * h; u.place = ++this.placeCount;
-            this.emit('finish', m.x, m.y, u.place, Math.min(11, u.place - 1));
+            this.emit('finish', m.x, m.y, u.place, Math.min(11, u.place - 1)); this.phew(u);
           }
         } else if (!u.finished && fin && m.collide) {
           // Ziel im Finale: Kreuzung der Ziellinie (Zeit genau interpoliert)
@@ -197,7 +197,7 @@
             // Läufe ohne Stoß ändert das nicht.
             if (sch && this.closeT < 0 && this.inBasin(m)) {
               u.finished = true; u.finishT = rt; u.place = ++this.placeCount;
-              this.emit('finish', m.x, m.y, u.place, Math.min(11, u.place - 1));
+              this.emit('finish', m.x, m.y, u.place, Math.min(11, u.place - 1)); this.phew(u);
             } else { u.nudges++; this.nudge(u); }
           }
           if (m.collide && u.idle > RULES.stuckOut) { this.stats.stuck++; this.hatch(u, 'stuck'); continue; }
@@ -347,6 +347,11 @@
         this.trapsClosed = true;
         if (this.closeTrapsOf(this.sec)) { this.emit('traps', this.camX(), this.camY(), 0, -1); this.notes.push({ kind: 'traps', t: this.t }); }
       }
+    }
+    /** J2 PHEW! (Murmel-Liga, Gags): Wer den letzten freien Platz einer Schleuse nimmt, wird gemeldet. Nur für die
+     *  Anzeige; Meldungen gehören nicht zum Zustands-Hash. */
+    phew(u) {
+      if (this.level.gags && this.cut > 1 && u.place === this.cut) this.notes.push({ kind: 'phew', rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y });
     }
     /** U1 STICKY (Murmel-Liga): Auf einem klebrigen Fleck wird das Tempo jeder Murmel gedeckelt. */
     stickyLogic() {

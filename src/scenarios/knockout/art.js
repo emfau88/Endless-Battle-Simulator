@@ -1169,6 +1169,46 @@
     }
     g.restore();
   }
+  /** Comic-Wort: springt auf, steigt und blendet aus (q von 0 bis 1). */
+  function popWord(g, word, x, y, sz, q, rot, color) {
+    const k = q < 0.2 ? 0.6 + 2.5 * q : 1.1 - 0.1 * q, s = sz * k;
+    g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = 1 - q * q;
+    g.font = `900 ${s.toFixed(1)}px ${S.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = s * 0.24; g.strokeStyle = (LOOK && LOOK.outline) || '#1d1830'; g.strokeText(word, 0, 0);
+    g.fillStyle = color; g.fillText(word, 0, 0); g.restore();
+  }
+  /** J3 CUCKOO! (Gags): Bei jedem zweiten Schlag ruft der Kuckuck aus seiner Tür, auch wenn er nichts fängt. Aus dem
+   *  Takt des Greifers gerechnet (Seek-Regel); nach dem Fang schläft er und ruft nicht mehr. */
+  function cuckooCall(g, el, rt, r) {
+    if (el.t0 < 0 || el.closedAt >= 0 || el.count >= el.max) return;
+    const ph = (el.tau(rt) - el.t0 - el.phase) / el.period, kf = Math.floor(ph), since = (ph - kf) * el.period;
+    if (kf < 0 || kf % 2 !== 0 || since > 0.8) return;
+    const [x, y] = el.spots[el.order[kf % el.order.length]], q = since / 0.8;
+    popWord(g, 'CUCKOO!', x, y - 4.6 * r - 16 * q, r * 0.95, q, -0.1, '#fff3a8');
+  }
+  /** J4 Comic-Wörter (Gags): Bei rund jedem achten harten Treffer auf ein Teil der Bahn springt ein Wort der Welt auf
+   *  (im Uhrwerk TICK, TOCK, CLANK, BONK). Aus den Ereignissen der Simulation, Auswahl über die Hash-Funktion. */
+  function comicWords(g, sim, v, words) {
+    const now = sim.t, r = sim.r;
+    for (const e of sim.events) {
+      if (!e || e.wx === undefined || e.type !== 'hit_track' || e.p < 0.5) continue;
+      const age = now - e.t;
+      if (!(age >= 0 && age < 0.6) || hash(e.seq, 11) >= 0.125) continue;
+      if (e.wx < v.x0 - 100 || e.wx > v.x1 + 100 || e.wy < v.y0 - 100 || e.wy > v.y1 + 100) continue;
+      const q = age / 0.6, word = words[Math.floor(hash(e.seq, 2) * words.length) % words.length];
+      popWord(g, word, e.wx + (hash(e.seq, 9) - 0.5) * r, e.wy - r * 1.9 - 34 * q, r * 0.9, q, (hash(e.seq, 5) - 0.5) * 0.5, '#ffe14d');
+    }
+  }
+  /** J2 PHEW!: Schweißtropfen an der Stirn und ein kleines Wort, das aufsteigt (Alter in Sekunden, 0 bis 1,2). */
+  function phew(g, x, y, r, age) {
+    const q = Math.min(1, age / 1.2), a = q < 0.12 ? q / 0.12 : 1 - Math.max(0, (q - 0.65) / 0.35);
+    g.save(); g.globalAlpha = a;
+    const dx = x + r * 0.98, dy = y - r * 0.7 + r * 0.9 * q, s = r * 0.26;
+    g.fillStyle = '#8fd8ff'; g.strokeStyle = '#1b3a5c'; g.lineWidth = Math.max(1, r * 0.06);
+    g.beginPath(); g.moveTo(dx, dy - s * 1.6); g.quadraticCurveTo(dx + s * 1.15, dy + s * 0.2, dx, dy + s); g.quadraticCurveTo(dx - s * 1.15, dy + s * 0.2, dx, dy - s * 1.6); g.fill(); g.stroke();
+    g.restore();
+    popWord(g, 'PHEW!', x, y - r * 1.9 - 18 * q, r * 0.8, Math.min(1, q * 0.9), -0.12, '#bfe9ff');
+  }
   /** MYSTERY BOX (Murmel-Liga T4): goldene Kiste mit Fragezeichen, schwebt leicht auf und ab. Nach dem Auslösen platzt
    *  sie in Konfetti und ist weg. Alles aus Zustand und Zeit. */
   function mysteryBox(g, el, rt, r) {
@@ -1206,7 +1246,7 @@
         if (el.kind === 'gate') lamp(g, el.x, el.y - el.h - 30, 6, f > 0.5 ? 'green' : 'red');
         return;
       }
-      case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else cuckooDoors(g, el, rt, sim.r); return; }
+      case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
       case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); return; }
       case 'sticky': { stickyGum(g, el, sim); return; }
       case 'release': {
@@ -1415,7 +1455,7 @@
   }
   /** Augen der Kader-Murmeln mit Ausdruck (Designbuch 6.8). Aufrecht, drehen nicht mit. o.mood: '' rollt normal,
    *  'fall' freier Fall, 'fear' unter dem Strich, 'lead' führt, 'hit' Aufprall, 'dizzy' schwindlig, 'out' raus, 'win'
-   *  Sieg. o.look: fester Blick statt Fahrtrichtung. Alles nur aus Zustand und Zeit (Seek-Regel). */
+   *  Sieg, 'sad' gefangen (offene Augen, traurige Brauen). o.look: fester Blick statt Fahrtrichtung. Alles nur aus Zustand und Zeit (Seek-Regel). */
   function castEyes(g, x, y, r, o, base) {
     const OUT = (LOOK && LOOK.outline) || '#1b1630', mood = o.mood || '';
     const sp = Math.hypot(o.vx || 0, o.vy || 0), k = Math.min(1, sp / 260);
@@ -1452,7 +1492,7 @@
       }
       g.lineWidth = lwE; g.strokeStyle = OUT; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.stroke();
       // Brauen: ängstlich und traurig steigen sie zur Mitte hin an
-      if (mood === 'fear' || mood === 'out') {
+      if (mood === 'fear' || mood === 'out' || mood === 'sad') {
         g.beginPath(); g.moveTo(cx + s * rx * 0.95, cy - ry * 1.08); g.lineTo(cx - s * rx * 0.55, cy - ry * 1.5);
         g.lineWidth = lwL * 0.8 + lwE * 1.4; g.strokeStyle = 'rgba(255,255,255,0.8)'; g.stroke(); line(lwL * 0.8);
       }
@@ -1697,6 +1737,6 @@
     if (hid) text(g, `+${hid}`, x, yTop - 60, 26, { align: 'center', weight: 900, spacing: 1, color: S.sub });
   }
 
-  EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
+  EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole };
 })(typeof window !== 'undefined' ? window : globalThis);
