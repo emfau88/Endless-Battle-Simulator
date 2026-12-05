@@ -155,7 +155,7 @@
       b.track([[inner, top + 18], [inner, fy]], { hidden: true, mask: 5 });
       b.track([[wallX, top - 20], [wallX, fy]], { hidden: true, mask: 4 });
       b.pit(Math.min(xa, xb) + (wallX === xa ? -2 : 4), Math.max(xa, xb) + (wallX === xa ? -4 : 2), top + 14, fy - 4, { kill: true, depth: 1.0 * d, stripes: false, jail: true });
-      b.decor.push({ kind: 'jail', x0: xa, x1: xb, ya: top, yb: top, ja: fy, jb: fy });
+      b.decor.push({ kind: 'jail', x0: xa, x1: xb, ya: top, yb: top, ja: fy, jb: fy, style: P.jail });
       if (kind === 'escape') b.release({ x0: xa, y0: top, x1: xb, y1: fy + 6, delay: V.delay });
     };
     hole(hB - 10, 1050, B(hB), 1050, mode === 'trampA' ? 'tramp' : mode === 'escape' ? 'escape' : 'cell', { x0: hB, y0: B(hB), x1: 1050, y1: B(1050) });
@@ -169,7 +169,7 @@
     B: { x1: 430, drop: 330, slope: 8, hole: 105 },
     C: { drop: 330, slope: 12, end: 930, hole: 105 },
     pend: { L: 300, amp: 0.75, period: 1.7, rod: 9, headW: 0.6, clear: 2.6, ax: 800, bx: 280 },
-    cell: 170, rampDrop: 200,
+    cell: 170, rampDrop: 200, jail: 'clock',   // Gefängnis: 'clock' = Uhrgehäuse mit Mützen (B6, Fassung B), '' = schlicht (A)
     holes: { escape: 0.35, tramp: 0.25, depth: 64, ang: 12, kick: 900, delay: 2.0 },
     cuckoo: { xa: 520, xb: 640, xc: 620, period: 1.4, phase: 0.6, reach: 1.1 },
     box: { dx: 70, dy: 30, w: 60, h: 70, outcomes: [

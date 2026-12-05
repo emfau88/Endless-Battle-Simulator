@@ -736,8 +736,69 @@
   function jailShape(g, j) {
     g.beginPath(); g.moveTo(j.x0, j.ya + 10); g.lineTo(j.x1, j.yb + 10); g.lineTo(j.x1, j.jb); g.lineTo(j.x0, j.ja); g.closePath();
   }
+  /** Gefängnis im Uhrgehäuse (Bauplan B6, Fassung B, j.style 'clock'): Rückwand aus dunklem Holz mit Strichliste. */
+  function clockJailBack(g, j) {
+    const top = Math.min(j.ya, j.yb), bot = Math.max(j.ja, j.jb), w = j.x1 - j.x0;
+    g.save(); jailShape(g, j); g.clip();
+    const v = g.createLinearGradient(0, top, 0, bot);
+    v.addColorStop(0, '#1c120a'); v.addColorStop(0.55, '#3a2616'); v.addColorStop(1, '#2a1a0e');
+    g.fillStyle = v; g.fillRect(j.x0, top, w, bot - top + 20);
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    for (let x = j.x0 + 22; x < j.x1; x += 28) g.fillRect(x, top, 2, bot - top);          // Bretter
+    // Strichliste an der Wand: vier Striche und einer quer
+    const tx = j.x0 + w * 0.5 - 20, ty = bot - 64;
+    g.strokeStyle = 'rgba(255,240,210,0.55)'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath();
+    for (let i = 0; i < 4; i++) { g.moveTo(tx + i * 9, ty); g.lineTo(tx + i * 9 + 1, ty + 22); }
+    g.moveTo(tx - 5, ty + 17); g.lineTo(tx + 33, ty + 5); g.stroke();
+    const s = g.createLinearGradient(0, top, 0, top + 70);
+    s.addColorStop(0, 'rgba(0,0,0,0.8)'); s.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = s; g.fillRect(j.x0, top, w, 70);
+    g.restore();
+  }
+  /** Fassung B, Vorderseite: Messingrahmen mit Nieten, drei schlanke Stäbe, Querband mit Vorhängeschloss, darunter ein
+   *  Schild JAIL an zwei Ketten. */
+  function clockJailFront(g, j, cache) {
+    const top = Math.min(j.ya, j.yb) + 10, bot = Math.max(j.ja, j.jb) + 8, w = j.x1 - j.x0 + 24, h = bot - top + 78;
+    const img = cache.front || (cache.front = layerImg(w, h, 2, (q) => {
+      q.translate(12 - j.x0, -top);
+      const L = j.x1 - j.x0, y0 = top, y1 = bot - 4, brass = '#e0b040';   // Messing; S.metal.accent ist im Uhrwerk rot
+      // Stäbe
+      for (let i = 1; i <= 3; i++) {
+        const x = j.x0 + i * L / 4;
+        q.save(); q.shadowColor = 'rgba(0,0,0,0.5)'; q.shadowBlur = 5; q.shadowOffsetX = 2;
+        stroke(q, [[x, y0], [x, y1]], 7, '#6a4a0c'); stroke(q, [[x, y0], [x, y1]], 4.5, brass); q.restore();
+        stroke(q, [[x - 1.2, y0 + 4], [x - 1.2, y1 - 4]], 1.2, 'rgba(255,245,200,0.7)');
+      }
+      // Rahmen mit Nieten
+      q.save(); q.shadowColor = 'rgba(0,0,0,0.55)'; q.shadowBlur = 8; q.shadowOffsetY = 3;
+      q.lineWidth = 9; q.strokeStyle = '#6a4a0c'; q.beginPath(); q.roundRect(j.x0 + 3, y0, L - 6, y1 - y0, 10); q.stroke(); q.restore();
+      q.lineWidth = 5.5; q.strokeStyle = brass; q.beginPath(); q.roundRect(j.x0 + 3, y0, L - 6, y1 - y0, 10); q.stroke();
+      q.fillStyle = '#fff2c2';
+      for (const [cx, cy] of [[j.x0 + 8, y0 + 5], [j.x1 - 8, y0 + 5], [j.x0 + 8, y1 - 5], [j.x1 - 8, y1 - 5]]) { q.beginPath(); q.arc(cx, cy, 2.6, 0, TAU); q.fill(); }
+      // Querband und Vorhängeschloss
+      const by = y0 + (y1 - y0) * 0.42, cx = (j.x0 + j.x1) / 2;
+      stroke(q, [[j.x0 + 5, by], [j.x1 - 5, by]], 8, '#6a4a0c'); stroke(q, [[j.x0 + 5, by], [j.x1 - 5, by]], 5, brass);
+      q.lineWidth = 4; q.strokeStyle = '#c9cfd4'; q.beginPath(); q.arc(cx, by + 8, 8, Math.PI, 0); q.stroke();
+      q.fillStyle = '#e0b040'; q.beginPath(); q.roundRect(cx - 12, by + 8, 24, 20, 4); q.fill();
+      q.lineWidth = 1.5; q.strokeStyle = '#6a4a0c'; q.stroke();
+      q.fillStyle = '#3b2412'; q.beginPath(); q.arc(cx, by + 16, 3, 0, TAU); q.fill(); q.fillRect(cx - 1.2, by + 16, 2.4, 7);
+      // Schild an zwei Ketten unter dem Boden
+      const sy = y1 + 34, sw = Math.min(L - 14, 104), sh = 36;
+      q.strokeStyle = '#9a7a2c'; q.lineWidth = 2.2; q.setLineDash([4, 3]); q.beginPath();
+      q.moveTo(cx - sw / 2 + 10, y1 + 4); q.lineTo(cx - sw / 2 + 10, sy - sh / 2 + 2); q.moveTo(cx + sw / 2 - 10, y1 + 4); q.lineTo(cx + sw / 2 - 10, sy - sh / 2 + 2); q.stroke(); q.setLineDash([]);
+      q.save(); q.translate(cx, sy); q.rotate(-0.04); q.shadowColor = 'rgba(0,0,0,0.5)'; q.shadowBlur = 8; q.shadowOffsetY = 3;
+      q.fillStyle = '#f4efe6'; q.beginPath(); q.roundRect(-sw / 2, -sh / 2, sw, sh, 7); q.fill(); q.restore();
+      q.save(); q.translate(cx, sy); q.rotate(-0.04);
+      q.lineWidth = 2.5; q.strokeStyle = '#1d1d22'; q.beginPath(); q.roundRect(-sw / 2 + 3, -sh / 2 + 3, sw - 6, sh - 6, 5); q.stroke();
+      q.fillStyle = '#1d1d22'; q.font = `900 24px ${S.font}`; q.textAlign = 'center'; q.textBaseline = 'middle';
+      if ('letterSpacing' in q) q.letterSpacing = '4px';
+      q.fillText('JAIL', 2, 2); q.restore();
+    }, 1, 0));
+    g.drawImage(img, j.x0 - 12, top, w, h);
+  }
   function jailBack(g, j) {
     if (LOOK && LOOK.plastic) { ballPitBack(g, j); return; }
+    if (j.style === 'clock') { clockJailBack(g, j); return; }
     const top = Math.min(j.ya, j.yb), bot = Math.max(j.ja, j.jb), u = 56;
     g.save(); jailShape(g, j); g.clip();
     const v = g.createLinearGradient(0, top, 0, bot);
@@ -759,6 +820,7 @@
   }
   function jailFront(g, j, cache) {
     if (LOOK && LOOK.plastic) { ballPitFront(g, j, cache); return; }
+    if (j.style === 'clock') { clockJailFront(g, j, cache); return; }
     const top = Math.min(j.ya, j.yb) + 10, bot = Math.max(j.ja, j.jb) + 8, w = j.x1 - j.x0 + 24, h = bot - top + 4;
     const img = cache.front || (cache.front = layerImg(w, h, 2, (q) => {
       q.translate(12 - j.x0, -top);
@@ -1064,7 +1126,7 @@
         const k = age < 0.15 ? age / 0.15 : age < 0.9 ? 1 : Math.max(0, 1 - (age - 0.9) / 0.4), w = (el.x1 - el.x0) / 2, y = el.y1 - 6, cx = (el.x0 + el.x1) / 2;
         const gl = g.createRadialGradient(cx, y, 6, cx, y, 150); gl.addColorStop(0, `rgba(255,220,120,${0.55 * k})`); gl.addColorStop(1, 'rgba(255,220,120,0)');
         g.fillStyle = gl; g.fillRect(cx - 150, y - 150, 300, 300);
-        for (const [px, s] of [[el.x0, 1], [el.x1, -1]]) stroke(g, [[px, y], [px + s * w * Math.cos(1.25 * k), y + w * Math.sin(1.25 * k)]], 12, S.metal.accent);
+        for (const [px, s] of [[el.x0, 1], [el.x1, -1]]) stroke(g, [[px, y], [px + s * w * Math.cos(1.25 * k), y + w * Math.sin(1.25 * k)]], 12, '#e0b040');
         return;
       }
       case 'lid': {
@@ -1357,6 +1419,22 @@
       g.lineWidth = 2; g.strokeStyle = `rgba(255,90,75,${0.35 * k})`; g.beginPath(); g.arc(x, y, r * 1.62, 0, TAU); g.stroke();
     }
     if (o.crown) crown(g, x, y - r - 5, r * 0.9 * (o.crownK || 1));
+    if (o.cap) prisonCap(g, x, y, r);
+  }
+  /** Sträflingsmütze (Gag J11): gestreifte Kappe auf dem oberen Drittel der Murmel, steht immer aufrecht. */
+  function prisonCap(g, x, y, r) {
+    const a0 = Math.PI * 1.13, a1 = Math.PI * 1.87, R = r * 1.05, yb = y + Math.sin(a0) * R;
+    g.save();
+    g.beginPath(); g.arc(x, y, R, a0, a1); g.quadraticCurveTo(x, yb + r * 0.12, x + Math.cos(a0) * R, yb); g.closePath();
+    g.save(); g.clip();
+    g.fillStyle = '#f4f1ea'; g.fillRect(x - R, y - R - 2, 2 * R, R);
+    g.fillStyle = '#1d1d22';
+    for (let i = -3; i <= 3; i += 2) g.fillRect(x + i * r * 0.2 - r * 0.1, y - R - 2, r * 0.2, R);
+    g.restore();
+    g.lineWidth = Math.max(1.2, r * 0.07); g.strokeStyle = '#15151a'; g.stroke();
+    g.lineWidth = Math.max(2, r * 0.13); g.strokeStyle = '#2a2a30'; g.beginPath();
+    g.moveTo(x + Math.cos(a0) * R, yb); g.quadraticCurveTo(x, yb + r * 0.12, x + Math.cos(a1) * R, yb); g.stroke();
+    g.restore();
   }
 
   // ---------------------------------------------------------------- Effekte (R44, spec.fx, nur THE AVALANCHE)

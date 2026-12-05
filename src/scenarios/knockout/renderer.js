@@ -209,7 +209,10 @@
       // Gefängnisse (R44): Rückwand in den Kacheln, Gitter vor den Murmeln; cache nimmt das feste Gitterbild auf
       // Trampoline (R7): jedes Bild neu (die Matte federt nach Stößen)
       this.tramps = (st.decor || []).filter((t) => t.kind === 'tramp').map((t) => ({ t, b: { x0: t.x - t.w / 2 - 30, y0: t.y - t.w / 2 - 30, x1: t.x + t.w / 2 + 30, y1: t.y + t.w / 2 + 40 } }));
-      this.jails = (st.decor || []).filter((j) => j.kind === 'jail').map((j) => ({ j, cache: {},
+      // Fassung des Gefängnisses (Bauplan B6): vom Level (j.style) oder für eine Vorschau per Parameter jail
+      const js = this.sim.cfg.jail;
+
+      this.jails = (st.decor || []).filter((j) => j.kind === 'jail').map((j) => ({ j: js ? { ...j, style: js === 'plain' ? '' : js } : j, cache: {},
         b: { x0: j.x0 - 60, y0: Math.min(j.ya, j.yb) - 160, x1: j.x1 + 60, y1: Math.max(j.ja, j.jb) + 60 } }));
     }
     dispose() { for (const c of this.tiles.values()) c.width = c.height = 1; this.tiles.clear(); }
@@ -277,6 +280,7 @@
       // Ausgeschiedene zuerst, dann nach Rang (die Führende zuletzt, also oben)
       const order = runners.slice().sort((a, b) => (a.out !== b.out ? (a.out ? -1 : 1) : (b.rank || 0) - (a.rank || 0)));
       const racing = sim.phase === 'race', fx = !!sim.level.fx;
+      this.caps = this.jails.some(({ j }) => j.style === 'clock');
       // spec.fx (R44): Die Führende bekommt einen Schein, der nach einem Wechsel in 0,5 s einblendet; die Krone springt
       // dabei kurz auf (easeOutBack), damit man sieht, wohin sie gewandert ist
       const hold = sim.t - sim.leaderSince, glowK = Math.min(1, Math.max(0, hold / 0.5));
@@ -289,6 +293,7 @@
         if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
         A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid,
           // Kader (L2): Augen mit Ausdruck aus dem Zustand des Rennens (Designbuch 6.8)
+          cap: !!u.jailed && this.caps,                           // Sträflingsmütze im Uhrgehäuse-Gefängnis (J11)
           cm: M.cm, mood: !M.cm ? '' : u.out ? 'out' : sim.winner === u.rid ? 'win' : lead ? 'lead' : danger ? 'fear' : m.vy > 420 ? 'fall' : '' });
       }
       // Glitzern an der Ziellinie für jede, die gerade durch ist (nur im Finale; in den Schleusen heißt „finished“ drin)
