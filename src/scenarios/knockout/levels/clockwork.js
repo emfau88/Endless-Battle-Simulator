@@ -76,48 +76,68 @@
   }
   const GEAR = { R: 140, hub: 68, teeth: 8, rps: 0.16, top: 320, dy: 350, below: 120, gap: 80, rowA: [240, 540, 840], rowB: [375, 705] };
 
-  // 3 · PENDULUMS (N5, 10 → TOP 7, Sturz zählt): ein breites Deck nach rechts (8°) mit zwei Löchern über einem
-  // Gefängnis, darüber drei große Pendel. Ein Treffer wirft zurück oder ins Loch. Nach trapsAt Stürzen fahren Deckel
-  // in die Löcher und die Pendel parken. Am Ende des Decks fällt man rechts auf die Rampe nach links in die Schleuse.
+  // 3 · PENDULUMS (N5, 10 → TOP 7, Sturz zählt): Das Feld fällt zweimal durch ein Pendel hindurch.
+  //   Sims A (nach rechts) → Fallraum mit Pendel A → Sims B (von der rechten Wand nach links) → Fallraum mit Pendel B
+  //   → Deck C (von der linken Wand nach rechts) → Rampe in die Schleuse.
+  // Die Pendel schwingen den ganzen Abschnitt durch und stoßen immer, Stab und Kopf (B1, Rückmeldung des Nutzers).
+  // Ein Treffer schlägt die fallende Murmel zur Seite: zurück auf den Sims (Zeit verloren) oder weit an die Wand.
+  // Dort hat der nächste Boden ein Loch über einer kleinen Zelle (Sturz zählt). Nach trapsAt Stürzen schließen Deckel.
+  // Messung zum ersten Umbau: Pendel, die knapp über einem Deck schwingen, sind eine Wand. In 20 von 20 Läufen kam
+  // niemand durch (Zeitgrenze), bei jeder Neigung (12° bis 25°) und jedem Takt (2 bis 3 s): Wer in den Schwung rollt,
+  // wird zurückgeschlagen und kommt im selben Takt wieder. Im freien Fall zieht die Schwerkraft jede Murmel durch.
   function ctPendulums(b, c) {
-    const d = c.d, [x0, y0] = c.prev.exit, P = PEND, k = tand(P.slope);
-    const yD = y0 + P.top, D = (x) => yD + (x - 30) * k, xe = P.end;
-    // Deck in drei Stücken, dazwischen die Löcher
-    let x = 30;
-    for (const h of P.holes) { b.track([[x, D(x)], [h - P.holeW / 2, D(h - P.holeW / 2)]]); x = h + P.holeW / 2; }
-    b.track([[x, D(x)], [xe, D(xe)]]);
-    for (const h of P.holes) b.lid({ x0: h - P.holeW / 2, y0: D(h - P.holeW / 2), x1: h + P.holeW / 2, y1: D(h + P.holeW / 2), drop: 2.2 * d });
-    // Gefängnis unter dem Deck: unsichtbarer Grund (3° nach links), Wände nur für Gefangene (Maske 4) bzw. beide (5)
-    const xw = xe + 4, jail = (px) => yD + P.jail + (xw - px) * tand(3);
-    b.track([[30, jail(30)], [xw, jail(xw)]], { hidden: true, rest: 0.1, fric: 0.5, mask: 5 });
-    b.track([[xw, D(xe) + 8], [xw, jail(xw)]], { hidden: true, mask: 5 });
-    b.track([[30, D(30) - 20], [30, jail(30)]], { hidden: true, mask: 4 });
-    // Gruben unter dem ganzen Deck in vier überlappenden Stücken (das Deck ist geneigt, eine Grube ist ein Rechteck).
-    // Nur unter den Löchern reichte nicht: Ein Pendel fegt Murmeln schräg ins Loch; sie flogen seitlich an der Grube
-    // vorbei, lagen ungezählt im Gefängnis und brauchten Anstöße (2 von 16 Läufen).
-    const xp = xe - 0.3 * d, wp = (xp - 30) / 4;
-    for (let i = 0; i < 4; i++) { const pa = 30 + i * wp - (i ? 40 : 0), pb = 30 + (i + 1) * wp; b.pit(pa, pb, D(pa) + 14, jail(pb) - 4, { kill: true, depth: 1.0 * d, stripes: false, jail: true }); }
-    b.decor.push({ kind: 'jail', x0: 30, x1: xw, ya: D(30), yb: D(xw), ja: jail(30), jb: jail(xw) });
-    // Pendel: Drehpunkt über dem Deck, der Kopf streift knapp über die Bahn
-    P.pend.forEach(([px, ph], i) => {
-      const L = P.L, py = D(px) - b.rad - 0.2 * d - 0.42 * d - L;
-      b.hammer({ px, py, L, amp: P.amp, period: P.period, phase: ph + i * 0, headW: 1.5 * d, headR: 0.42 * d });
-    });
-    // Rampe unter dem Gefängnis von der rechten Wand nach links (10°) in die Schleuse
-    const kR = tand(10), yR = jail(xw) + 150, ramp = (px) => yR + (1050 - px) * kR, ex = 680;
+    const d = c.d, [x0, y0] = c.prev.exit, P = PEND, o = 0.7 * d, Q = P.pend;
+    const kA = tand(P.A.slope), kB = tand(P.B.slope), kC = tand(P.C.slope);
+    // Sims A mit Rückwand
+    const yA = (x) => y0 + P.A.y + (x - P.A.x0) * kA, a1 = P.A.x1;
+    b.track([[P.A.x0, yA(P.A.x0)], [a1, yA(a1)]]);
+    b.wall([[P.A.x0, yA(P.A.x0)], [P.A.x0, yA(P.A.x0) - 1.6 * d]]);
+    // Sims B: Loch an der rechten Wand, dann nach links bis b1
+    const yB0 = yA(a1) + P.B.drop, B = (x) => yB0 + (1050 - x) * kB, hB = 1050 - P.B.hole, b1 = P.B.x1;
+    b.track([[hB, B(hB)], [b1, B(b1)]]);
+    b.lid({ x0: hB, y0: B(hB), x1: 1050, y1: B(1050), drop: 2.2 * d });
+    // Deck C: Loch an der linken Wand, dann nach rechts bis xe
+    const yC0 = B(b1) + P.C.drop, C = (x) => yC0 + (x - 30) * kC, hC = 30 + P.C.hole, xe = P.C.end;
+    b.track([[hC, C(hC)], [xe, C(xe)]]);
+    b.lid({ x0: 30, y0: C(30), x1: hC, y1: C(hC), drop: 2.2 * d });
+    // Zellen unter den Löchern: unsichtbarer Grund und Wände für Gefangene (Maske 4) bzw. beide (5); eine Grube je Zelle
+    const cell = (xa, xb, top, wallX) => {
+      const fy = top + P.cell, inner = wallX === xa ? xb : xa;
+      b.track([[xa, fy], [xb, fy]], { hidden: true, rest: 0.1, fric: 0.5, mask: 5 });
+      b.track([[inner, top + 18], [inner, fy]], { hidden: true, mask: 5 });
+      b.track([[wallX, top - 20], [wallX, fy]], { hidden: true, mask: 4 });
+      b.pit(Math.min(xa, xb) + (wallX === xa ? -2 : 4), Math.max(xa, xb) + (wallX === xa ? -4 : 2), top + 14, fy - 4, { kill: true, depth: 1.0 * d, stripes: false, jail: true });
+      b.decor.push({ kind: 'jail', x0: xa, x1: xb, ya: top, yb: top, ja: fy, jb: fy });
+      return fy;
+    };
+    const fA = cell(hB - 10, 1050, B(hB), 1050), fB = cell(30, hC + 10, C(hC), 30);
+    // Pendel im Fallraum: Der Kopf schwingt 2,6 Murmeln über dem Boden darunter, der Stab kreuzt die Fallbahn
+    const pend = (px, floorY, ph) => {
+      const py = floorY - b.rad - Q.clear * d - 0.42 * d - Q.L;
+      b.hammer({ px, py, L: Q.L, amp: Q.amp, period: Q.period, phase: ph, headW: Q.headW * d, headR: 0.42 * d, keep: true, rod: Q.rod });
+    };
+    pend(Q.ax, B(Q.ax), 0); pend(Q.bx, C(Q.bx), Q.period * 0.37);
+    // Rampe von der rechten Wand nach links (10°) in die Schleuse
+    const kR = tand(10), yR = C(xe) + P.rampDrop, ramp = (px) => yR + (1050 - px) * kR, ex = 680;
     b.track([[1050, ramp(1050)], [ex, ramp(ex)]]);
     const sch = LV.schleuse(b, c, { ex, ey: ramp(ex), dir: -1, slope: 10, keep: c.keep, outLen: 1.4 * d, pitW: 2.4, sign: 'out' });
-    const o = 0.7 * d;
-    const path = [[x0, y0 + 10], [x0, D(x0) - o], [xe - 0.3 * d, D(xe - 0.3 * d) - o], [990, ramp(990) - o], [ex + 0.5 * d, ramp(ex + 0.5 * d) - o], ...sch.path];
-    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY] };
+    const path = [[x0, y0 + 10], [x0, yA(x0) - o], [a1, yA(a1) - o], [a1 + 220, B(a1 + 220) - o], [b1, B(b1) - o], [b1 - 220, C(b1 - 220) - o],
+      [xe - 0.3 * d, C(xe - 0.3 * d) - o], [990, ramp(990) - o], [ex + 0.5 * d, ramp(ex + 0.5 * d) - o], ...sch.path];
+    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], cells: { fA, fB } };
   }
-  const PEND = { slope: 8, top: 620, end: 930, holes: [400, 700], holeW: 100, jail: 330, L: 330, amp: 0.8, period: 2.4, pend: [[250, 0], [550, 0.8], [840, 1.6]] };
+  const PEND = {
+    A: { x0: 330, x1: 650, y: 200, slope: 10 },
+    B: { x1: 430, drop: 330, slope: 8, hole: 105 },
+    C: { drop: 330, slope: 12, end: 930, hole: 105 },
+    pend: { L: 300, amp: 0.75, period: 1.7, rod: 9, headW: 0.6, clear: 2.6, ax: 800, bx: 280 },
+    cell: 170, rampDrop: 200,
+  };
 
   register({
     ...LEVELS.trapkamin, id: 'clocktower', title: 'CLOCK TOWER', hook: 'PICK YOUR MARBLE!', rules: { ...LEVELS.trapkamin.rules },
     field: null, cast: 'league24', look: 'clockHoch',
-    bounds: { x0: 0, y0: 0, x1: 1080, y1: 6980 },   // Ziellinie bei y 6304 bis 6472, Abstand wie im TRAP TOWER
-    gold: [540, 6388, 1100],
+    bounds: { x0: 0, y0: 0, x1: 1080, y1: 7275 },   // Ziellinie bei y 6599 bis 6767, Abstand wie im TRAP TOWER
+    gold: [540, 6683, 1100],
     quota: [14, 10, 7, 1],
     sections: [
       { id: 'turnstiles', title: 'TURNSTILE ROW', world: 'petrol', build: ctTurnstiles },

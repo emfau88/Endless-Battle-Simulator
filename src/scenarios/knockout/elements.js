@@ -329,9 +329,11 @@
       el.state = () => [el.s0, el.s1, el.at];
       return this._add(el);
     }
-    /** C2 Pendelhammer: Drehpunkt (px, py), Länge L, Ausschlag amp, Takt period. Parkt nach dem Schließen der Fallen. */
-    hammer({ px, py, L, amp = 0.87, period = 2.4, phase = 0, headW, headR }) {
-      const hw = headW || this.d * 1.1, hr = headR || this.d * 0.42, rad = this.rad * 0.5;
+    /** C2 Pendelhammer: Drehpunkt (px, py), Länge L, Ausschlag amp, Takt period. Parkt nach dem Schließen der Fallen.
+     *  keep (Murmel-Liga, B1): parkt nicht, sondern schwingt den ganzen Abschnitt weiter und stößt immer (Stab und
+     *  Kopf). rod: Radius des Stabs (sonst die halbe Bahnstärke mal 0,5). */
+    hammer({ px, py, L, amp = 0.87, period = 2.4, phase = 0, headW, headR, keep = false, rod }) {
+      const hw = headW || this.d * 1.1, hr = headR || this.d * 0.42, rad = rod || this.rad * 0.5;
       const el = { type: 'hammer', px, py, L, amp, period, ph: phase + this.phase(period), closedAt: -1, park: 0, bodies: [] };
       const swing = (t) => amp * sin(TAU * (t + el.ph) / period);
       el.angle = (t) => {
@@ -342,10 +344,12 @@
         { ax: 0, ay: 0, bx: 0, by: L - hr, rad },
         { ax: -hw / 2, ay: L, bx: hw / 2, by: L, rad: hr },
       ], (t) => ({ x: px, y: py, a: el.angle(t) }), { look: 'hammer', hub: rad * 2.4, tag: 'hammer' }));
-      el.closeTraps = (t) => { if (el.closedAt < 0) { el.closedAt = t; const a = swing(t); el.park = (a >= 0 ? 1 : -1) * 1.45; } };
-      // Geparkt hat der Hammer keine Aufgabe mehr. Beim Hochschwenken kann er eine Murmel mitnehmen, die dann in der
-      // Ecke zwischen Stiel und Kopf liegen bliebe: Kurz nach dem Parken stößt er deshalb nicht mehr.
-      el.update = (st) => { el.bodies[0].enabled = !(el.closedAt >= 0 && st.t > el.closedAt + 1.2); };
+      if (!keep) {
+        el.closeTraps = (t) => { if (el.closedAt < 0) { el.closedAt = t; const a = swing(t); el.park = (a >= 0 ? 1 : -1) * 1.45; } };
+        // Geparkt hat der Hammer keine Aufgabe mehr. Beim Hochschwenken kann er eine Murmel mitnehmen, die dann in der
+        // Ecke zwischen Stiel und Kopf liegen bliebe: Kurz nach dem Parken stößt er deshalb nicht mehr.
+        el.update = (st) => { el.bodies[0].enabled = !(el.closedAt >= 0 && st.t > el.closedAt + 1.2); };
+      }
       el.state = () => [el.closedAt, el.park];
       return this._add(el);
     }
