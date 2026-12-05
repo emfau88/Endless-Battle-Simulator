@@ -23,6 +23,7 @@ Dieser Plan ist der **Einstieg für jeden, der an der Liga baut**, auch für ein
 | Aufbau des Simulators, Checkliste | [ARCHITEKTUR.md](ARCHITEKTUR.md) |
 | Erster Entwurf CLOCK TOWER, Messwerte, zwei Fehler und ihre Ursache | [Bericht CLOCK TOWER](LIGA_CLOCK_TOWER_2026-12-04.md) |
 | Welle 1 (Musterstück): was gebaut ist, Messwerte, Abweichungen, Fragen für Stopp 1 | [Bericht Welle 1](LIGA_WELLE1_2026-12-05.md) |
+| Welle 2 (Teile-Galerie): Teile, Messwerte je Teil, Probe-Türme, Grenzen | [Bericht Welle 2](LIGA_WELLE2_2026-12-05.md) |
 
 Dieser Plan wiederholt das Designbuch nicht. Wo er ihm widerspricht, gilt dieser Plan; die Stellen sind in
 Abschnitt 15 genannt.
@@ -33,7 +34,7 @@ Abschnitt 15 genannt.
 |---|---|---|
 | 0 · Übergabe | B0 | **Erledigt** (05.12.2026) |
 | 1 · Musterstück CLOCK TOWER | B1 bis B9 | **Erledigt** (05.12.2026): gebaut, gemessen und an Stopp 1 abgenommen (Texte A, Gefängnis B, Teile B, Dichte, Gags, Kaugummi und Tempo in Ordnung). Offene Reste (Klänge, goldener Zahn, eigenes Finale) stehen in der ROADMAP. Messwerte, Abweichungen von den Startwerten und Grenzen: [Bericht Welle 1](LIGA_WELLE1_2026-12-05.md) |
-| 2 · Baukasten verbreitern | B10 bis B16 | Offen |
+| 2 · Baukasten verbreitern | B10 bis B16 | **Läuft**: Bündel 1 gebaut und gemessen (05.12.2026): B10 Zonen mit sechs Teilen, B11 Charge A mit sieben Teilen, B15 Charge E mit acht Teilen (Riesenrad mit Gondel-Arten, GOLDEN TOOTH als Rest aus Welle 1), je Charge ein Probe-Turm; Pull Request offen. Offen: Bündel 2 (B12 bis B14); B16 nur nach Bedarf. [Bericht Welle 2](LIGA_WELLE2_2026-12-05.md) |
 | 3 · Anzeige und Fließband | B17 bis B20 | Offen |
 | 4 · Strecken und Welten | B21 bis B27 | Offen |
 | 5 · Rennformen | B28 bis B32 | Offen |
@@ -549,9 +550,10 @@ CHANGELOG, Abschnitt 0 hier und Abschnitt 0 im Masterplan im selben Pull Request
 Zum Kopieren. Er setzt voraus, dass dieser Plan abgenommen und auf `main` ist.
 
 > Du arbeitest am Projekt Endless Battle Simulator an der Murmel-Liga. Lies zuerst `AGENTS.md`, dann
-> `docs/LIGA_BAUPLAN_2026-12-05.md` ganz, dann aus `docs/LIGA_DESIGNBUCH_2026-12-04.md` die Abschnitte 2, 5, 9 und 10
-> und den Bericht `docs/LIGA_CLOCK_TOWER_2026-12-04.md`. Beginne mit Paket B0 und arbeite Welle 1 (B1 bis B9) der
-> Reihe nach ab: ein Paket, ein Commit, ein Pull Request. Miss jedes neue Teil zuerst allein über 100 Läufe. Halte
-> erst bei Stopp 1 an und zeige mir dann die Probe von 20 Sekunden, die Vorschaubilder für Texte und Gefängnis und die
-> gesammelten Geschmacksfragen. Merge nach `main` und jeder Export über 20 Sekunden brauchen meine Freigabe. Erkläre
-> kurz und in einfachen Worten.
+> `docs/LIGA_BAUPLAN_2026-12-05.md` ganz (der Stand der Pakete steht in Abschnitt 0), dann aus
+> `docs/LIGA_DESIGNBUCH_2026-12-04.md` die Abschnitte 2, 5, 9 und 10 und den Bericht der letzten Welle
+> (`docs/LIGA_WELLE2_2026-12-05.md`, Abschnitte „So ist die Galerie gebaut“ und „Messung“). Arbeite das nächste offene
+> Paket aus Abschnitt 0 ab: ein Paket, ein Commit; ein Pull Request je Bündel. Neue Teile kommen als eigenes Level
+> `lg-<teil>` in die Teile-Galerie und werden zuerst allein über 100 Läufe gemessen. Halte am Ende des Bündels an und
+> zeige mir das Übersichtsbild, die Probe von 20 Sekunden und die gesammelten Geschmacksfragen. Merge nach `main` und
+> jeder Export über 20 Sekunden brauchen meine Freigabe. Erkläre kurz und in einfachen Worten.
