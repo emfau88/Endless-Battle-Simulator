@@ -1002,6 +1002,71 @@
     for (let i = 0; i < teeth.length; i++) { const a = rot + (i + 0.5) * TAU / teeth.length; g.beginPath(); g.arc(x + Math.cos(a) * R0 * 0.93, y + Math.sin(a) * R0 * 0.93, 2.6, 0, TAU); g.fill(); }
     hubDot(g, x, y, R0 * 0.17);
   }
+  /** Feine Fassung der Uhrwerk-Teile (Bauplan B7, parts 'fine'): nur Zeichnung, die Form der Physik bleibt.
+   *  Wahl über das Level (parts) oder für eine Vorschau über den Parameter parts ('fine' oder 'plain'). */
+  function fineParts(sim) { const p = sim.cfg && sim.cfg.parts; return p ? p === 'fine' : sim.level.parts === 'fine'; }
+  /** Roter Lagerstein in Messingfassung. */
+  function jewel(g, x, y, r) {
+    hubDot(g, x, y, r);
+    const gr = g.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.05, x, y, r * 0.62);
+    gr.addColorStop(0, '#ffd0d0'); gr.addColorStop(0.45, '#e03048'); gr.addColorStop(1, '#7a1024');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 0.6, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.8)'; g.beginPath(); g.arc(x - r * 0.2, y - r * 0.22, r * 0.14, 0, TAU); g.fill();
+  }
+  /** Drehkreuz, feine Fassung: Arme mit Manschette und Knauf, Nabe als Messingscheibe mit Nieten und Lagerstein. Die
+   *  Nabe bleibt so klein, dass eine Murmel im Winkel zweier Arme sie nicht berührt. */
+  function fineTurnstile(g, el, sim) {
+    for (const b of el.bodies) {
+      metalShapes(g, b);
+      const rad = b.shapes[0].rad, hubR = Math.max(rad + 3, (rad + sim.r) * 1.414 - sim.r - 1);
+      for (const s of b.shapes) {
+        const dx = s.wbx - s.wax, dy = s.wby - s.way, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+        const band = (k, w) => {
+          const cx = s.wax + ux * L * k, cy = s.way + uy * L * k;
+          g.lineCap = 'butt';
+          g.lineWidth = 2 * rad + 5; g.strokeStyle = S.metal.dark; g.beginPath(); g.moveTo(cx - ux * (w + 1.5), cy - uy * (w + 1.5)); g.lineTo(cx + ux * (w + 1.5), cy + uy * (w + 1.5)); g.stroke();
+          g.lineWidth = 2 * rad + 2; g.strokeStyle = '#e0b040'; g.beginPath(); g.moveTo(cx - ux * w, cy - uy * w); g.lineTo(cx + ux * w, cy + uy * w); g.stroke();
+          g.lineWidth = 2; g.strokeStyle = 'rgba(255,245,200,0.75)'; g.beginPath(); g.moveTo(cx - ux * w - uy * -rad * 0.5, cy - uy * w + ux * -rad * 0.5); g.lineTo(cx + ux * w - uy * -rad * 0.5, cy + uy * w + ux * -rad * 0.5); g.stroke();
+        };
+        band(0.42, 3.5); band(0.86, 2.5);
+        hubDot(g, s.wbx, s.wby, rad + 1.2);
+      }
+      // Nabe
+      g.save(); g.shadowColor = S.track.shadow; g.shadowBlur = 8; g.shadowOffsetX = 3; g.shadowOffsetY = 4;
+      g.fillStyle = S.metal.dark; g.beginPath(); g.arc(b.x, b.y, hubR + 1.5, 0, TAU); g.fill(); g.restore();
+      const gr = g.createRadialGradient(b.x - hubR * 0.35, b.y - hubR * 0.4, hubR * 0.1, b.x, b.y, hubR);
+      gr.addColorStop(0, '#fff2c2'); gr.addColorStop(0.5, '#e0b040'); gr.addColorStop(1, '#8a6a1c');
+      g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y, hubR, 0, TAU); g.fill();
+      g.fillStyle = '#6a4a0c';
+      const n = b.shapes.length;
+      for (let i = 0; i < n; i++) { const a = b.a + (i + 0.5) * TAU / n; g.beginPath(); g.arc(b.x + Math.cos(a) * hubR * 0.68, b.y + Math.sin(a) * hubR * 0.68, 1.9, 0, TAU); g.fill(); }
+      jewel(g, b.x, b.y, hubR * 0.42);
+    }
+  }
+  /** Zahnrad, feine Fassung: zusätzlich helle Zahnköpfe, Minutenstriche am Kranz, Schrauben auf den Speichen und ein
+   *  Lagerstein in der Mitte. */
+  function fineGear(g, el) {
+    gearWheel(g, el);
+    const b = el.bodies[0], [hub, ...teeth] = b.shapes, x = b.x, y = b.y, R0 = hub.rad, rot = b.a;
+    for (const s of teeth) {
+      const dx = s.wbx - s.wax, dy = s.wby - s.way, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      stroke(g, [[s.wbx - ux * 10, s.wby - uy * 10], [s.wbx, s.wby]], 2 * s.rad - 3, '#f0c860');
+      stroke(g, [[s.wbx - ux * 2, s.wby - uy * 2], [s.wbx, s.wby]], Math.max(2, s.rad * 0.7), 'rgba(255,248,214,0.85)', -s.rad * 0.2, -s.rad * 0.25);
+    }
+    g.save(); g.strokeStyle = 'rgba(40,24,6,0.75)'; g.lineCap = 'butt';
+    for (let i = 0; i < 60; i++) {
+      const a = rot + i * TAU / 60, big = i % 5 === 0, r0 = R0 * (big ? 0.88 : 0.91), r1 = R0 * 0.965;
+      g.lineWidth = big ? 2.4 : 1.2; g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke();
+    }
+    g.restore();
+    for (let i = 0; i < 5; i++) {
+      const a = rot + i * TAU / 5, sx = x + Math.cos(a) * R0 * 0.55, sy = y + Math.sin(a) * R0 * 0.55;
+      g.fillStyle = '#6a4a0c'; g.beginPath(); g.arc(sx, sy, 5, 0, TAU); g.fill();
+      g.fillStyle = '#f0c860'; g.beginPath(); g.arc(sx, sy, 3.8, 0, TAU); g.fill();
+      g.strokeStyle = '#6a4a0c'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(sx - Math.cos(a + 0.8) * 3.2, sy - Math.sin(a + 0.8) * 3.2); g.lineTo(sx + Math.cos(a + 0.8) * 3.2, sy + Math.sin(a + 0.8) * 3.2); g.stroke();
+    }
+    jewel(g, x, y, R0 * 0.22);
+  }
   function hubDot(g, x, y, r) {
     g.fillStyle = S.metal.dark; g.beginPath(); g.arc(x, y, r * 1.15, 0, TAU); g.fill();
     const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
@@ -1080,6 +1145,30 @@
       else if (shake) text(g, '!', x0 + w / 2, y0 - 16, 40, { weight: 900, align: 'center', color: '#ffd24a', outline: true });
     });
   }
+  /** STICKY (U1): rosa Kaugummi auf der Bahn, mit Klecksen und Glanz; von jeder Murmel darauf zieht ein Faden zur Bahn.
+   *  Kleckse aus der Hash-Funktion über die Lage, Fäden aus dem Zustand der Murmeln (Seek-Regel). */
+  function stickyGum(g, el, sim) {
+    const dx = el.bx - el.ax, dy = el.by - el.ay, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = uy, ny = -ux, off = el.lim - sim.r - 16;
+    const P = (s, h) => [el.ax + ux * s + nx * (off + h), el.ay + uy * s + ny * (off + h)];
+    g.save(); g.lineCap = 'round';
+    stroke(g, [P(0, 0), P(L, 0)], 26, '#8a2f62'); stroke(g, [P(0, 1), P(L, 1)], 21, '#f06aa8');
+    for (let s = 14, i = 0; s < L - 8; s += 26, i++) {
+      const R = 9 + 8 * hash(Math.round(el.ax) + i, 3), [cx, cy] = P(s, 5 + 4 * hash(i, Math.round(el.ay)));
+      g.fillStyle = '#8a2f62'; g.beginPath(); g.arc(cx, cy, R + 2.5, 0, TAU); g.fill();
+      g.fillStyle = '#f582b6'; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(cx - R * 0.3, cy - R * 0.35, R * 0.32, R * 0.18, -0.5, 0, TAU); g.fill();
+    }
+    // Tropfen an der Unterseite
+    for (let i = 0; i < 3; i++) { const s = L * (0.2 + 0.3 * i), [qx, qy] = P(s, -14); g.fillStyle = '#f06aa8'; g.beginPath(); g.ellipse(qx, qy + 6, 5, 9 + 4 * hash(i, 7), 0, 0, TAU); g.fill(); }
+    // Fäden zu den Murmeln auf dem Fleck
+    for (const u of sim.runners) {
+      const m = u.pm;
+      if (!m.active || !m.collide || !el.on(m.x, m.y)) continue;
+      const s = Math.max(6, Math.min(L - 6, (m.x - el.ax) * ux + (m.y - el.ay) * uy));
+      for (const d of [-9, 9]) { const [qx, qy] = P(s + d - 6 * Math.sign(m.vx || 1), 6); g.lineWidth = 4; g.strokeStyle = '#f582b6'; g.beginPath(); g.moveTo(qx, qy); g.lineTo(m.x + d * 0.6, m.y + sim.r * 0.55); g.stroke(); }
+    }
+    g.restore();
+  }
   /** MYSTERY BOX (Murmel-Liga T4): goldene Kiste mit Fragezeichen, schwebt leicht auf und ab. Nach dem Auslösen platzt
    *  sie in Konfetti und ist weg. Alles aus Zustand und Zeit. */
   function mysteryBox(g, el, rt, r) {
@@ -1119,6 +1208,7 @@
       }
       case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else cuckooDoors(g, el, rt, sim.r); return; }
       case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); return; }
+      case 'sticky': { stickyGum(g, el, sim); return; }
       case 'release': {
         // Falltür im Zellenboden: klappt 1,2 s lang nach unten auf, dazu ein goldener Schein
         const age = el.openAt < 0 ? -1 : rt - el.openAt;
@@ -1254,9 +1344,10 @@
         return;
       }
       case 'wheel':
-        if (el.gear) { gearWheel(g, el); return; }
+        if (el.gear) { if (fineParts(sim)) fineGear(g, el); else gearWheel(g, el); return; }
         // sonst wie alle übrigen Teile
       default: {
+        if (el.type === 'turnstile' && fineParts(sim)) { fineTurnstile(g, el, sim); return; }
         for (const b of el.bodies) {
           metalShapes(g, b);
           if (b.hub) hubDot(g, b.x, b.y, Math.min(b.hub, 26));

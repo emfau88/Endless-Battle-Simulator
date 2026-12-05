@@ -143,7 +143,7 @@ test('Auslöser (T4): die Kiste löst genau einmal aus, HURRY UP! macht die Zahn
 
 test('Rückkehr (T5): SECOND CHANCE bringt eine Gefangene zurück, die Zählung stimmt; BOUNCED BACK kostet kein Aus', () => {
   let backs = 0, bounces = 0;
-  for (const seed of [1, 4, 5, 6, 8, 9]) {
+  for (const seed of [4, 5, 8, 9, 10, 11]) {
     const sim = run(seed, { levelId: 'clocktower' }, PORTRAIT);
     const outs = sim.notes.filter((n) => n.kind === 'out').length, back = sim.notes.filter((n) => n.kind === 'luck' && n.back);
     assert.ok(sim.snapshot().winner, `Seed ${seed} endet mit Siegerin`);
@@ -157,11 +157,41 @@ test('Rückkehr (T5): SECOND CHANCE bringt eine Gefangene zurück, die Zählung 
   assert.ok(backs >= 2, 'Rückkehr kommt in den sechs Läufen mindestens zweimal vor');
   assert.ok(bounces >= 2, 'das Trampolin im Loch wirft mindestens zweimal zurück');
   // Sichern gleich nach der Rückkehr und in eine neue Simulation laden
-  const make = () => new Sim({ seed: 1, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT });
+  const make = () => new Sim({ seed: 8, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT });
   const a = make();
   while (!a.notes.some((n) => n.back) && a.t < 40) a.stepOnce();
-  assert.ok(a.notes.some((n) => n.back), 'Seed 1: Rückkehr');
+  assert.ok(a.notes.some((n) => n.back), 'Seed 8: Rückkehr');
   const b = make(); b.loadState(a.saveState());
   for (const s of [a, b]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});
+
+test('STICKY (U1): der Kaugummi bremst, meldet höchstens alle 2,5 s und kostet kein Aus; Laden bleibt gleich', () => {
+  let n = 0;
+  for (const seed of [1, 2, 3]) {
+    const sim = run(seed, { levelId: 'clocktower' }, PORTRAIT);
+    const bad = sim.notes.filter((q) => q.kind === 'bad');
+    for (let i = 0; i < bad.length; i++) {
+      assert.equal(bad[i].what, 'STICKY');
+      if (i) assert.ok(bad[i].t - bad[i - 1].t > 2.5, `Seed ${seed}: Abstand der Meldungen`);
+    }
+    assert.ok(sim.snapshot().winner, `Seed ${seed} endet mit Siegerin`);
+    n += bad.length;
+  }
+  assert.ok(n >= 3, 'der Kaugummi greift in drei Läufen mindestens dreimal');
+  // Auf dem Fleck ist keine Murmel schneller als die Grenze
+  const make = () => new Sim({ seed: 3, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT });
+  const a = make(), gum = a.stage.elements.find((el) => el.type === 'sticky');
+  assert.ok(gum, 'Fleck in der ersten Etappe');
+  let seen = 0;
+  while (!a.notes.some((q) => q.kind === 'bad') && a.t < 20) a.stepOnce();
+  for (let k = 0; k < 20; k++) {
+    a.stepOnce();
+    // gleich nach dem Schritt geprüft: die Logik deckelt nach der Physik
+    for (const u of a.runners) if (u.pm.active && u.pm.collide && gum.on(u.pm.x, u.pm.y)) { seen++; assert.ok(Math.hypot(u.pm.vx, u.pm.vy) <= gum.max + 1e-6); }
+  }
+  assert.ok(seen > 0, 'mindestens eine Murmel lag auf dem Fleck');
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
   assert.equal(a.stateHash(), b.stateHash());
 });

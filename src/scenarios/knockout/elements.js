@@ -235,6 +235,23 @@
       el.state = () => [el.t0, el.lastK, el.count, el.closedAt, el.heldRid, el.heldT, el.heldSpot, el.hx, el.hy, el.readyAt, ...el.warpState()];
       return this._add(el);
     }
+    /** U1 STICKY (Murmel-Liga, Katalog C): klebriger Fleck auf einem Bahnstück von a nach b (Mittellinie der Bahn).
+     *  Wer darauf liegt, kriecht höchstens mit max E/s (levelsim.js, stickyLogic); gemeldet wird höchstens alle every
+     *  Sekunden eine. Bis die Zonen (T3) da sind, ist das die einfache Fassung ohne Eingriff in die Physik. */
+    sticky({ ax, ay, bx, by, max = 150, every = 2.5, label = 'STICKY' }) {
+      const pad = 2 * this.d;
+      const el = { type: 'sticky', ax, ay, bx, by, max, every, label, lim: this.r + this.rad + 14, lastT: -9, bodies: [],
+        box: { x0: Math.min(ax, bx) - pad, y0: Math.min(ay, by) - pad, x1: Math.max(ax, bx) + pad, y1: Math.max(ay, by) + pad } };
+      /** Liegt der Punkt auf dem Fleck? */
+      el.on = (x, y) => {
+        const dx = bx - ax, dy = by - ay, t = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy);
+        if (t < 0 || t > 1) return false;
+        const px = ax + t * dx - x, py = ay + t * dy - y;
+        return px * px + py * py < el.lim * el.lim;
+      };
+      el.state = () => [el.lastT];
+      return this._add(el);
+    }
     /** T5 Rückkehr (Murmel-Liga, Bauplan Abschnitt 12): Zelle mit Falltür. delay Sekunden nachdem eine Murmel in der
      *  Zelle (Rechteck) gefangen wurde, ist sie wieder im Rennen (levelsim.js, backLogic und comeBack) und fällt durch
      *  den Zellenboden, der nur Gefangene trägt (Maske 4). Einmal je Rennen. */

@@ -43,7 +43,12 @@
     // Abweiser an den Wänden neben der Dreier-Reihe, sonst fiele man an der Wand vorbei
     const y2 = T.rows[1].y, nose = T.rows[1].xs[0] - T.arm - 30 - 0.5 * d;
     if (nose > 20) { b.wall([[20, y2 - 1.6 * d], [20 + nose, y2 - 0.2 * d]]); b.wall([[1060, y2 - 1.6 * d], [1060 - nose, y2 - 0.2 * d]]); }
-    const Fy = y2 + T.arm + T.below, { sch, ny } = funnel(b, c, Fy);
+    // Dritte Reihe (Bauplan B7): Mit zwei Reihen war die Etappe nach 6,5 s vorbei, das volle Feld zu kurz im Bild
+    const yL = T.rows[T.rows.length - 1].y, Fy = yL + T.arm + T.below, { sch, ny } = funnel(b, c, Fy);
+    // U1 STICKY (Bauplan B7): rosa Kaugummi auf dem linken Trichter. Wer links herunterkommt und darauf landet, kriecht
+    // ein Stück; die rechte Seite ist frei.
+    const fy = (x) => Fy + (x - 30) * tand(12), G = T.gum;
+    b.sticky({ ax: G.x0, ay: fy(G.x0), bx: G.x1, by: fy(G.x1), max: G.max });
     const path = [[cx, 250], ...T.rows.map((r) => [cx, r.y]), [cx, Fy - d], [cx, ny], ...sch.path];
     return { path, sch, exit: [sch.cx, sch.floorY] };
   }
@@ -52,7 +57,9 @@
     rows: [
       { y: 640, xs: [157, 412, 668, 923], rps: 0.3, ph: 0.4 },
       { y: 930, xs: [285, 540, 795], rps: -0.3, ph: 0.4 },
+      { y: 1220, xs: [157, 412, 668, 923], rps: 0.3, ph: 0.4 },
     ],
+    gum: { x0: 150, x1: 290, max: 150 },
   };
 
   // 2 · GEAR WALL (N4, 14 → TOP 10): drei große Zahnräder nebeneinander, darunter zwei weitere. Nachbarn drehen
@@ -182,9 +189,9 @@
 
   register({
     ...LEVELS.trapkamin, id: 'clocktower', title: 'CLOCK TOWER', hook: 'PICK YOUR MARBLE!', rules: { ...LEVELS.trapkamin.rules },
-    field: null, cast: 'league24', look: 'clockHoch', hud: 'liga',
-    bounds: { x0: 0, y0: 0, x1: 1080, y1: 7275 },   // Ziellinie bei y 6599 bis 6767, Abstand wie im TRAP TOWER
-    gold: [540, 6683, 1100],
+    field: null, cast: 'league24', look: 'clockHoch', hud: 'liga', parts: 'fine',
+    bounds: { x0: 0, y0: 0, x1: 1080, y1: 7565 },   // Ziellinie bei y 6889 bis 7057, Abstand wie im TRAP TOWER
+    gold: [540, 6973, 1100],
     quota: [14, 10, 7, 1],
     sections: [
       // hurry (Bauplan B4, S1 HURRY UP!): Sind nur noch zwei Plätze frei, laufen die Teile der Etappe so viel schneller.

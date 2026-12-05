@@ -70,6 +70,7 @@
       this.grabbers = this.stage.elements.filter((el) => el.type === 'grabber');
       // Auslöser (T4): ebenso; hurryT = Zeitpunkt von HURRY UP! im laufenden Abschnitt
       this.triggers = this.stage.elements.filter((el) => el.type === 'trigger');
+      this.stickies = this.stage.elements.filter((el) => el.type === 'sticky');   // klebrige Flecken (U1)
       // Rückkehr (T5): Zellen mit Falltür und Glücks-Stellen
       this.backs = this.stage.elements.filter((el) => el.type === 'release' || el.type === 'luckspot');
       for (const g of [...this.grabbers, ...this.triggers, ...this.backs]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
@@ -207,6 +208,7 @@
       if (this.grabbers.length) this.grabLogic();
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
+      if (this.stickies.length) this.stickyLogic();
       this.ranking();
       this.headlines();
       if (sec.hold && !this.holdOpen) this.holdGate();
@@ -344,6 +346,20 @@
       if (this.hazardLeft() <= 0 && !this.trapsClosed) {
         this.trapsClosed = true;
         if (this.closeTrapsOf(this.sec)) { this.emit('traps', this.camX(), this.camY(), 0, -1); this.notes.push({ kind: 'traps', t: this.t }); }
+      }
+    }
+    /** U1 STICKY (Murmel-Liga): Auf einem klebrigen Fleck wird das Tempo jeder Murmel gedeckelt. */
+    stickyLogic() {
+      for (const g of this.stickies) {
+        for (const u of this.runners) {
+          const m = u.pm;
+          if (!m.active || !m.collide || !g.on(m.x, m.y)) continue;
+          const v = Math.sqrt(m.vx * m.vx + m.vy * m.vy);
+          if (v > g.max) { const k = g.max / v; m.vx *= k; m.vy *= k; }
+          if (!u.out && !u.finished && this.phase === 'race' && this.t - g.lastT > g.every) {
+            g.lastT = this.t; this.notes.push({ kind: 'bad', what: g.label, rid: u.rid, t: this.t, x: m.x, y: m.y });
+          }
+        }
       }
     }
     /** T5 Rückkehr (Murmel-Liga): SECOND CHANCE (release) und Glücks-Stellen, die nur melden (luckspot). */
@@ -712,7 +728,7 @@
     conveyor: ['pos', 'speed'], trapdoors: ['closedAt'], bridge: ['startT', 'closedAt', 'passed', 'npassed'],
     schleuse: ['closedAt', 'openAt'], turnstile: ['closedAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'], wheel: ['warpOff', 'warpAt', 'warpUntil', 'warpK'],
     grabber: ['t0', 'lastK', 'count', 'closedAt', 'heldRid', 'heldT', 'heldSpot', 'hx', 'hy', 'readyAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'],
-    trigger: ['t0', 'firedAt'], release: ['openAt', 'rid'],
+    trigger: ['t0', 'firedAt'], release: ['openAt', 'rid'], sticky: ['lastT'],
   };
   const stateOf = (el) => {
     const keys = STATE_KEYS[el.type];
