@@ -31,14 +31,14 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird nach jedem Paket im se
 | L0 Vorschau des Kaders | **Erledigt** | 04.12.2026: Kader vom Nutzer gewählt (STEEL mit dunklem Band, ONYX mit hellem Ring, alle mit Augen); Vorschau-Bilder lokal |
 | L1 Level-Register | **Erledigt** | 04.12.2026: Anmeldung `register`, Zuordnung `resolve` an einer Stelle, Einstellung `levelId`; alte Level und Referenz-Hashes unverändert |
 | L2 Kader im Simulator | **Erledigt** | 04.12.2026: `cast.js` mit `league24`, Muster und Augen mit Gefühlen in der Darstellung; alte Level bit-gleich. Das Namensschild kommt mit L3; die Gefühle „getroffen“ und „schwindlig“ sind gezeichnet, aber noch nicht angeschlossen |
-| L3 Anzeige für die Liga | **Offen** | |
+| L3 Anzeige für die Liga | **Läuft** | 05.12.2026: Anzeige im Short in zwei Fassungen (Bauplan B2); der Nutzer hat an Stopp 1 Fassung A gewählt (kleine Karten am Ort). Offen: Anzeige im langen Video, Namensschild (Bauplan B17) |
 | L4 Prüfstand: THE AVALANCHE und TRAP TOWER mit dem Kader (kein Spieltag) | **Läuft** | 04.12.2026: `bench-tower` und `bench-avalanche` angelegt und laufen bis zum Sieg; offen: 100 Läufe, Probe mit Ton, Urteil zur Anzeige (nach L3) |
 | L5 Folgen-Datei und Saisontabelle | **Offen** | |
 | L6 Ein Befehl je Folge | **Offen** | |
 | L7 Prüflauf entlasten | **Offen** | |
-| L8 Neue Mechanismen und Strecken, Spieltag 1 bis 7; zuerst CLOCKWORK | **Läuft** | 04.12.2026, L8a Teil 1: Sprint-Turm CLOCK TOWER (Short) mit drei neuen Teilen TURNSTILE ROW, GEAR WALL, PENDULUMS in der Welt „Uhrwerk“, gemessen über 100 Läufe, [Bericht](LIGA_CLOCK_TOWER_2026-12-04.md). Probe vom Nutzer angesehen; seine Rückmeldung (Pendel, mehr Glück und Pech, Gefängnis, Info-Texte) steht nach Priorität in der [ROADMAP](ROADMAP.md). Offen: diese Punkte, Riesenrad mit Gondel-Arten, ESCAPEMENT, die lange Strecke CLOCKWORK |
+| L8 Neue Mechanismen und Strecken, Spieltag 1 bis 7; zuerst CLOCKWORK | **Läuft** | 04.12.2026, L8a Teil 1: Sprint-Turm CLOCK TOWER (Short) mit drei neuen Teilen TURNSTILE ROW, GEAR WALL, PENDULUMS in der Welt „Uhrwerk“, gemessen über 100 Läufe, [Bericht](LIGA_CLOCK_TOWER_2026-12-04.md). Probe vom Nutzer angesehen; seine Rückmeldung (Pendel, mehr Glück und Pech, Gefängnis, Info-Texte) steht nach Priorität in der [ROADMAP](ROADMAP.md). 05.12.2026: Welle 1 des Bauplans gebaut und gemessen (Pendel, Kuckuck, Rohr, Kiste, zweite Chance, Kaugummi, Gags, Vielfalts-Prüfung), [Bericht](LIGA_WELLE1_2026-12-05.md); an Stopp 1 vom Nutzer abgenommen. Offen: Riesenrad mit Gondel-Arten, ESCAPEMENT, die lange Strecke CLOCKWORK |
 | L9 Flucht-Rennen mit Jäger | **Offen** | erst nach der ersten Auswertung; im Bauplan Paket B29 |
-| Bauplan: Vielfalt-Katalog und Arbeitsauftrag | **Läuft** (Entwurf, Abnahme durch den Nutzer offen) | 05.12.2026, [Bauplan](LIGA_BAUPLAN_2026-12-05.md). Er teilt L3 und L5 bis L9 in die Pakete B0 bis B32 auf; deren Stand steht dort in Abschnitt 0 |
+| Bauplan: Vielfalt-Katalog und Arbeitsauftrag | **Erledigt** (vom Nutzer abgenommen, Welle 1 beauftragt) | 05.12.2026, [Bauplan](LIGA_BAUPLAN_2026-12-05.md). Er teilt L3 und L5 bis L9 in die Pakete B0 bis B32 auf; deren Stand steht dort in Abschnitt 0 |
 
 ## 1 · Kurzfassung
 

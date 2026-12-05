@@ -21,6 +21,18 @@
   const fmod = (a, m) => a - Math.floor(a / m) * m;
   const lerp = (a, b, u) => a + (b - a) * u;
 
+  /** Zeit-Verzerrung für bewegte Teile (Murmel-Liga T4): Ein Ereignis lässt ein Teil eine Weile schneller oder
+   *  langsamer laufen (HURRY UP!, DOUBLE SPEED!, FREEZE!). Gibt tau(t) zurück: stetig, hängt nur am Zustand des
+   *  Bausteins (warpOff, warpAt, warpUntil, warpK), also Seek-fest. Ohne Ereignis ist tau(t) genau t.
+   *  setWarp(t, k, dur): ab t für dur Sekunden k-fach; ein laufendes Ereignis wird dabei abgelöst. */
+  function warpable(el) {
+    el.warpOff = 0; el.warpAt = 0; el.warpUntil = 0; el.warpK = 1;
+    const cur = (t) => (el.warpK - 1) * Math.max(0, Math.min(t, el.warpUntil) - el.warpAt);
+    el.setWarp = (t, k, dur) => { el.warpOff += cur(t); el.warpAt = t; el.warpUntil = t + dur; el.warpK = k; };
+    el.warpState = () => [el.warpOff, el.warpAt, el.warpUntil, el.warpK];
+    el.tau = (t) => t + el.warpOff + cur(t);
+    return el.tau;
+  }
   /** Pose mit Geschwindigkeiten aus zentralen Differenzen; fn(t) → { x, y, a }. */
   function kin(fn) {
     return (t) => {
@@ -107,6 +119,7 @@
       if (o.look) p.look = o.look;
       if (o.mouth) p.mouth = o.mouth;
       if (o.jail) p.jail = true;
+      if (o.how) p.how = o.how;                 // Grund für das Aus in dieser Grube (Murmel-Liga T1, liga.js)
       this.pits.push(p);
     }
     sign(x, y, text, o = {}) { this.signs.push({ x, y, text, size: o.size || 24, h: o.h || 50 }); }
@@ -193,6 +206,77 @@
       el.state = () => [el.closedAt];
       return this._add(el);
     }
+    /** T2 Greifer (Murmel-Liga, Bauplan Abschnitt 12): feste Stellen, an denen eine Murmel gepackt wird.
+     *  mode 'out'   Im Takt period geht reihum (order) eine Stelle aus spots auf, warn Sekunden vorher mit Ansage. Die
+     *               nächste Murmel im Umkreis reach ist raus (Grund how) und wird in dur Sekunden an die Stelle gezogen.
+     *               Höchstens max je Rennen; nach closeTraps schläft er.
+     *  mode 'carry' Wer die erste Stelle von path berührt (Umkreis reach), wird in dur Sekunden den Weg entlang getragen
+     *               und am Ende mit dem Tempo out losgelassen; danach bleibt der Eingang cool Sekunden zu.
+     *  Getragene Murmeln stoßen nicht. Wer gepackt wird und wie gezählt wird, steht in levelsim.js (grabLogic); hier nur
+     *  Bauwerte, Zustand und Takt. Der Takt läuft ab arm(t), das ruft der Ablauf beim Eintritt in den Abschnitt. */
+    grabber({ mode = 'out', spots, path, order, period = 3, phase = 0, warn = 0.6, open = 0.5, reach, how = 'cuckoo', max = 1, dur = 0.4, cool = 4, out = [0, 300], skin, label }) {
+      const pts = mode === 'carry' ? path : spots, cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      const pad = 2.5 * this.d, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const el = { type: 'grabber', mode, skin: skin || (mode === 'carry' ? 'tube' : 'cuckoo'), label: label || '', spots: pts, order: order || pts.map((_, i) => i),
+        period, phase, warn, open, reach: reach || this.d * 1.1, how, max, dur, cool, out, bodies: [],
+        box: { x0: Math.min(...xs) - pad, y0: Math.min(...ys) - pad, x1: Math.max(...xs) + pad, y1: Math.max(...ys) + pad },
+        t0: -1, lastK: -1, count: 0, closedAt: -1, heldRid: -1, heldT: -1, heldSpot: -1, hx: 0, hy: 0, readyAt: 0 };
+      /** Punkt auf dem Weg bei Anteil k (0 bis 1) nach Bogenlänge. */
+      el.at = (k) => {
+        const s = Math.max(0, Math.min(1, k)) * cum[cum.length - 1];
+        let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
+        const f = cum[i] > cum[i - 1] ? (s - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0;
+        return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+      };
+      warpable(el);                                // Takt durch Ereignisse änderbar (T4); grabLogic rechnet mit el.tau
+      el.arm = (t) => { el.t0 = t; el.lastK = -1; };
+      if (mode === 'out') el.closeTraps = (t) => { if (el.closedAt < 0) el.closedAt = t; };
+      el.state = () => [el.t0, el.lastK, el.count, el.closedAt, el.heldRid, el.heldT, el.heldSpot, el.hx, el.hy, el.readyAt, ...el.warpState()];
+      return this._add(el);
+    }
+    /** U1 STICKY (Murmel-Liga, Katalog C): klebriger Fleck auf einem Bahnstück von a nach b (Mittellinie der Bahn).
+     *  Wer darauf liegt, kriecht höchstens mit max E/s (levelsim.js, stickyLogic); gemeldet wird höchstens alle every
+     *  Sekunden eine. Bis die Zonen (T3) da sind, ist das die einfache Fassung ohne Eingriff in die Physik. */
+    sticky({ ax, ay, bx, by, max = 150, every = 2.5, label = 'STICKY' }) {
+      const pad = 2 * this.d;
+      const el = { type: 'sticky', ax, ay, bx, by, max, every, label, lim: this.r + this.rad + 14, lastT: -9, bodies: [],
+        box: { x0: Math.min(ax, bx) - pad, y0: Math.min(ay, by) - pad, x1: Math.max(ax, bx) + pad, y1: Math.max(ay, by) + pad } };
+      /** Liegt der Punkt auf dem Fleck? */
+      el.on = (x, y) => {
+        const dx = bx - ax, dy = by - ay, t = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy);
+        if (t < 0 || t > 1) return false;
+        const px = ax + t * dx - x, py = ay + t * dy - y;
+        return px * px + py * py < el.lim * el.lim;
+      };
+      el.state = () => [el.lastT];
+      return this._add(el);
+    }
+    /** T5 Rückkehr (Murmel-Liga, Bauplan Abschnitt 12): Zelle mit Falltür. delay Sekunden nachdem eine Murmel in der
+     *  Zelle (Rechteck) gefangen wurde, ist sie wieder im Rennen (levelsim.js, backLogic und comeBack) und fällt durch
+     *  den Zellenboden, der nur Gefangene trägt (Maske 4). Einmal je Rennen. */
+    release({ x0, y0, x1, y1, delay = 2, label = 'SECOND CHANCE!' }) {
+      const pad = this.d, el = { type: 'release', x0, y0, x1, y1, delay, label, box: { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + 3 * pad }, openAt: -1, rid: -1, bodies: [] };
+      el.state = () => [el.openAt, el.rid];
+      return this._add(el);
+    }
+    /** Glücks-Stelle (Murmel-Liga): Rechteck, das nur meldet, wer hineinkommt (BOUNCED BACK über einem Trampolin im
+     *  Loch). Je Murmel höchstens alle cool Sekunden. Ohne eigenen Zustand. */
+    luckSpot({ x0, y0, x1, y1, label, cool = 2 }) { return this._add({ type: 'luckspot', x0, y0, x1, y1, label, cool, bodies: [] }); }
+    /** T4 Auslöser (Murmel-Liga, Bauplan Abschnitt 12): ein Rechteck, das einmal je Rennen etwas auslöst.
+     *  on 'enter': sobald eine Murmel im Rennen hineinkommt; 'time': at Sekunden nach dem Eintritt in den Abschnitt.
+     *  effect: die Folge { id, text, target, k, dur, close }; outcomes: Liste möglicher Folgen, eine davon wird beim Bau nach
+     *  Seed gewählt (steht also vor dem Rennen fest, das Casting kann sie aussuchen). target nennt die Art der
+     *  Bausteine des Abschnitts, deren Tempo dur Sekunden lang k-fach läuft (warpable); close nennt die Art, deren Fallen
+     *  sofort schließen (closeTraps); ohne beides passiert nur die Meldung. Die Prüfung steht in levelsim.js (triggerLogic). */
+    trigger({ x0, y0, x1, y1, on = 'enter', at = 0, effect, outcomes, skin = 'box', title = '' }) {
+      const pick = outcomes ? outcomes[Math.floor(this.rng.next() * outcomes.length)] : effect, pad = 2 * this.d;
+      const el = { type: 'trigger', on, at, effect: pick, skin, title, x0, y0, x1, y1, x: (x0 + x1) / 2, y: (y0 + y1) / 2,
+        box: { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad }, t0: -1, firedAt: -1, bodies: [] };
+      el.arm = (t) => { el.t0 = t; };
+      el.state = () => [el.t0, el.firedAt];
+      return this._add(el);
+    }
     /** Ziel: Lichtschranke von a nach b (Murmeln kreuzen sie in Fahrtrichtung). Ein Tor dahinter schließt beim Aus. */
     /** sense: wahlweise längere, unsichtbare Erfassungsstrecke (gezeichnet wird a–b). */
     finishLine({ ax, ay, bx, by, gate, sense }) {
@@ -202,13 +286,16 @@
     // ---------------------------------------------------------------- B · Drehen
     /** B1 Drehkreuz: arms Arme der Länge arm um (x, y); rps < 0 schiebt unten nach rechts. park (R44): beim Schließen
      *  der Fallen dreht es bis zur nächsten flach geneigten Lage weiter und bleibt dort stehen. */
-    turnstile({ x, y, arm, arms = 4, rps = -0.5, phase = 0, rad, park = false }) {
+    turnstile({ x, y, arm, arms = 4, rps = -0.5, phase = 0, rad, park = false, warp = false }) {
       rad = rad || this.rad * 0.75;
       const shapes = [];
       for (let i = 0; i < arms; i++) { const a = i * TAU / arms; shapes.push({ ax: 0, ay: 0, bx: arm * cos(a), by: arm * sin(a), rad }); }
       const ph = phase + this.phase(1 / Math.abs(rps)) * TAU * Math.abs(rps), w = TAU * rps;
       const el = { type: 'turnstile', x, y, arm, arms, rps, bodies: [] };
-      let pose = (t) => ({ x, y, a: ph + w * t });
+      // warp (Murmel-Liga T4): Tempo durch Ereignisse änderbar; nur ohne park
+      const tau = warp && !park ? warpable(el) : null;
+      if (tau) el.state = () => el.warpState();
+      let pose = (t) => ({ x, y, a: ph + w * (tau ? tau(t) : t) });
       if (park) {
         // Ein Kehrarm gegen den Strom kann eine einzelne Murmel im eigenen Takt immer wieder zurückwerfen (Messung
         // THE AVALANCHE, Abschnitt 5); geparkt ist der Weg frei. Schräg (0,5 rad, der untere Arm zeigt gegen die
@@ -237,11 +324,12 @@
       const rad = this.rad * 0.7, shapes = [{ ax: 0, ay: 0, bx: 0, by: 0, rad: hubR }];
       for (let i = 0; i < paddles; i++) { const a = i * TAU / paddles; shapes.push({ ax: hubR * cos(a), ay: hubR * sin(a), bx: R * cos(a), by: R * sin(a), rad }); }
       const ph = this.phase(1 / Math.abs(rps)) * TAU * Math.abs(rps), w = TAU * rps;
-      const body = this._body(shapes, (t) => ({ x, y, a: ph + w * t }), { look: 'wheel', hub: hubR, tag: 'wheel' });
+      let tau = null;                              // nur Zahnräder (gear): Tempo durch Ereignisse änderbar (T4)
+      const body = this._body(shapes, (t) => ({ x, y, a: ph + w * (tau ? tau(t) : t) }), { look: 'wheel', hub: hubR, tag: 'wheel' });
       let casingPts = null;
       if (casing) { const Rc = R + (casingGap || this.d + 6) + this.rad; casingPts = arcPts(x, y, Rc, casing[0], casing[1]); this.track(casingPts); }
       const el = { type: 'wheel', x, y, R, hubR, paddles, rps, bodies: [body], casing: casingPts };
-      if (gear) el.gear = true;
+      if (gear) { el.gear = true; tau = warpable(el); el.state = () => el.warpState(); }
       return this._add(el);
     }
     /** G3 Hebe-Rad (Riesenrad): n Gondeln, deren Bodenmitte auf einem Kreis (Radius R um x, y) läuft; die Gondeln
@@ -329,11 +417,14 @@
       el.state = () => [el.s0, el.s1, el.at];
       return this._add(el);
     }
-    /** C2 Pendelhammer: Drehpunkt (px, py), Länge L, Ausschlag amp, Takt period. Parkt nach dem Schließen der Fallen. */
-    hammer({ px, py, L, amp = 0.87, period = 2.4, phase = 0, headW, headR }) {
-      const hw = headW || this.d * 1.1, hr = headR || this.d * 0.42, rad = this.rad * 0.5;
+    /** C2 Pendelhammer: Drehpunkt (px, py), Länge L, Ausschlag amp, Takt period. Parkt nach dem Schließen der Fallen.
+     *  keep (Murmel-Liga, B1): parkt nicht, sondern schwingt den ganzen Abschnitt weiter und stößt immer (Stab und
+     *  Kopf). rod: Radius des Stabs (sonst die halbe Bahnstärke mal 0,5). */
+    hammer({ px, py, L, amp = 0.87, period = 2.4, phase = 0, headW, headR, keep = false, rod }) {
+      const hw = headW || this.d * 1.1, hr = headR || this.d * 0.42, rad = rod || this.rad * 0.5;
       const el = { type: 'hammer', px, py, L, amp, period, ph: phase + this.phase(period), closedAt: -1, park: 0, bodies: [] };
-      const swing = (t) => amp * sin(TAU * (t + el.ph) / period);
+      const tau = keep ? warpable(el) : null;      // keep: Tempo durch Ereignisse änderbar (T4)
+      const swing = (t) => amp * sin(TAU * ((tau ? tau(t) : t) + el.ph) / period);
       el.angle = (t) => {
         if (el.closedAt < 0 || t < el.closedAt) return swing(t);
         return lerp(swing(el.closedAt), el.park, ease((t - el.closedAt) / 0.9));
@@ -342,11 +433,13 @@
         { ax: 0, ay: 0, bx: 0, by: L - hr, rad },
         { ax: -hw / 2, ay: L, bx: hw / 2, by: L, rad: hr },
       ], (t) => ({ x: px, y: py, a: el.angle(t) }), { look: 'hammer', hub: rad * 2.4, tag: 'hammer' }));
-      el.closeTraps = (t) => { if (el.closedAt < 0) { el.closedAt = t; const a = swing(t); el.park = (a >= 0 ? 1 : -1) * 1.45; } };
-      // Geparkt hat der Hammer keine Aufgabe mehr. Beim Hochschwenken kann er eine Murmel mitnehmen, die dann in der
-      // Ecke zwischen Stiel und Kopf liegen bliebe: Kurz nach dem Parken stößt er deshalb nicht mehr.
-      el.update = (st) => { el.bodies[0].enabled = !(el.closedAt >= 0 && st.t > el.closedAt + 1.2); };
-      el.state = () => [el.closedAt, el.park];
+      if (!keep) {
+        el.closeTraps = (t) => { if (el.closedAt < 0) { el.closedAt = t; const a = swing(t); el.park = (a >= 0 ? 1 : -1) * 1.45; } };
+        // Geparkt hat der Hammer keine Aufgabe mehr. Beim Hochschwenken kann er eine Murmel mitnehmen, die dann in der
+        // Ecke zwischen Stiel und Kopf liegen bliebe: Kurz nach dem Parken stößt er deshalb nicht mehr.
+        el.update = (st) => { el.bodies[0].enabled = !(el.closedAt >= 0 && st.t > el.closedAt + 1.2); };
+      }
+      el.state = () => (keep ? [el.closedAt, el.park, ...el.warpState()] : [el.closedAt, el.park]);
       return this._add(el);
     }
     /** C3 Kolben: schiebt längs (dx, dy) um stroke; Platte quer zur Richtung, Breite w. */

@@ -704,7 +704,8 @@
   }
   // ---- Trampolin (R7): Beine, bunter Rahmen und dunkle Matte; sq (0 bis 1) lässt die Matte kurz einfedern
   function tramp(g, t, sq) {
-    const L = LOOK || { outline: '#1d1830', plastic: ['#e8574a'] }, w = t.w, col = L.plastic[Math.floor(hash(Math.round(t.x), Math.round(t.y) + 9) * L.plastic.length)];
+    // Optik ohne Kunststoff-Farben (Uhrwerk): Rahmen aus Messing
+    const L = !LOOK ? { outline: '#1d1830', plastic: ['#e8574a'] } : LOOK.plastic ? LOOK : { outline: '#2a1a0c', plastic: ['#d4a53a'] }, w = t.w, col = L.plastic[Math.floor(hash(Math.round(t.x), Math.round(t.y) + 9) * L.plastic.length)];
     g.save(); g.translate(t.x, t.y); g.rotate(t.a); g.lineCap = 'round'; g.lineJoin = 'round';
     for (const s of [-1, 1]) {                                          // Beine
       g.lineWidth = 9; g.strokeStyle = L.outline; g.beginPath(); g.moveTo(s * 0.36 * w, 10); g.lineTo(s * 0.44 * w, 34); g.stroke();
@@ -735,8 +736,69 @@
   function jailShape(g, j) {
     g.beginPath(); g.moveTo(j.x0, j.ya + 10); g.lineTo(j.x1, j.yb + 10); g.lineTo(j.x1, j.jb); g.lineTo(j.x0, j.ja); g.closePath();
   }
+  /** Gefängnis im Uhrgehäuse (Bauplan B6, Fassung B, j.style 'clock'): Rückwand aus dunklem Holz mit Strichliste. */
+  function clockJailBack(g, j) {
+    const top = Math.min(j.ya, j.yb), bot = Math.max(j.ja, j.jb), w = j.x1 - j.x0;
+    g.save(); jailShape(g, j); g.clip();
+    const v = g.createLinearGradient(0, top, 0, bot);
+    v.addColorStop(0, '#1c120a'); v.addColorStop(0.55, '#3a2616'); v.addColorStop(1, '#2a1a0e');
+    g.fillStyle = v; g.fillRect(j.x0, top, w, bot - top + 20);
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    for (let x = j.x0 + 22; x < j.x1; x += 28) g.fillRect(x, top, 2, bot - top);          // Bretter
+    // Strichliste an der Wand: vier Striche und einer quer
+    const tx = j.x0 + w * 0.5 - 20, ty = bot - 64;
+    g.strokeStyle = 'rgba(255,240,210,0.55)'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath();
+    for (let i = 0; i < 4; i++) { g.moveTo(tx + i * 9, ty); g.lineTo(tx + i * 9 + 1, ty + 22); }
+    g.moveTo(tx - 5, ty + 17); g.lineTo(tx + 33, ty + 5); g.stroke();
+    const s = g.createLinearGradient(0, top, 0, top + 70);
+    s.addColorStop(0, 'rgba(0,0,0,0.8)'); s.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = s; g.fillRect(j.x0, top, w, 70);
+    g.restore();
+  }
+  /** Fassung B, Vorderseite: Messingrahmen mit Nieten, drei schlanke Stäbe, Querband mit Vorhängeschloss, darunter ein
+   *  Schild JAIL an zwei Ketten. */
+  function clockJailFront(g, j, cache) {
+    const top = Math.min(j.ya, j.yb) + 10, bot = Math.max(j.ja, j.jb) + 8, w = j.x1 - j.x0 + 24, h = bot - top + 78;
+    const img = cache.front || (cache.front = layerImg(w, h, 2, (q) => {
+      q.translate(12 - j.x0, -top);
+      const L = j.x1 - j.x0, y0 = top, y1 = bot - 4, brass = '#e0b040';   // Messing; S.metal.accent ist im Uhrwerk rot
+      // Stäbe
+      for (let i = 1; i <= 3; i++) {
+        const x = j.x0 + i * L / 4;
+        q.save(); q.shadowColor = 'rgba(0,0,0,0.5)'; q.shadowBlur = 5; q.shadowOffsetX = 2;
+        stroke(q, [[x, y0], [x, y1]], 7, '#6a4a0c'); stroke(q, [[x, y0], [x, y1]], 4.5, brass); q.restore();
+        stroke(q, [[x - 1.2, y0 + 4], [x - 1.2, y1 - 4]], 1.2, 'rgba(255,245,200,0.7)');
+      }
+      // Rahmen mit Nieten
+      q.save(); q.shadowColor = 'rgba(0,0,0,0.55)'; q.shadowBlur = 8; q.shadowOffsetY = 3;
+      q.lineWidth = 9; q.strokeStyle = '#6a4a0c'; q.beginPath(); q.roundRect(j.x0 + 3, y0, L - 6, y1 - y0, 10); q.stroke(); q.restore();
+      q.lineWidth = 5.5; q.strokeStyle = brass; q.beginPath(); q.roundRect(j.x0 + 3, y0, L - 6, y1 - y0, 10); q.stroke();
+      q.fillStyle = '#fff2c2';
+      for (const [cx, cy] of [[j.x0 + 8, y0 + 5], [j.x1 - 8, y0 + 5], [j.x0 + 8, y1 - 5], [j.x1 - 8, y1 - 5]]) { q.beginPath(); q.arc(cx, cy, 2.6, 0, TAU); q.fill(); }
+      // Querband und Vorhängeschloss
+      const by = y0 + (y1 - y0) * 0.42, cx = (j.x0 + j.x1) / 2;
+      stroke(q, [[j.x0 + 5, by], [j.x1 - 5, by]], 8, '#6a4a0c'); stroke(q, [[j.x0 + 5, by], [j.x1 - 5, by]], 5, brass);
+      q.lineWidth = 4; q.strokeStyle = '#c9cfd4'; q.beginPath(); q.arc(cx, by + 8, 8, Math.PI, 0); q.stroke();
+      q.fillStyle = '#e0b040'; q.beginPath(); q.roundRect(cx - 12, by + 8, 24, 20, 4); q.fill();
+      q.lineWidth = 1.5; q.strokeStyle = '#6a4a0c'; q.stroke();
+      q.fillStyle = '#3b2412'; q.beginPath(); q.arc(cx, by + 16, 3, 0, TAU); q.fill(); q.fillRect(cx - 1.2, by + 16, 2.4, 7);
+      // Schild an zwei Ketten unter dem Boden
+      const sy = y1 + 34, sw = Math.min(L - 14, 104), sh = 36;
+      q.strokeStyle = '#9a7a2c'; q.lineWidth = 2.2; q.setLineDash([4, 3]); q.beginPath();
+      q.moveTo(cx - sw / 2 + 10, y1 + 4); q.lineTo(cx - sw / 2 + 10, sy - sh / 2 + 2); q.moveTo(cx + sw / 2 - 10, y1 + 4); q.lineTo(cx + sw / 2 - 10, sy - sh / 2 + 2); q.stroke(); q.setLineDash([]);
+      q.save(); q.translate(cx, sy); q.rotate(-0.04); q.shadowColor = 'rgba(0,0,0,0.5)'; q.shadowBlur = 8; q.shadowOffsetY = 3;
+      q.fillStyle = '#f4efe6'; q.beginPath(); q.roundRect(-sw / 2, -sh / 2, sw, sh, 7); q.fill(); q.restore();
+      q.save(); q.translate(cx, sy); q.rotate(-0.04);
+      q.lineWidth = 2.5; q.strokeStyle = '#1d1d22'; q.beginPath(); q.roundRect(-sw / 2 + 3, -sh / 2 + 3, sw - 6, sh - 6, 5); q.stroke();
+      q.fillStyle = '#1d1d22'; q.font = `900 24px ${S.font}`; q.textAlign = 'center'; q.textBaseline = 'middle';
+      if ('letterSpacing' in q) q.letterSpacing = '4px';
+      q.fillText('JAIL', 2, 2); q.restore();
+    }, 1, 0));
+    g.drawImage(img, j.x0 - 12, top, w, h);
+  }
   function jailBack(g, j) {
     if (LOOK && LOOK.plastic) { ballPitBack(g, j); return; }
+    if (j.style === 'clock') { clockJailBack(g, j); return; }
     const top = Math.min(j.ya, j.yb), bot = Math.max(j.ja, j.jb), u = 56;
     g.save(); jailShape(g, j); g.clip();
     const v = g.createLinearGradient(0, top, 0, bot);
@@ -758,6 +820,7 @@
   }
   function jailFront(g, j, cache) {
     if (LOOK && LOOK.plastic) { ballPitFront(g, j, cache); return; }
+    if (j.style === 'clock') { clockJailFront(g, j, cache); return; }
     const top = Math.min(j.ya, j.yb) + 10, bot = Math.max(j.ja, j.jb) + 8, w = j.x1 - j.x0 + 24, h = bot - top + 4;
     const img = cache.front || (cache.front = layerImg(w, h, 2, (q) => {
       q.translate(12 - j.x0, -top);
@@ -939,6 +1002,71 @@
     for (let i = 0; i < teeth.length; i++) { const a = rot + (i + 0.5) * TAU / teeth.length; g.beginPath(); g.arc(x + Math.cos(a) * R0 * 0.93, y + Math.sin(a) * R0 * 0.93, 2.6, 0, TAU); g.fill(); }
     hubDot(g, x, y, R0 * 0.17);
   }
+  /** Feine Fassung der Uhrwerk-Teile (Bauplan B7, parts 'fine'): nur Zeichnung, die Form der Physik bleibt.
+   *  Wahl über das Level (parts) oder für eine Vorschau über den Parameter parts ('fine' oder 'plain'). */
+  function fineParts(sim) { const p = sim.cfg && sim.cfg.parts; return p ? p === 'fine' : !!sim.level && sim.level.parts === 'fine'; }   // alte Rennen haben kein Level
+  /** Roter Lagerstein in Messingfassung. */
+  function jewel(g, x, y, r) {
+    hubDot(g, x, y, r);
+    const gr = g.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.05, x, y, r * 0.62);
+    gr.addColorStop(0, '#ffd0d0'); gr.addColorStop(0.45, '#e03048'); gr.addColorStop(1, '#7a1024');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 0.6, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.8)'; g.beginPath(); g.arc(x - r * 0.2, y - r * 0.22, r * 0.14, 0, TAU); g.fill();
+  }
+  /** Drehkreuz, feine Fassung: Arme mit Manschette und Knauf, Nabe als Messingscheibe mit Nieten und Lagerstein. Die
+   *  Nabe bleibt so klein, dass eine Murmel im Winkel zweier Arme sie nicht berührt. */
+  function fineTurnstile(g, el, sim) {
+    for (const b of el.bodies) {
+      metalShapes(g, b);
+      const rad = b.shapes[0].rad, hubR = Math.max(rad + 3, (rad + sim.r) * 1.414 - sim.r - 1);
+      for (const s of b.shapes) {
+        const dx = s.wbx - s.wax, dy = s.wby - s.way, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+        const band = (k, w) => {
+          const cx = s.wax + ux * L * k, cy = s.way + uy * L * k;
+          g.lineCap = 'butt';
+          g.lineWidth = 2 * rad + 5; g.strokeStyle = S.metal.dark; g.beginPath(); g.moveTo(cx - ux * (w + 1.5), cy - uy * (w + 1.5)); g.lineTo(cx + ux * (w + 1.5), cy + uy * (w + 1.5)); g.stroke();
+          g.lineWidth = 2 * rad + 2; g.strokeStyle = '#e0b040'; g.beginPath(); g.moveTo(cx - ux * w, cy - uy * w); g.lineTo(cx + ux * w, cy + uy * w); g.stroke();
+          g.lineWidth = 2; g.strokeStyle = 'rgba(255,245,200,0.75)'; g.beginPath(); g.moveTo(cx - ux * w - uy * -rad * 0.5, cy - uy * w + ux * -rad * 0.5); g.lineTo(cx + ux * w - uy * -rad * 0.5, cy + uy * w + ux * -rad * 0.5); g.stroke();
+        };
+        band(0.42, 3.5); band(0.86, 2.5);
+        hubDot(g, s.wbx, s.wby, rad + 1.2);
+      }
+      // Nabe
+      g.save(); g.shadowColor = S.track.shadow; g.shadowBlur = 8; g.shadowOffsetX = 3; g.shadowOffsetY = 4;
+      g.fillStyle = S.metal.dark; g.beginPath(); g.arc(b.x, b.y, hubR + 1.5, 0, TAU); g.fill(); g.restore();
+      const gr = g.createRadialGradient(b.x - hubR * 0.35, b.y - hubR * 0.4, hubR * 0.1, b.x, b.y, hubR);
+      gr.addColorStop(0, '#fff2c2'); gr.addColorStop(0.5, '#e0b040'); gr.addColorStop(1, '#8a6a1c');
+      g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y, hubR, 0, TAU); g.fill();
+      g.fillStyle = '#6a4a0c';
+      const n = b.shapes.length;
+      for (let i = 0; i < n; i++) { const a = b.a + (i + 0.5) * TAU / n; g.beginPath(); g.arc(b.x + Math.cos(a) * hubR * 0.68, b.y + Math.sin(a) * hubR * 0.68, 1.9, 0, TAU); g.fill(); }
+      jewel(g, b.x, b.y, hubR * 0.42);
+    }
+  }
+  /** Zahnrad, feine Fassung: zusätzlich helle Zahnköpfe, Minutenstriche am Kranz, Schrauben auf den Speichen und ein
+   *  Lagerstein in der Mitte. */
+  function fineGear(g, el) {
+    gearWheel(g, el);
+    const b = el.bodies[0], [hub, ...teeth] = b.shapes, x = b.x, y = b.y, R0 = hub.rad, rot = b.a;
+    for (const s of teeth) {
+      const dx = s.wbx - s.wax, dy = s.wby - s.way, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      stroke(g, [[s.wbx - ux * 10, s.wby - uy * 10], [s.wbx, s.wby]], 2 * s.rad - 3, '#f0c860');
+      stroke(g, [[s.wbx - ux * 2, s.wby - uy * 2], [s.wbx, s.wby]], Math.max(2, s.rad * 0.7), 'rgba(255,248,214,0.85)', -s.rad * 0.2, -s.rad * 0.25);
+    }
+    g.save(); g.strokeStyle = 'rgba(40,24,6,0.75)'; g.lineCap = 'butt';
+    for (let i = 0; i < 60; i++) {
+      const a = rot + i * TAU / 60, big = i % 5 === 0, r0 = R0 * (big ? 0.88 : 0.91), r1 = R0 * 0.965;
+      g.lineWidth = big ? 2.4 : 1.2; g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke();
+    }
+    g.restore();
+    for (let i = 0; i < 5; i++) {
+      const a = rot + i * TAU / 5, sx = x + Math.cos(a) * R0 * 0.55, sy = y + Math.sin(a) * R0 * 0.55;
+      g.fillStyle = '#6a4a0c'; g.beginPath(); g.arc(sx, sy, 5, 0, TAU); g.fill();
+      g.fillStyle = '#f0c860'; g.beginPath(); g.arc(sx, sy, 3.8, 0, TAU); g.fill();
+      g.strokeStyle = '#6a4a0c'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(sx - Math.cos(a + 0.8) * 3.2, sy - Math.sin(a + 0.8) * 3.2); g.lineTo(sx + Math.cos(a + 0.8) * 3.2, sy + Math.sin(a + 0.8) * 3.2); g.stroke();
+    }
+    jewel(g, x, y, R0 * 0.22);
+  }
   function hubDot(g, x, y, r) {
     g.fillStyle = S.metal.dark; g.beginPath(); g.arc(x, y, r * 1.15, 0, TAU); g.fill();
     const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
@@ -968,6 +1096,145 @@
   }
 
   /** Ein bewegtes Element zeichnen (Bahnzeit rt, Videozeit t). */
+  /** Kuckuck-Türchen (Murmel-Liga T2): je Stelle ein Türchen in der Rückwand. Alles aus dem Zustand des Bausteins und
+   *  der Zeit: zu, Ansage (wackelt, ein Spalt geht auf), offen mit Kuckuck, schlafend (z Z) nach dem letzten Fang. */
+  function cuckooDoors(g, el, rt, r) {
+    const d = 2 * r, w = 1.5 * d, h = 1.7 * d, n = el.order.length, armed = el.t0 >= 0;
+    const asleep = armed && el.heldRid < 0 && (el.closedAt >= 0 || el.count >= el.max);
+    const ph = armed ? (el.tau(rt) - el.t0 - el.phase) / el.period : -1, kf = Math.floor(ph), since = (ph - kf) * el.period, toNext = el.period - since;
+    el.spots.forEach(([x, y], i) => {
+      let open = 0, shake = 0;
+      if (el.heldRid >= 0 && el.heldSpot === i) open = 1;
+      else if (armed && !asleep) {
+        if (kf >= 0 && el.order[kf % n] === i && since < el.open) open = Math.min(1, since / 0.08) * Math.min(1, (el.open - since) / 0.15);
+        else if (el.order[(kf + 1) % n] === i && toNext < el.warn) { shake = Math.sin(rt * 46) * 3; open = 0.14 * (1 - toNext / el.warn); }
+      }
+      const cy = y - 0.25 * d, x0 = x - w / 2 + shake, y0 = cy - h / 2, arch = w / 2;
+      const frame = () => { g.beginPath(); g.moveTo(x0, y0 + h); g.lineTo(x0, y0 + arch); g.arc(x0 + w / 2, y0 + arch, arch, Math.PI, 0); g.lineTo(x0 + w, y0 + h); g.closePath(); };
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 10; g.shadowOffsetY = 4;
+      frame(); g.fillStyle = '#160c06'; g.fill();
+      g.restore();
+      g.save(); frame(); g.clip();
+      // Kuckuck im Dunkeln: Kopf, Auge, Schnabel, Kamm
+      if (open > 0.2) {
+        const s = Math.min(1, (open - 0.2) / 0.5), bx = x0 + w / 2, by = cy + 0.12 * d + (1 - s) * 0.5 * d, R = 0.78 * r * (0.6 + 0.4 * s);
+        g.fillStyle = '#d0392b'; g.beginPath(); g.ellipse(bx - R * 0.1, by - R * 0.95, R * 0.28, R * 0.42, -0.3, 0, TAU); g.fill();
+        const gr = g.createRadialGradient(bx - R * 0.3, by - R * 0.35, R * 0.1, bx, by, R);
+        gr.addColorStop(0, '#fff3a8'); gr.addColorStop(0.6, '#f2c230'); gr.addColorStop(1, '#b8860b');
+        g.fillStyle = gr; g.beginPath(); g.arc(bx, by, R, 0, TAU); g.fill();
+        g.fillStyle = '#f08a1c'; g.beginPath(); g.moveTo(bx + R * 0.1, by + R * 0.05); g.lineTo(bx + R * 0.1, by + R * 0.62); g.lineTo(bx + R * 0.95, by + R * 0.5); g.closePath(); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(bx + R * 0.1, by - R * 0.3, R * 0.3, 0, TAU); g.fill();
+        g.fillStyle = '#111'; g.beginPath(); g.arc(bx + R * 0.18, by - R * 0.26, R * 0.15, 0, TAU); g.fill();
+      }
+      // Flügel der Tür: schieben sich zur Seite
+      const leaf = (w / 2) * (1 - open), wood = g.createLinearGradient(x0, 0, x0 + w, 0);
+      wood.addColorStop(0, '#9a6a36'); wood.addColorStop(0.5, '#cf9a5e'); wood.addColorStop(1, '#9a6a36');
+      g.fillStyle = wood; g.fillRect(x0, y0, leaf, h); g.fillRect(x0 + w - leaf, y0, leaf, h);
+      g.strokeStyle = '#5a3a1c'; g.lineWidth = 2.5; g.beginPath();
+      g.moveTo(x0 + leaf, y0); g.lineTo(x0 + leaf, y0 + h); g.moveTo(x0 + w - leaf, y0); g.lineTo(x0 + w - leaf, y0 + h);
+      for (const q of [0.35, 0.7]) { g.moveTo(x0, y0 + h * q); g.lineTo(x0 + leaf, y0 + h * q); g.moveTo(x0 + w - leaf, y0 + h * q); g.lineTo(x0 + w, y0 + h * q); }
+      g.stroke();
+      if (leaf > 12) { g.fillStyle = S.metal.accent; for (const kx of [x0 + leaf - 9, x0 + w - leaf + 9]) { g.beginPath(); g.arc(kx, cy + 0.1 * d, 3.6, 0, TAU); g.fill(); } }
+      g.restore();
+      frame(); g.lineWidth = 5; g.strokeStyle = S.metal.accent; g.stroke();
+      g.lineWidth = 1.5; g.strokeStyle = '#6a4a0c'; g.stroke();
+      // Dach-Schmuck: kleines Blatt aus Messing über dem Bogen; schlafend: z Z
+      hubDot(g, x0 + w / 2, y0 - 3, 5);
+      if (asleep) text(g, 'z Z', x0 + w * 0.62, y0 - 12, 26, { weight: 900, color: '#cfe8ff', alpha: 0.9 });
+      else if (shake) text(g, '!', x0 + w / 2, y0 - 16, 40, { weight: 900, align: 'center', color: '#ffd24a', outline: true });
+    });
+  }
+  /** STICKY (U1): rosa Kaugummi auf der Bahn, mit Klecksen und Glanz; von jeder Murmel darauf zieht ein Faden zur Bahn.
+   *  Kleckse aus der Hash-Funktion über die Lage, Fäden aus dem Zustand der Murmeln (Seek-Regel). */
+  function stickyGum(g, el, sim) {
+    const dx = el.bx - el.ax, dy = el.by - el.ay, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = uy, ny = -ux, off = el.lim - sim.r - 16;
+    const P = (s, h) => [el.ax + ux * s + nx * (off + h), el.ay + uy * s + ny * (off + h)];
+    g.save(); g.lineCap = 'round';
+    stroke(g, [P(0, 0), P(L, 0)], 26, '#8a2f62'); stroke(g, [P(0, 1), P(L, 1)], 21, '#f06aa8');
+    for (let s = 14, i = 0; s < L - 8; s += 26, i++) {
+      const R = 9 + 8 * hash(Math.round(el.ax) + i, 3), [cx, cy] = P(s, 5 + 4 * hash(i, Math.round(el.ay)));
+      g.fillStyle = '#8a2f62'; g.beginPath(); g.arc(cx, cy, R + 2.5, 0, TAU); g.fill();
+      g.fillStyle = '#f582b6'; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(cx - R * 0.3, cy - R * 0.35, R * 0.32, R * 0.18, -0.5, 0, TAU); g.fill();
+    }
+    // Tropfen an der Unterseite
+    for (let i = 0; i < 3; i++) { const s = L * (0.2 + 0.3 * i), [qx, qy] = P(s, -14); g.fillStyle = '#f06aa8'; g.beginPath(); g.ellipse(qx, qy + 6, 5, 9 + 4 * hash(i, 7), 0, 0, TAU); g.fill(); }
+    // Fäden zu den Murmeln auf dem Fleck
+    for (const u of sim.runners) {
+      const m = u.pm;
+      if (!m.active || !m.collide || !el.on(m.x, m.y)) continue;
+      const s = Math.max(6, Math.min(L - 6, (m.x - el.ax) * ux + (m.y - el.ay) * uy));
+      for (const d of [-9, 9]) { const [qx, qy] = P(s + d - 6 * Math.sign(m.vx || 1), 6); g.lineWidth = 4; g.strokeStyle = '#f582b6'; g.beginPath(); g.moveTo(qx, qy); g.lineTo(m.x + d * 0.6, m.y + sim.r * 0.55); g.stroke(); }
+    }
+    g.restore();
+  }
+  /** Comic-Wort: springt auf, steigt und blendet aus (q von 0 bis 1). */
+  function popWord(g, word, x, y, sz, q, rot, color) {
+    const k = q < 0.2 ? 0.6 + 2.5 * q : 1.1 - 0.1 * q, s = sz * k;
+    g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = 1 - q * q;
+    g.font = `900 ${s.toFixed(1)}px ${S.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = s * 0.24; g.strokeStyle = (LOOK && LOOK.outline) || '#1d1830'; g.strokeText(word, 0, 0);
+    g.fillStyle = color; g.fillText(word, 0, 0); g.restore();
+  }
+  /** J3 CUCKOO! (Gags): Bei jedem zweiten Schlag ruft der Kuckuck aus seiner Tür, auch wenn er nichts fängt. Aus dem
+   *  Takt des Greifers gerechnet (Seek-Regel); nach dem Fang schläft er und ruft nicht mehr. */
+  function cuckooCall(g, el, rt, r) {
+    if (el.t0 < 0 || el.closedAt >= 0 || el.count >= el.max) return;
+    const ph = (el.tau(rt) - el.t0 - el.phase) / el.period, kf = Math.floor(ph), since = (ph - kf) * el.period;
+    if (kf < 0 || kf % 2 !== 0 || since > 0.8) return;
+    const [x, y] = el.spots[el.order[kf % el.order.length]], q = since / 0.8;
+    popWord(g, 'CUCKOO!', x, y - 4.6 * r - 16 * q, r * 0.95, q, -0.1, '#fff3a8');
+  }
+  /** J4 Comic-Wörter (Gags): Bei rund jedem achten harten Treffer auf ein Teil der Bahn springt ein Wort der Welt auf
+   *  (im Uhrwerk TICK, TOCK, CLANK, BONK). Aus den Ereignissen der Simulation, Auswahl über die Hash-Funktion. */
+  function comicWords(g, sim, v, words) {
+    const now = sim.t, r = sim.r;
+    for (const e of sim.events) {
+      if (!e || e.wx === undefined || e.type !== 'hit_track' || e.p < 0.5) continue;
+      const age = now - e.t;
+      if (!(age >= 0 && age < 0.6) || hash(e.seq, 11) >= 0.125) continue;
+      if (e.wx < v.x0 - 100 || e.wx > v.x1 + 100 || e.wy < v.y0 - 100 || e.wy > v.y1 + 100) continue;
+      const q = age / 0.6, word = words[Math.floor(hash(e.seq, 2) * words.length) % words.length];
+      popWord(g, word, e.wx + (hash(e.seq, 9) - 0.5) * r, e.wy - r * 1.9 - 34 * q, r * 0.9, q, (hash(e.seq, 5) - 0.5) * 0.5, '#ffe14d');
+    }
+  }
+  /** J2 PHEW!: Schweißtropfen an der Stirn und ein kleines Wort, das aufsteigt (Alter in Sekunden, 0 bis 1,2). */
+  function phew(g, x, y, r, age) {
+    const q = Math.min(1, age / 1.2), a = q < 0.12 ? q / 0.12 : 1 - Math.max(0, (q - 0.65) / 0.35);
+    g.save(); g.globalAlpha = a;
+    const dx = x + r * 0.98, dy = y - r * 0.7 + r * 0.9 * q, s = r * 0.26;
+    g.fillStyle = '#8fd8ff'; g.strokeStyle = '#1b3a5c'; g.lineWidth = Math.max(1, r * 0.06);
+    g.beginPath(); g.moveTo(dx, dy - s * 1.6); g.quadraticCurveTo(dx + s * 1.15, dy + s * 0.2, dx, dy + s); g.quadraticCurveTo(dx - s * 1.15, dy + s * 0.2, dx, dy - s * 1.6); g.fill(); g.stroke();
+    g.restore();
+    popWord(g, 'PHEW!', x, y - r * 1.9 - 18 * q, r * 0.8, Math.min(1, q * 0.9), -0.12, '#bfe9ff');
+  }
+  /** MYSTERY BOX (Murmel-Liga T4): goldene Kiste mit Fragezeichen, schwebt leicht auf und ab. Nach dem Auslösen platzt
+   *  sie in Konfetti und ist weg. Alles aus Zustand und Zeit. */
+  function mysteryBox(g, el, rt, r) {
+    if (el.firedAt >= 0) { if (rt - el.firedAt < 1.4) confettiBurst(g, el.x, el.y, rt - el.firedAt, 31 + el.id); return; }
+    const s = 1.25 * r, x = el.x, y = el.y + Math.sin(rt * 2.6) * 6, tilt = Math.sin(rt * 1.7) * 0.06;
+    g.save(); g.translate(x, y); g.rotate(tilt);
+    g.shadowColor = 'rgba(255,214,102,0.55)'; g.shadowBlur = 26;
+    const gr = g.createLinearGradient(-s, -s, s, s); gr.addColorStop(0, '#ffe58a'); gr.addColorStop(0.5, '#f2b632'); gr.addColorStop(1, '#b8780c');
+    g.fillStyle = gr; g.beginPath(); g.roundRect(-s, -s, 2 * s, 2 * s, s * 0.28); g.fill();
+    g.shadowColor = 'transparent';
+    g.lineWidth = 4; g.strokeStyle = '#6a4a0c'; g.stroke();
+    g.fillStyle = '#6a4a0c'; for (const [cx, cy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.arc(cx * s * 0.72, cy * s * 0.72, 3.2, 0, TAU); g.fill(); }
+    g.restore();
+    text(g, '?', x, y + s * 0.5, s * 1.5, { weight: 900, align: 'center', color: '#fff8dc', outline: true });
+  }
+  /** Goldenes Rohr (Murmel-Liga T2, mode 'carry'): dunkles Inneres, Messingrand, Ringe an beiden Enden, Lampe am
+   *  Eingang (grün = offen, rot = gerade benutzt). Die Murmel fährt sichtbar darin. */
+  function tubeGrabber(g, el, rt) {
+    const pts = el.spots, w = 74, ready = el.heldRid < 0 && rt >= el.readyAt, a = pts[0], z = pts[pts.length - 1];
+    g.save(); g.lineJoin = 'round';
+    stroke(g, pts, w + 12, '#6a4a0c'); stroke(g, pts, w + 6, '#e0b040'); stroke(g, pts, w - 6, '#1c150a');
+    stroke(g, pts, 5, 'rgba(255,240,190,0.55)', -w * 0.5 - 0.5, 0);
+    for (const [px, py] of [a, z]) { g.lineWidth = 9; g.strokeStyle = '#f2cf6a'; g.beginPath(); g.arc(px, py, w / 2 + 3, 0, TAU); g.stroke(); g.lineWidth = 2; g.strokeStyle = '#6a4a0c'; g.beginPath(); g.arc(px, py, w / 2 + 8, 0, TAU); g.stroke(); }
+    g.restore();
+    lamp(g, a[0], a[1] - w / 2 - 22, 7, ready ? 'green' : 'red');
+  }
   function drawElement(g, el, sim, rt, t) {
     switch (el.type) {
       case 'gate': {
@@ -977,6 +1244,19 @@
         const b = el.bodies[0];
         if (f < 0.99) metalShapes(g, b, { base: '#c9cfd4' });
         if (el.kind === 'gate') lamp(g, el.x, el.y - el.h - 30, 6, f > 0.5 ? 'green' : 'red');
+        return;
+      }
+      case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level && sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
+      case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); return; }
+      case 'sticky': { stickyGum(g, el, sim); return; }
+      case 'release': {
+        // Falltür im Zellenboden: klappt 1,2 s lang nach unten auf, dazu ein goldener Schein
+        const age = el.openAt < 0 ? -1 : rt - el.openAt;
+        if (age < 0 || age > 1.3) return;
+        const k = age < 0.15 ? age / 0.15 : age < 0.9 ? 1 : Math.max(0, 1 - (age - 0.9) / 0.4), w = (el.x1 - el.x0) / 2, y = el.y1 - 6, cx = (el.x0 + el.x1) / 2;
+        const gl = g.createRadialGradient(cx, y, 6, cx, y, 150); gl.addColorStop(0, `rgba(255,220,120,${0.55 * k})`); gl.addColorStop(1, 'rgba(255,220,120,0)');
+        g.fillStyle = gl; g.fillRect(cx - 150, y - 150, 300, 300);
+        for (const [px, s] of [[el.x0, 1], [el.x1, -1]]) stroke(g, [[px, y], [px + s * w * Math.cos(1.25 * k), y + w * Math.sin(1.25 * k)]], 12, '#e0b040');
         return;
       }
       case 'lid': {
@@ -1104,9 +1384,10 @@
         return;
       }
       case 'wheel':
-        if (el.gear) { gearWheel(g, el); return; }
+        if (el.gear) { if (fineParts(sim)) fineGear(g, el); else gearWheel(g, el); return; }
         // sonst wie alle übrigen Teile
       default: {
+        if (el.type === 'turnstile' && fineParts(sim)) { fineTurnstile(g, el, sim); return; }
         for (const b of el.bodies) {
           metalShapes(g, b);
           if (b.hub) hubDot(g, b.x, b.y, Math.min(b.hub, 26));
@@ -1174,7 +1455,7 @@
   }
   /** Augen der Kader-Murmeln mit Ausdruck (Designbuch 6.8). Aufrecht, drehen nicht mit. o.mood: '' rollt normal,
    *  'fall' freier Fall, 'fear' unter dem Strich, 'lead' führt, 'hit' Aufprall, 'dizzy' schwindlig, 'out' raus, 'win'
-   *  Sieg. o.look: fester Blick statt Fahrtrichtung. Alles nur aus Zustand und Zeit (Seek-Regel). */
+   *  Sieg, 'sad' gefangen (offene Augen, traurige Brauen). o.look: fester Blick statt Fahrtrichtung. Alles nur aus Zustand und Zeit (Seek-Regel). */
   function castEyes(g, x, y, r, o, base) {
     const OUT = (LOOK && LOOK.outline) || '#1b1630', mood = o.mood || '';
     const sp = Math.hypot(o.vx || 0, o.vy || 0), k = Math.min(1, sp / 260);
@@ -1211,7 +1492,7 @@
       }
       g.lineWidth = lwE; g.strokeStyle = OUT; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.stroke();
       // Brauen: ängstlich und traurig steigen sie zur Mitte hin an
-      if (mood === 'fear' || mood === 'out') {
+      if (mood === 'fear' || mood === 'out' || mood === 'sad') {
         g.beginPath(); g.moveTo(cx + s * rx * 0.95, cy - ry * 1.08); g.lineTo(cx - s * rx * 0.55, cy - ry * 1.5);
         g.lineWidth = lwL * 0.8 + lwE * 1.4; g.strokeStyle = 'rgba(255,255,255,0.8)'; g.stroke(); line(lwL * 0.8);
       }
@@ -1269,6 +1550,22 @@
       g.lineWidth = 2; g.strokeStyle = `rgba(255,90,75,${0.35 * k})`; g.beginPath(); g.arc(x, y, r * 1.62, 0, TAU); g.stroke();
     }
     if (o.crown) crown(g, x, y - r - 5, r * 0.9 * (o.crownK || 1));
+    if (o.cap) prisonCap(g, x, y, r);
+  }
+  /** Sträflingsmütze (Gag J11): gestreifte Kappe auf dem oberen Drittel der Murmel, steht immer aufrecht. */
+  function prisonCap(g, x, y, r) {
+    const a0 = Math.PI * 1.13, a1 = Math.PI * 1.87, R = r * 1.05, yb = y + Math.sin(a0) * R;
+    g.save();
+    g.beginPath(); g.arc(x, y, R, a0, a1); g.quadraticCurveTo(x, yb + r * 0.12, x + Math.cos(a0) * R, yb); g.closePath();
+    g.save(); g.clip();
+    g.fillStyle = '#f4f1ea'; g.fillRect(x - R, y - R - 2, 2 * R, R);
+    g.fillStyle = '#1d1d22';
+    for (let i = -3; i <= 3; i += 2) g.fillRect(x + i * r * 0.2 - r * 0.1, y - R - 2, r * 0.2, R);
+    g.restore();
+    g.lineWidth = Math.max(1.2, r * 0.07); g.strokeStyle = '#15151a'; g.stroke();
+    g.lineWidth = Math.max(2, r * 0.13); g.strokeStyle = '#2a2a30'; g.beginPath();
+    g.moveTo(x + Math.cos(a0) * R, yb); g.quadraticCurveTo(x, yb + r * 0.12, x + Math.cos(a1) * R, yb); g.stroke();
+    g.restore();
   }
 
   // ---------------------------------------------------------------- Effekte (R44, spec.fx, nur THE AVALANCHE)
@@ -1440,6 +1737,6 @@
     if (hid) text(g, `+${hid}`, x, yTop - 60, 26, { align: 'center', weight: 900, spacing: 1, color: S.sub });
   }
 
-  EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
+  EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole };
 })(typeof window !== 'undefined' ? window : globalThis);

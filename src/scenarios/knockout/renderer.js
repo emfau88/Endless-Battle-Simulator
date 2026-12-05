@@ -189,7 +189,7 @@
     }
     return out;
   }
-  const seen = (el, v) => el.bodies.some((b) => b.x + b.reach + 60 > v.x0 && b.x - b.reach - 60 < v.x1 && b.y + b.reach + 60 > v.y0 && b.y - b.reach - 60 < v.y1);
+  const seen = (el, v) => (el.box ? hit(el.box, v) : false) || el.bodies.some((b) => b.x + b.reach + 60 > v.x0 && b.x - b.reach - 60 < v.x1 && b.y + b.reach + 60 > v.y0 && b.y - b.reach - 60 < v.y1);
 
   class LevelPainter extends Painter {
     constructor(sim, scale = 1) {
@@ -209,7 +209,10 @@
       // Gefängnisse (R44): Rückwand in den Kacheln, Gitter vor den Murmeln; cache nimmt das feste Gitterbild auf
       // Trampoline (R7): jedes Bild neu (die Matte federt nach Stößen)
       this.tramps = (st.decor || []).filter((t) => t.kind === 'tramp').map((t) => ({ t, b: { x0: t.x - t.w / 2 - 30, y0: t.y - t.w / 2 - 30, x1: t.x + t.w / 2 + 30, y1: t.y + t.w / 2 + 40 } }));
-      this.jails = (st.decor || []).filter((j) => j.kind === 'jail').map((j) => ({ j, cache: {},
+      // Fassung des Gefängnisses (Bauplan B6): vom Level (j.style) oder für eine Vorschau per Parameter jail
+      const js = this.sim.cfg.jail;
+
+      this.jails = (st.decor || []).filter((j) => j.kind === 'jail').map((j) => ({ j: js ? { ...j, style: js === 'plain' ? '' : js } : j, cache: {},
         b: { x0: j.x0 - 60, y0: Math.min(j.ya, j.yb) - 160, x1: j.x1 + 60, y1: Math.max(j.ja, j.jb) + 60 } }));
     }
     dispose() { for (const c of this.tiles.values()) c.width = c.height = 1; this.tiles.clear(); }
@@ -277,20 +280,32 @@
       // Ausgeschiedene zuerst, dann nach Rang (die Führende zuletzt, also oben)
       const order = runners.slice().sort((a, b) => (a.out !== b.out ? (a.out ? -1 : 1) : (b.rank || 0) - (a.rank || 0)));
       const racing = sim.phase === 'race', fx = !!sim.level.fx;
+      this.caps = this.jails.some(({ j }) => j.style === 'clock');
       // spec.fx (R44): Die Führende bekommt einen Schein, der nach einem Wechsel in 0,5 s einblendet; die Krone springt
       // dabei kurz auf (easeOutBack), damit man sieht, wohin sie gewandert ist
       const hold = sim.t - sim.leaderSince, glowK = Math.min(1, Math.max(0, hold / 0.5));
       const q = Math.min(1, Math.max(0, hold / 0.3)), crownK = fx ? 0.5 + 0.5 * (1 + 2.70158 * (q - 1) ** 3 + 1.70158 * (q - 1) ** 2) : 1;
+      // Gags Stufe 1 (Bauplan B8): alles aus Zustand, Meldungen und Zeit (Seek-Regel)
+      const gag = sim.level.gags ? this.gagState(sim) : null;
       for (const u of order) {
         const m = u.pm, M = sim.roster[u.rid];
         if (!m.active || !near(m, 3 * r)) continue;
         const lead = racing && sim.leader === u.rid && !u.out;
+        // J1 Gefangene schauen der Führenden nach; J2 PHEW! kneift die Augen zu; J5 Kringel-Augen nach Rohr und Trampolin;
+        // „getroffen“ nach einem harten Stoß von Pendel, Rad oder Drehkreuz
+        const gm = gag && M.cm, jail = gm && u.jailed, ph = gm && gag.phew[u.rid] !== undefined ? gag.phew[u.rid] : -1;
+        let look;
+        if (jail && gag.lead) { const dx = gag.lead.x - m.x, dy = gag.lead.y - m.y, dd = Math.hypot(dx, dy) || 1; look = [dx / dd, dy / dd]; }
+        const gagMood = !gm ? '' : (ph >= 0 && ph < 0.5) || gag.hit[u.rid] ? 'hit' : gag.dizzy[u.rid] ? 'dizzy' : '';
         const danger = racing && !u.out && !u.finished && u.rank > sim.cut ? 0.75 + 0.25 * Math.sin(sim.t * TAU * 1.6) : 0;
         if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
         A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid,
           // Kader (L2): Augen mit Ausdruck aus dem Zustand des Rennens (Designbuch 6.8)
-          cm: M.cm, mood: !M.cm ? '' : u.out ? 'out' : sim.winner === u.rid ? 'win' : lead ? 'lead' : danger ? 'fear' : m.vy > 420 ? 'fall' : '' });
+          cap: !!u.jailed && this.caps,                           // Sträflingsmütze im Uhrgehäuse-Gefängnis (J11)
+          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger ? 'fear' : m.vy > 420 ? 'fall' : '') });
+        if (ph >= 0 && !u.out) A.phew(g, m.x, m.y, r, ph);
       }
+      if (sim.level.words) A.comicWords(g, sim, v, sim.level.words);   // J4 Comic-Wörter
       // Glitzern an der Ziellinie für jede, die gerade durch ist (nur im Finale; in den Schleusen heißt „finished“ drin)
       if (st.finish && sim.sec.fin) for (const u of runners) if (u.finished && !u.out) A.glitter(g, st.finish, rt - u.finishT, u.rid);
       if (fx) {
@@ -366,6 +381,177 @@
       });
     }
 
+    /** Dunkle Kapsel mit Text (Etappen-Karte der Murmel-Liga). */
+    pill(g, label, x, y, size, k, color) {
+      g.save(); g.globalAlpha = k;
+      g.font = `900 ${size}px ${A.S.font}`; if ('letterSpacing' in g) g.letterSpacing = '3px';
+      const w = g.measureText(label).width + size * 1.7, h = size * 1.9;
+      g.fillStyle = 'rgba(12,14,22,0.62)'; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.28)'; g.lineWidth = 2; g.stroke();
+      g.restore();
+      A.text(g, label, x, y + size * 0.35, size, { align: 'center', weight: 900, spacing: 3, alpha: k, color });
+    }
+    /** Kleines Bild einer Murmel für Karten (Gesicht „raus“ bei Kader-Murmeln). */
+    /** Gags aus Zustand und Meldungen (B8): wer gerade getroffen wurde, wem schwindlig ist, wer PHEW! hat, wohin die
+     *  Gefangenen schauen. */
+    gagState(sim) {
+      const now = sim.t, hit = {}, dizzy = {}, phew = {};
+      for (const e of sim.events) {
+        if (!e || !(e.c >= 0) || (e.type !== 'hit_track' && e.type !== 'bumper') || e.p < 0.6) continue;
+        const age = now - e.t;
+        if (age >= 0 && age < 0.22) hit[e.c] = 1;
+      }
+      for (let i = sim.notes.length - 1; i >= 0; i--) {
+        const q = sim.notes[i], age = now - q.t;
+        if (age > 3) break;
+        if (age < 0) continue;
+        if (q.kind === 'phew') { if (age < 1.2) phew[q.rid] = age; }
+        else if (q.kind === 'luck' && !q.back && (q.what === 'SHORTCUT' ? age > 0.5 && age < 2.0 : q.what === 'BOUNCED BACK' && age < 1.1)) dizzy[q.rid] = 1;
+      }
+      const L = sim.leader >= 0 ? sim.runners.find((u) => u.rid === sim.leader) : null;
+      return { hit, dizzy, phew, lead: L && L.pm.active ? L.pm : null };
+    }
+    chip(g, M, x, y, R, k, mood = 'out') {
+      g.save(); g.globalAlpha = k;
+      A.marble(g, x, y, R, M.name, M.color, 0, { noShadow: true, cm: M.cm, mood: M.cm ? mood : '', band: M.band, t: 0, id: M.id });
+      g.restore();
+    }
+    /** Aus-Meldung an der Stelle des Geschehens: Bild der Murmel, Name, Grund. (x, y) ist die Mitte der Unterkante.
+     *  Gibt das Rechteck zurück (zum Stapeln). */
+    outTag(g, M, reason, x, y, k, dry, luck) {
+      const W = this.sim.W, R = 27, pad = 14, s1 = 36, s2 = 22;
+      g.save();
+      g.font = `900 ${s1}px ${A.S.font}`; if ('letterSpacing' in g) g.letterSpacing = '1px';
+      const w1 = g.measureText(M.name).width;
+      g.font = `800 ${s2}px ${A.S.font}`; if ('letterSpacing' in g) g.letterSpacing = '2px';
+      const w2 = g.measureText(reason).width;
+      g.restore();
+      const w = pad + 2 * R + 12 + Math.max(w1, w2) + pad + 12, h = 2 * R + 20;
+      const x0 = Math.max(20, Math.min(W - 20 - w, x - w / 2)), y0 = y - h;
+      if (dry) return { x0, y0, w, h };
+      g.save(); g.globalAlpha = k;
+      // luck: true = Glück (gold), 'bad' = Pech (rosa), sonst Aus (rot)
+      const bad = luck === 'bad';
+      g.fillStyle = bad ? 'rgba(42,10,30,0.84)' : luck ? 'rgba(34,26,6,0.84)' : 'rgba(30,10,14,0.82)'; g.beginPath(); g.roundRect(x0, y0, w, h, h / 2); g.fill();
+      g.strokeStyle = bad ? 'rgba(255,143,199,0.95)' : luck ? 'rgba(255,214,102,0.95)' : 'rgba(255,128,112,0.9)'; g.lineWidth = 3; g.stroke();
+      g.restore();
+      this.chip(g, M, x0 + pad + R - 4, y0 + h / 2, R, k, bad ? 'fear' : luck ? 'win' : 'out');
+      const tx = x0 + pad + 2 * R + 8;
+      A.text(g, M.name, tx, y0 + h / 2 - 1, s1, { weight: 900, spacing: 1, alpha: k });
+      A.text(g, reason, tx, y0 + h / 2 + s2 + 3, s2, { weight: 800, spacing: 2, alpha: k, color: luck === 'bad' ? '#ffb3da' : luck ? '#ffe08a' : '#ffb9ae' });
+      return { x0, y0, w, h };
+    }
+    /** Sammelkarte für viele auf einmal (Schleuse zu): Überschrift und je Murmel Bild mit Namen, fünf je Reihe. */
+    outCard(g, list, reason, k) {
+      const sim = this.sim, W = sim.W, H = sim.H, per = Math.min(5, list.length), rows = Math.ceil(list.length / per), cw = 170, R = 28;
+      // Über dem Becken der Schleuse (B8): Dort liegen die, die es geschafft haben, samt PHEW!; die Karte verdeckt
+      // stattdessen den Trichter mit denen, die sie nennt
+      const w = per * cw + 40, h = 76 + rows * 104 + 8, x0 = (W - w) / 2, y0 = H * 0.35;
+      g.save(); g.globalAlpha = k;
+      g.fillStyle = 'rgba(30,10,14,0.8)'; g.beginPath(); g.roundRect(x0, y0, w, h, 34); g.fill();
+      g.strokeStyle = 'rgba(255,128,112,0.9)'; g.lineWidth = 3; g.stroke();
+      g.restore();
+      A.text(g, `${list.length} OUT · ${reason}`, W / 2, y0 + 52, 42, { align: 'center', weight: 900, spacing: 3, alpha: k, color: '#ffd9d4', max: w - 40 });
+      list.forEach((M, i) => {
+        const row = Math.floor(i / per), n = row === rows - 1 ? list.length - row * per : per;
+        const cx = W / 2 + (i % per - (n - 1) / 2) * cw, cy = y0 + 76 + row * 104 + R + 4;
+        this.chip(g, M, cx, cy, R, k);
+        A.text(g, M.name, cx, cy + R + 26, 22, { align: 'center', weight: 800, spacing: 1, alpha: k, max: cw - 10 });
+      });
+    }
+
+    /** Anzeige der Murmel-Liga im Short (Bauplan B2). Zwei Fassungen:
+     *    'liga'     schmale Etappen-Karte oben mit Zähler; Aus-Meldung klein an der Stelle des Geschehens mit Bild der
+     *               Murmel und Grund; viele auf einmal (Schleuse zu) als Sammelkarte
+     *    'ligaBig'  große Zeilen in der Bildmitte wie bisher, dazu der Grund
+     *  Alles kommt aus dem Zustand (notes, Kamera, Zeit), nichts hängt an gezeichneten Bildern (Seek-Regel). */
+    ligaOverlay(g, since, alive, style) {
+      const sim = this.sim, W = sim.W, H = sim.H, sec = sim.sec, cam = sim.cam, now = sim.t, big = style === 'ligaBig';
+      const LG = EBS.KnockoutLiga, name = (rid) => sim.roster[rid].name;
+      // 1 · Haken im ersten Bild, danach die Etappe
+      if (sim.secNo === 0 && sim.t < 3.2) {
+        A.text(g, sim.hook || 'PICK YOUR MARBLE!', W / 2, H * 0.42, 96, { align: 'center', weight: 900, spacing: 1, outline: true, alpha: fade(sim.t + 0.01, 0.01, 2.6, 0.5), max: W * 0.9 });
+      } else if (!sec.placeholder && since >= 0 && since < 2.2) {
+        const k = fade(since, 0.15, 1.5, 0.5);
+        const head = sec.fin ? 'FINAL' : big ? `${sim.nIn} → TOP ${sim.keep}` : sec.title;
+        const sub = sec.fin ? `${sim.nIn} MARBLES. ONE WINNER.` : big ? sec.title : `ONLY ${sim.keep} OF ${sim.nIn} GO ON`;
+        A.text(g, head, W / 2, H * 0.42, big ? 112 : 104, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, max: W * 0.9 });
+        A.text(g, sub, W / 2, H * 0.42 + 76, big ? 40 : 46, { align: 'center', weight: 800, spacing: 5, color: big ? A.S.sub : '#ffe9a8', outline: !big, alpha: k, max: W * 0.9 });
+      }
+      // 2 · Etappen-Karte oben mit Zähler: wie viele noch im Rennen sind; kurz vor Schluss, wie viele Plätze frei sind
+      if (!big && sim.phase === 'race' && sim.winnerT < 0 && !sec.placeholder && since >= 1.9) {
+        const k = Math.min(1, (since - 1.9) / 0.4), y = H * 0.105;
+        this.pill(g, sec.fin ? `${sec.title} · FINAL` : `${sec.title} · ${sim.nIn} → ${sim.keep}`, W / 2, y, 34, k);
+        const left = sec.sch && sim.closeT < 0 && isFinite(sim.cut) ? sim.cut - sim.placeCount : -1;
+        const lastOut = sim.notes.reduce((m, x) => (x.kind === 'out' ? Math.max(m, x.t) : m), -99), flash = Math.max(0, 1 - (now - lastOut) / 0.7);
+        if (left >= 1 && left <= 2 && sim.placeCount > 0) {
+          const p = 1 + 0.06 * Math.sin(now * TAU * 1.5);
+          A.text(g, left === 1 ? 'LAST PLACE LEFT!' : '2 PLACES LEFT!', W / 2, y + 74, 40 * p, { align: 'center', weight: 900, spacing: 3, outline: true, color: '#ffe9a8', alpha: k });
+        } else if (!sec.fin) {
+          A.text(g, `STILL IN ${alive}`, W / 2, y + 64, 26 + 6 * flash, { align: 'center', weight: 800, spacing: 4, color: flash > 0 ? '#ffb9ae' : A.S.sub, alpha: k });
+        }
+      }
+      // 3 · Aus-Meldungen (2,4 s): Gruppen mit gleicher Zeit; ab drei Zuspätkommern eine Sammelkarte
+      const outs = sim.notes.filter((x) => x.kind === 'out' && now - x.t < 2.4);
+      // Läuft gerade das Band eines Ereignisses (Kiste, HURRY UP!), rücken die kleinen Karten darunter
+      const top = sim.winnerT < 0 && sim.notes.some((x) => x.kind === 'event' && now - x.t >= 0 && now - x.t < 2.4) ? H * 0.4 : H * 0.29;
+      if (outs.length && big) {
+        const names = outs.map((x) => name(x.rid)), kinds = new Set(outs.map((x) => LG.outKind(x.how, x.jail).text)), k = fade(now - outs[0].t, 0.15, 1.7, 0.45);
+        const why = kinds.size === 1 ? [...kinds][0] : 'OUT';
+        const who = names.length === 1 ? names[0] : names.length === 2 ? `${names[0]} & ${names[1]}` : names.length === 3 ? `${names[0]}, ${names[1]} & ${names[2]}` : `${names.length} MARBLES`;
+        A.text(g, who, W / 2, H * 0.56, 78, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#ffffff', max: W * 0.9 });
+        A.text(g, why, W / 2, H * 0.56 + 62, 48, { align: 'center', weight: 900, spacing: 5, outline: true, alpha: k, color: '#ffb9ae', max: W * 0.9 });
+      } else if (outs.length) {
+        const groups = new Map();
+        for (const x of outs) { const key = x.how === 'late' ? `late${x.t}` : `one${x.rid}`; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(x); }
+        const placed = [];
+        for (const list of groups.values()) {
+          const x = list[0], age = now - x.t, k = fade(age, 0.12, 1.8, 0.45), why = LG.outKind(x.how, x.jail).text;
+          if (list.length >= 3) { this.outCard(g, list.map((q) => sim.roster[q.rid]), why, k); continue; }
+          for (const q of list) {
+            // Ort des Geschehens im Bild (aus dem Kamera-Zustand); die Karte steigt in 0,4 s ein Stück auf
+            const rise = 26 * Math.min(1, age / 0.4), M = sim.roster[q.rid];
+            let sx = W / 2 + (q.x - cam.x) * cam.z, sy = H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - rise;
+            sy = Math.max(top, Math.min(H * 0.86, sy));
+            let box = this.outTag(g, M, why, sx, sy, k, true);
+            for (let n = 0; n < 6 && placed.some((p) => box.x0 < p.x0 + p.w && p.x0 < box.x0 + box.w && box.y0 < p.y0 + p.h + 6 && p.y0 < box.y0 + box.h + 6); n++) { sy -= box.h + 8; box = this.outTag(g, M, why, sx, sy, k, true); }
+            placed.push(this.outTag(g, M, why, sx, sy, k));
+          }
+        }
+      }
+      // Glück (Rohr, Trampolin, zweite Chance): goldene Karte am Ort; in der großen Fassung eine Zeile
+      for (const q of sim.notes) {
+        if ((q.kind !== 'luck' && q.kind !== 'bad') || q.back || now - q.t >= 2.0) continue;   // Rückkehr steht schon groß im Band
+        const age = now - q.t, k = fade(age, 0.12, 1.4, 0.45), M = sim.roster[q.rid];
+        if (big) { A.text(g, `${M.name} · ${q.what}!`, W / 2, H * 0.26, 50, { align: 'center', weight: 900, spacing: 3, outline: true, color: q.kind === 'bad' ? '#ffb3da' : '#ffe08a', alpha: k, max: W * 0.9 }); continue; }
+        const sx = W / 2 + (q.x - cam.x) * cam.z, sy = Math.max(top, Math.min(H * 0.86, H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));
+        this.outTag(g, M, `${q.what}!`, sx, sy, k, false, q.kind === 'bad' ? 'bad' : true);
+      }
+      // 4 · Laufzeile unter der Karte: Fallen zu, neue Führende, großer Sprung (die jüngste Meldung gewinnt)
+      const tick = sim.notes.filter((x) => (x.kind === 'traps' && now - x.t < 1.8) || ((x.kind === 'leader' || x.kind === 'jump') && now - x.t < 2.2)).pop();
+      if (tick && sim.winnerT < 0 && !(tick.kind === 'leader' && sim.leader !== tick.rid)) {
+        const line = tick.kind === 'traps' ? 'TRAPS CLOSED' : tick.kind === 'leader' ? `NEW LEADER: ${name(tick.rid)}` : `${name(tick.rid)} +${tick.n} PLACES!`;
+        const color = tick.kind === 'traps' ? '#b8f5c8' : tick.kind === 'leader' ? '#ffe9a8' : '#c9f3ff';
+        A.text(g, line, W / 2, big ? H * 0.2 : H * 0.215, big ? 54 : 46, { align: 'center', weight: 900, spacing: 3, outline: true, color, alpha: fade(now - tick.t, 0.15, 1.5, 0.45), max: W * 0.9 });
+      }
+      // Streckenereignis (Kiste, HURRY UP!): Band in der oberen Bildhälfte, klein die Quelle, groß die Folge
+      const ev = sim.notes.filter((x) => x.kind === 'event' && now - x.t < 2.4).pop();
+      if (ev && sim.winnerT < 0) {
+        const k = fade(now - ev.t, 0.12, 1.7, 0.5), pop = 1 + 0.25 * Math.max(0, 1 - (now - ev.t) / 0.25);
+        if (ev.title) A.text(g, ev.title, W / 2, H * 0.3, 40, { align: 'center', weight: 900, spacing: 6, outline: true, color: '#ffe08a', alpha: k, max: W * 0.9 });
+        A.text(g, ev.what, W / 2, H * 0.3 + (ev.title ? 78 : 30), 84 * pop, { align: 'center', weight: 900, spacing: 3, outline: true, color: ev.id === 'hurry' ? '#ffb46a' : '#ffffff', alpha: k, max: W * 0.92 });
+      }
+      const sprint = sim.notes.find((x) => x.kind === 'sprint' && now - x.t < 2.6);
+      if (sprint) A.text(g, 'FINAL SPRINT', W / 2, H * 0.3, 80, { align: 'center', weight: 900, spacing: 4, outline: true, color: '#ffe9a8', alpha: fade(now - sprint.t, 0.15, 1.9, 0.5), max: W * 0.9 });
+      // 5 · Sieg
+      if (sim.winnerT >= 0 && sim.winner >= 0) {
+        const k = fade(now - sim.winnerT, 0.2, 99, 0.3), y = H * 0.42;
+        A.text(g, `${name(sim.winner)} WINS!`, W / 2, y, 120, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#fff3c4', max: W * 0.9 });
+        const ph = sim.notes.find((x) => x.kind === 'photo');
+        if (ph) A.text(g, 'PHOTO FINISH', W / 2, y + 92, 52, { align: 'center', weight: 900, spacing: 6, outline: true, color: '#c9f3ff', alpha: fade(now - ph.t, 0.15, 99, 0.3) });
+      }
+    }
+
     levelOverlay(g) {
       const sim = this.sim, W = sim.W, H = sim.H, short = sim.format === 'short', sec = sim.sec, lv = sim.level;
       if (!this.hud || sim.cfg.display === 'off') return;
@@ -384,6 +570,9 @@
       }
       const podium = sim.podiumT >= 0 && sim.t >= sim.podiumT;
       const alive = sim.roster.filter((m) => m.alive).length, since = sim.t - Math.max(sim.secT, (sim.introT || 0) + sim.R.ready);
+      // Murmel-Liga (Bauplan B2): eigene Anzeige im Short, gewählt vom Level (hud) oder für eine Vorschau per Parameter
+      const hud = sim.cfg.hud || lv.hud;
+      if (short && hud && hud !== 'classic') { this.ligaOverlay(g, since, alive, hud); return; }
       if (short) {
         if (sim.secNo === 0 && sim.t < 3.2) {
           // Schon im ersten Bild voll sichtbar (Vorschaubild des Shorts)

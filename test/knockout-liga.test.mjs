@@ -77,3 +77,130 @@ test('CLOCK TOWER: läuft mit dem Kader bis zum Sieg, jede Murmel wird an der Sc
   }
   assert.equal(run(7, { levelId: 'clocktower' }, PORTRAIT).stateHash(), run(7, { levelId: 'clocktower' }, PORTRAIT).stateHash());
 });
+
+test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
+  const { OUT_KINDS, outKind } = EBS.KnockoutLiga;
+  for (const [how, k] of Object.entries(OUT_KINDS)) {
+    assert.match(k.text, /^[A-Z ]+$/, `${how}: Text in Großbuchstaben`);
+    assert.ok(['gate', 'fall', 'grab', 'morph', 'hunt', 'luck', 'arena', 'other'].includes(k.fam), `${how}: Familie`);
+  }
+  assert.equal(outKind('gibt-es-nicht').text, 'OUT');
+  assert.equal(outKind('fell', true).text, 'LOCKED UP');
+  const sim = run(3, { levelId: 'clocktower' }, PORTRAIT), outs = sim.notes.filter((n) => n.kind === 'out');
+  assert.equal(outs.length, 17);   // 10 + 4 + 3; im Finale scheidet niemand aus
+  for (const n of outs) {
+    assert.ok(OUT_KINDS[n.how], `Grund ${n.how} steht in der Tabelle`);
+    assert.ok(Number.isFinite(n.x) && Number.isFinite(n.y), 'Ort der Meldung');
+    assert.equal(sim.roster[n.rid].how, n.how);
+  }
+  assert.ok(outs.some((n) => n.jail), 'Sturz ins Gefängnis ist markiert');
+});
+
+test('Greifer (T2): Kuckuck zählt als Aus, das Rohr trägt und lässt wieder los, Sichern und Laden bleibt gleich', () => {
+  let cuckoo = 0, tube = 0;
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const sim = run(seed, { levelId: 'clocktower' }, PORTRAIT), outs = sim.notes.filter((n) => n.kind === 'out');
+    const caught = outs.filter((n) => n.how === 'cuckoo').length;
+    assert.ok(sim.snapshot().winner, `Seed ${seed} endet mit Siegerin`);
+    assert.equal(outs.length - sim.notes.filter((n) => n.kind === 'luck' && n.back).length, 17, `Seed ${seed}: jede Murmel wird genau einmal gezählt`);
+    assert.ok(caught <= 1, `Seed ${seed}: höchstens ein Fang je Rennen`);
+    assert.ok(!sim.runners.some((u) => u.carried), `Seed ${seed}: niemand bleibt im Rohr`);
+    cuckoo += caught; tube += sim.notes.filter((n) => n.kind === 'luck' && n.what === 'SHORTCUT').length;
+  }
+  assert.ok(cuckoo >= 1, 'der Kuckuck fängt in sechs Läufen mindestens einmal');
+  assert.ok(tube >= 6, 'das Rohr hilft im Schnitt mindestens einer je Lauf');
+  // Sichern, während eine Murmel im Rohr fährt, und in eine neue Simulation laden: gleiches Rennen
+  const make = () => new Sim({ seed: 3, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT });
+  const a = make();
+  while (!a.runners.some((u) => u.carried) && a.t < 30) a.stepOnce();
+  assert.ok(a.runners.some((u) => u.carried), 'Seed 3: eine Murmel fährt im Rohr');
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});
+
+test('Auslöser (T4): die Kiste löst genau einmal aus, HURRY UP! macht die Zahnräder schneller, Laden bleibt gleich', () => {
+  const ids = new Set();
+  for (const seed of [1, 2, 4, 8]) {
+    const sim = run(seed, { levelId: 'clocktower' }, PORTRAIT), ev = sim.notes.filter((n) => n.kind === 'event');
+    assert.equal(ev.filter((n) => n.title === 'MYSTERY BOX!').length, 1, `Seed ${seed}: eine Kiste`);
+    assert.equal(ev.filter((n) => n.id === 'hurry').length, 1, `Seed ${seed}: einmal HURRY UP!`);
+    for (const n of ev) { assert.match(n.what, /^[A-Z !]+$/); ids.add(n.id); }
+    const gears = sim.stage.elements.filter((el) => el.type === 'wheel' && el.gear);
+    assert.ok(gears.length === 5 && gears.every((el) => el.warpK === 1.5), 'alle Zahnräder laufen nach HURRY UP! anderthalbmal so schnell');
+    assert.ok(sim.snapshot().winner);
+  }
+  assert.ok(ids.has('double') && ids.has('safe') && ids.has('frenzy') && ids.has('confetti'), 'jede Folge der Kiste kommt vor');
+  // Sichern kurz nach der Kiste (Pendel laufen doppelt so schnell) und in eine neue Simulation laden
+  const make = () => new Sim({ seed: 2, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT });
+  const a = make();
+  while (!a.notes.some((n) => n.id === 'double') && a.t < 40) a.stepOnce();
+  for (let n = 0; n < 30; n++) a.stepOnce();
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});
+
+test('Rückkehr (T5): SECOND CHANCE bringt eine Gefangene zurück, die Zählung stimmt; BOUNCED BACK kostet kein Aus', () => {
+  let backs = 0, bounces = 0;
+  for (const seed of [4, 5, 8, 9, 10, 11]) {
+    const sim = run(seed, { levelId: 'clocktower' }, PORTRAIT);
+    const outs = sim.notes.filter((n) => n.kind === 'out').length, back = sim.notes.filter((n) => n.kind === 'luck' && n.back);
+    assert.ok(sim.snapshot().winner, `Seed ${seed} endet mit Siegerin`);
+    assert.ok(back.length <= 1, `Seed ${seed}: höchstens eine Rückkehr`);
+    assert.equal(outs - back.length, 17, `Seed ${seed}: Aus minus Rückkehr`);
+    assert.equal(sim.roster.filter((m) => m.alive).length, 7, `Seed ${seed}: sieben im Finale`);
+    assert.equal(sim.outList.length, 17, `Seed ${seed}: Liste der Ausgeschiedenen`);
+    assert.equal(sim.stats.stuck, 0); assert.equal(sim.stats.timeUp, 0);
+    backs += back.length; bounces += sim.notes.filter((n) => n.kind === 'luck' && n.what === 'BOUNCED BACK').length;
+  }
+  assert.ok(backs >= 2, 'Rückkehr kommt in den sechs Läufen mindestens zweimal vor');
+  assert.ok(bounces >= 2, 'das Trampolin im Loch wirft mindestens zweimal zurück');
+  // Sichern gleich nach der Rückkehr und in eine neue Simulation laden
+  const make = () => new Sim({ seed: 8, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT });
+  const a = make();
+  while (!a.notes.some((n) => n.back) && a.t < 40) a.stepOnce();
+  assert.ok(a.notes.some((n) => n.back), 'Seed 8: Rückkehr');
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});
+
+test('STICKY (U1): der Kaugummi bremst, meldet höchstens alle 2,5 s und kostet kein Aus; Laden bleibt gleich', () => {
+  let n = 0;
+  for (const seed of [1, 2, 3]) {
+    const sim = run(seed, { levelId: 'clocktower' }, PORTRAIT);
+    const bad = sim.notes.filter((q) => q.kind === 'bad');
+    for (let i = 0; i < bad.length; i++) {
+      assert.equal(bad[i].what, 'STICKY');
+      if (i) assert.ok(bad[i].t - bad[i - 1].t > 2.5, `Seed ${seed}: Abstand der Meldungen`);
+    }
+    assert.ok(sim.snapshot().winner, `Seed ${seed} endet mit Siegerin`);
+    n += bad.length;
+  }
+  assert.ok(n >= 3, 'der Kaugummi greift in drei Läufen mindestens dreimal');
+  // Auf dem Fleck ist keine Murmel schneller als die Grenze
+  const make = () => new Sim({ seed: 3, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT });
+  const a = make(), gum = a.stage.elements.find((el) => el.type === 'sticky');
+  assert.ok(gum, 'Fleck in der ersten Etappe');
+  let seen = 0;
+  while (!a.notes.some((q) => q.kind === 'bad') && a.t < 20) a.stepOnce();
+  for (let k = 0; k < 20; k++) {
+    a.stepOnce();
+    // gleich nach dem Schritt geprüft: die Logik deckelt nach der Physik
+    for (const u of a.runners) if (u.pm.active && u.pm.collide && gum.on(u.pm.x, u.pm.y)) { seen++; assert.ok(Math.hypot(u.pm.vx, u.pm.vy) <= gum.max + 1e-6); }
+  }
+  assert.ok(seen > 0, 'mindestens eine Murmel lag auf dem Fleck');
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});
+
+test('Gags (B8): PHEW! meldet je Schleuse genau die Murmel auf dem letzten freien Platz; alte Level melden nichts', () => {
+  const sim = run(3, { levelId: 'clocktower' }, PORTRAIT), ph = sim.notes.filter((q) => q.kind === 'phew');
+  assert.equal(ph.length, 3, 'drei Schleusen, drei Meldungen');
+  for (const q of ph) assert.ok(sim.roster[q.rid], 'Meldung nennt eine Murmel');
+  assert.ok(!sim.notes.some((q) => q.kind === 'out' && q.t <= ph[0].t && q.rid === ph[0].rid), 'wer PHEW! hat, ist an dieser Schleuse nicht raus');
+  const old = run(1, { levelId: 'bench-avalanche' }, PORTRAIT);
+  assert.ok(!old.notes.some((q) => q.kind === 'phew' || q.kind === 'bad'));
+});

@@ -66,6 +66,15 @@
       this.lv = LV.build(spec, b, { W: bo.x1, H: bo.y1, r: this.r, d, T: this.T, n: this.roster.length, short: this.format === 'short', rngFor });
       this.world = wld; this.stage = b.result(); this.sections = this.lv.sections; this.bounds = bo;
       this.killPits = this.stage.pits.filter((p) => p.kill);
+      // Greifer (Murmel-Liga T2): Liste und Abschnitt je Greifer; ohne Greifer läuft nichts davon
+      this.grabbers = this.stage.elements.filter((el) => el.type === 'grabber');
+      // Auslöser (T4): ebenso; hurryT = Zeitpunkt von HURRY UP! im laufenden Abschnitt
+      this.triggers = this.stage.elements.filter((el) => el.type === 'trigger');
+      this.stickies = this.stage.elements.filter((el) => el.type === 'sticky');   // klebrige Flecken (U1)
+      // Rückkehr (T5): Zellen mit Falltür und Glücks-Stellen
+      this.backs = this.stage.elements.filter((el) => el.type === 'release' || el.type === 'luckspot');
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
         const [sx, sy] = this.stage.start.slots[k];
@@ -108,6 +117,9 @@
       this.outHere = 0; this.placeCount = 0; this.closeT = -1; this.releaseT = -1;
       this.secT = this.t; this.secRt = this.world.t; this.final = !!sec.fin; this.winnerT = -1; this.winner = -1;
       this.sampleNo = -1; for (const u of this.runners) u.hist = [];  // Ränge der letzten 2 s (für `+n PLACES!`)
+      for (const g of this.grabbers) if (g.secNo === i) g.arm(this.world.t);
+      for (const g of this.triggers) if (g.secNo === i) g.arm(this.world.t);
+      this.hurryT = -1;
       this.holdT = -1; this.holdAllT = -1; this.holdOpen = false;      // Starttor im Abschnitt (Finale: FINAL SPRINT)
       this.trapsClosed = this.needOut === 0;
       if (this.trapsClosed) this.closeTrapsOf(sec);
@@ -167,7 +179,7 @@
           if (f >= 0) {
             if (this.closeT >= 0) { this.hatch(u, 'late'); continue; }   // erst nach dem Schließen hineingefallen (selten)
             u.finished = true; u.finishT = rt - h + f * h; u.place = ++this.placeCount;
-            this.emit('finish', m.x, m.y, u.place, Math.min(11, u.place - 1));
+            this.emit('finish', m.x, m.y, u.place, Math.min(11, u.place - 1)); this.phew(u);
           }
         } else if (!u.finished && fin && m.collide) {
           // Ziel im Finale: Kreuzung der Ziellinie (Zeit genau interpoliert)
@@ -185,13 +197,18 @@
             // Läufe ohne Stoß ändert das nicht.
             if (sch && this.closeT < 0 && this.inBasin(m)) {
               u.finished = true; u.finishT = rt; u.place = ++this.placeCount;
-              this.emit('finish', m.x, m.y, u.place, Math.min(11, u.place - 1));
+              this.emit('finish', m.x, m.y, u.place, Math.min(11, u.place - 1)); this.phew(u);
             } else { u.nudges++; this.nudge(u); }
           }
           if (m.collide && u.idle > RULES.stuckOut) { this.stats.stuck++; this.hatch(u, 'stuck'); continue; }
         }
-        if (this.inKill(m) || this.outside(m)) this.fell(u);
+        // backT (T5): Wer gerade aus der Zelle zurückkommt, liegt noch in deren Grube und fällt erst hinaus
+        if ((this.inKill(m) && !(u.backT >= 0 && this.t - u.backT < 1.5)) || this.outside(m)) this.fell(u);
       }
+      if (this.grabbers.length) this.grabLogic();
+      if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
+      if (this.backs.length) this.backLogic();
+      if (this.stickies.length) this.stickyLogic();
       this.ranking();
       this.headlines();
       if (sec.hold && !this.holdOpen) this.holdGate();
@@ -313,16 +330,150 @@
       // dessen Grund. Sie wechselt auf Ebene 4 (nur Gefängnis-Wände und andere Murmeln): Sonst schlug eine Klappe beim
       // Schließen sie zurück auf den Boden, und sie rollte als Ausgeschiedene weiter. Sonst verschwindet die Murmel wie bisher.
       const m = u.pm, jail = this.killPits.some((p) => p.jail && m.x > p.x0 && m.x < p.x1 && m.y > p.y0 + p.depth && m.y < p.y1);
-      if (jail) { u.jailed = true; m.mask = 4; } else m.active = false;
+      if (jail) { u.jailed = true; u.jailT = this.t; m.mask = 4; } else m.active = false;
       if (u.out) return;
-      u.fell = true; u.out = true; this.markOut(u, 'fell');
+      // Murmel-Liga T1: Eine Grube kann ihren Grund selbst nennen (o.how, zum Beispiel 'moat'); sonst wie bisher 'fell'
+      const pit = this.killPits.find((p) => p.how && m.x > p.x0 && m.x < p.x1 && m.y > p.y0 + p.depth && m.y < p.y1);
+      u.fell = true; u.out = true; this.markOut(u, pit ? pit.how : 'fell');
       this.emit('knockout', m.x, m.y, 1, u.rid);
-      // trapsAt (R44, je Abschnitt in der Level-Beschreibung): Die Fallen schließen schon nach so vielen Stürzen, der
-      // Rest wird an der Schleuse entschieden. Ohne Angabe wie bisher erst, wenn genug raus sind.
-      const cap = this.level.sections[this.secNo].trapsAt || this.needOut;
-      if (this.outHere >= Math.min(cap, this.needOut) && !this.trapsClosed) {
+      this.hazardCap();
+    }
+    /** trapsAt (R44, je Abschnitt in der Level-Beschreibung): Die Fallen schließen schon nach so vielen Stürzen, der
+     *  Rest wird an der Schleuse entschieden. Ohne Angabe wie bisher erst, wenn genug raus sind. Seit T2 zählt jedes
+     *  Aus durch eine Gefahr mit (Sturz, Greifer). */
+    hazardLeft() { return Math.min(this.level.sections[this.secNo].trapsAt || this.needOut, this.needOut) - this.outHere; }
+    hazardCap() {
+      if (this.hazardLeft() <= 0 && !this.trapsClosed) {
         this.trapsClosed = true;
         if (this.closeTrapsOf(this.sec)) { this.emit('traps', this.camX(), this.camY(), 0, -1); this.notes.push({ kind: 'traps', t: this.t }); }
+      }
+    }
+    /** J2 PHEW! (Murmel-Liga, Gags): Wer den letzten freien Platz einer Schleuse nimmt, wird gemeldet. Nur für die
+     *  Anzeige; Meldungen gehören nicht zum Zustands-Hash. */
+    phew(u) {
+      if (this.level.gags && this.cut > 1 && u.place === this.cut) this.notes.push({ kind: 'phew', rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y });
+    }
+    /** U1 STICKY (Murmel-Liga): Auf einem klebrigen Fleck wird das Tempo jeder Murmel gedeckelt. */
+    stickyLogic() {
+      for (const g of this.stickies) {
+        for (const u of this.runners) {
+          const m = u.pm;
+          if (!m.active || !m.collide || !g.on(m.x, m.y)) continue;
+          const v = Math.sqrt(m.vx * m.vx + m.vy * m.vy);
+          if (v > g.max) { const k = g.max / v; m.vx *= k; m.vy *= k; }
+          if (!u.out && !u.finished && this.phase === 'race' && this.t - g.lastT > g.every) {
+            g.lastT = this.t; this.notes.push({ kind: 'bad', what: g.label, rid: u.rid, t: this.t, x: m.x, y: m.y });
+          }
+        }
+      }
+    }
+    /** T5 Rückkehr (Murmel-Liga): SECOND CHANCE (release) und Glücks-Stellen, die nur melden (luckspot). */
+    backLogic() {
+      if (this.phase !== 'race' || this.closeT >= 0) return;
+      for (const g of this.backs) {
+        if (g.secNo !== this.secNo) continue;
+        const inside = (m) => m.x > g.x0 && m.x < g.x1 && m.y > g.y0 && m.y < g.y1;
+        if (g.type === 'luckspot') {
+          for (const u of this.runners) {
+            if (u.out || u.finished || !u.pm.active || !inside(u.pm) || this.t - (u.luckT >= 0 ? u.luckT : -9) < g.cool) continue;
+            u.luckT = this.t; this.notes.push({ kind: 'luck', what: g.label, rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y });
+          }
+          continue;
+        }
+        if (g.openAt >= 0) continue;
+        const u = this.runners.find((q) => q.jailed && q.out && inside(q.pm) && this.t - q.jailT >= g.delay);
+        if (!u) continue;
+        g.openAt = this.world.t; g.rid = u.rid;
+        this.comeBack(u, g.label);
+      }
+    }
+    /** Gegenstück zu markOut: Eine Ausgeschiedene ist wieder im Rennen. Die Quote des Abschnitts bleibt gleich; an der
+     *  Schleuse ist also ein Platz weniger frei, als Murmeln unterwegs sind. Die alte Aus-Meldung bleibt stehen. */
+    comeBack(u, title) {
+      const M = this.roster[u.rid], m = u.pm;
+      M.alive = true; M.outStage = -1; M.how = ''; this.outHere--;
+      this.outList = this.outList.filter((rid) => rid !== u.rid);
+      u.out = false; u.jailed = false; u.fell = false; u.late = false; u.idle = 0; u.best = 0; u.backT = this.t;
+      m.mask = 1; m.active = true; m.collide = true;
+      this.notes.push({ kind: 'luck', what: 'IS BACK', back: true, rid: u.rid, t: this.t, x: m.x, y: m.y });
+      this.notes.push({ kind: 'event', title: title || 'SECOND CHANCE!', what: `${M.name} IS BACK!`, id: 'back', rid: u.rid, t: this.t, x: m.x, y: m.y });
+      this.emit('finish', m.x, m.y, 1, 0);
+    }
+    /** T4 Auslöser (Murmel-Liga): Kiste und Zeit-Ereignisse; dazu HURRY UP! (sections[i].hurry = Faktor): Sind nur noch
+     *  zwei Plätze frei, laufen alle Teile des Abschnitts, die es können (warpable), bis zum Schluss schneller. */
+    triggerLogic() {
+      const rt = this.world.t, sec = this.sec;
+      if (this.phase !== 'race' || this.closeT >= 0) return;
+      const speed = (type, k, dur) => { for (const el of this.stage.elements.slice(sec.els[0], sec.els[1])) if (el.setWarp && (!type || el.type === type)) el.setWarp(rt, k, dur); };
+      for (const g of this.triggers) {
+        if (g.firedAt >= 0 || g.secNo !== this.secNo || g.t0 < 0) continue;
+        let who = null;
+        if (g.on === 'time') { if (rt - g.t0 < g.at) continue; }
+        else {
+          who = this.runners.find((u) => !u.out && !u.finished && u.pm.active && u.pm.collide && u.pm.x > g.x0 && u.pm.x < g.x1 && u.pm.y > g.y0 && u.pm.y < g.y1);
+          if (!who) continue;
+        }
+        g.firedAt = rt;
+        const e = g.effect || {};
+        if (e.target) speed(e.target, e.k, e.dur);
+        if (e.close) for (const el of this.stage.elements.slice(sec.els[0], sec.els[1])) if (el.type === e.close && el.closeTraps) el.closeTraps(rt);
+        this.notes.push({ kind: 'event', what: e.text || '', title: g.title, id: e.id || '', rid: who ? who.rid : -1, t: this.t, x: g.x, y: g.y });
+        this.emit('gate', g.x, g.y, 1, who ? who.rid : -1);
+      }
+      const hurry = this.level.sections[this.secNo].hurry;
+      if (hurry && this.hurryT < 0 && sec.sch && this.placeCount > 0 && this.cut - this.placeCount <= 2) {
+        this.hurryT = this.t; speed(null, hurry, 60);
+        this.notes.push({ kind: 'event', what: 'HURRY UP!', title: '', id: 'hurry', rid: -1, t: this.t, x: this.camX(), y: this.camY() });
+      }
+    }
+    /** T2 Greifer (Murmel-Liga): Kuckuck (mode 'out') und Rohr (mode 'carry'). Läuft nach der Physik und überschreibt
+     *  die Lage der gepackten Murmel; sie stößt so lange nicht (collide aus) und zählt darum nicht als festsitzend. */
+    grabLogic() {
+      const rt = this.world.t, live = this.phase === 'race' && this.closeT < 0;
+      for (const g of this.grabbers) {
+        if (g.heldRid >= 0) {
+          const u = this.runners.find((x) => x.rid === g.heldRid), m = u.pm, k = Math.min(1, (rt - g.heldT) / g.dur);
+          if (g.mode === 'carry') {
+            // Die ersten 15 % zieht es sie vom Ort der Berührung in den Eingang, dann den Weg entlang
+            const [px, py] = g.at(k), f = Math.min(1, k / 0.15);
+            m.x = g.hx + (px - g.hx) * f; m.y = g.hy + (py - g.hy) * f; m.vx = 0; m.vy = 0;
+            if (k >= 1) { m.collide = true; m.vx = g.out[0]; m.vy = g.out[1]; u.carried = false; g.heldRid = -1; g.readyAt = rt + g.cool; }
+          } else {
+            const s = g.spots[g.heldSpot], e = k * k * (3 - 2 * k);
+            m.x = g.hx + (s[0] - g.hx) * e; m.y = g.hy + (s[1] - g.hy) * e; m.vx = 0; m.vy = 0;
+            if (k >= 1) { m.active = false; g.heldRid = -1; }
+          }
+          continue;
+        }
+        if (!live || g.secNo !== this.secNo || g.t0 < 0) continue;
+        let si = 0;
+        if (g.mode === 'out') {
+          const k = Math.floor((g.tau(rt) - g.t0 - g.phase) / g.period);
+          if (k <= g.lastK) continue;
+          g.lastK = k;                                             // genau ein Zugriff je Takt
+          if (k < 0 || g.closedAt >= 0 || g.count >= g.max || this.hazardLeft() <= 0) continue;
+          si = g.order[k % g.order.length];
+        } else if (rt < g.readyAt) continue;
+        const s = g.spots[si];
+        let best = null, bd = g.reach * g.reach;
+        for (const u of this.runners) {
+          const m = u.pm;
+          if (u.out || u.finished || u.carried || !m.active || !m.collide) continue;
+          const d2 = (m.x - s[0]) * (m.x - s[0]) + (m.y - s[1]) * (m.y - s[1]);
+          if (d2 < bd) { bd = d2; best = u; }
+        }
+        if (!best) continue;
+        const m = best.pm;
+        g.count++; g.heldRid = best.rid; g.heldT = rt; g.heldSpot = si; g.hx = m.x; g.hy = m.y; m.collide = false;
+        if (g.mode === 'out') {
+          best.out = true; best.grabbed = true; this.markOut(best, g.how);
+          this.emit('knockout', m.x, m.y, 2, best.rid);
+          this.hazardCap();
+        } else {
+          best.carried = true; best.idle = 0;
+          this.notes.push({ kind: 'luck', what: g.label || 'SHORTCUT', rid: best.rid, t: this.t, x: m.x, y: m.y });
+          this.emit('bumper', m.x, m.y, 0.6, best.rid);
+        }
       }
     }
     hatch(u, how) {
@@ -333,6 +484,9 @@
     }
     markOut(u, how, group) {
       BASE.markOut.call(this, u, how);
+      // Murmel-Liga T1: Die Meldung trägt Grund und Ort für die Anzeige (notes zählen nicht zum Zustands-Hash)
+      const note = this.notes[this.notes.length - 1];
+      note.how = how; note.x = u.pm.x; note.y = u.pm.y; if (u.jailed) note.jail = true;
       // Kamera-Kennzahl: Ist das Aus im Bild? Schließt die Schleuse, zählt das als ein Aus: die Erste draußen (der
       // Kampf um den letzten Platz). Nachzügler weit dahinter (im Hebe-Rad, am anderen Brettende) passen nicht mit ins Bild.
       if (this.cam && !group) {
@@ -575,9 +729,11 @@
   /** Zustandswerte je Baustein-Art. Bauwerte (Lage, Takt, Versatz) bleiben aus der neuen Welt. Eine neue Art mit
    *  Zustand muss hier eingetragen werden, sonst bricht das Sichern ab. */
   const STATE_KEYS = {
-    gate: ['s0', 's1', 'at'], lid: ['closedAt'], flipflop: ['side', 'from', 'at', 'cool'], hammer: ['closedAt', 'park'],
+    gate: ['s0', 's1', 'at'], lid: ['closedAt'], flipflop: ['side', 'from', 'at', 'cool'], hammer: ['closedAt', 'park', 'warpOff', 'warpAt', 'warpUntil', 'warpK'],
     conveyor: ['pos', 'speed'], trapdoors: ['closedAt'], bridge: ['startT', 'closedAt', 'passed', 'npassed'],
-    schleuse: ['closedAt', 'openAt'], turnstile: ['closedAt'],
+    schleuse: ['closedAt', 'openAt'], turnstile: ['closedAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'], wheel: ['warpOff', 'warpAt', 'warpUntil', 'warpK'],
+    grabber: ['t0', 'lastK', 'count', 'closedAt', 'heldRid', 'heldT', 'heldSpot', 'hx', 'hy', 'readyAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'],
+    trigger: ['t0', 'firedAt'], release: ['openAt', 'rid'], sticky: ['lastT'],
   };
   const stateOf = (el) => {
     const keys = STATE_KEYS[el.type];
