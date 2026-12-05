@@ -95,3 +95,26 @@ test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen en
   }
   assert.ok(outs.some((n) => n.jail), 'Sturz ins Gefängnis ist markiert');
 });
+
+test('Greifer (T2): Kuckuck zählt als Aus, das Rohr trägt und lässt wieder los, Sichern und Laden bleibt gleich', () => {
+  let cuckoo = 0, tube = 0;
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const sim = run(seed, { levelId: 'clocktower' }, PORTRAIT), outs = sim.notes.filter((n) => n.kind === 'out');
+    const caught = outs.filter((n) => n.how === 'cuckoo').length;
+    assert.ok(sim.snapshot().winner, `Seed ${seed} endet mit Siegerin`);
+    assert.equal(outs.length, 17, `Seed ${seed}: jede Murmel wird genau einmal gezählt`);
+    assert.ok(caught <= 1, `Seed ${seed}: höchstens ein Fang je Rennen`);
+    assert.ok(!sim.runners.some((u) => u.carried), `Seed ${seed}: niemand bleibt im Rohr`);
+    cuckoo += caught; tube += sim.notes.filter((n) => n.kind === 'luck' && n.what === 'SHORTCUT').length;
+  }
+  assert.ok(cuckoo >= 1, 'der Kuckuck fängt in sechs Läufen mindestens einmal');
+  assert.ok(tube >= 6, 'das Rohr hilft im Schnitt mindestens einer je Lauf');
+  // Sichern, während eine Murmel im Rohr fährt, und in eine neue Simulation laden: gleiches Rennen
+  const make = () => new Sim({ seed: 3, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT });
+  const a = make();
+  while (!a.runners.some((u) => u.carried) && a.t < 30) a.stepOnce();
+  assert.ok(a.runners.some((u) => u.carried), 'Seed 3: eine Murmel fährt im Rohr');
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});

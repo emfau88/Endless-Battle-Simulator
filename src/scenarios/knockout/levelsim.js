@@ -66,6 +66,9 @@
       this.lv = LV.build(spec, b, { W: bo.x1, H: bo.y1, r: this.r, d, T: this.T, n: this.roster.length, short: this.format === 'short', rngFor });
       this.world = wld; this.stage = b.result(); this.sections = this.lv.sections; this.bounds = bo;
       this.killPits = this.stage.pits.filter((p) => p.kill);
+      // Greifer (Murmel-Liga T2): Liste und Abschnitt je Greifer; ohne Greifer läuft nichts davon
+      this.grabbers = this.stage.elements.filter((el) => el.type === 'grabber');
+      for (const g of this.grabbers) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
         const [sx, sy] = this.stage.start.slots[k];
@@ -108,6 +111,7 @@
       this.outHere = 0; this.placeCount = 0; this.closeT = -1; this.releaseT = -1;
       this.secT = this.t; this.secRt = this.world.t; this.final = !!sec.fin; this.winnerT = -1; this.winner = -1;
       this.sampleNo = -1; for (const u of this.runners) u.hist = [];  // Ränge der letzten 2 s (für `+n PLACES!`)
+      for (const g of this.grabbers) if (g.secNo === i) g.arm(this.world.t);
       this.holdT = -1; this.holdAllT = -1; this.holdOpen = false;      // Starttor im Abschnitt (Finale: FINAL SPRINT)
       this.trapsClosed = this.needOut === 0;
       if (this.trapsClosed) this.closeTrapsOf(sec);
@@ -192,6 +196,7 @@
         }
         if (this.inKill(m) || this.outside(m)) this.fell(u);
       }
+      if (this.grabbers.length) this.grabLogic();
       this.ranking();
       this.headlines();
       if (sec.hold && !this.holdOpen) this.holdGate();
@@ -319,12 +324,66 @@
       const pit = this.killPits.find((p) => p.how && m.x > p.x0 && m.x < p.x1 && m.y > p.y0 + p.depth && m.y < p.y1);
       u.fell = true; u.out = true; this.markOut(u, pit ? pit.how : 'fell');
       this.emit('knockout', m.x, m.y, 1, u.rid);
-      // trapsAt (R44, je Abschnitt in der Level-Beschreibung): Die Fallen schließen schon nach so vielen Stürzen, der
-      // Rest wird an der Schleuse entschieden. Ohne Angabe wie bisher erst, wenn genug raus sind.
-      const cap = this.level.sections[this.secNo].trapsAt || this.needOut;
-      if (this.outHere >= Math.min(cap, this.needOut) && !this.trapsClosed) {
+      this.hazardCap();
+    }
+    /** trapsAt (R44, je Abschnitt in der Level-Beschreibung): Die Fallen schließen schon nach so vielen Stürzen, der
+     *  Rest wird an der Schleuse entschieden. Ohne Angabe wie bisher erst, wenn genug raus sind. Seit T2 zählt jedes
+     *  Aus durch eine Gefahr mit (Sturz, Greifer). */
+    hazardLeft() { return Math.min(this.level.sections[this.secNo].trapsAt || this.needOut, this.needOut) - this.outHere; }
+    hazardCap() {
+      if (this.hazardLeft() <= 0 && !this.trapsClosed) {
         this.trapsClosed = true;
         if (this.closeTrapsOf(this.sec)) { this.emit('traps', this.camX(), this.camY(), 0, -1); this.notes.push({ kind: 'traps', t: this.t }); }
+      }
+    }
+    /** T2 Greifer (Murmel-Liga): Kuckuck (mode 'out') und Rohr (mode 'carry'). Läuft nach der Physik und überschreibt
+     *  die Lage der gepackten Murmel; sie stößt so lange nicht (collide aus) und zählt darum nicht als festsitzend. */
+    grabLogic() {
+      const rt = this.world.t, live = this.phase === 'race' && this.closeT < 0;
+      for (const g of this.grabbers) {
+        if (g.heldRid >= 0) {
+          const u = this.runners.find((x) => x.rid === g.heldRid), m = u.pm, k = Math.min(1, (rt - g.heldT) / g.dur);
+          if (g.mode === 'carry') {
+            // Die ersten 15 % zieht es sie vom Ort der Berührung in den Eingang, dann den Weg entlang
+            const [px, py] = g.at(k), f = Math.min(1, k / 0.15);
+            m.x = g.hx + (px - g.hx) * f; m.y = g.hy + (py - g.hy) * f; m.vx = 0; m.vy = 0;
+            if (k >= 1) { m.collide = true; m.vx = g.out[0]; m.vy = g.out[1]; u.carried = false; g.heldRid = -1; g.readyAt = rt + g.cool; }
+          } else {
+            const s = g.spots[g.heldSpot], e = k * k * (3 - 2 * k);
+            m.x = g.hx + (s[0] - g.hx) * e; m.y = g.hy + (s[1] - g.hy) * e; m.vx = 0; m.vy = 0;
+            if (k >= 1) { m.active = false; g.heldRid = -1; }
+          }
+          continue;
+        }
+        if (!live || g.secNo !== this.secNo || g.t0 < 0) continue;
+        let si = 0;
+        if (g.mode === 'out') {
+          const k = Math.floor((rt - g.t0 - g.phase) / g.period);
+          if (k <= g.lastK) continue;
+          g.lastK = k;                                             // genau ein Zugriff je Takt
+          if (k < 0 || g.closedAt >= 0 || g.count >= g.max || this.hazardLeft() <= 0) continue;
+          si = g.order[k % g.order.length];
+        } else if (rt < g.readyAt) continue;
+        const s = g.spots[si];
+        let best = null, bd = g.reach * g.reach;
+        for (const u of this.runners) {
+          const m = u.pm;
+          if (u.out || u.finished || u.carried || !m.active || !m.collide) continue;
+          const d2 = (m.x - s[0]) * (m.x - s[0]) + (m.y - s[1]) * (m.y - s[1]);
+          if (d2 < bd) { bd = d2; best = u; }
+        }
+        if (!best) continue;
+        const m = best.pm;
+        g.count++; g.heldRid = best.rid; g.heldT = rt; g.heldSpot = si; g.hx = m.x; g.hy = m.y; m.collide = false;
+        if (g.mode === 'out') {
+          best.out = true; best.grabbed = true; this.markOut(best, g.how);
+          this.emit('knockout', m.x, m.y, 2, best.rid);
+          this.hazardCap();
+        } else {
+          best.carried = true; best.idle = 0;
+          this.notes.push({ kind: 'luck', what: g.label || 'SHORTCUT', rid: best.rid, t: this.t, x: m.x, y: m.y });
+          this.emit('bumper', m.x, m.y, 0.6, best.rid);
+        }
       }
     }
     hatch(u, how) {
@@ -583,6 +642,7 @@
     gate: ['s0', 's1', 'at'], lid: ['closedAt'], flipflop: ['side', 'from', 'at', 'cool'], hammer: ['closedAt', 'park'],
     conveyor: ['pos', 'speed'], trapdoors: ['closedAt'], bridge: ['startT', 'closedAt', 'passed', 'npassed'],
     schleuse: ['closedAt', 'openAt'], turnstile: ['closedAt'],
+    grabber: ['t0', 'lastK', 'count', 'closedAt', 'heldRid', 'heldT', 'heldSpot', 'hx', 'hy', 'readyAt'],
   };
   const stateOf = (el) => {
     const keys = STATE_KEYS[el.type];

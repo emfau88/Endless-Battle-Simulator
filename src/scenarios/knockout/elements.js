@@ -194,6 +194,34 @@
       el.state = () => [el.closedAt];
       return this._add(el);
     }
+    /** T2 Greifer (Murmel-Liga, Bauplan Abschnitt 12): feste Stellen, an denen eine Murmel gepackt wird.
+     *  mode 'out'   Im Takt period geht reihum (order) eine Stelle aus spots auf, warn Sekunden vorher mit Ansage. Die
+     *               nächste Murmel im Umkreis reach ist raus (Grund how) und wird in dur Sekunden an die Stelle gezogen.
+     *               Höchstens max je Rennen; nach closeTraps schläft er.
+     *  mode 'carry' Wer die erste Stelle von path berührt (Umkreis reach), wird in dur Sekunden den Weg entlang getragen
+     *               und am Ende mit dem Tempo out losgelassen; danach bleibt der Eingang cool Sekunden zu.
+     *  Getragene Murmeln stoßen nicht. Wer gepackt wird und wie gezählt wird, steht in levelsim.js (grabLogic); hier nur
+     *  Bauwerte, Zustand und Takt. Der Takt läuft ab arm(t), das ruft der Ablauf beim Eintritt in den Abschnitt. */
+    grabber({ mode = 'out', spots, path, order, period = 3, phase = 0, warn = 0.6, open = 0.5, reach, how = 'cuckoo', max = 1, dur = 0.4, cool = 4, out = [0, 300], skin, label }) {
+      const pts = mode === 'carry' ? path : spots, cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      const pad = 2.5 * this.d, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const el = { type: 'grabber', mode, skin: skin || (mode === 'carry' ? 'tube' : 'cuckoo'), label: label || '', spots: pts, order: order || pts.map((_, i) => i),
+        period, phase, warn, open, reach: reach || this.d * 1.1, how, max, dur, cool, out, bodies: [],
+        box: { x0: Math.min(...xs) - pad, y0: Math.min(...ys) - pad, x1: Math.max(...xs) + pad, y1: Math.max(...ys) + pad },
+        t0: -1, lastK: -1, count: 0, closedAt: -1, heldRid: -1, heldT: -1, heldSpot: -1, hx: 0, hy: 0, readyAt: 0 };
+      /** Punkt auf dem Weg bei Anteil k (0 bis 1) nach Bogenlänge. */
+      el.at = (k) => {
+        const s = Math.max(0, Math.min(1, k)) * cum[cum.length - 1];
+        let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
+        const f = cum[i] > cum[i - 1] ? (s - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0;
+        return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+      };
+      el.arm = (t) => { el.t0 = t; el.lastK = -1; };
+      if (mode === 'out') el.closeTraps = (t) => { if (el.closedAt < 0) el.closedAt = t; };
+      el.state = () => [el.t0, el.lastK, el.count, el.closedAt, el.heldRid, el.heldT, el.heldSpot, el.hx, el.hy, el.readyAt];
+      return this._add(el);
+    }
     /** Ziel: Lichtschranke von a nach b (Murmeln kreuzen sie in Fahrtrichtung). Ein Tor dahinter schließt beim Aus. */
     /** sense: wahlweise längere, unsichtbare Erfassungsstrecke (gezeichnet wird a–b). */
     finishLine({ ax, ay, bx, by, gate, sense }) {

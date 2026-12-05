@@ -189,7 +189,7 @@
     }
     return out;
   }
-  const seen = (el, v) => el.bodies.some((b) => b.x + b.reach + 60 > v.x0 && b.x - b.reach - 60 < v.x1 && b.y + b.reach + 60 > v.y0 && b.y - b.reach - 60 < v.y1);
+  const seen = (el, v) => (el.box ? hit(el.box, v) : false) || el.bodies.some((b) => b.x + b.reach + 60 > v.x0 && b.x - b.reach - 60 < v.x1 && b.y + b.reach + 60 > v.y0 && b.y - b.reach - 60 < v.y1);
 
   class LevelPainter extends Painter {
     constructor(sim, scale = 1) {
@@ -384,7 +384,7 @@
     }
     /** Aus-Meldung an der Stelle des Geschehens: Bild der Murmel, Name, Grund. (x, y) ist die Mitte der Unterkante.
      *  Gibt das Rechteck zurück (zum Stapeln). */
-    outTag(g, M, reason, x, y, k, dry) {
+    outTag(g, M, reason, x, y, k, dry, luck) {
       const W = this.sim.W, R = 27, pad = 14, s1 = 36, s2 = 22;
       g.save();
       g.font = `900 ${s1}px ${A.S.font}`; if ('letterSpacing' in g) g.letterSpacing = '1px';
@@ -396,13 +396,13 @@
       const x0 = Math.max(20, Math.min(W - 20 - w, x - w / 2)), y0 = y - h;
       if (dry) return { x0, y0, w, h };
       g.save(); g.globalAlpha = k;
-      g.fillStyle = 'rgba(30,10,14,0.82)'; g.beginPath(); g.roundRect(x0, y0, w, h, h / 2); g.fill();
-      g.strokeStyle = 'rgba(255,128,112,0.9)'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = luck ? 'rgba(34,26,6,0.84)' : 'rgba(30,10,14,0.82)'; g.beginPath(); g.roundRect(x0, y0, w, h, h / 2); g.fill();
+      g.strokeStyle = luck ? 'rgba(255,214,102,0.95)' : 'rgba(255,128,112,0.9)'; g.lineWidth = 3; g.stroke();
       g.restore();
-      this.chip(g, M, x0 + pad + R - 4, y0 + h / 2, R, k);
+      this.chip(g, M, x0 + pad + R - 4, y0 + h / 2, R, k, luck ? 'win' : 'out');
       const tx = x0 + pad + 2 * R + 8;
       A.text(g, M.name, tx, y0 + h / 2 - 1, s1, { weight: 900, spacing: 1, alpha: k });
-      A.text(g, reason, tx, y0 + h / 2 + s2 + 3, s2, { weight: 800, spacing: 2, alpha: k, color: '#ffb9ae' });
+      A.text(g, reason, tx, y0 + h / 2 + s2 + 3, s2, { weight: 800, spacing: 2, alpha: k, color: luck ? '#ffe08a' : '#ffb9ae' });
       return { x0, y0, w, h };
     }
     /** Sammelkarte für viele auf einmal (Schleuse zu): Überschrift und je Murmel Bild mit Namen, fünf je Reihe. */
@@ -472,12 +472,20 @@
             // Ort des Geschehens im Bild (aus dem Kamera-Zustand); die Karte steigt in 0,4 s ein Stück auf
             const rise = 26 * Math.min(1, age / 0.4), M = sim.roster[q.rid];
             let sx = W / 2 + (q.x - cam.x) * cam.z, sy = H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - rise;
-            sy = Math.max(H * 0.2, Math.min(H * 0.86, sy));
+            sy = Math.max(H * 0.29, Math.min(H * 0.86, sy));
             let box = this.outTag(g, M, why, sx, sy, k, true);
             for (let n = 0; n < 6 && placed.some((p) => box.x0 < p.x0 + p.w && p.x0 < box.x0 + box.w && box.y0 < p.y0 + p.h + 6 && p.y0 < box.y0 + box.h + 6); n++) { sy -= box.h + 8; box = this.outTag(g, M, why, sx, sy, k, true); }
             placed.push(this.outTag(g, M, why, sx, sy, k));
           }
         }
+      }
+      // Glück (Rohr, Trampolin, zweite Chance): goldene Karte am Ort; in der großen Fassung eine Zeile
+      for (const q of sim.notes) {
+        if (q.kind !== 'luck' || now - q.t >= 2.0) continue;
+        const age = now - q.t, k = fade(age, 0.12, 1.4, 0.45), M = sim.roster[q.rid];
+        if (big) { A.text(g, `${M.name} · ${q.what}!`, W / 2, H * 0.26, 50, { align: 'center', weight: 900, spacing: 3, outline: true, color: '#ffe08a', alpha: k, max: W * 0.9 }); continue; }
+        const sx = W / 2 + (q.x - cam.x) * cam.z, sy = Math.max(H * 0.29, Math.min(H * 0.86, H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));
+        this.outTag(g, M, `${q.what}!`, sx, sy, k, false, true);
       }
       // 4 · Laufzeile unter der Karte: Fallen zu, neue Führende, großer Sprung (die jüngste Meldung gewinnt)
       const tick = sim.notes.filter((x) => (x.kind === 'traps' && now - x.t < 1.8) || ((x.kind === 'leader' || x.kind === 'jump') && now - x.t < 2.2)).pop();

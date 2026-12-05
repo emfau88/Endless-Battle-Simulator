@@ -968,6 +968,66 @@
   }
 
   /** Ein bewegtes Element zeichnen (Bahnzeit rt, Videozeit t). */
+  /** Kuckuck-Türchen (Murmel-Liga T2): je Stelle ein Türchen in der Rückwand. Alles aus dem Zustand des Bausteins und
+   *  der Zeit: zu, Ansage (wackelt, ein Spalt geht auf), offen mit Kuckuck, schlafend (z Z) nach dem letzten Fang. */
+  function cuckooDoors(g, el, rt, r) {
+    const d = 2 * r, w = 1.5 * d, h = 1.7 * d, n = el.order.length, armed = el.t0 >= 0;
+    const asleep = armed && el.heldRid < 0 && (el.closedAt >= 0 || el.count >= el.max);
+    const ph = armed ? (rt - el.t0 - el.phase) / el.period : -1, kf = Math.floor(ph), since = (ph - kf) * el.period, toNext = el.period - since;
+    el.spots.forEach(([x, y], i) => {
+      let open = 0, shake = 0;
+      if (el.heldRid >= 0 && el.heldSpot === i) open = 1;
+      else if (armed && !asleep) {
+        if (kf >= 0 && el.order[kf % n] === i && since < el.open) open = Math.min(1, since / 0.08) * Math.min(1, (el.open - since) / 0.15);
+        else if (el.order[(kf + 1) % n] === i && toNext < el.warn) { shake = Math.sin(rt * 46) * 3; open = 0.14 * (1 - toNext / el.warn); }
+      }
+      const cy = y - 0.25 * d, x0 = x - w / 2 + shake, y0 = cy - h / 2, arch = w / 2;
+      const frame = () => { g.beginPath(); g.moveTo(x0, y0 + h); g.lineTo(x0, y0 + arch); g.arc(x0 + w / 2, y0 + arch, arch, Math.PI, 0); g.lineTo(x0 + w, y0 + h); g.closePath(); };
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 10; g.shadowOffsetY = 4;
+      frame(); g.fillStyle = '#160c06'; g.fill();
+      g.restore();
+      g.save(); frame(); g.clip();
+      // Kuckuck im Dunkeln: Kopf, Auge, Schnabel, Kamm
+      if (open > 0.2) {
+        const s = Math.min(1, (open - 0.2) / 0.5), bx = x0 + w / 2, by = cy + 0.12 * d + (1 - s) * 0.5 * d, R = 0.78 * r * (0.6 + 0.4 * s);
+        g.fillStyle = '#d0392b'; g.beginPath(); g.ellipse(bx - R * 0.1, by - R * 0.95, R * 0.28, R * 0.42, -0.3, 0, TAU); g.fill();
+        const gr = g.createRadialGradient(bx - R * 0.3, by - R * 0.35, R * 0.1, bx, by, R);
+        gr.addColorStop(0, '#fff3a8'); gr.addColorStop(0.6, '#f2c230'); gr.addColorStop(1, '#b8860b');
+        g.fillStyle = gr; g.beginPath(); g.arc(bx, by, R, 0, TAU); g.fill();
+        g.fillStyle = '#f08a1c'; g.beginPath(); g.moveTo(bx + R * 0.1, by + R * 0.05); g.lineTo(bx + R * 0.1, by + R * 0.62); g.lineTo(bx + R * 0.95, by + R * 0.5); g.closePath(); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(bx + R * 0.1, by - R * 0.3, R * 0.3, 0, TAU); g.fill();
+        g.fillStyle = '#111'; g.beginPath(); g.arc(bx + R * 0.18, by - R * 0.26, R * 0.15, 0, TAU); g.fill();
+      }
+      // Flügel der Tür: schieben sich zur Seite
+      const leaf = (w / 2) * (1 - open), wood = g.createLinearGradient(x0, 0, x0 + w, 0);
+      wood.addColorStop(0, '#9a6a36'); wood.addColorStop(0.5, '#cf9a5e'); wood.addColorStop(1, '#9a6a36');
+      g.fillStyle = wood; g.fillRect(x0, y0, leaf, h); g.fillRect(x0 + w - leaf, y0, leaf, h);
+      g.strokeStyle = '#5a3a1c'; g.lineWidth = 2.5; g.beginPath();
+      g.moveTo(x0 + leaf, y0); g.lineTo(x0 + leaf, y0 + h); g.moveTo(x0 + w - leaf, y0); g.lineTo(x0 + w - leaf, y0 + h);
+      for (const q of [0.35, 0.7]) { g.moveTo(x0, y0 + h * q); g.lineTo(x0 + leaf, y0 + h * q); g.moveTo(x0 + w - leaf, y0 + h * q); g.lineTo(x0 + w, y0 + h * q); }
+      g.stroke();
+      if (leaf > 12) { g.fillStyle = S.metal.accent; for (const kx of [x0 + leaf - 9, x0 + w - leaf + 9]) { g.beginPath(); g.arc(kx, cy + 0.1 * d, 3.6, 0, TAU); g.fill(); } }
+      g.restore();
+      frame(); g.lineWidth = 5; g.strokeStyle = S.metal.accent; g.stroke();
+      g.lineWidth = 1.5; g.strokeStyle = '#6a4a0c'; g.stroke();
+      // Dach-Schmuck: kleines Blatt aus Messing über dem Bogen; schlafend: z Z
+      hubDot(g, x0 + w / 2, y0 - 3, 5);
+      if (asleep) text(g, 'z Z', x0 + w * 0.62, y0 - 12, 26, { weight: 900, color: '#cfe8ff', alpha: 0.9 });
+      else if (shake) text(g, '!', x0 + w / 2, y0 - 16, 40, { weight: 900, align: 'center', color: '#ffd24a', outline: true });
+    });
+  }
+  /** Goldenes Rohr (Murmel-Liga T2, mode 'carry'): dunkles Inneres, Messingrand, Ringe an beiden Enden, Lampe am
+   *  Eingang (grün = offen, rot = gerade benutzt). Die Murmel fährt sichtbar darin. */
+  function tubeGrabber(g, el, rt) {
+    const pts = el.spots, w = 74, ready = el.heldRid < 0 && rt >= el.readyAt, a = pts[0], z = pts[pts.length - 1];
+    g.save(); g.lineJoin = 'round';
+    stroke(g, pts, w + 12, '#6a4a0c'); stroke(g, pts, w + 6, '#e0b040'); stroke(g, pts, w - 6, '#1c150a');
+    stroke(g, pts, 5, 'rgba(255,240,190,0.55)', -w * 0.5 - 0.5, 0);
+    for (const [px, py] of [a, z]) { g.lineWidth = 9; g.strokeStyle = '#f2cf6a'; g.beginPath(); g.arc(px, py, w / 2 + 3, 0, TAU); g.stroke(); g.lineWidth = 2; g.strokeStyle = '#6a4a0c'; g.beginPath(); g.arc(px, py, w / 2 + 8, 0, TAU); g.stroke(); }
+    g.restore();
+    lamp(g, a[0], a[1] - w / 2 - 22, 7, ready ? 'green' : 'red');
+  }
   function drawElement(g, el, sim, rt, t) {
     switch (el.type) {
       case 'gate': {
@@ -979,6 +1039,7 @@
         if (el.kind === 'gate') lamp(g, el.x, el.y - el.h - 30, 6, f > 0.5 ? 'green' : 'red');
         return;
       }
+      case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else cuckooDoors(g, el, rt, sim.r); return; }
       case 'lid': {
         for (const b of el.bodies) if (b.enabled) woodShapes(g, b, 0);
         return;

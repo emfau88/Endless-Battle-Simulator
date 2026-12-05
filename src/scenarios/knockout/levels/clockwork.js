@@ -71,10 +71,16 @@
     const nose = G.rowB[0] - G.R - G.gap - b.rad - 20;
     b.wall([[20, yB - 2.6 * d], [20 + nose, yB - 0.9 * d]]); b.wall([[1060, yB - 2.6 * d], [1060 - nose, yB - 0.9 * d]]);
     const Fy = yB + G.R + G.below, { sch, ny } = funnel(b, c, Fy);
+    // G1 SHORTCUT (Bauplan B3): goldenes Rohr im linken Schacht neben dem unteren Rad. Dort kommen sechs von zehn
+    // Murmeln vorbei (gemessen; an der Wand selbst kaum eine). Wer bei grüner Lampe ankommt, fährt durchs Rohr am Rad
+    // vorbei und schießt unten auf den Trichter. Danach ist das Rohr 1,6 s zu (rote Lampe).
+    const S = G.tube, fy = (x) => Fy + (x - 30) * tand(12);
+    b.grabber({ mode: 'carry', path: [[S.x, yB - S.up], [S.wall, yB + 70], [S.wall, yB + 185], [S.out, fy(S.out) - 46]], reach: S.reach * d, dur: S.dur, cool: S.cool, out: S.v, label: 'SHORTCUT' });
     const path = [[x0, y0 + 10], [cx, yA - G.R - d], [cx, yB], [cx, Fy - d], [cx, ny], ...sch.path];
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY] };
   }
-  const GEAR = { R: 140, hub: 68, teeth: 8, rps: 0.16, top: 320, dy: 350, below: 120, gap: 80, rowA: [240, 540, 840], rowB: [375, 705] };
+  const GEAR = { R: 140, hub: 68, teeth: 8, rps: 0.16, top: 320, dy: 350, below: 120, gap: 80, rowA: [240, 540, 840], rowB: [375, 705],
+    tube: { x: 190, up: 30, wall: 84, out: 250, reach: 0.85, dur: 0.6, cool: 1.6, v: [460, 140] } };
 
   // 3 · PENDULUMS (N5, 10 → TOP 7, Sturz zählt): Das Feld fällt zweimal durch ein Pendel hindurch.
   //   Sims A (nach rechts) → Fallraum mit Pendel A → Sims B (von der rechten Wand nach links) → Fallraum mit Pendel B
@@ -121,6 +127,12 @@
     const kR = tand(10), yR = C(xe) + P.rampDrop, ramp = (px) => yR + (1050 - px) * kR, ex = 680;
     b.track([[1050, ramp(1050)], [ex, ramp(ex)]]);
     const sch = LV.schleuse(b, c, { ex, ey: ramp(ex), dir: -1, slope: 10, keep: c.keep, outLen: 1.4 * d, pitW: 2.4, sign: 'out' });
+    // N20 CUCKOO DOORS (Bauplan B3): drei Türchen in der Rückwand, eines je Boden. Im Takt geht reihum eines auf; die
+    // Murmel davor ist raus. Höchstens ein Fang je Rennen; er zählt wie ein Sturz zu trapsAt. Reihenfolge und Versatz
+    // nach Seed. Steht am Ende des Abschnitts, damit der Zufall der Teile davor gleich bleibt.
+    const K = P.cuckoo, mc = b.rad + c.r, spots = [[K.xa, yA(K.xa) - mc], [K.xb, B(K.xb) - mc], [K.xc, C(K.xc) - mc]], order = [0, 1, 2];
+    for (let i = 2; i > 0; i--) { const j = Math.floor(b.rng.next() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    b.grabber({ mode: 'out', spots, order, period: K.period, phase: K.phase + b.rng.next() * K.period, warn: 0.6, open: 0.5, reach: K.reach * d, how: 'cuckoo', max: 1, dur: 0.35 });
     const path = [[x0, y0 + 10], [x0, yA(x0) - o], [a1, yA(a1) - o], [a1 + 220, B(a1 + 220) - o], [b1, B(b1) - o], [b1 - 220, C(b1 - 220) - o],
       [xe - 0.3 * d, C(xe - 0.3 * d) - o], [990, ramp(990) - o], [ex + 0.5 * d, ramp(ex + 0.5 * d) - o], ...sch.path];
     return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], cells: { fA, fB } };
@@ -131,6 +143,7 @@
     C: { drop: 330, slope: 12, end: 930, hole: 105 },
     pend: { L: 300, amp: 0.75, period: 1.7, rod: 9, headW: 0.6, clear: 2.6, ax: 800, bx: 280 },
     cell: 170, rampDrop: 200,
+    cuckoo: { xa: 520, xb: 640, xc: 620, period: 1.4, phase: 0.6, reach: 1.1 },
   };
 
   register({
