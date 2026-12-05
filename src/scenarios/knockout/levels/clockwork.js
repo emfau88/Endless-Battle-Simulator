@@ -101,22 +101,9 @@
     // Sims B: Loch an der rechten Wand, dann nach links bis b1
     const yB0 = yA(a1) + P.B.drop, B = (x) => yB0 + (1050 - x) * kB, hB = 1050 - P.B.hole, b1 = P.B.x1;
     b.track([[hB, B(hB)], [b1, B(b1)]]);
-    b.lid({ x0: hB, y0: B(hB), x1: 1050, y1: B(1050), drop: 2.2 * d });
     // Deck C: Loch an der linken Wand, dann nach rechts bis xe
     const yC0 = B(b1) + P.C.drop, C = (x) => yC0 + (x - 30) * kC, hC = 30 + P.C.hole, xe = P.C.end;
     b.track([[hC, C(hC)], [xe, C(xe)]]);
-    b.lid({ x0: 30, y0: C(30), x1: hC, y1: C(hC), drop: 2.2 * d });
-    // Zellen unter den Löchern: unsichtbarer Grund und Wände für Gefangene (Maske 4) bzw. beide (5); eine Grube je Zelle
-    const cell = (xa, xb, top, wallX) => {
-      const fy = top + P.cell, inner = wallX === xa ? xb : xa;
-      b.track([[xa, fy], [xb, fy]], { hidden: true, rest: 0.1, fric: 0.5, mask: 5 });
-      b.track([[inner, top + 18], [inner, fy]], { hidden: true, mask: 5 });
-      b.track([[wallX, top - 20], [wallX, fy]], { hidden: true, mask: 4 });
-      b.pit(Math.min(xa, xb) + (wallX === xa ? -2 : 4), Math.max(xa, xb) + (wallX === xa ? -4 : 2), top + 14, fy - 4, { kill: true, depth: 1.0 * d, stripes: false, jail: true });
-      b.decor.push({ kind: 'jail', x0: xa, x1: xb, ya: top, yb: top, ja: fy, jb: fy });
-      return fy;
-    };
-    const fA = cell(hB - 10, 1050, B(hB), 1050), fB = cell(30, hC + 10, C(hC), 30);
     // Pendel im Fallraum: Der Kopf schwingt 2,6 Murmeln über dem Boden darunter, der Stab kreuzt die Fallbahn
     const pend = (px, floorY, ph) => {
       const py = floorY - b.rad - Q.clear * d - 0.42 * d - Q.L;
@@ -140,9 +127,42 @@
     // auf Sims A und brauchte Anstöße (4 von 40 Läufen).
     const bx = b1 - P.box.dx, by = B(b1) + P.box.dy;
     b.trigger({ x0: bx - P.box.w, y0: by - P.box.h, x1: bx + P.box.w, y1: by + P.box.h, title: 'MYSTERY BOX!', outcomes: P.box.outcomes });
+    // Löcher (Bauplan B5): je Rennen eine von vier Fassungen nach Seed. Steht am Ende, siehe oben.
+    //   escape  Zelle A hat eine Falltür: G3 SECOND CHANCE. Die Gefangene fällt nach delay Sekunden an der rechten Wand
+    //           hinunter auf die Rampe und liegt damit wieder vorn. (Unter Zelle B liegt die Schleuse, dort geht das nicht.)
+    //   trampA  im Loch A liegt ein Trampolin statt der Zelle: G4 BOUNCED BACK, kein Aus in diesem Loch
+    //   trampB  dasselbe im Loch B
+    //   plain   zwei Zellen ohne Extras
+    const V = P.holes, u = b.rng.next(), mode = u < V.escape ? 'escape' : u < V.escape + V.tramp ? 'trampA' : u < V.escape + 2 * V.tramp ? 'trampB' : 'plain';
+    const hole = (xa, xb, top, wallX, kind, lid) => {
+      const inner = wallX === xa ? xb : xa, sgn = wallX === xa ? 1 : -1;
+      if (kind === 'tramp') {
+        // Schräg zur offenen Seite: wirft zurück auf den Boden neben dem Loch. Kein Deckel, das Loch bleibt harmlos offen.
+        // Flach unter dem Boden (depth 64): Lag es eine Murmel tief (100) und 20° schräg, prallte der Wurf an die
+        // Lochkante und das Feld sammelte sich im Loch (6 von 40 Läufen mit festsitzenden Murmeln).
+        const ty = top + V.depth;
+        b.track([[inner, top + 18], [inner, ty + 34]]);
+        b.trampoline({ x: (xa + xb) / 2, y: ty, w: xb - xa - 16, ang: sgn * V.ang, kick: V.kick });
+        b.luckSpot({ x0: xa, y0: top + 6, x1: xb, y1: ty + 20, label: 'BOUNCED BACK' });
+        return;
+      }
+      // Zelle: unsichtbarer Grund und Wände für Gefangene (Maske 4) bzw. beide (5); eine Grube; Deckel fürs Loch
+      const fy = top + P.cell;
+      // Der Deckel ist dünner als die Bahn (0,8-fach). Seine Oberkante liegt darum 0,2 Bahnstärken höher, sonst blieb
+      // eine langsame Murmel an der Stufe zur Bahn liegen (2 von 40 Läufen mit Anstoß).
+      b.lid({ ...lid, y0: lid.y0 - 0.2 * b.rad, y1: lid.y1 - 0.2 * b.rad, drop: 2.2 * d });
+      b.track([[xa, fy], [xb, fy]], { hidden: true, rest: 0.1, fric: 0.5, mask: kind === 'escape' ? 4 : 5 });
+      b.track([[inner, top + 18], [inner, fy]], { hidden: true, mask: 5 });
+      b.track([[wallX, top - 20], [wallX, fy]], { hidden: true, mask: 4 });
+      b.pit(Math.min(xa, xb) + (wallX === xa ? -2 : 4), Math.max(xa, xb) + (wallX === xa ? -4 : 2), top + 14, fy - 4, { kill: true, depth: 1.0 * d, stripes: false, jail: true });
+      b.decor.push({ kind: 'jail', x0: xa, x1: xb, ya: top, yb: top, ja: fy, jb: fy });
+      if (kind === 'escape') b.release({ x0: xa, y0: top, x1: xb, y1: fy + 6, delay: V.delay });
+    };
+    hole(hB - 10, 1050, B(hB), 1050, mode === 'trampA' ? 'tramp' : mode === 'escape' ? 'escape' : 'cell', { x0: hB, y0: B(hB), x1: 1050, y1: B(1050) });
+    hole(30, hC + 10, C(hC), 30, mode === 'trampB' ? 'tramp' : 'cell', { x0: 30, y0: C(30), x1: hC, y1: C(hC) });
     const path = [[x0, y0 + 10], [x0, yA(x0) - o], [a1, yA(a1) - o], [a1 + 220, B(a1 + 220) - o], [b1, B(b1) - o], [b1 - 220, C(b1 - 220) - o],
       [xe - 0.3 * d, C(xe - 0.3 * d) - o], [990, ramp(990) - o], [ex + 0.5 * d, ramp(ex + 0.5 * d) - o], ...sch.path];
-    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY], cells: { fA, fB } };
+    return { path, sch, entry: c.prev.exit, exit: [sch.cx, sch.floorY] };
   }
   const PEND = {
     A: { x0: 330, x1: 650, y: 200, slope: 10 },
@@ -150,6 +170,7 @@
     C: { drop: 330, slope: 12, end: 930, hole: 105 },
     pend: { L: 300, amp: 0.75, period: 1.7, rod: 9, headW: 0.6, clear: 2.6, ax: 800, bx: 280 },
     cell: 170, rampDrop: 200,
+    holes: { escape: 0.35, tramp: 0.25, depth: 64, ang: 12, kick: 900, delay: 2.0 },
     cuckoo: { xa: 520, xb: 640, xc: 620, period: 1.4, phase: 0.6, reach: 1.1 },
     box: { dx: 70, dy: 30, w: 60, h: 70, outcomes: [
       { id: 'double', text: 'DOUBLE SPEED!', target: 'hammer', k: 2, dur: 5 },

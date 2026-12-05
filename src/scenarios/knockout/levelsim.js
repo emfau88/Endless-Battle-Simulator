@@ -70,7 +70,9 @@
       this.grabbers = this.stage.elements.filter((el) => el.type === 'grabber');
       // Auslöser (T4): ebenso; hurryT = Zeitpunkt von HURRY UP! im laufenden Abschnitt
       this.triggers = this.stage.elements.filter((el) => el.type === 'trigger');
-      for (const g of [...this.grabbers, ...this.triggers]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      // Rückkehr (T5): Zellen mit Falltür und Glücks-Stellen
+      this.backs = this.stage.elements.filter((el) => el.type === 'release' || el.type === 'luckspot');
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -199,10 +201,12 @@
           }
           if (m.collide && u.idle > RULES.stuckOut) { this.stats.stuck++; this.hatch(u, 'stuck'); continue; }
         }
-        if (this.inKill(m) || this.outside(m)) this.fell(u);
+        // backT (T5): Wer gerade aus der Zelle zurückkommt, liegt noch in deren Grube und fällt erst hinaus
+        if ((this.inKill(m) && !(u.backT >= 0 && this.t - u.backT < 1.5)) || this.outside(m)) this.fell(u);
       }
       if (this.grabbers.length) this.grabLogic();
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
+      if (this.backs.length) this.backLogic();
       this.ranking();
       this.headlines();
       if (sec.hold && !this.holdOpen) this.holdGate();
@@ -324,7 +328,7 @@
       // dessen Grund. Sie wechselt auf Ebene 4 (nur Gefängnis-Wände und andere Murmeln): Sonst schlug eine Klappe beim
       // Schließen sie zurück auf den Boden, und sie rollte als Ausgeschiedene weiter. Sonst verschwindet die Murmel wie bisher.
       const m = u.pm, jail = this.killPits.some((p) => p.jail && m.x > p.x0 && m.x < p.x1 && m.y > p.y0 + p.depth && m.y < p.y1);
-      if (jail) { u.jailed = true; m.mask = 4; } else m.active = false;
+      if (jail) { u.jailed = true; u.jailT = this.t; m.mask = 4; } else m.active = false;
       if (u.out) return;
       // Murmel-Liga T1: Eine Grube kann ihren Grund selbst nennen (o.how, zum Beispiel 'moat'); sonst wie bisher 'fell'
       const pit = this.killPits.find((p) => p.how && m.x > p.x0 && m.x < p.x1 && m.y > p.y0 + p.depth && m.y < p.y1);
@@ -341,6 +345,38 @@
         this.trapsClosed = true;
         if (this.closeTrapsOf(this.sec)) { this.emit('traps', this.camX(), this.camY(), 0, -1); this.notes.push({ kind: 'traps', t: this.t }); }
       }
+    }
+    /** T5 Rückkehr (Murmel-Liga): SECOND CHANCE (release) und Glücks-Stellen, die nur melden (luckspot). */
+    backLogic() {
+      if (this.phase !== 'race' || this.closeT >= 0) return;
+      for (const g of this.backs) {
+        if (g.secNo !== this.secNo) continue;
+        const inside = (m) => m.x > g.x0 && m.x < g.x1 && m.y > g.y0 && m.y < g.y1;
+        if (g.type === 'luckspot') {
+          for (const u of this.runners) {
+            if (u.out || u.finished || !u.pm.active || !inside(u.pm) || this.t - (u.luckT >= 0 ? u.luckT : -9) < g.cool) continue;
+            u.luckT = this.t; this.notes.push({ kind: 'luck', what: g.label, rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y });
+          }
+          continue;
+        }
+        if (g.openAt >= 0) continue;
+        const u = this.runners.find((q) => q.jailed && q.out && inside(q.pm) && this.t - q.jailT >= g.delay);
+        if (!u) continue;
+        g.openAt = this.world.t; g.rid = u.rid;
+        this.comeBack(u, g.label);
+      }
+    }
+    /** Gegenstück zu markOut: Eine Ausgeschiedene ist wieder im Rennen. Die Quote des Abschnitts bleibt gleich; an der
+     *  Schleuse ist also ein Platz weniger frei, als Murmeln unterwegs sind. Die alte Aus-Meldung bleibt stehen. */
+    comeBack(u, title) {
+      const M = this.roster[u.rid], m = u.pm;
+      M.alive = true; M.outStage = -1; M.how = ''; this.outHere--;
+      this.outList = this.outList.filter((rid) => rid !== u.rid);
+      u.out = false; u.jailed = false; u.fell = false; u.late = false; u.idle = 0; u.best = 0; u.backT = this.t;
+      m.mask = 1; m.active = true; m.collide = true;
+      this.notes.push({ kind: 'luck', what: 'IS BACK', back: true, rid: u.rid, t: this.t, x: m.x, y: m.y });
+      this.notes.push({ kind: 'event', title: title || 'SECOND CHANCE!', what: `${M.name} IS BACK!`, id: 'back', rid: u.rid, t: this.t, x: m.x, y: m.y });
+      this.emit('finish', m.x, m.y, 1, 0);
     }
     /** T4 Auslöser (Murmel-Liga): Kiste und Zeit-Ereignisse; dazu HURRY UP! (sections[i].hurry = Faktor): Sind nur noch
      *  zwei Plätze frei, laufen alle Teile des Abschnitts, die es können (warpable), bis zum Schluss schneller. */
@@ -676,7 +712,7 @@
     conveyor: ['pos', 'speed'], trapdoors: ['closedAt'], bridge: ['startT', 'closedAt', 'passed', 'npassed'],
     schleuse: ['closedAt', 'openAt'], turnstile: ['closedAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'], wheel: ['warpOff', 'warpAt', 'warpUntil', 'warpK'],
     grabber: ['t0', 'lastK', 'count', 'closedAt', 'heldRid', 'heldT', 'heldSpot', 'hx', 'hy', 'readyAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'],
-    trigger: ['t0', 'firedAt'],
+    trigger: ['t0', 'firedAt'], release: ['openAt', 'rid'],
   };
   const stateOf = (el) => {
     const keys = STATE_KEYS[el.type];

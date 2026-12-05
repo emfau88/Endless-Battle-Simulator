@@ -704,7 +704,8 @@
   }
   // ---- Trampolin (R7): Beine, bunter Rahmen und dunkle Matte; sq (0 bis 1) lässt die Matte kurz einfedern
   function tramp(g, t, sq) {
-    const L = LOOK || { outline: '#1d1830', plastic: ['#e8574a'] }, w = t.w, col = L.plastic[Math.floor(hash(Math.round(t.x), Math.round(t.y) + 9) * L.plastic.length)];
+    // Optik ohne Kunststoff-Farben (Uhrwerk): Rahmen aus Messing
+    const L = !LOOK ? { outline: '#1d1830', plastic: ['#e8574a'] } : LOOK.plastic ? LOOK : { outline: '#2a1a0c', plastic: ['#d4a53a'] }, w = t.w, col = L.plastic[Math.floor(hash(Math.round(t.x), Math.round(t.y) + 9) * L.plastic.length)];
     g.save(); g.translate(t.x, t.y); g.rotate(t.a); g.lineCap = 'round'; g.lineJoin = 'round';
     for (const s of [-1, 1]) {                                          // Beine
       g.lineWidth = 9; g.strokeStyle = L.outline; g.beginPath(); g.moveTo(s * 0.36 * w, 10); g.lineTo(s * 0.44 * w, 34); g.stroke();
@@ -1056,6 +1057,16 @@
       }
       case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else cuckooDoors(g, el, rt, sim.r); return; }
       case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); return; }
+      case 'release': {
+        // Falltür im Zellenboden: klappt 1,2 s lang nach unten auf, dazu ein goldener Schein
+        const age = el.openAt < 0 ? -1 : rt - el.openAt;
+        if (age < 0 || age > 1.3) return;
+        const k = age < 0.15 ? age / 0.15 : age < 0.9 ? 1 : Math.max(0, 1 - (age - 0.9) / 0.4), w = (el.x1 - el.x0) / 2, y = el.y1 - 6, cx = (el.x0 + el.x1) / 2;
+        const gl = g.createRadialGradient(cx, y, 6, cx, y, 150); gl.addColorStop(0, `rgba(255,220,120,${0.55 * k})`); gl.addColorStop(1, 'rgba(255,220,120,0)');
+        g.fillStyle = gl; g.fillRect(cx - 150, y - 150, 300, 300);
+        for (const [px, s] of [[el.x0, 1], [el.x1, -1]]) stroke(g, [[px, y], [px + s * w * Math.cos(1.25 * k), y + w * Math.sin(1.25 * k)]], 12, S.metal.accent);
+        return;
+      }
       case 'lid': {
         for (const b of el.bodies) if (b.enabled) woodShapes(g, b, 0);
         return;

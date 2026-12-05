@@ -235,6 +235,17 @@
       el.state = () => [el.t0, el.lastK, el.count, el.closedAt, el.heldRid, el.heldT, el.heldSpot, el.hx, el.hy, el.readyAt, ...el.warpState()];
       return this._add(el);
     }
+    /** T5 Rückkehr (Murmel-Liga, Bauplan Abschnitt 12): Zelle mit Falltür. delay Sekunden nachdem eine Murmel in der
+     *  Zelle (Rechteck) gefangen wurde, ist sie wieder im Rennen (levelsim.js, backLogic und comeBack) und fällt durch
+     *  den Zellenboden, der nur Gefangene trägt (Maske 4). Einmal je Rennen. */
+    release({ x0, y0, x1, y1, delay = 2, label = 'SECOND CHANCE!' }) {
+      const pad = this.d, el = { type: 'release', x0, y0, x1, y1, delay, label, box: { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + 3 * pad }, openAt: -1, rid: -1, bodies: [] };
+      el.state = () => [el.openAt, el.rid];
+      return this._add(el);
+    }
+    /** Glücks-Stelle (Murmel-Liga): Rechteck, das nur meldet, wer hineinkommt (BOUNCED BACK über einem Trampolin im
+     *  Loch). Je Murmel höchstens alle cool Sekunden. Ohne eigenen Zustand. */
+    luckSpot({ x0, y0, x1, y1, label, cool = 2 }) { return this._add({ type: 'luckspot', x0, y0, x1, y1, label, cool, bodies: [] }); }
     /** T4 Auslöser (Murmel-Liga, Bauplan Abschnitt 12): ein Rechteck, das einmal je Rennen etwas auslöst.
      *  on 'enter': sobald eine Murmel im Rennen hineinkommt; 'time': at Sekunden nach dem Eintritt in den Abschnitt.
      *  effect: die Folge { id, text, target, k, dur, close }; outcomes: Liste möglicher Folgen, eine davon wird beim Bau nach

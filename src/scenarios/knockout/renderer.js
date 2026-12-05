@@ -481,7 +481,7 @@
       }
       // Glück (Rohr, Trampolin, zweite Chance): goldene Karte am Ort; in der großen Fassung eine Zeile
       for (const q of sim.notes) {
-        if (q.kind !== 'luck' || now - q.t >= 2.0) continue;
+        if (q.kind !== 'luck' || q.back || now - q.t >= 2.0) continue;   // Rückkehr steht schon groß im Band
         const age = now - q.t, k = fade(age, 0.12, 1.4, 0.45), M = sim.roster[q.rid];
         if (big) { A.text(g, `${M.name} · ${q.what}!`, W / 2, H * 0.26, 50, { align: 'center', weight: 900, spacing: 3, outline: true, color: '#ffe08a', alpha: k, max: W * 0.9 }); continue; }
         const sx = W / 2 + (q.x - cam.x) * cam.z, sy = Math.max(H * 0.29, Math.min(H * 0.86, H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));

@@ -102,7 +102,7 @@ test('Greifer (T2): Kuckuck zählt als Aus, das Rohr trägt und lässt wieder lo
     const sim = run(seed, { levelId: 'clocktower' }, PORTRAIT), outs = sim.notes.filter((n) => n.kind === 'out');
     const caught = outs.filter((n) => n.how === 'cuckoo').length;
     assert.ok(sim.snapshot().winner, `Seed ${seed} endet mit Siegerin`);
-    assert.equal(outs.length, 17, `Seed ${seed}: jede Murmel wird genau einmal gezählt`);
+    assert.equal(outs.length - sim.notes.filter((n) => n.kind === 'luck' && n.back).length, 17, `Seed ${seed}: jede Murmel wird genau einmal gezählt`);
     assert.ok(caught <= 1, `Seed ${seed}: höchstens ein Fang je Rennen`);
     assert.ok(!sim.runners.some((u) => u.carried), `Seed ${seed}: niemand bleibt im Rohr`);
     cuckoo += caught; tube += sim.notes.filter((n) => n.kind === 'luck' && n.what === 'SHORTCUT').length;
@@ -136,6 +136,31 @@ test('Auslöser (T4): die Kiste löst genau einmal aus, HURRY UP! macht die Zahn
   const a = make();
   while (!a.notes.some((n) => n.id === 'double') && a.t < 40) a.stepOnce();
   for (let n = 0; n < 30; n++) a.stepOnce();
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});
+
+test('Rückkehr (T5): SECOND CHANCE bringt eine Gefangene zurück, die Zählung stimmt; BOUNCED BACK kostet kein Aus', () => {
+  let backs = 0, bounces = 0;
+  for (const seed of [1, 4, 5, 6, 8, 9]) {
+    const sim = run(seed, { levelId: 'clocktower' }, PORTRAIT);
+    const outs = sim.notes.filter((n) => n.kind === 'out').length, back = sim.notes.filter((n) => n.kind === 'luck' && n.back);
+    assert.ok(sim.snapshot().winner, `Seed ${seed} endet mit Siegerin`);
+    assert.ok(back.length <= 1, `Seed ${seed}: höchstens eine Rückkehr`);
+    assert.equal(outs - back.length, 17, `Seed ${seed}: Aus minus Rückkehr`);
+    assert.equal(sim.roster.filter((m) => m.alive).length, 7, `Seed ${seed}: sieben im Finale`);
+    assert.equal(sim.outList.length, 17, `Seed ${seed}: Liste der Ausgeschiedenen`);
+    assert.equal(sim.stats.stuck, 0); assert.equal(sim.stats.timeUp, 0);
+    backs += back.length; bounces += sim.notes.filter((n) => n.kind === 'luck' && n.what === 'BOUNCED BACK').length;
+  }
+  assert.ok(backs >= 2, 'Rückkehr kommt in den sechs Läufen mindestens zweimal vor');
+  assert.ok(bounces >= 2, 'das Trampolin im Loch wirft mindestens zweimal zurück');
+  // Sichern gleich nach der Rückkehr und in eine neue Simulation laden
+  const make = () => new Sim({ seed: 1, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT });
+  const a = make();
+  while (!a.notes.some((n) => n.back) && a.t < 40) a.stepOnce();
+  assert.ok(a.notes.some((n) => n.back), 'Seed 1: Rückkehr');
   const b = make(); b.loadState(a.saveState());
   for (const s of [a, b]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
   assert.equal(a.stateHash(), b.stateHash());
