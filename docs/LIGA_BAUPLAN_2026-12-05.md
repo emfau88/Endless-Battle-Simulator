@@ -22,6 +22,7 @@ Dieser Plan ist der **Einstieg für jeden, der an der Liga baut**, auch für ein
 | Arbeitsregeln (Git, Tests, Export, Reproduzierbarkeit) | [AGENTS.md](../AGENTS.md) |
 | Aufbau des Simulators, Checkliste | [ARCHITEKTUR.md](ARCHITEKTUR.md) |
 | Erster Entwurf CLOCK TOWER, Messwerte, zwei Fehler und ihre Ursache | [Bericht CLOCK TOWER](LIGA_CLOCK_TOWER_2026-12-04.md) |
+| Welle 1 (Musterstück): was gebaut ist, Messwerte, Abweichungen, Fragen für Stopp 1 | [Bericht Welle 1](LIGA_WELLE1_2026-12-05.md) |
 
 Dieser Plan wiederholt das Designbuch nicht. Wo er ihm widerspricht, gilt dieser Plan; die Stellen sind in
 Abschnitt 15 genannt.
@@ -30,8 +31,8 @@ Abschnitt 15 genannt.
 
 | Welle | Pakete | Stand |
 |---|---|---|
-| 0 · Übergabe | B0 | Offen |
-| 1 · Musterstück CLOCK TOWER | B1 bis B9 | Offen |
+| 0 · Übergabe | B0 | **Erledigt** (05.12.2026) |
+| 1 · Musterstück CLOCK TOWER | B1 bis B9 | **Läuft:** gebaut und gemessen (05.12.2026), wartet auf das Urteil des Nutzers (Stopp 1). Messwerte, Abweichungen von den Startwerten und Grenzen: [Bericht Welle 1](LIGA_WELLE1_2026-12-05.md) |
 | 2 · Baukasten verbreitern | B10 bis B16 | Offen |
 | 3 · Anzeige und Fließband | B17 bis B20 | Offen |
 | 4 · Strecken und Welten | B21 bis B27 | Offen |

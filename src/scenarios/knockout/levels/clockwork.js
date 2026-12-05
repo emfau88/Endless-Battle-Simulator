@@ -198,11 +198,18 @@
     sections: [
       // hurry (Bauplan B4, S1 HURRY UP!): Sind nur noch zwei Plätze frei, laufen die Teile der Etappe so viel schneller.
       // Nur an der GEAR WALL: an jeder Etappe wäre es dreimal dieselbe Einblendung in 40 Sekunden
-      { id: 'turnstiles', title: 'TURNSTILE ROW', world: 'petrol', build: ctTurnstiles },
-      { id: 'gears', title: 'GEAR WALL', world: 'forest', hurry: 1.5, build: ctGears },
-      { id: 'pendulums', title: 'PENDULUMS', world: 'dusk', hazard: true, trapsAt: 2, build: ctPendulums },
-      { id: 'final', title: 'STRIKE TWELVE', world: 'gold', build: part('trapkamin', 'final') },
+      // tags (T8, Bauplan Abschnitt 2): Was die Etappe enthält; scripts/knockout-variety.mjs prüft damit die Pflichten
+      { id: 'turnstiles', title: 'TURNSTILE ROW', world: 'petrol', build: ctTurnstiles,
+        tags: { out: ['late'], luck: [], bad: ['sticky'], gag: ['wetpaint', 'words', 'phew'], event: '' } },
+      { id: 'gears', title: 'GEAR WALL', world: 'forest', hurry: 1.5, build: ctGears,
+        tags: { out: ['late'], luck: ['shortcut'], bad: [], gag: ['dizzy', 'words', 'phew'], event: 'hurry' } },
+      { id: 'pendulums', title: 'PENDULUMS', world: 'dusk', hazard: true, trapsAt: 2, build: ctPendulums,
+        tags: { out: ['late', 'fell', 'cuckoo'], luck: ['secondchance', 'bounce'], bad: ['pendulum'], gag: ['prisoners', 'cuckoocall', 'mindthegap'], event: 'mysterybox' } },
+      // Finale vorerst aus dem TRAP TOWER (Drehbühne mit Einstieg durch die Lücken); ein eigenes Finale folgt später
+      { id: 'final', title: 'STRIKE TWELVE', world: 'gold', build: part('trapkamin', 'final'),
+        tags: { out: [], luck: [], bad: ['turntable'], gag: ['words'], event: '' } },
     ],
+    premiere: ['cuckoo', 'shortcut', 'mysterybox', 'secondchance', 'sticky'],   // Teile, die es vorher nicht gab (T8)
     menu: 'Spieltag 1 · Clock Tower (Short, in Arbeit)',
   });
   Object.assign(EBS.KnockoutLevels, { CLOCK: { TURN, GEAR, PEND } });
