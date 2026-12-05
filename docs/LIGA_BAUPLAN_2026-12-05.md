@@ -32,7 +32,7 @@ Abschnitt 15 genannt.
 | Welle | Pakete | Stand |
 |---|---|---|
 | 0 · Übergabe | B0 | **Erledigt** (05.12.2026) |
-| 1 · Musterstück CLOCK TOWER | B1 bis B9 | **Läuft:** gebaut und gemessen (05.12.2026), wartet auf das Urteil des Nutzers (Stopp 1). Messwerte, Abweichungen von den Startwerten und Grenzen: [Bericht Welle 1](LIGA_WELLE1_2026-12-05.md) |
+| 1 · Musterstück CLOCK TOWER | B1 bis B9 | **Erledigt** (05.12.2026): gebaut, gemessen und an Stopp 1 abgenommen (Texte A, Gefängnis B, Teile B, Dichte, Gags, Kaugummi und Tempo in Ordnung). Offene Reste (Klänge, goldener Zahn, eigenes Finale) stehen in der ROADMAP. Messwerte, Abweichungen von den Startwerten und Grenzen: [Bericht Welle 1](LIGA_WELLE1_2026-12-05.md) |
 | 2 · Baukasten verbreitern | B10 bis B16 | Offen |
 | 3 · Anzeige und Fließband | B17 bis B20 | Offen |
 | 4 · Strecken und Welten | B21 bis B27 | Offen |

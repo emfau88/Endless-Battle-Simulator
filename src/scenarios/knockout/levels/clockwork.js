@@ -178,7 +178,7 @@
     B: { x1: 430, drop: 330, slope: 8, hole: 105, sign: [64, 150] },
     C: { drop: 330, slope: 12, end: 930, hole: 105 },
     pend: { L: 300, amp: 0.75, period: 1.7, rod: 9, headW: 0.6, clear: 2.6, ax: 800, bx: 280 },
-    cell: 170, rampDrop: 200, jail: 'clock',   // Gefängnis: 'clock' = Uhrgehäuse mit Mützen (B6, Fassung B), '' = schlicht (A)
+    cell: 170, rampDrop: 200, jail: 'clock',   // Gefängnis: 'clock' = Uhrgehäuse mit Mützen (B6, Fassung B, vom Nutzer gewählt am 05.12.), '' = schlicht (A)
     holes: { escape: 0.35, tramp: 0.25, depth: 64, ang: 12, kick: 900, delay: 2.0 },
     cuckoo: { xa: 520, xb: 640, xc: 620, period: 1.4, phase: 0.6, reach: 1.1 },
     box: { dx: 70, dy: 30, w: 60, h: 70, outcomes: [
@@ -191,6 +191,7 @@
 
   register({
     ...LEVELS.trapkamin, id: 'clocktower', title: 'CLOCK TOWER', hook: 'PICK YOUR MARBLE!', rules: { ...LEVELS.trapkamin.rules },
+    // Vom Nutzer an Stopp 1 gewählt (05.12.2026): Anzeige A (hud 'liga', kleine Karten am Ort), Teile B (parts 'fine')
     field: null, cast: 'league24', look: 'clockHoch', hud: 'liga', parts: 'fine', gags: true, words: ['TICK', 'TOCK', 'CLANK', 'BONK'],
     bounds: { x0: 0, y0: 0, x1: 1080, y1: 7565 },   // Ziellinie bei y 6889 bis 7057, Abstand wie im TRAP TOWER
     gold: [540, 6973, 1100],
