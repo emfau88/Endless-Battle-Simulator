@@ -1235,6 +1235,114 @@
     g.restore();
     lamp(g, a[0], a[1] - w / 2 - 22, 7, ready ? 'green' : 'red');
   }
+  /** T3 Zonen (Murmel-Liga): Farbe je Art nach Designbuch 5.5 (Rosa klebt, Hellblau rutscht, Orange federt, Violett
+   *  ändert die Schwerkraft, Pfeile beschleunigen). Alles aus Bauwerten, Zeit und dem Zustand der Murmeln (Seek-Regel). */
+  function areaZone(g, el, sim, rt) {
+    const r = sim.r, on = el.isOn(rt), x0 = el.x0, y0 = el.y0, x1 = el.x1, y1 = el.y1, w = x1 - x0, h = y1 - y0, s = el.surf;
+    const round = (fill, line, dash) => {
+      g.save(); g.beginPath();
+      if (el.R !== undefined) g.arc(el.cx, el.cy, el.R, 0, TAU); else g.roundRect(x0, y0, w, h, 18);
+      if (fill) { g.fillStyle = fill; g.fill(); }
+      if (line) { g.setLineDash(dash || []); g.lineWidth = 3; g.strokeStyle = line; g.stroke(); }
+      g.restore();
+    };
+    switch (el.kind) {
+      case 'sticky': {
+        if (s) {
+          // Streifen auf der Bahn: wie der Kaugummi in CLOCK TOWER (Kleckse, Tropfen, Fäden zu den Murmeln darauf)
+          const [[ax, ay], [bx, by]] = s, L = Math.hypot(bx - ax, by - ay);
+          stickyGum(g, { ax, ay, bx, by, lim: r + 10 + 14, on: (x, y) => { const t = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (L * L); return t >= 0 && t <= 1 && x > x0 && x < x1 && y > y0 && y < y1; } }, sim);
+          return;
+        }
+        // Klecks um einen Nagel: rosa Kreis mit dunklem Rand, Glanz und zwei Tropfen; Fäden zu den Murmeln darin
+        const cx = el.cx, cy = el.cy, R = el.R * 0.78;
+        g.save();
+        g.fillStyle = '#8a2f62'; g.beginPath(); g.arc(cx, cy, R + 3, 0, TAU); g.fill();
+        g.fillStyle = '#f06aa8'; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+        for (let i = 0; i < 5; i++) { const a = TAU * hash(el.id, i), q = R * (0.55 + 0.25 * hash(i, el.id)); g.fillStyle = '#f582b6'; g.beginPath(); g.arc(cx + Math.cos(a) * q, cy + Math.sin(a) * q, R * 0.34, 0, TAU); g.fill(); }
+        g.fillStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.ellipse(cx - R * 0.35, cy - R * 0.4, R * 0.3, R * 0.16, -0.5, 0, TAU); g.fill();
+        for (const k of [-0.35, 0.3]) { g.fillStyle = '#f06aa8'; g.beginPath(); g.ellipse(cx + k * R, cy + R * 0.95, 4.5, 8 + 5 * hash(el.id, k > 0 ? 3 : 4), 0, 0, TAU); g.fill(); }
+        g.lineWidth = 3.5; g.strokeStyle = '#f582b6';
+        for (const u of sim.runners) {
+          const m = u.pm;
+          if (!m.active || !m.collide || m.area !== el.z) continue;
+          g.beginPath(); g.moveTo(cx, cy); g.lineTo(m.x, m.y); g.stroke();
+        }
+        g.restore();
+        return;
+      }
+      case 'ice': {
+        // Hellblauer Schimmer über dem Bereich, auf der Bahn eine glänzende Eisschicht mit Lichtkanten und Glitzern
+        round(alpha('#9fdcff', 0.07), null);
+        if (s) {
+          stroke(g, s, 22, 'rgba(150,215,250,0.85)', 0, -4); stroke(g, s, 6, 'rgba(240,252,255,0.9)', 0, -12);
+          for (let i = 0; i < s.length - 1; i++) {
+            const [ax, ay] = s[i], [bx, by] = s[i + 1], L = Math.hypot(bx - ax, by - ay);
+            for (let q = 30; q < L; q += 70) {
+              const u = q / L, px = ax + (bx - ax) * u, py = ay + (by - ay) * u - 10, tw = 0.5 + 0.5 * Math.sin(rt * 3 + q * 0.07 + i);
+              g.fillStyle = `rgba(255,255,255,${0.35 + 0.5 * tw})`; g.beginPath(); g.arc(px, py, 2 + 2 * tw, 0, TAU); g.fill();
+            }
+          }
+        }
+        return;
+      }
+      case 'rubber': {
+        // Orange federt: getönter Raum mit gestricheltem Rand und kleinen Federn an den Ecken
+        round(alpha('#ff9a3c', 0.08), alpha('#ffb15c', 0.75), [14, 10]);
+        g.save(); g.strokeStyle = '#ffb15c'; g.lineWidth = 3;
+        for (const [px, py, sx] of [[x0 + 16, y0 + 16, 1], [x1 - 16, y0 + 16, -1]]) {
+          g.beginPath(); for (let i = 0; i <= 6; i++) g.lineTo(px + sx * (i % 2 ? 9 : 0), py + i * 6); g.stroke();
+        }
+        g.restore();
+        return;
+      }
+      case 'speed': {
+        // Pfeilstreifen auf der Bahn: gelbe Winkel laufen langsam in Fahrtrichtung
+        if (!s) return;
+        const [[ax, ay], [bx, by]] = s, L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, nx = uy, ny = -ux;
+        stroke(g, [[ax + nx * 14, ay + ny * 14], [bx + nx * 14, by + ny * 14]], 26, 'rgba(40,30,10,0.55)');
+        const step = 46, off = ((rt * 90) % step + step) % step;
+        g.save(); g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
+        for (let q = off; q < L - 10; q += step) {
+          const px = ax + ux * q + nx * 14, py = ay + uy * q + ny * 14, k = 0.55 + 0.45 * Math.sin((q - off) / L * PI_2 * 0.5);
+          g.strokeStyle = `rgba(255,${180 + 50 * k | 0},40,${0.7 + 0.3 * k})`;
+          g.beginPath(); g.moveTo(px - ux * 10 + nx * 9, py - uy * 10 + ny * 9); g.lineTo(px + ux * 6, py + uy * 6); g.lineTo(px - ux * 10 - nx * 9, py - uy * 10 - ny * 9); g.stroke();
+        }
+        g.restore();
+        return;
+      }
+      case 'moon': {
+        // Violett: weicher Schleier mit Sternen, die langsam funkeln
+        const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, alpha('#a07bff', 0.16)); gr.addColorStop(1, alpha('#6a3fd8', 0.06));
+        round(gr, alpha('#b99bff', 0.6), [10, 12]);
+        for (let i = 0; i < 26; i++) {
+          const px = x0 + 20 + (w - 40) * hash(i, 17), py = y0 + 20 + (h - 40) * hash(i, 29), tw = 0.5 + 0.5 * Math.sin(rt * 1.7 + i * 2.3);
+          g.fillStyle = `rgba(230,220,255,${0.25 + 0.55 * tw})`; g.beginPath(); g.arc(px, py, 1.6 + 1.6 * tw, 0, TAU); g.fill();
+        }
+        return;
+      }
+      case 'blower': {
+        // Gitter mit Düsen am Boden; an: Luftstreifen steigen auf; Lampe grün, vor dem Aussetzen blinkt sie rot
+        const warn = el.warnAt ? el.warnAt(rt) : 0, gy = y1;
+        g.save();
+        g.fillStyle = '#2a3238'; g.fillRect(x0 - 6, gy, w + 12, 16);
+        g.strokeStyle = '#8f9ba3'; g.lineWidth = 3; for (let x = x0; x <= x1; x += 18) { g.beginPath(); g.moveTo(x, gy); g.lineTo(x, gy + 16); g.stroke(); }
+        if (on) {
+          for (let i = 0; i < 9; i++) {
+            const px = x0 + 14 + (w - 28) * (i + 0.5) / 9, ph = (rt * 1.6 + hash(i, 5)) % 1, top = gy - (gy - y0) * ph;
+            g.strokeStyle = `rgba(210,240,255,${0.32 * (1 - ph)})`; g.lineWidth = 5;
+            g.beginPath(); g.moveTo(px + 6 * Math.sin(rt * 5 + i), top + 70); g.lineTo(px + 6 * Math.sin(rt * 5 + i + 1), top); g.stroke();
+          }
+        }
+        g.restore();
+        const blink = warn > 0 && Math.floor(rt * 8) % 2 === 0;
+        lamp(g, x0 - 22, gy - 14, 8, on && !blink ? 'green' : 'red');
+        lamp(g, x1 + 22, gy - 14, 8, on && !blink ? 'green' : 'red');
+        return;
+      }
+      default: round(alpha('#ffffff', 0.05), null);
+    }
+  }
   function drawElement(g, el, sim, rt, t) {
     switch (el.type) {
       case 'gate': {
@@ -1249,6 +1357,7 @@
       case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level && sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
       case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); return; }
       case 'sticky': { stickyGum(g, el, sim); return; }
+      case 'area': { areaZone(g, el, sim, rt); return; }
       case 'release': {
         // Falltür im Zellenboden: klappt 1,2 s lang nach unten auf, dazu ein goldener Schein
         const age = el.openAt < 0 ? -1 : rt - el.openAt;

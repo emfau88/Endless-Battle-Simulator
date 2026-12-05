@@ -20,6 +20,16 @@
   const ease = (u) => { u = clamp01(u); return u * u * (3 - 2 * u); };
   const fmod = (a, m) => a - Math.floor(a / m) * m;
   const lerp = (a, b, u) => a + (b - a) * u;
+  /** Grundwerte der Zonen (T3) je Art; der Baustein area() darf jeden Wert überschreiben. */
+  const AREA_KINDS = {
+    sticky: { vmax: 150, fric: 0.9, report: { kind: 'bad', label: 'STICKY' } },       // U1 / P2: kriecht
+    ice: { fric: 0.01, rest: 0.12 },                                                  // P3: rutscht, bremst nicht
+    rubber: { rest: 0.92 },                                                           // P4: alles federt doppelt
+    speed: { acc: 2600, vcap: 950, report: { kind: 'luck', label: 'SPEED STRIP' } },  // G7 / P5: schießt los
+    moon: { g: 0.25 },                                                                // P8: schwebt
+    blower: { fy: -3000, vcap: 420 },                                                 // P9: pustet nach oben
+    magnet: { pull: null },                                                           // P10
+  };
 
   /** Zeit-Verzerrung für bewegte Teile (Murmel-Liga T4): Ein Ereignis lässt ein Teil eine Weile schneller oder
    *  langsamer laufen (HURRY UP!, DOUBLE SPEED!, FREEZE!). Gibt tau(t) zurück: stetig, hängt nur am Zustand des
@@ -252,6 +262,31 @@
       el.state = () => [el.lastT];
       return this._add(el);
     }
+    /** T3 Zone (Murmel-Liga, Bauplan Abschnitt 12; Physik in physics.js, addArea). Der Name „zone“ ist für die Ebenen von
+     *  Trommel und Ringen vergeben, deshalb area. kind wählt Grundwerte und Bild (Farben nach Designbuch 5.5: Rosa klebt,
+     *  Hellblau rutscht, Orange federt, Violett ändert die Schwerkraft, Pfeile beschleunigen); jede Angabe darf sie
+     *  überschreiben. Form: Rechteck (x0, y0, x1, y1) oder Kreis (cx, cy, R). ang: Richtung der Pfeile und der Kraft beim
+     *  SPEED STRIP (Bogenmaß, 0 = nach rechts). Im Takt: period, duty (Anteil an), phase, warn (Sekunden Ansage vor dem
+     *  Abschalten, nur fürs Bild). surf: Linienzug der Bahn unter der Zone (nur fürs Bild). report: { kind: 'bad' |
+     *  'luck', label } meldet höchstens alle every Sekunden eine Murmel in der Zone (levelsim.js, areaLogic). */
+    area(o) {
+      const P = AREA_KINDS[o.kind] || {}, a = { ...P, ...o };
+      if (a.kind === 'speed' && a.fx === undefined) { const an = a.ang || 0; a.fx = a.acc * cos(an); a.fy = a.acc * sin(an); }
+      const ph = a.period ? (a.phase || 0) + this.phase(a.period) : 0;
+      const on = a.period ? (t) => fmod(t + ph, a.period) < a.duty * a.period : undefined;
+      const z = this.world.addArea({ x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1, cx: a.cx, cy: a.cy, R: a.R, fric: a.fric, rest: a.rest, g: a.g,
+        fx: a.fx, fy: a.fy, vcap: a.vcap, pull: a.pull, vmax: a.vmax, on });
+      const pad = 2 * this.d, circ = a.R !== undefined;
+      const el = { type: 'area', kind: a.kind || '', z, x0: circ ? a.cx - a.R : a.x0, y0: circ ? a.cy - a.R : a.y0, x1: circ ? a.cx + a.R : a.x1, y1: circ ? a.cy + a.R : a.y1,
+        cx: a.cx, cy: a.cy, R: a.R, ang: a.ang || 0, period: a.period || 0, duty: a.duty || 1, ph, warn: a.warn || 0, label: a.label || '',
+        surf: a.surf || null, report: a.report || null, every: a.every || 2.5, lastT: -9, bodies: [] };
+      el.box = { x0: el.x0 - pad, y0: el.y0 - pad, x1: el.x1 + pad, y1: el.y1 + pad };
+      el.isOn = (t) => !on || on(t);
+      /** 0 bis 1: wie weit die Ansage vor dem Abschalten ist (0 = keine Ansage). */
+      el.warnAt = (t) => { if (!on || !on(t) || !el.warn) return 0; const u = fmod(t + ph, a.period), off = a.duty * a.period; return u > off - el.warn ? 1 - (off - u) / el.warn : 0; };
+      el.state = () => [el.lastT];
+      return this._add(el);
+    }
     /** T5 Rückkehr (Murmel-Liga, Bauplan Abschnitt 12): Zelle mit Falltür. delay Sekunden nachdem eine Murmel in der
      *  Zelle (Rechteck) gefangen wurde, ist sie wieder im Rennen (levelsim.js, backLogic und comeBack) und fällt durch
      *  den Zellenboden, der nur Gefangene trägt (Maske 4). Einmal je Rennen. */
@@ -262,7 +297,11 @@
     }
     /** Glücks-Stelle (Murmel-Liga): Rechteck, das nur meldet, wer hineinkommt (BOUNCED BACK über einem Trampolin im
      *  Loch). Je Murmel höchstens alle cool Sekunden. Ohne eigenen Zustand. */
-    luckSpot({ x0, y0, x1, y1, label, cool = 2 }) { return this._add({ type: 'luckspot', x0, y0, x1, y1, label, cool, bodies: [] }); }
+    luckSpot({ x0, y0, x1, y1, label, cool = 2, note }) {
+      const el = { type: 'luckspot', x0, y0, x1, y1, label, cool, bodies: [] };
+      if (note) el.note = note;                  // 'bad' (Galerie der Murmel-Liga): meldet Pech statt Glück, zum Beispiel DETOUR
+      return this._add(el);
+    }
     /** T4 Auslöser (Murmel-Liga, Bauplan Abschnitt 12): ein Rechteck, das einmal je Rennen etwas auslöst.
      *  on 'enter': sobald eine Murmel im Rennen hineinkommt; 'time': at Sekunden nach dem Eintritt in den Abschnitt.
      *  effect: die Folge { id, text, target, k, dur, close }; outcomes: Liste möglicher Folgen, eine davon wird beim Bau nach

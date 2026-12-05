@@ -7,6 +7,9 @@
 //   bewegt im Bild  davon im Bildausschnitt der Kamera, schneller als 120 E/s und nicht im Becken
 //   ruhig           Summe der halben Sekunden im Rennen mit weniger als zwei bewegten Murmeln im Bild
 //   Anstöße         Läufe, in denen eine Murmel angestoßen werden musste (Hänger)
+// Je Abschnitt zusätzlich (Murmel-Liga, Designbuch 9.1): Stürze nach Familie „fall“ (liga.js, nicht nur FELL),
+// nur mitfahren (längste Zeit auf einem bewegten Körper, ohne dass etwas passiert) und Platzwechsel unter denen, die
+// noch unterwegs sind.
 // Gezählt wird nur in der Phase „race“ bis zum Sieg; Platzhalter-Abschnitte (in Arbeit) zählen nicht mit.
 // Für THE TOWER und THE GAUNTLET (Seeds 1 bis 8, ohne Drehbuch) gibt das Skript die Ausgangswerte des Plans wieder:
 // docs/MARBLE_KNOCKOUT_RUSH_PLAN_2026-11-27.md, Abschnitt 1.
@@ -52,10 +55,11 @@ const real = rows[0].secs.filter((s) => !s.placeholder);
 console.log(`\n${id} (${level}, ${aspect}), Seeds ${rows[0].seed}–${rows[rows.length - 1].seed} (${rows.length} Läufe)${script ? `, Drehbuch ${script.join(',')}` : ''}`);
 console.log(`  Median: Video ${f1(med(rows.map((r) => r.len)))} s · im Spiel ${f1(med(rows.map((r) => r.live)))} · bewegt im Bild ${f1(med(rows.map((r) => r.mIn)))}`
   + ` · ruhig ${f1(med(rows.map((r) => r.quiet)))} s · Läufe mit Anstoß ${rows.filter((r) => r.nudges).length}/${rows.length}`);
-console.log('  Abschnitt              | Dauer (Median) | längster Lauf | bewegt im Bild | Stürze (Median)');
+console.log('  Abschnitt              | Dauer (Median) | längster Lauf | bewegt im Bild | Stürze (Median) | nur mitfahren (Median / max) | Platzwechsel (Median)');
 real.forEach((s, i) => {
-  const d = rows.map((r) => r.secs[i].dur);
-  console.log(`  ${`${i + 1} ${s.title}`.padEnd(22)} | ${f1(med(d)).padStart(12)} s | ${f1(Math.max(...d)).padStart(11)} s | ${f1(med(rows.map((r) => r.secs[i].mIn))).padStart(14)} | ${f1(med(rows.map((r) => r.secs[i].falls))).padStart(5)}`);
+  const d = rows.map((r) => r.secs[i].dur), rd = rows.map((r) => r.secs[i].ride);
+  console.log(`  ${`${i + 1} ${s.title}`.padEnd(22)} | ${f1(med(d)).padStart(12)} s | ${f1(Math.max(...d)).padStart(11)} s | ${f1(med(rows.map((r) => r.secs[i].mIn))).padStart(14)} | ${f1(med(rows.map((r) => r.secs[i].falls))).padStart(15)}`
+    + ` | ${`${f1(med(rd))} / ${f1(Math.max(...rd.filter(Number.isFinite), 0))} s`.padStart(28)} | ${f1(med(rows.map((r) => r.secs[i].swaps))).padStart(5)}`);
 });
 const longest = med(rows.map((r) => Math.max(...r.secs.filter((s) => !s.placeholder).map((s) => s.dur))));
 console.log(`  Längster Abschnitt je Lauf (Median): ${f1(longest)} s`);
