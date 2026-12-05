@@ -75,7 +75,8 @@
       this.areas = this.stage.elements.filter((el) => el.type === 'area' && el.report);   // Zonen mit Meldung (T3)
       // Rückkehr (T5): Zellen mit Falltür und Glücks-Stellen
       this.backs = this.stage.elements.filter((el) => el.type === 'release' || el.type === 'luckspot');
-      for (const g of [...this.grabbers, ...this.triggers, ...this.backs]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.wheels = this.stage.elements.filter((el) => el.type === 'ferris' && el.kinds);             // Gondel-Arten
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -210,6 +211,7 @@
       if (this.grabbers.length) this.grabLogic();
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
+      if (this.wheels.length) this.ferrisLogic();
       if (this.stickies.length) this.stickyLogic();
       if (this.areas.length) this.areaLogic();
       this.ranking();
@@ -381,6 +383,26 @@
         // Zonen mit gleicher Meldung teilen sich die Pause (sonst eine Karte je Klecks)
         for (const q of this.areas) if (q.report.label === g.report.label) q.lastT = this.t;
         this.notes.push({ kind: g.report.kind, what: g.report.label, rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y });
+      }
+    }
+    /** Gondel-Arten am Riesenrad (Murmel-Liga): Meldung, wenn unter jemandem die Falltür aufgeht (TRAPDOOR, Pech) oder
+     *  die goldene Gondel ausschüttet (GOLD CAR, Glück). Nur Meldungen; die Physik macht das Rad selbst. */
+    ferrisLogic() {
+      if (this.phase !== 'race' || this.closeT >= 0) return;
+      const d = 2 * this.r, t = this.world.t;
+      for (const g of this.wheels) {
+        if (g.secNo !== this.secNo) continue;
+        for (const b of g.bodies) {
+          const k = b.kind === 'trap' ? g.trapOpen(b.a0, t) : b.kind === 'gold' ? g.dumping(b.a0, t) : 0;
+          if (k < 0.3) continue;
+          for (const u of this.runners) {
+            const m = u.pm;
+            if (u.out || u.finished || !m.active || Math.abs(m.x - b.x) > g.cw / 2 + 0.3 * d || m.y > b.y + 0.8 * d || m.y < b.y - 1.6 * d) continue;
+            if (this.t - (u.luckT >= 0 ? u.luckT : -9) < 2) continue;
+            u.luckT = this.t;
+            this.notes.push({ kind: b.kind === 'trap' ? 'bad' : 'luck', what: b.kind === 'trap' ? 'TRAPDOOR' : 'GOLD CAR', rid: u.rid, t: this.t, x: m.x, y: m.y });
+          }
+        }
       }
     }
     /** T5 Rückkehr (Murmel-Liga): SECOND CHANCE (release) und Glücks-Stellen, die nur melden (luckspot). */

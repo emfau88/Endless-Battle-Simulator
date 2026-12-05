@@ -69,6 +69,8 @@
      *    g           Faktor der Schwerkraft (0,25 = Mond, −1 = kopfüber)
      *    fx, fy      Beschleunigung in E/s²; wirkt nur, solange das Tempo längs der Kraft unter vcap liegt
      *    pull        { x, y, a }: Beschleunigung a zum Punkt hin (Magnet, Strudel)
+     *    swirl       { x, y, a }: Beschleunigung a quer zum Punkt (a > 0 dreht im Bild gegen den Uhrzeigersinn; Strudel)
+     *    pass        true: Murmeln darin stoßen nicht mit bewegten Körpern zusammen (fallen durch leere Gondeln)
      *    vmax        Tempo-Deckel (Kaugummi)
      *    on(t)       an oder aus nach Bahnzeit (sonst immer an)
      *  Liegt eine Murmel in mehreren Zonen, gilt die zuerst angelegte. Ohne Zonen rechnet der Kern Bit für Bit wie
@@ -94,6 +96,10 @@
       if (z.pull) {
         const dx = z.pull.x - m.x, dy = z.pull.y - m.y, d = Math.sqrt(dx * dx + dy * dy);
         if (d > 1) { ax += z.pull.a * dx / d; ay += z.pull.a * dy / d; }
+      }
+      if (z.swirl) {
+        const dx = z.swirl.x - m.x, dy = z.swirl.y - m.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d > 1) { ax -= z.swirl.a * dy / d; ay += z.swirl.a * dx / d; }
       }
       m.vx += ax * h; m.vy += ay * h;
     }
@@ -191,7 +197,7 @@
         const speed = Math.sqrt(m.vx * m.vx + m.vy * m.vy), margin = speed * h + 2;
         const list = this.grid.get(this._key(Math.floor(m.x / g), Math.floor(m.y / g)));
         if (list) for (const sh of list) this._shapeContact(m, sh, h, margin);
-        for (const b of this.bodies) {
+        if (!(m.area && m.area.pass)) for (const b of this.bodies) {        // Zone pass (T3): nicht mit Körpern
           if (!b.enabled) continue;
           const dx = m.x - b.x, dy = m.y - b.y, vb = Math.sqrt(b.vx * b.vx + b.vy * b.vy) + (b.w < 0 ? -b.w : b.w) * b.reach;
           const lim = b.reach + m.r + margin + vb * h;

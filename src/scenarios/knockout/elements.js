@@ -275,7 +275,7 @@
       const ph = a.period ? (a.phase || 0) + this.phase(a.period) : 0;
       const on = a.period ? (t) => fmod(t + ph, a.period) < a.duty * a.period : undefined;
       const z = this.world.addArea({ x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1, cx: a.cx, cy: a.cy, R: a.R, fric: a.fric, rest: a.rest, g: a.g,
-        fx: a.fx, fy: a.fy, vcap: a.vcap, pull: a.pull, vmax: a.vmax, on });
+        fx: a.fx, fy: a.fy, vcap: a.vcap, pull: a.pull, swirl: a.swirl, pass: a.pass, vmax: a.vmax, on });
       const pad = 2 * this.d, circ = a.R !== undefined;
       const el = { type: 'area', kind: a.kind || '', z, x0: circ ? a.cx - a.R : a.x0, y0: circ ? a.cy - a.R : a.y0, x1: circ ? a.cx + a.R : a.x1, y1: circ ? a.cy + a.R : a.y1,
         cx: a.cx, cy: a.cy, R: a.R, ang: a.ang || 0, period: a.period || 0, duty: a.duty || 1, ph, warn: a.warn || 0, label: a.label || '',
@@ -377,16 +377,55 @@
      *  Uhrzeigersinn. Ein- und Ausstieg ohne Klappen: Ein festes Bahnende reicht in die aufsteigenden Gondeln hinein
      *  (der Boden hebt die wartenden Murmeln ab), und die absteigenden Gondeln laufen durch ein Bahnstück, auf dem die
      *  Murmeln liegen bleiben. hang: Höhe des Aufhängepunkts über dem Boden (nur fürs Bild). */
-    ferris({ x, y, R, n = 16, rps = 0.07, cw, lipLo, lipHi, tilt = 0, hang }) {
+    ferris({ x, y, R, n = 16, rps = 0.07, cw, lipLo, lipHi, tilt = 0, hang, kinds, trapAt, dumpAt, dumpA = -0.9, kick = 520 }) {
       const rad = this.rad * 0.8, w = cw || 5 * this.d, lo = lipLo === undefined ? 0.9 * this.d : lipLo, hi = lipHi === undefined ? 0.4 * this.d : lipHi;
       const sR = tilt >= 0 ? lo : hi, sL = tilt >= 0 ? hi : lo;
       const shapes = [{ ax: -w / 2, ay: 0, bx: w / 2, by: 0, rad }, { ax: -w / 2, ay: 0, bx: -w / 2, by: -sL, rad }, { ax: w / 2, ay: 0, bx: w / 2, by: -sR, rad }];
       const ph = this.phase(1 / Math.abs(rps)) * TAU * Math.abs(rps), om = TAU * rps, bodies = [];
+      // Gondel-Arten (Murmel-Liga, Designbuch 5.4), nur wenn kinds angegeben ist; sonst wie bisher. Winkel im Bogenmaß
+      // (Bildwinkel wie a0 + om * t); alles ist eine reine Funktion der Zeit (Seek-Regel, Speichern und Laden).
+      //   trap   Falltür: der Boden sind zwei Klappen, an den Bodenenden gelagert; zwischen trapAt [von, bis] schwingen
+      //          sie nach unten auf
+      //   tramp  Trampolin: federnder Boden, wirft mit mindestens kick E/s
+      //   gold   kippt zwischen dumpAt [von, bis] um dumpA (negativ: linke Seite nach unten) und schüttet früh aus;
+      //          niedriger Rand auf der linken Seite
+      const frac = (a, r) => fmod(a - r[0], TAU) / fmod(r[1] - r[0], TAU);                 // 0 bis 1 im Fenster
+      const ease1 = (a, r) => { const u = frac(a, r); return u >= 1 ? 0 : sin(PI * u); };
+      const flap = (a, r) => { const u = frac(a, r); return u >= 1 ? 0 : Math.min(1, u / 0.2, (1 - u) / 0.2); };
       for (let i = 0; i < n; i++) {
-        const a0 = ph + i * TAU / n;
-        bodies.push(this._body(shapes, (t) => { const a = a0 + om * t; return { x: x + R * cos(a), y: y + R * sin(a), a: tilt }; }, { look: 'cup', tag: 'cup' }));
+        const a0 = ph + i * TAU / n, kind = kinds ? kinds[i % kinds.length] : '';
+        if (!kind || kind === 'normal') {
+          const b = this._body(shapes, (t) => { const a = a0 + om * t; return { x: x + R * cos(a), y: y + R * sin(a), a: tilt }; }, { look: 'cup', tag: 'cup' });
+          if (kinds) b.a0 = a0;
+          bodies.push(b);
+          continue;
+        }
+        const sh = kind === 'gold' ? [shapes[0], { ...shapes[1], by: -0.2 * this.d }, shapes[2]] : kind === 'tramp' ? [{ ...shapes[0], rest: 0.9, kick }, shapes[1], shapes[2]]
+          : [{ ...shapes[0], bx: shapes[0].ax }, shapes[1], shapes[2]];       // Falltür: Boden nur als Punkt (für Bild und Lage)
+        const pose = kind === 'gold' ? (t) => { const a = a0 + om * t; return { x: x + R * cos(a), y: y + R * sin(a), a: tilt + dumpA * ease1(a, dumpAt) }; }
+          : (t) => { const a = a0 + om * t; return { x: x + R * cos(a), y: y + R * sin(a), a: tilt }; };
+        const body = this._body(sh, pose, { look: 'cup', tag: 'cup' });
+        body.kind = kind; body.a0 = a0;
+        if (kind === 'trap') {
+          body.flaps = [-1, 1].map((s) => {
+            const hx = s * w / 2 * cos(tilt), hy = s * w / 2 * sin(tilt);
+            const f = this._body([{ ax: 0, ay: 0, bx: -s * w / 2, by: 0, rad }], (t) => {
+              const a = a0 + om * t; return { x: x + R * cos(a) + hx, y: y + R * sin(a) + hy, a: tilt - s * flap(a, trapAt) * PI / 2 };
+            }, { look: 'cup', tag: 'cup' });
+            f.kind = 'flap'; return f;
+          });
+        }
+        bodies.push(body);
       }
-      return this._add({ type: 'ferris', x, y, R, n, rps, cw: w, hang: hang === undefined ? 1.7 * this.d : hang, bodies });
+      const el = { type: 'ferris', x, y, R, n, rps, cw: w, hang: hang === undefined ? 1.7 * this.d : hang, bodies };
+      if (kinds) {
+        el.kinds = kinds; el.trapAt = trapAt; el.dumpAt = dumpAt;
+        /** Wie weit ist die Falltür dieser Gondel zur Zeit t offen (0 bis 1)? */
+        el.trapOpen = (a0, t) => (trapAt ? flap(a0 + om * t, trapAt) : 0);
+        /** Wie weit kippt die goldene Gondel zur Zeit t (0 bis 1)? */
+        el.dumping = (a0, t) => (dumpAt ? ease1(a0 + om * t, dumpAt) : 0);
+      }
+      return this._add(el);
     }
     /** B3 Drehtrommel: Ring mit Lücken und Rippen innen; Eintritt von vorn über eine Zone.
      *  finAt: Winkel der Rippen (sonst gleichmäßig zwischen den Lücken). rock: { amp, period } lässt die Trommel

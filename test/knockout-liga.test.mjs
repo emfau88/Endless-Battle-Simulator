@@ -283,3 +283,35 @@ test('Galerie Charge A (B11): jedes Teil läuft durch, Quote stimmt, Gruben nenn
   for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
   assert.equal(a.stateHash(), b.stateHash());
 });
+
+test('Galerie Charge E (B15): jedes Teil läuft durch, Quote stimmt, Gondeln und Flug melden sich; Strudel, Durchfall-Zone, Laden mitten im Riesenrad', () => {
+  // Strudel dreht gegen den Uhrzeigersinn (oben nach links); Zone pass: die Murmel fällt durch einen bewegten Körper
+  const { World } = EBS.KnockoutPhysics, H = 1 / 60;
+  const w1 = new World(); w1.addArea({ x0: 0, y0: 0, x1: 1000, y1: 1200, g: 0, swirl: { x: 500, y: 600, a: 900 } });
+  const m1 = w1.addMarble({ x: 500, y: 500, r: 28 }); for (let t = 0; t < 0.2; t += H) w1.step(H);
+  assert.ok(m1.vx < -150 && Math.abs(m1.vy) < 40, `Strudel ${m1.vx} ${m1.vy}`);
+  const plate = (pass) => { const w = new World(); w.addBody({ shapes: [{ ax: -200, ay: 0, bx: 200, by: 0, rad: 10 }], pose: () => ({ x: 500, y: 700, a: 0 }) });
+    if (pass) w.addArea({ x0: 0, y0: 0, x1: 1000, y1: 2000, pass: true }); const m = w.addMarble({ x: 500, y: 500, r: 28 }); for (let t = 0; t < 0.8; t += H) w.step(H); return m.y; };
+  assert.ok(plate(false) < 700 && plate(true) > 900, 'pass fällt durch');
+  const parts = EBS.KnockoutLigaParts.PARTS.filter((P) => P.batch === 'B15');
+  assert.equal(parts.length, 8);
+  const what = new Set(), how = new Set();
+  for (const P of parts) for (const seed of [1, 2]) {
+    const sim = run(seed, { levelId: `lg-${P.id}` }, PORTRAIT);
+    assert.equal(sim.phase, 'end', `${P.id} Seed ${seed} endet`);
+    const outs = sim.notes.filter((n) => n.kind === 'out');
+    assert.equal(outs.length, P.field - P.keep, `${P.id} Seed ${seed}: Aus`);
+    assert.equal(sim.stats.stuck, 0, `${P.id} Seed ${seed}: fest`); assert.equal(sim.stats.timeUp, 0);
+    for (const n of sim.notes) { if (n.what) what.add(n.what); if (n.how) how.add(n.how); }
+  }
+  for (const w of ['TRAPDOOR', 'GOLD CAR', 'BULLSEYE', 'SHORT SHOT', 'OVER THE TOP', 'DROPPED', 'GEYSER RIDE', 'GOLDEN TOOTH']) assert.ok(what.has(w), w);
+  assert.ok(how.has('space'), 'BLACK HOLE: LOST IN SPACE');
+  // Alte Level kennen keine Gondel-Arten; Laden mitten in der Fahrt bleibt gleich (Falltür und Kippen hängen nur an der Zeit)
+  assert.ok(!new Sim({ seed: 1, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT }).wheels.length);
+  const make = () => new Sim({ seed: 3, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'lg-ferris' }, world: PORTRAIT });
+  const a = make();
+  while (a.t < 6.2) a.stepOnce();
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});
