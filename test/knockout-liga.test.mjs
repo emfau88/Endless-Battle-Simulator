@@ -258,3 +258,28 @@ test('Galerie Zonen (B10): jedes Teil läuft durch, die Quote stimmt, Meldungen 
   for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
   assert.equal(a.stateHash(), b.stateHash());
 });
+
+test('Galerie Charge A (B11): jedes Teil läuft durch, Quote stimmt, Gruben nennen ihren Grund; Laden mitten in der Presse bleibt gleich', () => {
+  const parts = EBS.KnockoutLigaParts.PARTS.filter((P) => P.batch === 'B11');
+  assert.equal(parts.length, 7);
+  const how = {};
+  for (const P of parts) for (const seed of [1, 2]) {
+    const sim = run(seed, { levelId: `lg-${P.id}` }, PORTRAIT);
+    assert.equal(sim.phase, 'end', `${P.id} Seed ${seed} endet`);
+    const outs = sim.notes.filter((n) => n.kind === 'out');
+    assert.equal(outs.length, P.field - P.keep, `${P.id} Seed ${seed}: Aus`);
+    assert.equal(sim.stats.stuck, 0); assert.equal(sim.stats.timeUp, 0);
+    for (const n of outs) (how[P.id] = how[P.id] || new Set()).add(n.how);
+  }
+  // Die Gefahren-Teile werfen über ihre eigene Grube hinaus (Grund steht auf der Karte), die anderen nur am Ende
+  assert.ok(how.luckyslots.has('door'), 'LUCKY SLOTS: WRONG DOOR');
+  assert.ok(how.coinpusher.has('pushed'), 'COIN PUSHER: PUSHED OFF');
+  assert.ok(how.wreckingball.has('knocked'), 'WRECKING BALL: KNOCKED OUT');
+  assert.ok(EBS.KnockoutLiga.OUT_KINDS.pushed, 'PUSHED OFF ist ein Aus-Grund');
+  const make = () => new Sim({ seed: 3, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'lg-press' }, world: PORTRAIT });
+  const a = make();
+  while (a.t < 4.3) a.stepOnce();
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});

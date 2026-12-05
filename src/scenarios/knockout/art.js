@@ -1254,6 +1254,18 @@
           stickyGum(g, { ax, ay, bx, by, lim: r + 10 + 14, on: (x, y) => { const t = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (L * L); return t >= 0 && t <= 1 && x > x0 && x < x1 && y > y0 && y < y1; } }, sim);
           return;
         }
+        if (el.R === undefined) {
+          // Rechteck ohne Bahn (zum Beispiel ein Fach): rosa Masse mit Blasen, Fäden zu den Murmeln darin
+          g.save(); g.beginPath(); g.roundRect(x0 + 4, y0, w - 8, h, 12); g.fillStyle = alpha('#f06aa8', 0.32); g.fill();
+          g.lineWidth = 3; g.strokeStyle = alpha('#8a2f62', 0.8); g.stroke();
+          for (let i = 0; i < 9; i++) { const q = (rt * 0.25 + hash(el.id, i)) % 1, px = x0 + 14 + (w - 28) * hash(i, el.id + 3), py = y1 - 10 - (h - 20) * q;
+            g.fillStyle = `rgba(255,170,210,${0.55 * (1 - q)})`; g.beginPath(); g.arc(px, py, 4 + 5 * hash(i, 9), 0, TAU); g.fill(); }
+          g.lineWidth = 3; g.strokeStyle = '#f582b6';
+          for (const u of sim.runners) { const m = u.pm; if (!m.active || !m.collide || m.area !== el.z) continue;
+            for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx < 0 ? x0 + 6 : x1 - 6, m.y - 14); g.lineTo(m.x + sx * r * 0.7, m.y); g.stroke(); } }
+          g.restore();
+          return;
+        }
         // Klecks um einen Nagel: rosa Kreis mit dunklem Rand, Glanz und zwei Tropfen; Fäden zu den Murmeln darin
         const cx = el.cx, cy = el.cy, R = el.R * 0.78;
         g.save();
@@ -1297,14 +1309,19 @@
         return;
       }
       case 'speed': {
-        // Pfeilstreifen auf der Bahn: gelbe Winkel laufen langsam in Fahrtrichtung
-        if (!s) return;
-        const [[ax, ay], [bx, by]] = s, L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, nx = uy, ny = -ux;
-        stroke(g, [[ax + nx * 14, ay + ny * 14], [bx + nx * 14, by + ny * 14]], 26, 'rgba(40,30,10,0.55)');
+        // Pfeilstreifen auf der Bahn: gelbe Winkel laufen langsam in Fahrtrichtung. Ohne Bahn (Fach, Schacht): mitten
+        // durch den Bereich in Pfeilrichtung
+        let ln = s, lift = 14;
+        if (!ln) {
+          const ux0 = Math.cos(el.ang), uy0 = Math.sin(el.ang), half = Math.abs(ux0) * w / 2 + Math.abs(uy0) * h / 2, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+          ln = [[mx - ux0 * half, my - uy0 * half], [mx + ux0 * half, my + uy0 * half]]; lift = 0;
+        }
+        const [[ax, ay], [bx, by]] = ln, L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, nx = uy, ny = -ux;
+        stroke(g, [[ax + nx * lift, ay + ny * lift], [bx + nx * lift, by + ny * lift]], 26, 'rgba(40,30,10,0.55)');
         const step = 46, off = ((rt * 90) % step + step) % step;
         g.save(); g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
         for (let q = off; q < L - 10; q += step) {
-          const px = ax + ux * q + nx * 14, py = ay + uy * q + ny * 14, k = 0.55 + 0.45 * Math.sin((q - off) / L * PI_2 * 0.5);
+          const px = ax + ux * q + nx * lift, py = ay + uy * q + ny * lift, k = 0.55 + 0.45 * Math.sin((q - off) / L * PI_2 * 0.5);
           g.strokeStyle = `rgba(255,${180 + 50 * k | 0},40,${0.7 + 0.3 * k})`;
           g.beginPath(); g.moveTo(px - ux * 10 + nx * 9, py - uy * 10 + ny * 9); g.lineTo(px + ux * 6, py + uy * 6); g.lineTo(px - ux * 10 - nx * 9, py - uy * 10 - ny * 9); g.stroke();
         }
