@@ -204,3 +204,114 @@ test('Gags (B8): PHEW! meldet je Schleuse genau die Murmel auf dem letzten freie
   const old = run(1, { levelId: 'bench-avalanche' }, PORTRAIT);
   assert.ok(!old.notes.some((q) => q.kind === 'phew' || q.kind === 'bad'));
 });
+
+test('Zonen (T3): Kleber deckelt, Eis rutscht, Mond fällt langsam, Gebläse hebt und setzt im Takt aus, Pfeile schieben', () => {
+  const { World } = EBS.KnockoutPhysics, H = 1 / 60;
+  const fall = (area, s = 0.5) => { const w = new World(); if (area) w.addArea(area); const m = w.addMarble({ x: 500, y: 500, r: 28 }); for (let t = 0; t < s; t += H) w.step(H); return m; };
+  const big = { x0: 0, y0: 0, x1: 1000, y1: 3000 };
+  // Mond: ein Viertel der Schwerkraft; Kleber: nie schneller als vmax; Gebläse: steigt, höchstens vcap schnell
+  const free = fall(null), moon = fall({ ...big, g: 0.25 });
+  assert.ok(Math.abs(moon.vy / free.vy - 0.25) < 0.02, `Mond ${moon.vy} zu frei ${free.vy}`);
+  assert.ok(fall({ ...big, vmax: 150 }).vy <= 150 + 1e-9);
+  const up = fall({ ...big, y0: -5000, fy: -3000, vcap: 420 }, 2);
+  assert.ok(up.vy < -380 && up.vy > -440, `Gebläse ${up.vy}`);
+  assert.ok(fall({ ...big, y0: -5000, fx: 700, fy: -3000, vcap: 420 }, 1).vx > 100, 'Gebläse mit Seitenschub');
+  // im Takt: aus heißt freier Fall
+  assert.equal(fall({ ...big, fy: -3000, vcap: 420, on: () => false }).vy, free.vy);
+  // Pfeile: schieben in ihre Richtung
+  assert.ok(fall({ ...big, fx: 2600, fy: 0, vcap: 950 }).vx > 500);
+  // Eis: auf einer schiefen Bahn rutscht die Murmel schneller als sie rollt (Rollen kostet Schwung)
+  const ramp = (area) => {
+    const w = new World(); w.addStatic({ ax: 0, ay: 0, bx: 1000, by: 577, rad: 10 }); if (area) w.addArea(area);
+    const m = w.addMarble({ x: 100, y: 57.7 - 39, r: 28 }); for (let t = 0; t < 0.8; t += H) w.step(H); return Math.hypot(m.vx, m.vy);
+  };
+  assert.ok(ramp({ ...big, y0: -500, fric: 0.01 }) > 1.2 * ramp(null), 'Eis schneller als Holz');
+  // Gummi: springt höher zurück
+  const drop = (area) => { const w = new World(); w.addStatic({ ax: 0, ay: 800, bx: 1000, by: 800, rad: 10 }); if (area) w.addArea(area); const m = w.addMarble({ x: 500, y: 400, r: 28 });
+    let top = 800; for (let t = 0; t < 1.6; t += H) { w.step(H); if (t > 0.6) top = Math.min(top, m.y); } return top; };
+  assert.ok(drop({ ...big, rest: 0.92 }) < drop(null) - 100, 'Gummi wirft höher');
+  // Zonen kommen nur in Leveln vor, die sie bauen
+  assert.equal(new Sim({ seed: 1, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT }).world.areas.length, 0);
+});
+
+test('Galerie Zonen (B10): jedes Teil läuft durch, die Quote stimmt, Meldungen mit Pause; Laden mitten im Gebläse bleibt gleich', () => {
+  const parts = EBS.KnockoutLigaParts.PARTS.filter((P) => P.batch === 'B10');
+  assert.equal(parts.length, 6);
+  for (const P of parts) for (const seed of [1, 2]) {
+    const sim = run(seed, { levelId: `lg-${P.id}` }, PORTRAIT);
+    assert.equal(sim.phase, 'end', `${P.id} Seed ${seed} endet`);
+    assert.equal(sim.notes.filter((n) => n.kind === 'out').length, P.field - P.keep, `${P.id} Seed ${seed}: Aus`);
+    assert.equal(sim.stats.stuck, 0); assert.equal(sim.stats.timeUp, 0);
+    assert.ok(sim.world.areas.length >= 1, `${P.id}: Zone gebaut`);
+    for (const [what, gap] of [['STICKY', 2.4], ['SPEED STRIP', 1.1]]) {
+      const q = sim.notes.filter((n) => n.what === what);
+      for (let i = 1; i < q.length; i++) assert.ok(q[i].t - q[i - 1].t > gap, `${P.id}: ${what} mit Pause`);
+    }
+  }
+  assert.ok(run(1, { levelId: 'lg-caramel' }, PORTRAIT).notes.some((n) => n.kind === 'bad' && n.what === 'STICKY'));
+  assert.ok(run(1, { levelId: 'lg-speedstrip' }, PORTRAIT).notes.some((n) => n.kind === 'luck' && n.what === 'SPEED STRIP'));
+  const make = () => new Sim({ seed: 2, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'lg-blower' }, world: PORTRAIT });
+  const a = make();
+  while (!a.runners.some((u) => u.pm.area) && a.t < 20) a.stepOnce();
+  assert.ok(a.runners.some((u) => u.pm.area), 'eine Murmel ist im Gebläse');
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});
+
+test('Galerie Charge A (B11): jedes Teil läuft durch, Quote stimmt, Gruben nennen ihren Grund; Laden mitten in der Presse bleibt gleich', () => {
+  const parts = EBS.KnockoutLigaParts.PARTS.filter((P) => P.batch === 'B11');
+  assert.equal(parts.length, 7);
+  const how = {};
+  for (const P of parts) for (const seed of [1, 2]) {
+    const sim = run(seed, { levelId: `lg-${P.id}` }, PORTRAIT);
+    assert.equal(sim.phase, 'end', `${P.id} Seed ${seed} endet`);
+    const outs = sim.notes.filter((n) => n.kind === 'out');
+    assert.equal(outs.length, P.field - P.keep, `${P.id} Seed ${seed}: Aus`);
+    assert.equal(sim.stats.stuck, 0); assert.equal(sim.stats.timeUp, 0);
+    for (const n of outs) (how[P.id] = how[P.id] || new Set()).add(n.how);
+  }
+  // Die Gefahren-Teile werfen über ihre eigene Grube hinaus (Grund steht auf der Karte), die anderen nur am Ende
+  assert.ok(how.luckyslots.has('door'), 'LUCKY SLOTS: WRONG DOOR');
+  assert.ok(how.coinpusher.has('pushed'), 'COIN PUSHER: PUSHED OFF');
+  assert.ok(how.wreckingball.has('knocked'), 'WRECKING BALL: KNOCKED OUT');
+  assert.ok(EBS.KnockoutLiga.OUT_KINDS.pushed, 'PUSHED OFF ist ein Aus-Grund');
+  const make = () => new Sim({ seed: 3, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'lg-press' }, world: PORTRAIT });
+  const a = make();
+  while (a.t < 4.3) a.stepOnce();
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});
+
+test('Galerie Charge E (B15): jedes Teil läuft durch, Quote stimmt, Gondeln und Flug melden sich; Strudel, Durchfall-Zone, Laden mitten im Riesenrad', () => {
+  // Strudel dreht gegen den Uhrzeigersinn (oben nach links); Zone pass: die Murmel fällt durch einen bewegten Körper
+  const { World } = EBS.KnockoutPhysics, H = 1 / 60;
+  const w1 = new World(); w1.addArea({ x0: 0, y0: 0, x1: 1000, y1: 1200, g: 0, swirl: { x: 500, y: 600, a: 900 } });
+  const m1 = w1.addMarble({ x: 500, y: 500, r: 28 }); for (let t = 0; t < 0.2; t += H) w1.step(H);
+  assert.ok(m1.vx < -150 && Math.abs(m1.vy) < 40, `Strudel ${m1.vx} ${m1.vy}`);
+  const plate = (pass) => { const w = new World(); w.addBody({ shapes: [{ ax: -200, ay: 0, bx: 200, by: 0, rad: 10 }], pose: () => ({ x: 500, y: 700, a: 0 }) });
+    if (pass) w.addArea({ x0: 0, y0: 0, x1: 1000, y1: 2000, pass: true }); const m = w.addMarble({ x: 500, y: 500, r: 28 }); for (let t = 0; t < 0.8; t += H) w.step(H); return m.y; };
+  assert.ok(plate(false) < 700 && plate(true) > 900, 'pass fällt durch');
+  const parts = EBS.KnockoutLigaParts.PARTS.filter((P) => P.batch === 'B15');
+  assert.equal(parts.length, 8);
+  const what = new Set(), how = new Set();
+  for (const P of parts) for (const seed of [1, 2]) {
+    const sim = run(seed, { levelId: `lg-${P.id}` }, PORTRAIT);
+    assert.equal(sim.phase, 'end', `${P.id} Seed ${seed} endet`);
+    const outs = sim.notes.filter((n) => n.kind === 'out');
+    assert.equal(outs.length, P.field - P.keep, `${P.id} Seed ${seed}: Aus`);
+    assert.equal(sim.stats.stuck, 0, `${P.id} Seed ${seed}: fest`); assert.equal(sim.stats.timeUp, 0);
+    for (const n of sim.notes) { if (n.what) what.add(n.what); if (n.how) how.add(n.how); }
+  }
+  for (const w of ['TRAPDOOR', 'GOLD CAR', 'BULLSEYE', 'SHORT SHOT', 'OVER THE TOP', 'DROPPED', 'GEYSER RIDE', 'GOLDEN TOOTH']) assert.ok(what.has(w), w);
+  assert.ok(how.has('space'), 'BLACK HOLE: LOST IN SPACE');
+  // Alte Level kennen keine Gondel-Arten; Laden mitten in der Fahrt bleibt gleich (Falltür und Kippen hängen nur an der Zeit)
+  assert.ok(!new Sim({ seed: 1, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'clocktower' }, world: PORTRAIT }).wheels.length);
+  const make = () => new Sim({ seed: 3, params: { mode: 'level', level: 'standard', intro: 'off', levelId: 'lg-ferris' }, world: PORTRAIT });
+  const a = make();
+  while (a.t < 6.2) a.stepOnce();
+  const b = make(); b.loadState(a.saveState());
+  for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
+  assert.equal(a.stateHash(), b.stateHash());
+});

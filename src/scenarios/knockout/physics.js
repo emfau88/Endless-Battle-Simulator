@@ -35,7 +35,7 @@
   class World {
     constructor(opt = {}) {
       this.o = { ...DEFAULTS, ...opt };
-      this.t = 0; this.marbles = []; this.statics = []; this.bodies = [];
+      this.t = 0; this.marbles = []; this.statics = []; this.bodies = []; this.areas = [];
       this.grid = new Map(); this.contacts = []; this.n = 0; this.impacts = [];
       this._p = [0, 0];
     }
@@ -63,8 +63,48 @@
       for (const s of b.shapes) s.body = b;
       this.bodies.push(b); this._pose(b, this.t); return b;
     }
+    /** T3 Zone (Murmel-Liga, Bauplan Abschnitt 12): ein Bereich, der für jede Murmel darin die Physik ändert.
+     *  Form: Rechteck { x0, y0, x1, y1 } oder Kreis { cx, cy, R }. Wirkung (jede Angabe wahlweise):
+     *    fric, rest  Reibung und Rückprall an allen Flächen (statt der Werte der Fläche); rest auch zwischen Murmeln
+     *    g           Faktor der Schwerkraft (0,25 = Mond, −1 = kopfüber)
+     *    fx, fy      Beschleunigung in E/s²; wirkt nur, solange das Tempo längs der Kraft unter vcap liegt
+     *    pull        { x, y, a }: Beschleunigung a zum Punkt hin (Magnet, Strudel)
+     *    swirl       { x, y, a }: Beschleunigung a quer zum Punkt (a > 0 dreht im Bild gegen den Uhrzeigersinn; Strudel)
+     *    pass        true: Murmeln darin stoßen nicht mit bewegten Körpern zusammen (fallen durch leere Gondeln)
+     *    vmax        Tempo-Deckel (Kaugummi)
+     *    on(t)       an oder aus nach Bahnzeit (sonst immer an)
+     *  Liegt eine Murmel in mehreren Zonen, gilt die zuerst angelegte. Ohne Zonen rechnet der Kern Bit für Bit wie
+     *  vorher: Jeder neue Rechenweg hängt an this.areas.length. */
+    addArea(a) { const z = { ...a, id: this.areas.length }; this.areas.push(z); return z; }
+    /** Zone, in der die Murmel zur Zeit t liegt (oder null). */
+    areaAt(m, t) {
+      for (const z of this.areas) {
+        if (z.on && !z.on(t)) continue;
+        if (z.R !== undefined) { const dx = m.x - z.cx, dy = m.y - z.cy; if (dx * dx + dy * dy < z.R * z.R) return z; }
+        else if (m.x > z.x0 && m.x < z.x1 && m.y > z.y0 && m.y < z.y1) return z;
+      }
+      return null;
+    }
+    /** Schwerkraft und Kräfte einer Zone für einen Teilschritt h. */
+    _areaForce(m, z, h) {
+      let ax = 0, ay = this.o.gravity * (z.g === undefined ? 1 : z.g);
+      const fx = z.fx || 0, fy = z.fy || 0;                     // eine fehlende Richtung zählt als 0
+      if (fx || fy) {
+        const f = Math.sqrt(fx * fx + fy * fy), along = (m.vx * fx + m.vy * fy) / f;
+        if (z.vcap === undefined || along < z.vcap) { ax += fx; ay += fy; }
+      }
+      if (z.pull) {
+        const dx = z.pull.x - m.x, dy = z.pull.y - m.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d > 1) { ax += z.pull.a * dx / d; ay += z.pull.a * dy / d; }
+      }
+      if (z.swirl) {
+        const dx = z.swirl.x - m.x, dy = z.swirl.y - m.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d > 1) { ax -= z.swirl.a * dy / d; ay += z.swirl.a * dx / d; }
+      }
+      m.vx += ax * h; m.vy += ay * h;
+    }
     /** Entfernt alle Bahnteile (Bahnwechsel). Murmeln bleiben. */
-    clearTrack() { this.statics = []; this.bodies = []; this.grid = new Map(); }
+    clearTrack() { this.statics = []; this.bodies = []; this.areas = []; this.grid = new Map(); }
 
     _key(cx, cy) { return (cx + 2048) + (cy + 2048) * 8192; }
     _insert(sh) {
@@ -93,12 +133,17 @@
     // ------------------------------------------------------------ Schritt
     /** Rechnet die Zeit dt in festen Teilschritten. impacts sammelt harte Stöße für den Ton. */
     step(dt) {
-      const o = this.o, h = dt / o.substeps;
+      const o = this.o, h = dt / o.substeps, nA = this.areas.length;
       this.impacts.length = 0;
       this._poses(this.t);                     // Körper, die seit dem letzten Schritt ein- oder umgeschaltet wurden
       for (let k = 0; k < o.substeps; k++) {
         const lin = 1 - o.linearDamping * h, ang = 1 - o.angularDamping * h;
-        for (const m of this.marbles) if (m.active) { m.vy += o.gravity * h; m.vx *= lin; m.vy *= lin; m.w *= ang; m.touch = 0; }
+        for (const m of this.marbles) if (m.active) {
+          // Zonen (T3): m.area gilt für den ganzen Teilschritt (Kräfte hier, Reibung und Rückprall in den Kontakten)
+          if (nA && (m.area = this.areaAt(m, this.t))) this._areaForce(m, m.area, h);
+          else m.vy += o.gravity * h;
+          m.vx *= lin; m.vy *= lin; m.w *= ang; m.touch = 0;
+        }
         this._collect(h);
         for (let it = 0; it < o.iterations; it++) this._solve(h);
         this._restitution();
@@ -107,6 +152,10 @@
           if (!m.active) continue;
           const v2 = m.vx * m.vx + m.vy * m.vy;
           if (v2 > vmax2) { const f = o.maxSpeed / Math.sqrt(v2); m.vx *= f; m.vy *= f; }
+          if (nA && m.area && m.area.vmax !== undefined) {
+            const z = m.area, w2 = m.vx * m.vx + m.vy * m.vy;
+            if (w2 > z.vmax * z.vmax) { const f = z.vmax / Math.sqrt(w2); m.vx *= f; m.vy *= f; m.w *= f; }
+          }
           m.x += m.vx * h; m.y += m.vy * h; m.a += m.w * h;
         }
         this.t += h; this._poses(this.t);
@@ -129,6 +178,8 @@
       const c = this._contact(), o = this.o;
       c.i = m.id; c.j = -1; c.sh = sh; c.nx = dx / d; c.ny = dy / d; c.gap = gap; c.jn = 0; c.jt = 0;
       c.rest = sh.rest !== undefined ? sh.rest : o.restitution; c.fric = sh.fric !== undefined ? sh.fric : o.friction;
+      const z = m.area;                        // Zone (T3); ohne Zonen nie gesetzt
+      if (z) { if (z.fric !== undefined) c.fric = z.fric; if (z.rest !== undefined) c.rest = z.rest; }
       // Geschwindigkeit der Fläche am Berührpunkt: Drehung des Körpers und Förderband
       let svx = sh.speed * sh.ux, svy = sh.speed * sh.uy;
       const b = sh.body;
@@ -146,7 +197,7 @@
         const speed = Math.sqrt(m.vx * m.vx + m.vy * m.vy), margin = speed * h + 2;
         const list = this.grid.get(this._key(Math.floor(m.x / g), Math.floor(m.y / g)));
         if (list) for (const sh of list) this._shapeContact(m, sh, h, margin);
-        for (const b of this.bodies) {
+        if (!(m.area && m.area.pass)) for (const b of this.bodies) {        // Zone pass (T3): nicht mit Körpern
           if (!b.enabled) continue;
           const dx = m.x - b.x, dy = m.y - b.y, vb = Math.sqrt(b.vx * b.vx + b.vy * b.vy) + (b.w < 0 ? -b.w : b.w) * b.reach;
           const lim = b.reach + m.r + margin + vb * h;
@@ -164,6 +215,11 @@
           const c = this._contact();
           c.i = i; c.j = j; c.sh = null; c.nx = dx / d; c.ny = dy / d; c.gap = gap; c.jn = 0; c.jt = 0;
           c.rest = o.marbleRestitution; c.fric = 0; c.svx = 0; c.svy = 0;
+          if (this.areas.length) {
+            const za = m.area, zb = n.area;
+            if (za && za.rest !== undefined) c.rest = Math.max(c.rest, za.rest);
+            if (zb && zb.rest !== undefined) c.rest = Math.max(c.rest, zb.rest);
+          }
           c.vn0 = (m.vx - n.vx) * c.nx + (m.vy - n.vy) * c.ny;
         }
       }

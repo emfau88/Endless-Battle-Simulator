@@ -10,7 +10,7 @@ import vm from 'node:vm';
 export const FILES = ['src/core.js', 'src/scenarios/knockout/detmath.js', 'src/scenarios/knockout/physics.js', 'src/scenarios/knockout/elements.js',
   'src/scenarios/knockout/gallery.js', 'src/scenarios/knockout/stages.js', 'src/scenarios/knockout/simulation.js',
   'src/scenarios/knockout/camera.js', 'src/scenarios/knockout/level.js', 'src/scenarios/knockout/levels.js', 'src/scenarios/knockout/levels-rush.js', 'src/scenarios/knockout/levels-kids.js',
-  'src/scenarios/knockout/cast.js', 'src/scenarios/knockout/liga.js', 'src/scenarios/knockout/levels/bench.js', 'src/scenarios/knockout/levels/clockwork.js', 'src/scenarios/knockout/levelsim.js',
+  'src/scenarios/knockout/cast.js', 'src/scenarios/knockout/liga.js', 'src/scenarios/knockout/levels/bench.js', 'src/scenarios/knockout/levels/clockwork.js', 'src/scenarios/knockout/levels/gallery-liga.js', 'src/scenarios/knockout/levelsim.js',
   'src/scenarios/knockout/series.js'];
 
 /** Lädt die Knockout-Module in einen eigenen Kontext und gibt EBS zurück. */
@@ -46,16 +46,27 @@ export function makeSim(EBS, { seed = 1, aspect = '16:9', params = {} } = {}) {
  *    live   im Spiel: noch nicht ausgeschieden (Durchschnitt)
  *    mIn    davon im Bildausschnitt der Kamera, schneller als 120 E/s und nicht im Becken
  *    quiet  Summe der halben Sekunden mit weniger als zwei bewegten Murmeln im Bild
- *    secs   je Abschnitt Dauer, bewegt im Bild und Stürze */
+ *    secs   je Abschnitt Dauer, bewegt im Bild, Stürze (alle Gründe der Familie „fall“ aus liga.js) und, nach Designbuch 9.1:
+ *           ride   längste Zeit, die eine Murmel nur mitfährt (liegt auf einem bewegten Körper, ohne dass ihr Platz
+ *                  wechselt oder etwas über sie gemeldet wird)
+ *           swaps  Platzwechsel netto: Paare, deren Reihenfolge zwischen dem Eintritt in die Etappe (Rangfolge 1 s
+ *                  nach ihrem Beginn) und der Ankunft in der Schleuse wechselt (Ausgeschiedene zählen nicht) */
 export function measureAction(EBS, sim, onStep) {
-  const CAM = EBS.KnockoutCamera;
-  let n = 0, live = 0, mIn = 0, quiet = 0, qN = 0, qSum = 0, sec = sim.secNo;
-  const per = sim.sections.map((s) => ({ id: s.id, title: s.title, placeholder: s.placeholder, t0: -1, t1: -1, n: 0, mIn: 0, falls: 0 }));
+  const CAM = EBS.KnockoutCamera, OK = EBS.KnockoutLiga ? EBS.KnockoutLiga.OUT_KINDS : {};
+  let n = 0, live = 0, mIn = 0, quiet = 0, qN = 0, qSum = 0, sec = sim.secNo, nNotes = sim.notes ? sim.notes.length : 0;
+  const per = sim.sections.map((s) => ({ id: s.id, title: s.title, placeholder: s.placeholder, t0: -1, t1: -1, n: 0, mIn: 0, falls: 0, ride: 0, swaps: 0 }));
+  const ride = new Map(), rank = new Map(), byRid = new Map(sim.runners.map((u) => [u.rid, u]));   // je Murmel: Beginn der Mitfahrt, letzter Platz
+  const entry = per.map(() => null), arrive = per.map(() => []), done = new Set();   // Reihenfolge beim Eintritt und bei der Ankunft
+  const inversions = (a, b) => { const pos = new Map(b.map((rid, i) => [rid, i])), x = a.filter((rid) => pos.has(rid)), inB = new Set(x);
+    const y = b.filter((rid) => inB.has(rid)).map((rid) => x.indexOf(rid)); let k = 0;
+    for (let i = 0; i < y.length; i++) for (let j = i + 1; j < y.length; j++) if (y[i] > y[j]) k++; return k; };
+  const isFall = (how) => how === 'fell' || (OK[how] && OK[how].fam === 'fall');
   per[0].t0 = sim.t + (sim.introT || 0);                       // Abschnitt 1 ab dem Ende des Einstiegsflugs (R4)
   while (sim.phase !== 'end' && sim.t < 420) {
     sim.stepOnce();
     if (onStep) onStep(sim);
-    if (sim.secNo !== sec) { per[sec].t1 = sim.t; sec = sim.secNo; per[sec].t0 = sim.t; }
+    if (sim.secNo !== sec) { per[sec].t1 = sim.t; sec = sim.secNo; per[sec].t0 = sim.t; done.clear(); }
+    for (const u of sim.runners) if (u.finished && !done.has(u.rid)) { done.add(u.rid); arrive[sec].push(u.rid); }
     if (per[sec].t0 < 0) per[sec].t0 = sim.t;
     if (sim.phase !== 'race' || sim.winnerT >= 0 || sim.sec.placeholder) continue;
     const vw = CAM.view(sim.cam);
@@ -70,14 +81,26 @@ export function measureAction(EBS, sim, onStep) {
     n++; live += l; mIn += mi; per[sec].n++; per[sec].mIn += mi;
     qSum += mi; qN++;
     if (qN === 30) { if (qSum / qN < 2) quiet += 0.5; qSum = 0; qN = 0; }
+    // Mitfahren: Berührung mit einem bewegten Körper; Platzwechsel oder Meldung beenden die Mitfahrt
+    const W = sim.world, onBody = new Set(), told = new Set();
+    for (let k = 0; k < W.n; k++) { const c = W.contacts[k]; if (c.j < 0 && c.jn > 0 && c.sh && c.sh.body && c.svx * c.svx + c.svy * c.svy > 900) onBody.add(c.i); }
+    for (; nNotes < sim.notes.length; nNotes++) if (sim.notes[nNotes].rid >= 0) told.add(sim.notes[nNotes].rid);
+    sim.order.forEach((rid, i) => { if (rank.get(rid) !== i) { rank.set(rid, i); told.add(rid); } });
+    for (const u of sim.runners) {
+      if (u.out || u.finished || !u.pm.active || !onBody.has(u.pm.id) || told.has(u.rid)) { ride.delete(u.rid); continue; }
+      if (!ride.has(u.rid)) ride.set(u.rid, sim.t);
+      per[sec].ride = Math.max(per[sec].ride, sim.t - ride.get(u.rid));
+    }
+    if (!entry[sec] && sim.t >= per[sec].t0 + 1) entry[sec] = sim.order.filter((rid) => { const u = byRid.get(rid); return u && !u.out; });
   }
   const end = sim.winnerT >= 0 ? sim.winnerT : sim.t;
   if (per[sec].t1 < 0) per[sec].t1 = end;
-  for (const m of sim.roster) if (m.how === 'fell' && m.outStage >= 0) per[m.outStage].falls++;
+  for (const m of sim.roster) if (isFall(m.how) && m.outStage >= 0) per[m.outStage].falls++;
+  per.forEach((p, i) => { p.swaps = entry[i] ? inversions(entry[i], arrive[i]) : NaN; });
   return {
     len: sim.phase === 'end' ? sim.t : Infinity, live: live / n, mIn: mIn / n, quiet,
     nudges: sim.runners.reduce((a, u) => a + u.nudges, 0), stuck: sim.stats.stuck, timeUp: sim.stats.timeUp,
-    falls: sim.roster.filter((m) => m.how === 'fell').length, gap: sim.finalGap, ok: sim.checkInvariants().ok,
+    falls: sim.roster.filter((m) => isFall(m.how)).length, gap: sim.finalGap, ok: sim.checkInvariants().ok,
     secs: per.map((p) => ({ ...p, dur: p.t1 - p.t0, mIn: p.n ? p.mIn / p.n : NaN })),
   };
 }

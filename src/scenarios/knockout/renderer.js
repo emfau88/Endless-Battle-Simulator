@@ -244,8 +244,15 @@
 
     /** Eigene Optik des Levels (spec.look, R44 R4) nur für dieses Bild, danach wieder der Grundstil. */
     paint(g) {
-      A.useLook(this.sim.level.look);
+      A.useLook(this.lookId());
       try { this.paintLevel(g); } finally { A.useLook(null); }
+    }
+    /** Optik: die Einstellung „Welt“ (cfg.look, Themenwelten) geht vor die des Levels; hochkant die eigene Fassung
+     *  (…Hoch), wenn es eine gibt. Ein Wechsel startet neu (restart), die Kacheln entstehen dann frisch. */
+    lookId() {
+      const sim = this.sim, w = sim.cfg.look;
+      if (!w || !A.LOOKS[w]) return sim.level.look;
+      return sim.H > sim.W && A.LOOKS[w + 'Hoch'] ? w + 'Hoch' : w;
     }
     paintLevel(g) {
       const sim = this.sim, cam = sim.cam, W = sim.W, H = sim.H, st = sim.stage, rt = sim.world.t, r = sim.r;
@@ -441,28 +448,23 @@
       A.text(g, reason, tx, y0 + h / 2 + s2 + 3, s2, { weight: 800, spacing: 2, alpha: k, color: luck === 'bad' ? '#ffb3da' : luck ? '#ffe08a' : '#ffb9ae' });
       return { x0, y0, w, h };
     }
-    /** Sammelkarte für viele auf einmal (Schleuse zu): Überschrift und je Murmel Bild mit Namen, fünf je Reihe. */
-    outCard(g, list, reason, k) {
-      const sim = this.sim, W = sim.W, H = sim.H, per = Math.min(5, list.length), rows = Math.ceil(list.length / per), cw = 170, R = 28;
-      // Über dem Becken der Schleuse (B8): Dort liegen die, die es geschafft haben, samt PHEW!; die Karte verdeckt
-      // stattdessen den Trichter mit denen, die sie nennt
-      const w = per * cw + 40, h = 76 + rows * 104 + 8, x0 = (W - w) / 2, y0 = H * 0.35;
+    /** Viele auf einmal (Schleuse zu): schmale Zeile unter der Etappen-Karte, wo sonst STILL IN steht, mit OUT und den
+     *  Gesichtern. Die große Sammelkarte in der Bildmitte verdeckte zu viel von der Bahn (Nutzerurteil 05.12.). */
+    outRow(g, list, k) {
+      const sim = this.sim, W = sim.W, H = sim.H, lab = 92, n = list.length;
+      const step = Math.min(46, (W * 0.9 - lab - 18) / n), R = Math.min(19, step * 0.42);
+      const y = H * 0.105 + 62, w = lab + n * step + 18, h = 2 * 19 + 16, x0 = (W - w) / 2;
       g.save(); g.globalAlpha = k;
-      g.fillStyle = 'rgba(30,10,14,0.8)'; g.beginPath(); g.roundRect(x0, y0, w, h, 34); g.fill();
-      g.strokeStyle = 'rgba(255,128,112,0.9)'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = 'rgba(30,10,14,0.86)'; g.beginPath(); g.roundRect(x0, y - h / 2, w, h, h / 2); g.fill();
+      g.strokeStyle = 'rgba(255,128,112,0.9)'; g.lineWidth = 2.5; g.stroke();
       g.restore();
-      A.text(g, `${list.length} OUT · ${reason}`, W / 2, y0 + 52, 42, { align: 'center', weight: 900, spacing: 3, alpha: k, color: '#ffd9d4', max: w - 40 });
-      list.forEach((M, i) => {
-        const row = Math.floor(i / per), n = row === rows - 1 ? list.length - row * per : per;
-        const cx = W / 2 + (i % per - (n - 1) / 2) * cw, cy = y0 + 76 + row * 104 + R + 4;
-        this.chip(g, M, cx, cy, R, k);
-        A.text(g, M.name, cx, cy + R + 26, 22, { align: 'center', weight: 800, spacing: 1, alpha: k, max: cw - 10 });
-      });
+      A.text(g, 'OUT', x0 + 18, y + 9, 28, { weight: 900, spacing: 3, alpha: k, color: '#ffb9ae' });
+      list.forEach((M, i) => this.chip(g, M, x0 + lab + i * step + step / 2, y, R, k, 'out'));
     }
 
     /** Anzeige der Murmel-Liga im Short (Bauplan B2). Zwei Fassungen:
      *    'liga'     schmale Etappen-Karte oben mit Zähler; Aus-Meldung klein an der Stelle des Geschehens mit Bild der
-     *               Murmel und Grund; viele auf einmal (Schleuse zu) als Sammelkarte
+     *               Murmel und Grund; viele auf einmal (Schleuse zu) als schmale Zeile unter der Karte
      *    'ligaBig'  große Zeilen in der Bildmitte wie bisher, dazu der Grund
      *  Alles kommt aus dem Zustand (notes, Kamera, Zeit), nichts hängt an gezeichneten Bildern (Seek-Regel). */
     ligaOverlay(g, since, alive, style) {
@@ -491,7 +493,7 @@
           A.text(g, `STILL IN ${alive}`, W / 2, y + 64, 26 + 6 * flash, { align: 'center', weight: 800, spacing: 4, color: flash > 0 ? '#ffb9ae' : A.S.sub, alpha: k });
         }
       }
-      // 3 · Aus-Meldungen (2,4 s): Gruppen mit gleicher Zeit; ab drei Zuspätkommern eine Sammelkarte
+      // 3 · Aus-Meldungen (2,4 s): Gruppen mit gleicher Zeit; ab drei Zuspätkommern eine Zeile unter der Karte
       const outs = sim.notes.filter((x) => x.kind === 'out' && now - x.t < 2.4);
       // Läuft gerade das Band eines Ereignisses (Kiste, HURRY UP!), rücken die kleinen Karten darunter
       const top = sim.winnerT < 0 && sim.notes.some((x) => x.kind === 'event' && now - x.t >= 0 && now - x.t < 2.4) ? H * 0.4 : H * 0.29;
@@ -507,7 +509,7 @@
         const placed = [];
         for (const list of groups.values()) {
           const x = list[0], age = now - x.t, k = fade(age, 0.12, 1.8, 0.45), why = LG.outKind(x.how, x.jail).text;
-          if (list.length >= 3) { this.outCard(g, list.map((q) => sim.roster[q.rid]), why, k); continue; }
+          if (list.length >= 3) { this.outRow(g, list.map((q) => sim.roster[q.rid]), k); continue; }
           for (const q of list) {
             // Ort des Geschehens im Bild (aus dem Kamera-Zustand); die Karte steigt in 0,4 s ein Stück auf
             const rise = 26 * Math.min(1, age / 0.4), M = sim.roster[q.rid];
