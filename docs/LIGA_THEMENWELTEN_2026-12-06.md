@@ -56,11 +56,54 @@ Gelaufen:
 Nicht gelaufen: der vollständige `npm test`, die Physik-Tests (`knockout-physics`, `knockout-elements`; die Physik ist
 unverändert) und kein Export.
 
+## Teil 2: Teile und Bewegung je Welt
+
+Wunsch des Nutzers nach dem Einbau: Auch OUT-Kiste, Gefängnis, Trampolin und Lampen sollen zur Welt passen, und im
+Hintergrund soll sich etwas bewegen.
+
+| Welt | OUT-Kiste | Gefängnis | Trampolin | Lampen | Bewegung |
+|---|---|---|---|---|---|
+| Winterwunderland | Holzkiste mit Schneehaube | Eishöhle, Stäbe aus Eis, Holzschild mit Schnee | rot und grün, Schnee auf den Knöpfen | Schneehäubchen | Schnee fällt in zwei Tiefen |
+| Lebkuchen-Bäckerei | rosa Tortenschachtel mit Zuckerguss und Streuseln | Käfig aus Zuckerstangen vor Schokolade, Rahmen aus Lebkuchen | rosa, Minze, Gelb, Matte aus Schokolade | Zuckerperlen | Streusel rieseln und drehen sich |
+| Unterwasser-Riff | Schatztruhe mit Goldbändern und Schloss | versunkener Messingkäfig mit Seepocken und Seegras, Schild aus Treibholz | Koralle und Gold, Matte in Petrol | Glanz wie eine Perle, kleine Blase | Blasen steigen, Fischschwärme ziehen, Quallen schweben, Seegras wiegt sich |
+| Märchenwald | geflochtener Korb mit Blättern | hohler Baum, Stäbe aus Zweigen, Moos auf Rahmen und Schild | Fliegenpilz-Rot und Honig, Matte in Moosgrün | zwei Blättchen | Lichtpunkte steigen und atmen, Blätter fallen, Schmetterlinge flattern |
+
+Die Farben der Lampen bleiben, wie sie sind (grün belegt, gelb frei, rot blinkend), damit man sie weiter lesen kann.
+Das Gefängnis behält den Aufbau der gewählten Fassung B (Rahmen, drei Stäbe, Schloss, Schild JAIL).
+
+**So ist es gebaut:**
+
+- `art.js`: neue Haken für Stile `LOOK.crate`, `LOOK.jail` (back, front), `LOOK.tramp` (Farben, Schmuck) und
+  `LOOK.lamp` (Fassung hinter und vor der Lampe); ohne Haken bleibt alles wie bisher.
+- Bewegung: Ein treibendes Feld (`drift`) ist ein festes Muster, das sich als Ganzes mit der Zeit verschiebt; jedes
+  Teilchen pendelt zusätzlich. Die Lage hängt nur an der Zeit und am Hash, nie an der Zahl der Bilder (Seek-Regel).
+  Weiche Einzelbilder (Flocke, Fisch, Qualle, Blatt, Schmetterling) entstehen einmal je Schlüssel (`sprite`).
+- Die Ebenen bekommen die Zeit: `levelFar(g, v, pat, t)` und `scaffold(g, v, t)`; `renderer.js` gibt `sim.t` mit.
+  Die bisherigen Optiken lesen sie nicht.
+- Fest stehen weiter: Wolken, Hügel, Tannen, Hütten, Plätzchen, Lebkuchenmänner, Stämme, Efeu und Baumpilze.
+
+**Geprüft:**
+
+- `node --test test/knockout.test.mjs`: 8 von 8, `knockout-liga`: 15 von 15, `knockout-browser`: 4 von 4.
+- `npm run golden`: 36 Fälle × 2 Prüfpunkte, identisch mit der Referenz.
+- Gleiches Bild wie auf `main` (Bildpunkte gegen eine Kopie des Stands vor der Änderung, Seed 3, Zeiten 6 s und 14 s):
+  CLOCK TOWER hochkant `734fca61`, quer `10218430`; TOY TOWER hochkant `16b36052`, quer `596d63ef`. Die bisherigen
+  Optiken sind also unverändert.
+- Seek-Regel mit Bewegung: CLOCK TOWER im Winterwunderland bei 9,5 s und 21,0 s gleich; CLOCK TOWER in der Bäckerei
+  bei 14,0 s fast gleich (0,363 % der Werte, größte Abweichung 5, dieselbe Art kleiner Abweichung wie in R47); TOY
+  TOWER im Riff bei 6,0 s und 18,5 s gleich; TOY TOWER im Märchenwald bei 11,0 s gleich; ZONE TOWER (Riff) bei 12,0 s
+  gleich.
+- Probe-Export: ZONE TOWER, 10 s Ausschnitt ab 6 s, 9:16 (`riff-bewegung.mp4`), Prüfung des Exports OK.
+
+Nicht gelaufen: der vollständige `npm test` und die Physik-Tests (die Physik ist unverändert).
+
 ## Grenzen
 
-- Noch wie bisher sehen aus: OUT-Kiste, Gefängnis, Trampolin, Schleusen-Lampen und die Anzeige.
-- Keine Bewegung im Hintergrund (zum Beispiel fallender Schnee oder schwimmende Fische). Möglich wäre sie nur aus der
-  Zeit, nie aus der Zahl der Bilder (Seek-Regel).
+- Noch wie bisher sehen aus: die Anzeige, Schächte und Abgründe, Schilder und die beweglichen Teile (Räder, Pendel,
+  Drehkreuze und so weiter).
+- Wählt man für TOY TOWER eine Welt, wird aus dem Bällebad das Gefängnis der Welt mit dem Schild JAIL.
+- Die Bewegung liegt nur im Hintergrund hinter den Bahnen. Fische und Schmetterlinge ziehen in festen Bahnen, ohne
+  auf das Rennen zu reagieren.
 - Die Hügel im Winterwunderland liegen in festen Abständen übereinander. Im hohen Turm sieht man beim Hinunterfahren
   mehrere Hügelreihen wie in einem Bilderbuch.
 - Die vier dunklen Hintergründe der ersten Vorschau sind nicht gebaut.
@@ -72,4 +115,6 @@ unverändert) und kein Export.
 - zweite Vorschau: `th-vergleich-9x16.jpg`, `th-vergleich-16x9.jpg`;
 - Kontrollbilder aus dem eingebauten Stand: `welten-eingebaut-9x16.jpg`, `welten-eingebaut-16x9.jpg` (SKY TOWER,
   FUNFAIR TOWER, ZONE TOWER und Märchenwald über die Einstellung), Einzelbilder `welt-*-9x16.jpg`, `welt-*-16x9.jpg`;
-- Prüfprotokolle: `pruef-welten.txt` (Tests, Referenz-Hashes), `pruef-welten-seek.txt` (Seek-Regel).
+- Prüfprotokolle: `pruef-welten.txt` (Tests, Referenz-Hashes), `pruef-welten-seek.txt` (Seek-Regel);
+- Teil 2: `teile-9x16.jpg`, `teile-16x9.jpg` (CLOCK TOWER und TOY TOWER in allen vier Welten), Ausschnitte
+  `t2-crops.jpg`, `t2-lamps.jpg`, Prüfprotokoll `pruef-teile.txt`, Video-Ausschnitt `riff-bewegung.mp4` (10 s).

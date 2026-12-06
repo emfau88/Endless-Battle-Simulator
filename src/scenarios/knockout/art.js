@@ -96,9 +96,9 @@
     }
   }
   /** Ebene 1, weit hinten (läuft 0,15-fach mit): Punktraster und weiche Lichtflecken. v in Ebenen-Koordinaten;
-   *  pat: Muster des Punktrasters (aus dotPattern). */
-  function levelFar(g, v, pat) {
-    if (LOOK) { LOOK.far(g, v); return; }
+   *  pat: Muster des Punktrasters (aus dotPattern); t: Zeit für sanfte Bewegung (nur Themenwelten). */
+  function levelFar(g, v, pat, t) {
+    if (LOOK) { LOOK.far(g, v, t || 0); return; }
     g.fillStyle = pat; g.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
     const cell = 700, gx0 = Math.floor(v.x0 / cell) - 1, gx1 = Math.floor(v.x1 / cell) + 1, gy0 = Math.floor(v.y0 / cell) - 1, gy1 = Math.floor(v.y1 / cell) + 1;
     for (let cy = gy0; cy <= gy1; cy++) for (let cx = gx0; cx <= gx1; cx++) {
@@ -119,8 +119,8 @@
   }
   /** Ebene 2, Gerüst (läuft 0,5-fach mit): Stützen und Querbalken in dunklem Holz, 38 % Deckkraft, ohne Glanz. Lage
    *  der Teile aus der Hash-Funktion: Mal fehlt ein Balken, mal kreuzt eine Strebe. v in Ebenen-Koordinaten. */
-  function scaffold(g, v) {
-    if (LOOK) { g.save(); LOOK.mid(g, v); g.restore(); return; }
+  function scaffold(g, v, t) {
+    if (LOOK) { g.save(); LOOK.mid(g, v, t || 0); g.restore(); return; }
     const px = 640, py = 470, pw = 24, bh = 14;
     g.save(); g.globalAlpha = 0.38;
     const c0 = Math.floor(v.x0 / px) - 1, c1 = Math.floor(v.x1 / px) + 1, r0 = Math.floor(v.y0 / py) - 1, r1 = Math.floor(v.y1 / py) + 1;
@@ -530,17 +530,13 @@
     },
     depth: [[0, '#a9d8f0'], [0.35, '#c6e4f4'], [0.7, '#e6e2f2'], [1, '#f8e2d6']],
     gold: 0.25, outline: W_OUT, eyes: true,
-    far(g, v) {
+    far(g, v, t) {
       softCells(g, v, 'sdfar', 512, 140, 3, (q, cx, cy, cell) => {
         if (hash(cx + 3, cy + 5) < 0.55) cloud(q, (cx + 0.15 + 0.7 * hash(cx, cy + 1)) * cell, (cy + 0.2 + 0.6 * hash(cy, cx + 1)) * cell, 60 + 50 * hash(cx + 9, cy), 0.55);
-        for (let i = 0; i < 16; i++) {
-          const s = hash(i * 5 + 2, cx * 3 + cy);
-          q.fillStyle = `rgba(255,255,255,${(0.45 + 0.4 * s).toFixed(2)})`;
-          q.beginPath(); q.arc((cx + hash(cx * 7 + i, cy * 3 + 1)) * cell, (cy + hash(cy * 5 + i, cx * 11 + 2)) * cell, 2 + 4 * s, 0, TAU); q.fill();
-        }
       });
+      snowFall(g, v, t, false);                                          // Teil 2: fallender Schnee (aus der Zeit)
     },
-    mid(g, v) {
+    mid(g, v, t) {
       const k0 = Math.floor((v.y0 - 760) / 1300), k1 = Math.ceil((v.y1 + 120) / 1300), x0 = v.x0 - 20, x1 = v.x1 + 20;
       for (let k = k0; k <= k1; k++) {
         const top = k * 1300 - 90, gr = g.createLinearGradient(0, top, 0, top + 760);
@@ -564,6 +560,7 @@
           }
         }
       });
+      snowFall(g, v, t, true);
     },
     track(g, pts, T, kind) {
       const o = offY(pts), vert = trackDir(pts);
@@ -634,7 +631,7 @@
       for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { g.beginPath(); g.arc(c * s + (r % 2 ? s / 2 : 0), r * s, 6, 0, TAU); g.fill(); }
       glowSpots(g, v, 760, 300, 560, '255,240,215', 0.18, 0.32);
     },
-    mid(g, v) {
+    mid(g, v, t) {
       softCells(g, v, 'gbmid', 512, 150, 1.4, (q, cx, cy, cell) => {
         const h = (a, b) => hash(cx * 71 + a, cy * 37 + b), n = 1 + Math.floor(1.8 * h(1, 1));
         for (let i = 0; i < n; i++) {
@@ -646,11 +643,8 @@
             q.lineWidth = 4; q.strokeStyle = 'rgba(255,250,240,0.6)'; q.setLineDash([7, 5]); q.stroke(); q.setLineDash([]);
           }
         }
-        for (let i = 0; i < 9; i++) {
-          const x = (cx + h(i + 20, 1)) * cell, y = (cy + h(2, i + 20)) * cell, a = h(i, 30) * 6;
-          q.save(); q.translate(x, y); q.rotate(a); q.fillStyle = alpha(SPRINKLES[i % 5], 0.55); q.fillRect(-7, -2.5, 14, 5); q.restore();
-        }
       });
+      sprinkleFall(g, v, t);                                             // Teil 2: rieselnde Streusel
     },
     track(g, pts, T, kind) {
       const o = offY(pts), vert = trackDir(pts);
@@ -713,39 +707,30 @@
     },
     depth: [[0, '#72d8e8'], [0.35, '#44b6d8'], [0.7, '#2b8cc0'], [1, '#1e68a3']],
     gold: 0.25, outline: REEF_OUT, eyes: true,
-    far(g, v) {
+    far(g, v, t) {
       skewRays(g, v, '255,255,255', 0.06, 0.13);
-      softCells(g, v, 'reeffar', 512, 60, 1.2, (q, cx, cy, cell) => {
-        for (let i = 0; i < 9; i++) {
-          const x = (cx + hash(cx * 7 + i, cy * 3 + 1)) * cell, y = (cy + hash(cy * 5 + i, cx * 11 + 2)) * cell, r = 4 + 10 * hash(i, cx + cy * 3);
-          q.strokeStyle = 'rgba(255,255,255,0.4)'; q.lineWidth = 2; q.beginPath(); q.arc(x, y, r, 0, TAU); q.stroke();
-          q.fillStyle = 'rgba(255,255,255,0.5)'; q.beginPath(); q.arc(x - r * 0.35, y - r * 0.35, r * 0.25, 0, TAU); q.fill();
-        }
-      });
+      // Teil 2: aufsteigende Blasen (aus der Zeit)
+      drift(g, v, t, 53, 200, 2, 0.75, 0, -34, 9, 16, (x, y, h) => putSprite(g, bubble(4 + Math.round(9 * h)), x, y, 0.55));
     },
-    mid(g, v) {
+    mid(g, v, t) {
       const cw = 280, c0 = Math.floor(v.x0 / cw) - 1, c1 = Math.ceil(v.x1 / cw) + 1;
       for (let c = c0; c <= c1; c++) {
         if (hash(c * 5 + 2, 41) < 0.4) continue;
         const bx = c * cw + cw * hash(c, 43), ph = hash(c, 47) * 6, col = hash(c, 49) < 0.5 ? 'rgba(46,160,120,0.38)' : 'rgba(70,175,110,0.32)';
+        // Teil 2: Seegras wiegt sich langsam (aus der Zeit)
+        const kx = (y) => bx + 20 * Math.sin(y * 0.008 + ph) + 8 * Math.sin(t * 0.7 + ph + y * 0.003);
         g.strokeStyle = col; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath();
-        for (let y = v.y0 - 40; y <= v.y1 + 40; y += 24) { const x = bx + 20 * Math.sin(y * 0.008 + ph); if (y === v.y0 - 40) g.moveTo(x, y); else g.lineTo(x, y); }
+        for (let y = v.y0 - 40; y <= v.y1 + 40; y += 24) { const x = kx(y); if (y === v.y0 - 40) g.moveTo(x, y); else g.lineTo(x, y); }
         g.stroke();
         g.fillStyle = col;
         for (let y = Math.floor(v.y0 / 80) * 80; y <= v.y1 + 80; y += 80) {
-          const x = bx + 20 * Math.sin(y * 0.008 + ph), sd = Math.round(y / 80) % 2 ? 1 : -1;
-          leafShape(g, x, y, 46 + 20 * hash(c, Math.round(y / 80)), 9, sd > 0 ? -0.5 : Math.PI + 0.5);
+          const x = kx(y), sd = Math.round(y / 80) % 2 ? 1 : -1;
+          leafShape(g, x, y, 46 + 20 * hash(c, Math.round(y / 80)), 9, (sd > 0 ? -0.5 : Math.PI + 0.5) + 0.12 * Math.sin(t * 0.9 + ph + y));
         }
       }
-      softCells(g, v, 'reefmid', 512, 170, 1.5, (q, cx, cy, cell) => {
-        const h = (a, b) => hash(cx * 59 + a, cy * 83 + b);
-        if (h(1, 2) < 0.55) {
-          const n = 3 + Math.floor(4 * h(3, 4)), dir = h(5, 6) < 0.5 ? -1 : 1, col = alpha(FISH[Math.floor(h(7, 8) * FISH.length)], 0.62);
-          const gx = (cx + 0.25 + 0.5 * h(9, 10)) * cell, gy = (cy + 0.25 + 0.5 * h(11, 12)) * cell;
-          for (let i = 0; i < n; i++) fishShape(q, gx + (h(i, 13) - 0.5) * 160, gy + (h(14, i) - 0.5) * 110, 16 + 8 * h(i, 15), dir, col);
-        }
-        if (h(21, 22) < 0.22) jelly(q, (cx + 0.3 + 0.4 * h(23, 24)) * cell, (cy + 0.3 + 0.4 * h(25, 26)) * cell, 34 + 16 * h(27, 28), 'rgba(255,150,200,0.42)');
-      });
+      // Teil 2: Quallen schweben, Fischschwärme ziehen nach links und rechts (aus der Zeit)
+      drift(g, v, t, 67, 700, 1, 0.3, 0, -8, 0, 140, (x, y, h, ph) => putSprite(g, jellySpr(34 + 8 * Math.floor(3 * h)), x, y + 16 * Math.sin(t * 0.8 + ph), 0.42));
+      fishSchools(g, v, t);
     },
     track(g, pts, T, kind) {
       const o = offY(pts);
@@ -812,16 +797,12 @@
     },
     depth: [[0, '#d6ebbd'], [0.35, '#b6dba0'], [0.7, '#8fc58f'], [1, '#68a681']],
     gold: 0.25, outline: F_OUT, eyes: true,
-    far(g, v) {
+    far(g, v, t) {
       skewRays(g, v, '255,246,190', 0.10, 0.2, 380);
-      softCells(g, v, 'forfar', 512, 60, 2.5, (q, cx, cy, cell) => {
-        for (let i = 0; i < 7; i++) {
-          const x = (cx + hash(cx * 7 + i, cy * 3 + 1)) * cell, y = (cy + hash(cy * 5 + i, cx * 11 + 2)) * cell, r = 6 + 14 * hash(i, cx + cy * 3);
-          q.fillStyle = `rgba(255,252,220,${(0.25 + 0.25 * hash(cx, i)).toFixed(2)})`; q.beginPath(); q.arc(x, y, r, 0, TAU); q.fill();
-        }
-      });
+      // Teil 2: Lichtpunkte steigen langsam und atmen (aus der Zeit)
+      drift(g, v, t, 71, 230, 2, 0.8, 0, -9, 22, 30, (x, y, h, ph) => putSprite(g, mote(8 + 3 * Math.floor(5 * h)), x, y, 0.3 + 0.2 * Math.sin(t * 0.9 + ph)));
     },
-    mid(g, v) {
+    mid(g, v, t) {
       const c0 = Math.floor(v.x0 / 380) - 1, c1 = Math.ceil(v.x1 / 380) + 1;
       for (let c = c0; c <= c1; c++) {
         const t = trunkAt(c); if (!t.on) continue;
@@ -844,12 +825,14 @@
             }
           }
         }
-        if (h(1, 2) < 0.3) butterfly(q, (cx + 0.2 + 0.6 * h(3, 4)) * cell, (cy + 0.2 + 0.6 * h(5, 6)) * cell, 16 + 6 * h(7, 8), h(9, 10) < 0.5 ? 'rgba(255,170,60,0.75)' : 'rgba(150,170,255,0.75)', (h(11, 12) - 0.5));
         if (h(13, 14) < 0.45) {
           const bx = (cx + 0.1 + 0.8 * h(15, 16)) * cell, by = (cy + 0.1 + 0.8 * h(17, 18)) * cell;
           for (let j = 0; j < 9; j++) { q.fillStyle = j % 2 ? 'rgba(90,160,70,0.42)' : 'rgba(60,130,60,0.42)'; leafShape(q, bx, by, 60 + 30 * hash(j, cx), 14, j * TAU / 9 + h(19, 20)); }
         }
       });
+      // Teil 2: fallende Blätter und flatternde Schmetterlinge (aus der Zeit)
+      drift(g, v, t, 79, 460, 1, 0.45, 0, 30, 36, 30, (x, y, h, ph) => putSprite(g, leafSpr(Math.floor(3 * h)), x, y, 0.55, ph + 0.8 * Math.sin(t * 1.1 + ph)));
+      drift(g, v, t, 73, 620, 1, 0.4, 22, -6, 50, 40, (x, y, h, ph) => putSprite(g, bflySpr(h < 0.5 ? 1 : 0), x, y + 22 * Math.sin(t * 1.3 + ph), 0.75, 0.25 * Math.sin(t * 0.9 + ph), 0.45 + 0.55 * Math.abs(Math.sin(t * 6 + ph))));
     },
     track(g, pts, T, kind) {
       const o = offY(pts), vert = trackDir(pts);
@@ -881,6 +864,370 @@
     peg(g, p) { toadstool(g, p, p.kind === 'bumper'); },
   };
   LOOKS.snowdayHoch = LOOKS.snowday; LOOKS.bakeryHoch = LOOKS.bakery; LOOKS.reefHoch = LOOKS.reef; LOOKS.forestHoch = LOOKS.forest;
+
+  // ---- Themenwelten, Teil 2 (06.12.2026, Wunsch des Nutzers): OUT-Kiste, Gefängnis, Trampolin und Lampen je Welt,
+  // dazu sanfte Bewegung im Hintergrund (Schnee, Streusel, Blasen, Fische, Quallen, Lichtpunkte, Blätter,
+  // Schmetterlinge). Bewegung nur aus der Zeit t und der Lage (Hash), nie aus der Bildzahl (Seek-Regel): Ein
+  // treibendes Feld ist ein festes Muster, das sich als Ganzes mit der Zeit verschiebt.
+
+  /** Weiches Einzelbild (Flocke, Fisch, Blatt …), einmal gezeichnet und weichgezeichnet, danach nur kopiert. Der Inhalt
+   *  hängt nur am Schlüssel. Ursprung beim Zeichnen ist die Bildmitte. */
+  const SPR = new Map();
+  function sprite(key, w, h, blur, draw) {
+    let c = SPR.get(key);
+    if (c) return c;
+    const pad = Math.ceil(blur * 3) + 2, cw = Math.ceil(w) + 2 * pad, ch = Math.ceil(h) + 2 * pad;
+    const raw = document.createElement('canvas'); raw.width = cw; raw.height = ch;
+    const q = raw.getContext('2d'); q.translate(cw / 2, ch / 2); draw(q);
+    if (blur) {
+      c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      const cq = c.getContext('2d'); cq.filter = `blur(${blur}px)`; cq.drawImage(raw, 0, 0); raw.width = raw.height = 1;
+    } else c = raw;
+    SPR.set(key, c);
+    return c;
+  }
+  function putSprite(g, c, x, y, a, rot = 0, sx = 1) {
+    g.save(); g.globalAlpha *= a; g.translate(x, y); if (rot) g.rotate(rot); if (sx !== 1) g.scale(sx, 1);
+    g.drawImage(c, -c.width / 2, -c.height / 2); g.restore();
+  }
+  /** Treibendes Feld: Zellen der Größe cell mit je n Teilchen (Anteil share); das ganze Muster wandert um (vx, vy)·t,
+   *  jedes Teilchen pendelt zusätzlich seitlich um sway. draw(x, y, h, ph): h fester Zufall, ph Phase des Teilchens. */
+  function drift(g, v, t, key, cell, n, share, vx, vy, sway, pad, draw) {
+    const ox = vx * t, oy = vy * t;
+    const c0 = Math.floor((v.x0 - pad - sway - ox) / cell), c1 = Math.floor((v.x1 + pad + sway - ox) / cell);
+    const r0 = Math.floor((v.y0 - pad - oy) / cell), r1 = Math.floor((v.y1 + pad - oy) / cell);
+    for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) for (let i = 0; i < n; i++) {
+      if (hash(cx * 19 + i * 7 + key, cy * 23 + 1) >= share) continue;
+      const h = hash(cx * 31 + i * 11 + key, cy * 17 + 3), ph = TAU * hash(cy * 13 + i * 5 + key, cx * 29 + 11);
+      const x = (cx + hash(cx * 7 + i + key, cy * 3 + 5)) * cell + ox + sway * Math.sin(t * (0.5 + 0.4 * h) + ph);
+      const y = (cy + hash(cy * 11 + i + key, cx * 5 + 7)) * cell + oy;
+      if (x < v.x0 - pad || x > v.x1 + pad || y < v.y0 - pad || y > v.y1 + pad) continue;
+      draw(x, y, h, ph);
+    }
+  }
+  const flake = (r) => sprite('flake' + r, 2 * r, 2 * r, r * 0.35, (q) => { q.fillStyle = '#ffffff'; q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fill(); });
+  /** Fallender Schnee: hinten klein und langsam (Ebene 1), vorn größer und weich (Ebene 2). */
+  function snowFall(g, v, t, near) {
+    if (near) drift(g, v, t, 41, 300, 1, 0.8, 6, 58, 26, 12, (x, y, h) => putSprite(g, flake(3 + Math.round(3 * h)), x, y, 0.8));
+    else drift(g, v, t, 43, 180, 2, 0.8, 3, 26, 14, 6, (x, y, h) => {
+      g.fillStyle = `rgba(255,255,255,${(0.5 + 0.35 * h).toFixed(2)})`; g.beginPath(); g.arc(x, y, 1.6 + 2.2 * h, 0, TAU); g.fill();
+    });
+  }
+  /** Rieselnde Streusel, die sich langsam drehen. */
+  function sprinkleFall(g, v, t) {
+    drift(g, v, t, 47, 230, 2, 0.9, 0, 26, 12, 10, (x, y, h, ph) => {
+      g.save(); g.translate(x, y); g.rotate(ph + t * (h - 0.5) * 1.6);
+      g.fillStyle = alpha(SPRINKLES[Math.floor(h * 5)], 0.55); g.beginPath(); g.roundRect(-7, -2.5, 14, 5, 2.5); g.fill(); g.restore();
+    });
+  }
+  const bubble = (r) => sprite('bub' + r, 2 * r + 4, 2 * r + 4, 0.6, (q) => {
+    q.strokeStyle = 'rgba(255,255,255,0.8)'; q.lineWidth = 2; q.beginPath(); q.arc(0, 0, r, 0, TAU); q.stroke();
+    q.fillStyle = 'rgba(255,255,255,0.9)'; q.beginPath(); q.arc(-r * 0.35, -r * 0.35, r * 0.25, 0, TAU); q.fill();
+  });
+  const fishSpr = (s, dir, ci) => sprite(`fish${s}:${dir}:${ci}`, s * 3.4, s * 1.3, 1.1, (q) => fishShape(q, dir * s * 0.35, 0, s, dir, FISH[ci]));
+  const jellySpr = (s) => sprite('jelly' + s, s * 2.2, s * 3.2, 1.3, (q) => jelly(q, 0, -s * 0.3, s, 'rgb(255,150,200)'));
+  /** Fischschwärme: zwei Felder, eines zieht nach rechts, eines nach links; jeder Fisch schwingt leicht auf und ab. */
+  function fishSchools(g, v, t) {
+    for (const dir of [1, -1]) drift(g, v, t, dir > 0 ? 59 : 61, 560, 1, 0.33, dir * 34, 0, 0, 260, (x, y, h, ph) => {
+      const n = 3 + Math.floor(4 * h), k = Math.round(ph * 1000), ci = Math.floor(hash(k, 5) * FISH.length);
+      for (let i = 0; i < n; i++) {
+        const fx = x + (hash(i, k) - 0.5) * 170, fy = y + (hash(k, i + 3) - 0.5) * 110 + 6 * Math.sin(t * 1.6 + ph + i);
+        putSprite(g, fishSpr(16 + 4 * Math.floor(3 * hash(i + 9, k)), dir, ci), fx, fy, 0.62);
+      }
+    });
+  }
+  const mote = (r) => sprite('mote' + r, 2 * r, 2 * r, 0, (q) => {
+    const gr = q.createRadialGradient(0, 0, 0, 0, 0, r);
+    gr.addColorStop(0, 'rgba(255,252,220,0.95)'); gr.addColorStop(0.55, 'rgba(255,252,220,0.5)'); gr.addColorStop(1, 'rgba(255,252,220,0)');
+    q.fillStyle = gr; q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fill();
+  });
+  const leafSpr = (k) => sprite('fleaf' + k, 40, 40, 0.8, (q) => { q.fillStyle = ['rgb(110,170,70)', 'rgb(214,150,70)', 'rgb(90,150,60)'][k]; leafShape(q, -16, 0, 32, 7, 0); });
+  const bflySpr = (blue) => sprite('bfly' + blue, 50, 36, 0.8, (q) => butterfly(q, 0, 0, 20, blue ? 'rgb(150,170,255)' : 'rgb(255,170,60)', 0));
+
+  // OUT-Kiste je Welt: hinten ein dunkler Innenraum in der Farbe der Welt, vorn eine eigene Kiste mit dunklem Rand.
+  // Die Oberkante vorn liegt wie bei der Holzkiste so hoch, dass eine Murmel ganz dahinter ist.
+  const crateGeo = (p) => { const u = p.depth / 1.2; return { u, x0: p.x0, x1: p.x1, w: p.x1 - p.x0, yt: p.y0 + 0.42 * u, yb: p.y1 + 0.14 * u }; };
+  function crateBackT(g, p, c0, c1, c2, line, rim) {
+    const u = p.depth / 1.2, x0 = p.x0, x1 = p.x1, w = x1 - x0, yr = p.y0 + 0.02 * u, yb = p.y1 + 0.14 * u;
+    g.save(); g.translate((x0 + x1) / 2, yb + 0.08 * u); g.scale(1, 0.2);
+    const sh = g.createRadialGradient(0, 0, 0, 0, 0, w * 0.62);
+    sh.addColorStop(0, S.marbleShadow); sh.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sh; g.beginPath(); g.arc(0, 0, w * 0.62, 0, TAU); g.fill(); g.restore();
+    const v = g.createLinearGradient(0, yr, 0, yb);
+    v.addColorStop(0, c0); v.addColorStop(0.35, c1); v.addColorStop(1, c2);
+    g.fillStyle = v; g.fillRect(x0, yr, w, yb - yr);
+    g.fillStyle = line;
+    for (let y = yr + 0.5 * u; y < yb - 4; y += 0.5 * u) g.fillRect(x0, y, w, 2);
+    g.fillStyle = LOOK.outline; g.fillRect(x0 - 2, yr - 4, w + 4, 6);
+    g.fillStyle = rim; g.fillRect(x0, yr - 3, w, 3);
+  }
+  function outlinedBox(g, x, y, w, h, out, fill, r) {
+    g.save(); g.shadowColor = S.track.shadow; g.shadowBlur = 8; g.shadowOffsetY = 3;
+    g.fillStyle = out; g.beginPath(); g.roundRect(x - 2.5, y - 2.5, w + 5, h + 5, r + 2.5); g.fill(); g.restore();
+    g.fillStyle = fill; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill();
+  }
+  /** Schneehaube von xa bis xb auf der Höhe y, Dicke th (dunkler Rand, weißer Schnee, bläuliche Unterkante). */
+  function snowCap(g, xa, xb, y, th) {
+    const n = Math.max(3, Math.round((xb - xa) / (th * 1.6)));
+    for (const [pad, col] of [[2.5, W_OUT], [0, '#ffffff']]) {
+      g.fillStyle = col; g.beginPath(); g.roundRect(xa - pad, y - th * 0.55 - pad, xb - xa + 2 * pad, th + 2 * pad, th * 0.5 + pad);
+      for (let i = 0; i <= n; i++) {
+        const x = xa + (xb - xa) * i / n, r = th * (0.42 + 0.22 * hash(Math.round(x), Math.round(y)));
+        g.moveTo(x + r + pad, y - th * 0.35); g.arc(x, y - th * 0.35, r + pad, 0, TAU);
+      }
+      g.fill();
+    }
+    g.fillStyle = 'rgba(160,200,232,0.8)'; g.fillRect(xa + 3, y + th * 0.3, xb - xa - 6, 2);
+  }
+  /** Zuckerguss von xa bis xb auf der Höhe y mit Tropfen, Dicke th. */
+  function icing(g, xa, xb, y, th, out) {
+    const n = Math.max(3, Math.round((xb - xa) / (th * 1.4))), drips = [];
+    for (let i = 0; i < n; i++) { const h = hash(i * 7 + Math.round(xa), Math.round(y)); if (h < 0.6) drips.push([xa + (xb - xa) * (i + 0.5) / n, th * (0.5 + 1.1 * h)]); }
+    for (const [pad, col] of [[2.5, out], [0, '#fffaf2']]) {
+      g.fillStyle = col; g.beginPath(); g.roundRect(xa - pad, y - th * 0.55 - pad, xb - xa + 2 * pad, th + 2 * pad, th * 0.45 + pad);
+      for (const [x, L] of drips) g.roundRect(x - th * 0.28 - pad, y, th * 0.56 + 2 * pad, L + pad, th * 0.28 + pad);
+      g.fill();
+    }
+  }
+  /** Winterwunderland: Holzkiste mit Schneehaube. */
+  function snowCrate(g, p, front) {
+    if (!front) { crateBackT(g, p, '#5a3a20', '#3e2614', '#24160c', 'rgba(0,0,0,0.35)', '#ffffff'); return; }
+    const { u, x0, x1, w, yt, yb } = crateGeo(p), pw = 0.3 * u;
+    outlinedBox(g, x0, yt, w, yb - yt, W_OUT, '#a8723f', 4);
+    const n = Math.max(2, Math.round((yb - yt) / (0.62 * u))), bh = (yb - yt) / n;
+    for (let i = 0; i < n; i++) {
+      g.fillStyle = i % 2 ? '#a8723f' : '#b57d47'; g.fillRect(x0, yt + i * bh, w, bh - 2);
+      g.fillStyle = 'rgba(255,230,190,0.35)'; g.fillRect(x0, yt + i * bh, w, 2);
+      g.fillStyle = 'rgba(60,35,15,0.45)'; g.fillRect(x0, yt + (i + 1) * bh - 2, w, 2);
+    }
+    g.save(); g.beginPath(); g.rect(x0 + pw, yt, w - 2 * pw, yb - yt); g.clip();
+    const sa = [x0 + pw, yb - 0.1 * u], sb = [x1 - pw, yt + 0.1 * u];
+    stroke(g, [sa, sb], 0.3 * u + 5, W_OUT, 0, 0, 'butt'); stroke(g, [sa, sb], 0.3 * u, '#c48a52', 0, 0, 'butt');
+    g.restore();
+    for (const px of [x0, x1 - pw]) { g.fillStyle = W_OUT; g.fillRect(px - 1, yt, pw + 2, yb - yt); g.fillStyle = '#8e5c30'; g.fillRect(px + 1.5, yt + 1.5, pw - 3, yb - yt - 3); }
+    snowCap(g, x0 - 4, x1 + 4, yt, 0.16 * u);
+  }
+  /** Lebkuchen-Bäckerei: rosa Tortenschachtel mit Streifen, Streuseln und Zuckerguss. */
+  function cakeCrate(g, p, front) {
+    if (!front) { crateBackT(g, p, '#7a4a2a', '#5a3220', '#3a2014', 'rgba(0,0,0,0.3)', '#fff6ee'); return; }
+    const { u, x0, x1, w, yt, yb } = crateGeo(p);
+    outlinedBox(g, x0, yt, w, yb - yt, GB_OUT, '#f6a8bf', 8);
+    g.save(); g.beginPath(); g.roundRect(x0, yt, w, yb - yt, 8); g.clip();
+    g.fillStyle = 'rgba(255,255,255,0.3)'; for (let x = x0 + 0.25 * u; x < x1; x += 0.7 * u) g.fillRect(x, yt, 0.25 * u, yb - yt);
+    for (let i = 0; i < 14; i++) {
+      const h = hash(Math.round(x0) + i * 7, Math.round(yt) + i), sx = x0 + w * hash(i, Math.round(x0)), sy = yt + 0.35 * u + (yb - yt - 0.5 * u) * hash(Math.round(yt), i * 3);
+      g.save(); g.translate(sx, sy); g.rotate(h * 6); g.fillStyle = SPRINKLES[i % 5]; g.fillRect(-4, -1.4, 8, 2.8); g.restore();
+    }
+    g.restore();
+    icing(g, x0 - 3, x1 + 3, yt, 0.22 * u, GB_OUT);
+  }
+  /** Unterwasser-Riff: Schatztruhe mit Goldbändern, Nieten und Schlossblech. */
+  function chestCrate(g, p, front) {
+    if (!front) { crateBackT(g, p, '#3a2a1c', '#2a1c12', '#140e08', 'rgba(0,0,0,0.35)', '#ffd166'); return; }
+    const { u, x0, x1, w, yt, yb } = crateGeo(p), bw = 0.22 * u;
+    outlinedBox(g, x0, yt, w, yb - yt, REEF_OUT, '#8a5a32', 6);
+    const n = Math.max(2, Math.round((yb - yt) / (0.5 * u))), bh = (yb - yt) / n;
+    for (let i = 1; i < n; i++) { g.fillStyle = 'rgba(40,20,8,0.55)'; g.fillRect(x0, yt + i * bh - 1.5, w, 3); }
+    g.fillStyle = 'rgba(255,220,170,0.18)'; for (let i = 0; i < n; i++) g.fillRect(x0, yt + i * bh + 2, w, 2);
+    const band = (x, y, bw2, bh2) => { g.fillStyle = REEF_OUT; g.fillRect(x - 2, y - 2, bw2 + 4, bh2 + 4); g.fillStyle = '#ffd166'; g.fillRect(x, y, bw2, bh2); g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(x, y, bw2, 2); };
+    band(x0 + 0.18 * u, yt, bw, yb - yt); band(x1 - 0.18 * u - bw, yt, bw, yb - yt); band(x0, yt, w, bw);
+    g.fillStyle = '#fff6d6';
+    for (const x of [x0 + 0.18 * u + bw / 2, x1 - 0.18 * u - bw / 2]) for (let y = yt + bw + 0.25 * u; y < yb - 0.1 * u; y += 0.4 * u) { g.beginPath(); g.arc(x, y, 0.045 * u, 0, TAU); g.fill(); }
+    const cx = (x0 + x1) / 2, cy = (yt + bw + yb) / 2, pwh = 0.24 * u, phh = Math.min(0.28 * u, (yb - yt - bw) * 0.42);
+    g.fillStyle = REEF_OUT; g.beginPath(); g.roundRect(cx - pwh - 2, cy - phh - 2, 2 * pwh + 4, 2 * phh + 4, 6); g.fill();
+    g.fillStyle = '#ffd166'; g.beginPath(); g.roundRect(cx - pwh, cy - phh, 2 * pwh, 2 * phh, 5); g.fill();
+    g.fillStyle = REEF_OUT; g.beginPath(); g.arc(cx, cy - 0.04 * u, 0.07 * u, 0, TAU); g.fill(); g.fillRect(cx - 0.03 * u, cy - 0.02 * u, 0.06 * u, 0.14 * u);
+  }
+  /** Märchenwald: geflochtener Korb mit gedrehtem Rand und Blättern. */
+  function basketCrate(g, p, front) {
+    if (!front) { crateBackT(g, p, '#5a4020', '#3e2a14', '#22160a', 'rgba(0,0,0,0.3)', '#c99a5a'); return; }
+    const { u, x0, x1, w, yt, yb } = crateGeo(p);
+    outlinedBox(g, x0, yt, w, yb - yt, F_OUT, '#c99a5a', 10);
+    g.save(); g.beginPath(); g.roundRect(x0, yt, w, yb - yt, 10); g.clip();
+    const rh = 0.2 * u, cw = 0.36 * u;
+    for (let r = 0, y = yt + 0.16 * u; y < yb; r++, y += rh) {
+      g.fillStyle = 'rgba(90,60,25,0.55)'; g.fillRect(x0, y + rh - 1.5, w, 1.5);
+      for (let x = x0 + (r % 2 ? cw / 2 : 0) - cw; x < x1 + cw; x += cw) {
+        g.fillStyle = 'rgba(255,235,190,0.35)'; g.beginPath(); g.ellipse(x + cw / 2, y + rh / 2, cw * 0.38, rh * 0.32, 0, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(110,72,30,0.5)'; g.fillRect(x, y + 1, 2, rh - 2);
+      }
+    }
+    g.restore();
+    const ry = yt + 0.06 * u;
+    stroke(g, [[x0 - 3, ry], [x1 + 3, ry]], 0.2 * u + 5, F_OUT);
+    stroke(g, [[x0 - 3, ry], [x1 + 3, ry]], 0.2 * u, '#a8743c');
+    g.save(); g.setLineDash([0.12 * u, 0.1 * u]); stroke(g, [[x0, ry - 0.03 * u], [x1, ry - 0.03 * u]], 0.07 * u, 'rgba(255,225,170,0.6)', 0, 0, 'butt'); g.restore();
+    for (const [x, a] of [[x0 + 0.25 * u, -2.3], [x0 + 0.42 * u, -1.9], [x1 - 0.3 * u, -0.9]]) {
+      g.fillStyle = F_OUT; leafShape(g, x, ry - 2, 0.42 * u + 2, 0.11 * u + 1.5, a);
+      g.fillStyle = '#5aa83a'; leafShape(g, x, ry - 2, 0.4 * u, 0.1 * u, a);
+    }
+  }
+
+  /** Gefängnis je Welt im Aufbau der Fassung B (Rahmen, drei Stäbe, Querband mit Schloss, Schild JAIL an zwei Bändern);
+   *  o: back (drei Farben), wall (Muster der Rückwand), bar (ein Stab), frame (Farbe), frameDeco, hang (Bänder),
+   *  hangDash, sign, signDeco, signText. */
+  function themeJail(o) {
+    return {
+      back(g, j) {
+        const top = Math.min(j.ya, j.yb), bot = Math.max(j.ja, j.jb), w = j.x1 - j.x0;
+        g.save(); jailShape(g, j); g.clip();
+        const v = g.createLinearGradient(0, top, 0, bot);
+        v.addColorStop(0, o.back[0]); v.addColorStop(0.55, o.back[1]); v.addColorStop(1, o.back[2]);
+        g.fillStyle = v; g.fillRect(j.x0, top, w, bot - top + 20);
+        o.wall(g, j, top, bot);
+        const s = g.createLinearGradient(0, top, 0, top + 70);
+        s.addColorStop(0, 'rgba(0,0,0,0.55)'); s.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = s; g.fillRect(j.x0, top, w, 70);
+        g.restore();
+      },
+      front(g, j, cache) {
+        const top = Math.min(j.ya, j.yb) + 10, bot = Math.max(j.ja, j.jb) + 8, w = j.x1 - j.x0 + 24, h = bot - top + 78;
+        const img = cache.front || (cache.front = layerImg(w, h, 2, (q) => {
+          q.translate(12 - j.x0, -top);
+          const L = j.x1 - j.x0, y0 = top, y1 = bot - 4, out = LOOK.outline, cx = (j.x0 + j.x1) / 2;
+          for (let i = 1; i <= 3; i++) o.bar(q, j.x0 + i * L / 4, y0, y1, i);
+          q.save(); q.shadowColor = S.track.shadow; q.shadowBlur = 8; q.shadowOffsetY = 3;
+          q.lineWidth = 10; q.strokeStyle = out; q.beginPath(); q.roundRect(j.x0 + 3, y0, L - 6, y1 - y0, 10); q.stroke(); q.restore();
+          q.lineWidth = 5; q.strokeStyle = o.frame; q.beginPath(); q.roundRect(j.x0 + 3, y0, L - 6, y1 - y0, 10); q.stroke();
+          if (o.frameDeco) o.frameDeco(q, j.x0 + 3, j.x1 - 3, y0, y1);
+          const by = y0 + (y1 - y0) * 0.42;
+          stroke(q, [[j.x0 + 5, by], [j.x1 - 5, by]], 10, out); stroke(q, [[j.x0 + 5, by], [j.x1 - 5, by]], 5, o.frame);
+          q.lineWidth = 6.5; q.strokeStyle = out; q.beginPath(); q.arc(cx, by + 8, 8, Math.PI, 0); q.stroke();
+          q.lineWidth = 3.5; q.strokeStyle = '#d6dce2'; q.beginPath(); q.arc(cx, by + 8, 8, Math.PI, 0); q.stroke();
+          q.fillStyle = out; q.beginPath(); q.roundRect(cx - 14.5, by + 5.5, 29, 25, 6); q.fill();
+          q.fillStyle = '#ffd166'; q.beginPath(); q.roundRect(cx - 12, by + 8, 24, 20, 4); q.fill();
+          q.fillStyle = out; q.beginPath(); q.arc(cx, by + 16, 3, 0, TAU); q.fill(); q.fillRect(cx - 1.2, by + 16, 2.4, 7);
+          const sy = y1 + 34, sw = Math.min(L - 14, 104), sh = 36;
+          q.strokeStyle = o.hang; q.lineWidth = 2.6; q.setLineDash(o.hangDash || []); q.beginPath();
+          q.moveTo(cx - sw / 2 + 10, y1 + 4); q.lineTo(cx - sw / 2 + 10, sy - sh / 2 + 2); q.moveTo(cx + sw / 2 - 10, y1 + 4); q.lineTo(cx + sw / 2 - 10, sy - sh / 2 + 2); q.stroke(); q.setLineDash([]);
+          q.save(); q.translate(cx, sy); q.rotate(-0.04);
+          q.save(); q.shadowColor = S.track.shadow; q.shadowBlur = 8; q.shadowOffsetY = 3;
+          q.fillStyle = out; q.beginPath(); q.roundRect(-sw / 2 - 2.5, -sh / 2 - 2.5, sw + 5, sh + 5, 9); q.fill(); q.restore();
+          q.fillStyle = o.sign; q.beginPath(); q.roundRect(-sw / 2, -sh / 2, sw, sh, 7); q.fill();
+          if (o.signDeco) o.signDeco(q, sw, sh);
+          q.fillStyle = o.signText; q.font = `900 24px ${S.font}`; q.textAlign = 'center'; q.textBaseline = 'middle';
+          if ('letterSpacing' in q) q.letterSpacing = '4px';
+          q.fillText('JAIL', 2, 2); q.restore();
+        }, 1, 0));
+        g.drawImage(img, j.x0 - 12, top, w, h);
+      },
+    };
+  }
+  const barLine = (q, x, y0, y1, out, col, wid) => { stroke(q, [[x, y0], [x, y1]], wid + 4, out); stroke(q, [[x, y0], [x, y1]], wid, col); };
+  const lampRing = (g, x, y, r) => { g.fillStyle = LOOK.outline; g.beginPath(); g.arc(x, y, r + 2.2, 0, TAU); g.fill(); };
+
+  // Winterwunderland: Eishöhle mit Eiszapfen-Stäben, Schild aus Holz mit Schnee
+  Object.assign(LOOKS.snowday, {
+    crate: snowCrate,
+    jail: themeJail({
+      back: ['#1f3654', '#2f5279', '#28466a'],
+      wall(g, j, top, bot) {
+        g.fillStyle = 'rgba(200,235,255,0.22)';
+        for (let r = 0, y = bot; y > top; r++, y -= 26) { g.fillRect(j.x0, y - 1.5, j.x1 - j.x0, 1.5); for (let x = j.x0 + (r % 2) * 22; x < j.x1; x += 44) g.fillRect(x, y - 26, 1.5, 26); }
+      },
+      bar(q, x, y0, y1) { barLine(q, x, y0, y1, W_OUT, '#d6effa', 6); stroke(q, [[x - 1.5, y0 + 4], [x - 1.5, y1 - 4]], 1.6, 'rgba(255,255,255,0.95)'); },
+      frame: '#cfe9f7', frameDeco(q, xa, xb, y0) { snowCap(q, xa - 2, xb + 2, y0, 12); },
+      hang: '#7a4a28', sign: '#a8723f', signText: '#fff8ee',
+      signDeco(q, sw, sh) { snowCap(q, -sw / 2 - 2, sw / 2 + 2, -sh / 2, 9); },
+    }),
+    tramp: { cols: ['#e04848', '#3aa36b'], leg: '#d9a56a', mat: '#2d4f86',
+      deco(g, w) { for (const s of [-1, 1]) { g.fillStyle = W_OUT; g.beginPath(); g.arc(s * w / 2, -1, 6.5, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(s * w / 2, -1, 4.5, 0, TAU); g.fill(); } } },
+    lamp(g, x, y, r, front) {
+      if (!front) { lampRing(g, x, y, r); return; }
+      g.fillStyle = W_OUT; g.beginPath(); g.ellipse(x, y - r * 0.72, r * 0.95 + 1.6, r * 0.45 + 1.6, 0, Math.PI, TAU); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x, y - r * 0.72, r * 0.95, r * 0.45, 0, Math.PI, TAU); g.fill();
+    },
+  });
+  // Lebkuchen-Bäckerei: Käfig aus Zuckerstangen vor Schokolade, Rahmen aus Lebkuchen mit Zuckerguss
+  Object.assign(LOOKS.bakery, {
+    crate: cakeCrate,
+    jail: themeJail({
+      back: ['#3a2014', '#5a3220', '#4a2a18'],
+      wall(g, j, top, bot) {
+        for (let y = bot - 36; y > top - 36; y -= 36) { g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(j.x0, y, j.x1 - j.x0, 2.5); g.fillStyle = 'rgba(255,220,180,0.08)'; g.fillRect(j.x0, y + 2.5, j.x1 - j.x0, 1.5); }
+        for (let x = j.x0 + 36; x < j.x1; x += 36) { g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x, top, 2.5, bot - top); }
+      },
+      bar(q, x, y0, y1) {
+        barLine(q, x, y0, y1, GB_OUT, '#ffffff', 7);
+        q.save(); q.beginPath(); q.rect(x - 3.5, y0, 7, y1 - y0); q.clip(); q.fillStyle = '#e2475a';
+        for (let y = y0 - 10; y < y1 + 10; y += 14) { q.beginPath(); q.moveTo(x - 4, y); q.lineTo(x + 4, y - 6); q.lineTo(x + 4, y - 1); q.lineTo(x - 4, y + 5); q.closePath(); q.fill(); }
+        q.restore();
+      },
+      frame: '#b9773d',
+      frameDeco(q, xa, xb, y0, y1) { q.lineWidth = 1.8; q.strokeStyle = '#fffaf2'; q.setLineDash([5, 4]); q.beginPath(); q.roundRect(xa, y0, xb - xa, y1 - y0, 10); q.stroke(); q.setLineDash([]); },
+      hang: '#f28fb0', sign: '#f6a8bf', signText: GB_OUT,
+      signDeco(q, sw, sh) { q.lineWidth = 2; q.strokeStyle = '#ffffff'; q.setLineDash([5, 4]); q.beginPath(); q.roundRect(-sw / 2 + 4, -sh / 2 + 4, sw - 8, sh - 8, 5); q.stroke(); q.setLineDash([]); },
+    }),
+    tramp: { cols: ['#f28fb0', '#7fd6b8', '#ffc93c'], leg: '#fff6ee', mat: '#5a3220' },
+    lamp(g, x, y, r, front) {
+      if (!front) { lampRing(g, x, y, r); return; }
+      g.fillStyle = 'rgba(255,255,255,0.9)';
+      for (let i = 0; i < 4; i++) { const a = 0.6 + i * 1.5; g.beginPath(); g.arc(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, Math.max(0.8, r * 0.13), 0, TAU); g.fill(); }
+    },
+  });
+  // Unterwasser-Riff: versunkener Käfig aus Messing vor dunklem Fels, Seegras am Rahmen, Schild aus Treibholz
+  Object.assign(LOOKS.reef, {
+    crate: chestCrate,
+    jail: themeJail({
+      back: ['#0c2236', '#173c5c', '#11304c'],
+      wall(g, j, top, bot) {
+        for (let i = 0; i < 14; i++) {
+          const x = j.x0 + (j.x1 - j.x0) * hash(i, Math.round(j.x0)), y = top + (bot - top) * hash(Math.round(j.ja), i), r = 10 + 16 * hash(i, 7);
+          g.fillStyle = 'rgba(160,210,240,0.07)'; g.beginPath(); g.ellipse(x, y, r * 1.4, r, 0, 0, TAU); g.fill();
+        }
+      },
+      bar(q, x, y0, y1, i) {
+        barLine(q, x, y0, y1, REEF_OUT, '#d9a441', 6); stroke(q, [[x - 1.3, y0 + 4], [x - 1.3, y1 - 4]], 1.4, 'rgba(255,240,200,0.75)');
+        q.fillStyle = '#e8e0d0'; for (let k = 0; k < 3; k++) { const y = y0 + 8 + (y1 - y0 - 16) * hash(i * 5 + k, 91); q.beginPath(); q.arc(x + (k % 2 ? 2 : -2), y, 2.2, 0, TAU); q.fill(); }
+      },
+      frame: '#ffd166',
+      frameDeco(q, xa, xb, y0, y1) {
+        for (const [x, s] of [[xa + 4, 1], [xb - 4, -1]]) for (let k = 0; k < 2; k++) {
+          const pts = [[x + s * k * 6, y1], [x + s * (10 + k * 4), y1 - 22], [x + s * (2 + k * 6), y1 - 44 + k * 10]];
+          stroke(q, pts, 7, REEF_OUT); stroke(q, pts, 3.5, '#46b07a');
+        }
+      },
+      hang: '#3d5a6e', hangDash: [4, 3], sign: '#c9a77e', signText: REEF_OUT,
+      signDeco(q, sw, sh) { q.strokeStyle = 'rgba(90,60,30,0.35)'; q.lineWidth = 1.4; for (const y of [-sh * 0.25, sh * 0.28]) { q.beginPath(); q.moveTo(-sw / 2 + 6, y); q.quadraticCurveTo(0, y + 3, sw / 2 - 6, y - 1); q.stroke(); } },
+    }),
+    tramp: { cols: ['#ff8f7a', '#ffd166'], leg: '#c5d2e2', mat: '#15607a' },
+    lamp(g, x, y, r, front) {
+      if (!front) { lampRing(g, x, y, r); return; }
+      // wie eine Perle: Glanzbogen und eine kleine Blase daneben
+      g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(1, r * 0.18); g.lineCap = 'round';
+      g.beginPath(); g.arc(x, y, r * 0.68, Math.PI * 1.08, Math.PI * 1.45); g.stroke();
+      g.lineWidth = 1; g.beginPath(); g.arc(x + r * 0.95, y - r * 1.3, Math.max(1.3, r * 0.24), 0, TAU); g.stroke();
+    },
+  });
+  // Märchenwald: hohler Baum mit Jahresringen, Stäbe aus Zweigen mit Blättchen, Moos auf Rahmen und Schild
+  Object.assign(LOOKS.forest, {
+    crate: basketCrate,
+    jail: themeJail({
+      back: ['#24180c', '#3e2a18', '#2e2010'],
+      wall(g, j, top, bot) {
+        const cx = (j.x0 + j.x1) / 2; g.strokeStyle = 'rgba(255,220,160,0.09)'; g.lineWidth = 2.5;
+        for (let r = 24; r < (j.x1 - j.x0) * 0.9; r += 22) { g.beginPath(); g.arc(cx, bot + 10, r, Math.PI, TAU); g.stroke(); }
+      },
+      bar(q, x, y0, y1, i) {
+        const pts = [[x, y0], [x + 2.5, (y0 * 2 + y1) / 3], [x - 2, (y0 + y1 * 2) / 3], [x, y1]];
+        stroke(q, pts, 10, F_OUT); stroke(q, pts, 6, '#8f5e36'); stroke(q, pts, 1.5, 'rgba(255,220,170,0.5)', -1.3, 0);
+        const ly = y0 + (y1 - y0) * (0.25 + 0.5 * hash(i, 97)), a = i % 2 ? -0.6 : Math.PI + 0.6;
+        q.fillStyle = F_OUT; leafShape(q, x, ly, 18, 5.5, a); q.fillStyle = '#5aa83a'; leafShape(q, x, ly, 16, 4.2, a);
+      },
+      frame: '#8f5e36',
+      frameDeco(q, xa, xb, y0) { stroke(q, [[xa + 10, y0 - 2], [xb - 10, y0 - 2]], 7, '#6fb446'); for (let x = xa + 16; x < xb - 12; x += 17) { q.fillStyle = '#6fb446'; q.beginPath(); q.arc(x, y0 - 4, 4, 0, TAU); q.fill(); } },
+      hang: '#4f8a32', sign: '#c48f5e', signText: F_OUT,
+      signDeco(q, sw, sh) { q.fillStyle = '#6fb446'; q.beginPath(); q.roundRect(-sw / 2 + 2, -sh / 2 - 3, sw - 4, 7, 3.5); q.fill(); },
+    }),
+    tramp: { cols: ['#e2483b', '#e3b23c'], leg: '#8f5e36', mat: '#4f7a2e' },
+    lamp(g, x, y, r, front) {
+      if (!front) { lampRing(g, x, y, r); return; }
+      for (const a of [-Math.PI / 2 - 0.6, -Math.PI / 2 + 0.6]) {
+        g.fillStyle = F_OUT; leafShape(g, x, y - r * 0.85, r * 1.35 + 1.5, r * 0.36 + 1, a);
+        g.fillStyle = '#5aa83a'; leafShape(g, x, y - r * 0.85, r * 1.25, r * 0.3, a);
+      }
+    },
+  });
 
   /** Bahnstück aus Kunststoff (Kinder-Optik): Farbe aus der Palette nach der Lage, dunkler Rand, Glanz oben. */
   function plasticTrack(g, pts, T, kind) {
@@ -1209,20 +1556,22 @@
   }
   // ---- Trampolin (R7): Beine, bunter Rahmen und dunkle Matte; sq (0 bis 1) lässt die Matte kurz einfedern
   function tramp(g, t, sq) {
-    // Optik ohne Kunststoff-Farben (Uhrwerk): Rahmen aus Messing
-    const L = !LOOK ? { outline: '#1d1830', plastic: ['#e8574a'] } : LOOK.plastic ? LOOK : { outline: '#2a1a0c', plastic: ['#d4a53a'] }, w = t.w, col = L.plastic[Math.floor(hash(Math.round(t.x), Math.round(t.y) + 9) * L.plastic.length)];
+    // Optik ohne Kunststoff-Farben (Uhrwerk): Rahmen aus Messing; Themenwelt: eigene Farben (LOOK.tramp)
+    const TT = LOOK && LOOK.tramp;
+    const L = TT ? { outline: LOOK.outline, plastic: TT.cols } : !LOOK ? { outline: '#1d1830', plastic: ['#e8574a'] } : LOOK.plastic ? LOOK : { outline: '#2a1a0c', plastic: ['#d4a53a'] }, w = t.w, col = L.plastic[Math.floor(hash(Math.round(t.x), Math.round(t.y) + 9) * L.plastic.length)];
     g.save(); g.translate(t.x, t.y); g.rotate(t.a); g.lineCap = 'round'; g.lineJoin = 'round';
     for (const s of [-1, 1]) {                                          // Beine
       g.lineWidth = 9; g.strokeStyle = L.outline; g.beginPath(); g.moveTo(s * 0.36 * w, 10); g.lineTo(s * 0.44 * w, 34); g.stroke();
-      g.lineWidth = 5; g.strokeStyle = '#9aa3c7'; g.beginPath(); g.moveTo(s * 0.36 * w, 10); g.lineTo(s * 0.44 * w, 34); g.stroke();
+      g.lineWidth = 5; g.strokeStyle = TT ? TT.leg : '#9aa3c7'; g.beginPath(); g.moveTo(s * 0.36 * w, 10); g.lineTo(s * 0.44 * w, 34); g.stroke();
     }
     g.lineWidth = 15; g.strokeStyle = L.outline; g.beginPath(); g.moveTo(-w / 2, 9); g.lineTo(w / 2, 9); g.stroke();   // Rahmen
     g.lineWidth = 10; g.strokeStyle = col; g.beginPath(); g.moveTo(-w / 2, 9); g.lineTo(w / 2, 9); g.stroke();
     g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,0.65)'; g.beginPath(); g.moveTo(-w / 2 + 3, 7); g.lineTo(w / 2 - 3, 7); g.stroke();
     const dip = 12 * sq;                                                // Matte
     g.lineWidth = 2 * t.rad + 3; g.strokeStyle = L.outline; g.beginPath(); g.moveTo(-w / 2 + 4, 1); g.quadraticCurveTo(0, 1 + 2 * dip, w / 2 - 4, 1); g.stroke();
-    g.lineWidth = 2 * t.rad - 2; g.strokeStyle = '#3b4fb8'; g.beginPath(); g.moveTo(-w / 2 + 4, 1); g.quadraticCurveTo(0, 1 + 2 * dip, w / 2 - 4, 1); g.stroke();
+    g.lineWidth = 2 * t.rad - 2; g.strokeStyle = TT ? TT.mat : '#3b4fb8'; g.beginPath(); g.moveTo(-w / 2 + 4, 1); g.quadraticCurveTo(0, 1 + 2 * dip, w / 2 - 4, 1); g.stroke();
     for (const s of [-1, 1]) { g.fillStyle = L.outline; g.beginPath(); g.arc(s * w / 2, 5, 8, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(s * w / 2, 5, 5, 0, TAU); g.fill(); }
+    if (TT && TT.deco) TT.deco(g, w);
     g.restore();
   }
   /** Einfedern eines Trampolins aus den Ereignissen (Stoß in den letzten 0,3 s auf seiner Fläche), Seek-Regel. */
@@ -1302,6 +1651,7 @@
     g.drawImage(img, j.x0 - 12, top, w, h);
   }
   function jailBack(g, j) {
+    if (LOOK && LOOK.jail) { LOOK.jail.back(g, j); return; }             // Themenwelt: eigenes Gefängnis
     if (LOOK && LOOK.plastic) { ballPitBack(g, j); return; }
     if (j.style === 'clock') { clockJailBack(g, j); return; }
     const top = Math.min(j.ya, j.yb), bot = Math.max(j.ja, j.jb), u = 56;
@@ -1324,6 +1674,7 @@
     metalBar(g, j.x0, j.ja + 4, j.x1, j.jb + 4, 14);                    // Grund: Metallschiene
   }
   function jailFront(g, j, cache) {
+    if (LOOK && LOOK.jail) { LOOK.jail.front(g, j, cache); return; }
     if (LOOK && LOOK.plastic) { ballPitFront(g, j, cache); return; }
     if (j.style === 'clock') { clockJailFront(g, j, cache); return; }
     const top = Math.min(j.ya, j.yb) + 10, bot = Math.max(j.ja, j.jb) + 8, w = j.x1 - j.x0 + 24, h = bot - top + 4;
@@ -1357,7 +1708,7 @@
    *  (Abgrund); front: der Teil vor den Murmeln. cache nimmt feste Zwischenbilder auf (hängen nur an der Grube). */
   function hole(g, h, front) {
     const p = h.p, c = h.cache || (h.cache = {});
-    if (h.type === 'crate') (front ? crateFront : crateBack)(g, p);
+    if (h.type === 'crate') { if (LOOK && LOOK.crate) LOOK.crate(g, p, front); else (front ? crateFront : crateBack)(g, p); }   // Themenwelt: eigene Kiste
     else if (h.type === 'shaft') (front ? shaftFront : shaftBack)(g, p, c);
     else (front ? chasmFront : chasmBack)(g, p, c);
   }
@@ -1381,9 +1732,12 @@
     const halo = g.createRadialGradient(x, y, 0, x, y, r * 4.2);
     halo.addColorStop(0, `rgba(${c},0.55)`); halo.addColorStop(1, `rgba(${c},0)`);
     g.fillStyle = halo; g.beginPath(); g.arc(x, y, r * 4.2, 0, TAU); g.fill();
+    const LL = LOOK && LOOK.lamp;                                       // Themenwelt: Fassung um die Lampe
+    if (LL) LL(g, x, y, r, false);
     const body = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
     body.addColorStop(0, '#ffffff'); body.addColorStop(0.35, `rgb(${c})`); body.addColorStop(1, `rgb(${c.map((v) => v * 0.55 | 0)})`);
     g.fillStyle = body; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    if (LL) LL(g, x, y, r, true);
   }
 
   // ---------------------------------------------------------------- feste Bahnteile
