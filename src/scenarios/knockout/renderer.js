@@ -263,8 +263,9 @@
       g.save(); g.translate(W / 2, H / 2); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
       A.levelDepth(g, v, sim.bounds.y1, sim.level.gold);
       g.restore();
-      this.layer(g, 0.15, (lv) => A.levelFar(g, lv, this.dotPat || (this.dotPat = A.dotPattern(g))));
-      this.layer(g, 0.5, (lv) => A.scaffold(g, lv));
+      // Zeit t nur für die sanfte Bewegung der Themenwelten (Seek-Regel: Lage nur aus der Zeit)
+      this.layer(g, 0.15, (lv) => A.levelFar(g, lv, this.dotPat || (this.dotPat = A.dotPattern(g)), sim.t));
+      this.layer(g, 0.5, (lv) => A.scaffold(g, lv, sim.t));
       g.save();
       g.translate(W / 2, H / 2); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
       for (let iy = ty0; iy <= ty1; iy++) {
