@@ -244,8 +244,15 @@
 
     /** Eigene Optik des Levels (spec.look, R44 R4) nur für dieses Bild, danach wieder der Grundstil. */
     paint(g) {
-      A.useLook(this.sim.level.look);
+      A.useLook(this.lookId());
       try { this.paintLevel(g); } finally { A.useLook(null); }
+    }
+    /** Optik: die Einstellung „Welt“ (cfg.look, Themenwelten) geht vor die des Levels; hochkant die eigene Fassung
+     *  (…Hoch), wenn es eine gibt. Ein Wechsel startet neu (restart), die Kacheln entstehen dann frisch. */
+    lookId() {
+      const sim = this.sim, w = sim.cfg.look;
+      if (!w || !A.LOOKS[w]) return sim.level.look;
+      return sim.H > sim.W && A.LOOKS[w + 'Hoch'] ? w + 'Hoch' : w;
     }
     paintLevel(g) {
       const sim = this.sim, cam = sim.cam, W = sim.W, H = sim.H, st = sim.stage, rt = sim.world.t, r = sim.r;

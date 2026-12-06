@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 06.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R46, Murmel-Liga, Optik: **vier Themenwelten** Winterwunderland, Lebkuchen-Bäckerei, Unterwasser-Riff und Märchenwald. Wunsch des Nutzers: besondere, liebevolle Hintergründe wie in TOY TOWER, Bahnen und Teile passend zur Szenerie. Nach zwei Vorschauen aus einer Kopie „Alle vier einbauen“. Je Welt eigener Hintergrund (weich gezeichnet, blasser als das Rennen), eigene Bahnen, Wände, Stifte und Bumper. Neue Einstellung „Welt (Optik)“ im Gesamtlevel; die drei Probe-Türme der Teile-Galerie tragen je eine Welt. Nur Darstellung. Geprüft: `knockout`, `knockout-liga`, `knockout-browser`, `npm run golden` identisch, CLOCK TOWER und TOY TOWER pixelgleich, Seek-Regel. | dieser Commit | [LIGA_THEMENWELTEN_2026-12-06.md](LIGA_THEMENWELTEN_2026-12-06.md) |
+
 ## 05.12.2026
 
 | Was | Commit | Bericht |

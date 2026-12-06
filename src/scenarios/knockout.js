@@ -66,6 +66,9 @@ function createAudioMixPlan(events, { cfg }) {
 
 const GALLERY = Object.values(EBS.KnockoutStages.gallery).map((g) => [g.id, g.label]);
 const LONG = EBS.KnockoutStages.long;
+/** Welten für die Einstellung „Welt (Optik)“: Stil-Name in art.js (LOOKS) und Anzeige. */
+const LOOK_CHOICES = [['snowday', 'Winterwunderland'], ['bakery', 'Lebkuchen-Bäckerei'], ['reef', 'Unterwasser-Riff'], ['forest', 'Märchenwald'],
+  ['toy', 'Spielzeug'], ['candy', 'Süßigkeiten'], ['kamin', 'Kaminzimmer'], ['clock', 'Uhrwerk (Messing & Grün)']];
 const defaults = { mode: 'race', short: 'A', stage: 0, element: 'all', slowmo: 'on', marks: 'on', display: 'on', videoEnd: 'finish' };
 
 function normalizeParams(input) {
@@ -92,6 +95,8 @@ function normalizeParams(input) {
   if (out.mode === 'level') out.level = p.level === 'rush' || p.level === 'kamin' || p.level === 'kids' ? p.level : 'standard';
   // Murmel-Liga (L1): ein angemeldetes Level direkt wählen; geht vor level. Ohne Angabe bleibt alles wie bisher
   if (out.mode === 'level' && typeof p.levelId === 'string' && EBS.KnockoutLevels.LEVELS[p.levelId]) out.levelId = p.levelId;
+  // Welt (Themenwelten, 06.12.2026): Optik unabhängig von der Strecke, nur Darstellung. Ohne Angabe die des Levels
+  if (out.mode === 'level' && LOOK_CHOICES.some(([id]) => id === p.look)) out.look = p.look;
   // Zwei Rennen mit Gesamtwertung (G9, nur im Querformat: THE GAUNTLET, mit Rush THE AVALANCHE): Rennen 2 mit eigenem
   // Seed und Drehbuch
   if (out.mode === 'level') {
@@ -200,6 +205,8 @@ EBS.registerScenario({
       options: [['standard', 'Standard: The Tower / The Gauntlet'], ['rush', 'Rush: Trap Tower / The Avalanche'], ['kamin', 'Rush Kaminzimmer: Trap Tower neu / The Avalanche'], ['kids', 'Kids: Toy Tower / Toy Avalanche (quer in Arbeit)']] },
     { key: 'levelId', label: 'Strecke der Murmel-Liga (in Arbeit)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
       options: [['', 'keine (Level wie oben)'], ...EBS.KnockoutLevels.menu()] },
+    { key: 'look', label: 'Welt (Optik)', type: 'select', restart: true, visible: (p) => p.mode === 'level',
+      options: [['', 'wie die Strecke'], ...LOOK_CHOICES] },
     { key: 'cam', label: 'Kamera im Querformat (Gesamtlevel)', type: 'select', restart: true, visible: (p) => p.mode === 'level',
       options: [['ride', 'Fahrt: folgt dem Feld'], ['sections', 'Abschnitte: fest, gleitet zum nächsten']] },
     { key: 'intro', label: 'Einstiegsflug übers Level (Querformat)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',

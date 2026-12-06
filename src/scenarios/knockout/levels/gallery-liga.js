@@ -625,11 +625,12 @@
       menu: `Galerie ${P.batch} · ${P.title} (in Arbeit)`,
     });
   }
-  /** Probe-Turm einer Charge: vier Teile hintereinander und das Finale aus TRAP TOWER (Drehbühne). */
-  function probe(id, title, ids, menu) {
+  /** Probe-Turm einer Charge: vier Teile hintereinander und das Finale aus TRAP TOWER (Drehbühne). look: Themenwelt
+   *  (06.12.2026), sonst die Optik von CLOCK TOWER. */
+  function probe(id, title, ids, menu, look) {
     const parts = ids.map((p) => PARTS.find((q) => q.id === p));
     return register({
-      ...BASE, id, title, hook: 'PICK YOUR MARBLE!', rules: { ...BASE.rules }, gold: null, premiere: ids,
+      ...BASE, id, title, hook: 'PICK YOUR MARBLE!', rules: { ...BASE.rules }, gold: null, premiere: ids, look: look || BASE.look,
       bounds: { x0: 0, y0: 0, x1: 1080, y1: 9000 }, quota: [16, 12, 9, 6, 1],
       sections: [
         ...parts.map((P) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, build: stage(P), tags: P.tags })),
@@ -638,9 +639,9 @@
       menu,
     });
   }
-  probe('lg-probe-zones', 'ZONE TOWER', ['caramel', 'speedstrip', 'moonzone', 'blower'], 'Galerie B10 · Probe-Turm Zonen (in Arbeit)');
-  probe('lg-probe-a', 'FUNFAIR TOWER', ['moguls', 'luckyslots', 'press', 'wreckingball'], 'Galerie B11 · Probe-Turm Charge A (in Arbeit)');
-  probe('lg-probe-e', 'SKY TOWER', ['blackhole', 'cannon', 'ferris', 'geysers'], 'Galerie B15 · Probe-Turm Charge E (in Arbeit)');
+  probe('lg-probe-zones', 'ZONE TOWER', ['caramel', 'speedstrip', 'moonzone', 'blower'], 'Galerie B10 · Probe-Turm Zonen (in Arbeit)', 'reefHoch');
+  probe('lg-probe-a', 'FUNFAIR TOWER', ['moguls', 'luckyslots', 'press', 'wreckingball'], 'Galerie B11 · Probe-Turm Charge A (in Arbeit)', 'bakeryHoch');
+  probe('lg-probe-e', 'SKY TOWER', ['blackhole', 'cannon', 'ferris', 'geysers'], 'Galerie B15 · Probe-Turm Charge E (in Arbeit)', 'snowdayHoch');
 
   EBS.KnockoutLigaParts = { PARTS, ZONES, CHARGE_A, CHARGE_E, stage, funnel, funnelY, catchBasin, probe };
 })(typeof window !== 'undefined' ? window : globalThis);

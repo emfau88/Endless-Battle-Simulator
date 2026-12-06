@@ -12,7 +12,7 @@ import { FILES } from './knockout-lab.mjs';
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
 const aspect = arg('aspect', '9:16'), times = arg('times', '5,10,20').split(',').map(Number).sort((a, b) => a - b);
-const params = { mode: 'level', level: arg('level', 'standard'), levelId: arg('levelId', undefined), intro: arg('intro', 'off') };
+const params = { mode: 'level', level: arg('level', 'standard'), levelId: arg('levelId', undefined), intro: arg('intro', 'off'), look: arg('look', undefined) };
 
 const browser = await launchBrowser({ gpu: false });
 try {
