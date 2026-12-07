@@ -24,6 +24,7 @@ Dieser Plan ist der **Einstieg für jeden, der an der Liga baut**, auch für ein
 | Erster Entwurf CLOCK TOWER, Messwerte, zwei Fehler und ihre Ursache | [Bericht CLOCK TOWER](LIGA_CLOCK_TOWER_2026-12-04.md) |
 | Welle 1 (Musterstück): was gebaut ist, Messwerte, Abweichungen, Fragen für Stopp 1 | [Bericht Welle 1](LIGA_WELLE1_2026-12-05.md) |
 | Welle 2 (Teile-Galerie): Teile, Messwerte je Teil, Probe-Türme, Grenzen | [Bericht Welle 2](LIGA_WELLE2_2026-12-05.md) |
+| Was für Shorts schon geht, die nächsten 20 Shorts, Ton und Musik | [Vorschlag Shorts](LIGA_SHORTS_2026-12-07.md) |
 
 Dieser Plan wiederholt das Designbuch nicht. Wo er ihm widerspricht, gilt dieser Plan; die Stellen sind in
 Abschnitt 15 genannt.
