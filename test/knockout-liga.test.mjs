@@ -78,6 +78,21 @@ test('CLOCK TOWER: läuft mit dem Kader bis zum Sieg, jede Murmel wird an der Sc
   assert.equal(run(7, { levelId: 'clocktower' }, PORTRAIT).stateHash(), run(7, { levelId: 'clocktower' }, PORTRAIT).stateHash());
 });
 
+test('Sprint-Turm LUCKY TOWER (R48): drei Galerie-Teile und Finale, Seed 18 wie im Short', () => {
+  const lv = LEVELS.luckytower;
+  assert.deepEqual(Array.from(lv.sections, (s) => s.title), ['LUCKY SLOTS', 'ROULETTE', 'FREEZE RAY', 'FINAL']);
+  assert.deepEqual(Array.from(lv.quota), [14, 10, 7, 1]);
+  assert.equal(lv.cast, 'league24');
+  assert.ok(!/in Arbeit/.test(lv.menu), 'fertiges Level, kein Probe-Turm');
+  // Seed 18 ist der veröffentlichte Short (Vorspann an): EMBER gewinnt, je zwei Aus an Schlitz, Roulette und Strahl
+  const sim = run(18, { levelId: 'luckytower', intro: 'on' }, PORTRAIT), s = sim.snapshot();
+  assert.ok(s.ended && s.winner, 'endet mit Siegerin');
+  assert.equal(sim.roster[sim.winner].name, 'EMBER');
+  assert.equal(sim.stats.stuck + sim.stats.timeUp, 0);
+  const outs = Array.from(sim.notes.filter((n) => n.kind === 'out' && n.how !== 'late'), (n) => n.how);
+  assert.deepEqual(outs, ['door', 'door', 'roulette', 'roulette', 'frozen', 'frozen']);
+});
+
 test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
   const { OUT_KINDS, outKind } = EBS.KnockoutLiga;
   for (const [how, k] of Object.entries(OUT_KINDS)) {
