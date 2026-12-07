@@ -77,7 +77,8 @@
       this.backs = this.stage.elements.filter((el) => el.type === 'release' || el.type === 'luckspot');
       this.wheels = this.stage.elements.filter((el) => el.type === 'ferris' && el.kinds);             // Gondel-Arten
       this.calms = this.stage.elements.filter((el) => el.calm).map((el) => el.calm);   // Warteplätze ohne Stoß (Charge C)
-      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.freezers = this.stage.elements.filter((el) => el.type === 'freezer');         // Eisstrahler (Charge D, T6)
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -210,6 +211,7 @@
         if ((this.inKill(m) && !(u.backT >= 0 && this.t - u.backT < 1.5)) || this.outside(m)) this.fell(u);
       }
       if (this.grabbers.length) this.grabLogic();
+      if (this.freezers.length) this.freezeLogic();
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
       if (this.wheels.length) this.ferrisLogic();
@@ -528,6 +530,36 @@
         }
       }
     }
+    /** T6 Verwandlung (Murmel-Liga, Charge D, FREEZE RAY): Blitzt der Strahl, wird die erste Murmel auf seinem Weg zum
+     *  Eisblock, höchstens eine je Blitz. Sie ist raus (FROZEN SOLID) und verschwindet aus der Physik; an ihrer Stelle
+     *  liegt ein fester Kreis gleicher Größe, an dem andere abprallen. Gibt die Schleuse ihres Abschnitts frei, schmilzt
+     *  er. Der Strahl wirkt nur, wo der Baustein es erlaubt (z.ok: im Feld der Höhle, fern von Wand, Pollern und Blöcken). */
+    freezeLogic() {
+      const rt = this.world.t;
+      for (const z of this.freezers) {
+        if (z.meltAt < 0 && z.count > 0 && this.secNo > z.secNo) { z.meltAt = rt; for (const b of z.bodies) b.enabled = false; }
+        if (z.secNo !== this.secNo || this.phase !== 'race' || this.closeT >= 0 || z.closedAt >= 0 || z.count >= z.n || this.hazardLeft() <= 0) continue;
+        if (!z.zapping(rt)) continue;
+        const k = z.zapK(rt);
+        if (k <= z.lastK) continue;
+        const [ex, ey, ux, uy, len] = z.ray(rt), lim = this.r + z.beamR;
+        let best = null, bs = len;
+        for (const u of this.runners) {
+          const m = u.pm;
+          if (u.out || u.finished || u.carried || !m.active || !m.collide) continue;
+          const dx = m.x - ex, dy = m.y - ey, s = dx * ux + dy * uy, q = dx * uy - dy * ux;
+          if (s > 0 && s < bs && q < lim && q > -lim && z.ok(m.x, m.y)) { bs = s; best = u; }
+        }
+        if (!best) continue;
+        z.lastK = k;
+        const m = best.pm, i = z.count++;
+        z['fx' + i] = m.x; z['fy' + i] = m.y; z['rid' + i] = best.rid; z['ft' + i] = rt; z.bodies[i].enabled = true;
+        best.out = true; this.markOut(best, 'frozen');
+        m.active = false; m.vx = 0; m.vy = 0;
+        this.emit('knockout', m.x, m.y, 2, best.rid);
+        this.hazardCap();
+      }
+    }
     hatch(u, how) {
       const m = u.pm;
       if (u.hatchT >= 0) return;
@@ -786,6 +818,9 @@
     schleuse: ['closedAt', 'openAt'], turnstile: ['closedAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'], wheel: ['warpOff', 'warpAt', 'warpUntil', 'warpK'],
     grabber: ['t0', 'lastK', 'count', 'closedAt', 'heldRid', 'heldT', 'heldSpot', 'hx', 'hy', 'readyAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'],
     trigger: ['t0', 'firedAt', 'count'], release: ['openAt', 'rid'], bucket: ['tipAt', 'fillT', 'count'], sticky: ['lastT'], area: ['lastT'],
+    // Charge D (B14): Eisplatte, rote Kiste, Teile mit Ruhelage nach closeTraps, Eisstrahler mit drei Blöcken
+    iceplate: ['stress', 'brokeAt', 'closedAt'], redbox: ['passed', 'npassed', 'openAt', 'closedAt'], ligatrap: ['closedAt'],
+    freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
   };
   const stateOf = (el) => {
     const keys = STATE_KEYS[el.type];

@@ -2,6 +2,14 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 07.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R46, Murmel-Liga, Welle 2 B12: **Charge B, Greifer in vielen Gesichtern.** Neun Teile in der Teile-Galerie (THE CLAW, UFO, VACUUM, THE CHEST, THE FROG, HELPING HAND, CABLE HOOKS, TUBE MAIL, SNAKES & LADDERS), Greifer mit Weg nach dem Packen und Pech-Meldung, eigenes Bild je Gesicht, Probe-Turm GRABBER TOWER. Je Teil 100 Läufe: nichts steckt fest, Anstoß höchstens 1 von 100. Alte Level bitgleich. | 9c69489 | [LIGA_WELLE2_2026-12-05.md](LIGA_WELLE2_2026-12-05.md) |
+| R46, Murmel-Liga, Welle 2 B13: **Charge C, Ereignis-Teile.** Neun Teile (BUCKET LINE, PRESSURE PLATE, TOASTER, CATAPULT, HOURGLASS, ROULETTE, MUSICAL CUPS, REVERSE!, GOLD RUSH!), Kippeimer, wiederholbare Druckplatte, Warteplätze ohne Anstoß, Probe-Turm EVENT TOWER. Je Teil 100 Läufe: nichts steckt fest, Anstoß höchstens 1 von 100. Alte Level bitgleich. | 8534207 | [LIGA_WELLE2_2026-12-05.md](LIGA_WELLE2_2026-12-05.md) |
+| R46, Murmel-Liga, Welle 2 B14: **Charge D, neue Siebe.** Sieben Teile (THIN ICE, SORTER, CROSSING, DRAWBRIDGE, FREEZE RAY, SUDDEN DROP, RED BOX), Eisplatte, Fallen-Körper, Gefrierstrahler, rote Kiste, Wassergrube mit eigener Zeichnung, Probe-Turm SIEVE TOWER. Je Teil 100 Läufe: nichts steckt fest, Anstoß höchstens 1 von 100. Alte Level bitgleich. Dazu Bericht, Roadmap und Pläne für Bündel 2. | dieser Commit | [LIGA_WELLE2_2026-12-05.md](LIGA_WELLE2_2026-12-05.md) |
+
 ## 06.12.2026
 
 | Was | Commit | Bericht |

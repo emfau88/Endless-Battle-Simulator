@@ -1708,9 +1708,19 @@
    *  (Abgrund); front: der Teil vor den Murmeln. cache nimmt feste Zwischenbilder auf (hängen nur an der Grube). */
   function hole(g, h, front) {
     const p = h.p, c = h.cache || (h.cache = {});
+    if (h.type === 'water') { if (front) waterFront(g, p); return; }
     if (h.type === 'crate') { if (LOOK && LOOK.crate) LOOK.crate(g, p, front); else (front ? crateFront : crateBack)(g, p); }   // Themenwelt: eigene Kiste
     else if (h.type === 'shaft') (front ? shaftFront : shaftBack)(g, p, c);
     else (front ? chasmFront : chasmBack)(g, p, c);
+  }
+  /** Wassergrube (B14, pit look 'water' / 'icewater'): vor den Murmeln nur die Oberfläche ab halber Tötungstiefe,
+   *  durchsichtig und nach unten dichter; wer hineinfällt, taucht sichtbar ein. Das Becken mit Wellen zeichnet die
+   *  Deko 'water' dahinter. Fest, ohne Zeit (Seek-Regel). */
+  function waterFront(g, p) {
+    const y = p.y0 + 0.5 * p.depth, ice = p.look === 'icewater', gr = g.createLinearGradient(0, y, 0, p.y1);
+    gr.addColorStop(0, ice ? 'rgba(150,215,245,0.3)' : 'rgba(84,152,166,0.3)'); gr.addColorStop(1, ice ? 'rgba(18,48,90,0.85)' : 'rgba(14,40,46,0.85)');
+    g.fillStyle = gr; g.fillRect(p.x0, y, p.x1 - p.x0, p.y1 - y);
+    g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(p.x0, y, p.x1 - p.x0, 2);
   }
   /** Teile vor den Murmeln (Gruben, Zulaufrinnen vorn) in eine durchsichtige Leinwand. */
   function paintFront(g, sim, st) {
@@ -2770,7 +2780,194 @@
       g.fillStyle = gr; g.fillRect(x0, el.yb, x1 - x0, el.ybe - el.yb);
     });
   }
-  /** Bewegte Teile mit eigenem Bild (type 'ligakin'); false: wie alle übrigen Teile zeichnen. */
+  // ---------------------------------------------------------------- Neue Siebe (Charge D, Welle 2)
+  // Alles aus der Lage der Körper, dem Zustand der Bausteine (stress, brokeAt, openAt, Eisblöcke) und der Zeit: Seek-Regel.
+  /** Eisplatte (THIN ICE): helles Eis mit Glanzkante; die Risse wachsen mit der Last, beim Brechen fliegen Splitter. */
+  function icePlateArt(g, el, rt) {
+    const b = el.bodies[0], s = b.shapes[0], A = [s.wax, s.way], B = [s.wbx, s.wby], w = 2 * s.rad + 5;
+    const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+    stroke(g, [A, B], w + 4, 'rgba(40,90,130,0.9)');
+    stroke(g, [A, B], w, 'rgba(205,238,255,0.95)');
+    stroke(g, [A, B], 2.2, 'rgba(255,255,255,0.95)', 0, -w * 0.22);
+    const nc = el.brokeAt >= 0 ? 4 : Math.min(3, Math.floor(4 * el.stress / el.need));
+    g.save(); g.strokeStyle = 'rgba(30,80,120,0.9)'; g.lineWidth = 1.6; g.lineJoin = 'round';
+    for (let i = 0; i < nc; i++) {
+      const u = 0.2 + 0.2 * i + 0.08 * (hash(el.id, i) - 0.5), cx = A[0] + dx * u, cy = A[1] + dy * u, h = w * 0.5;
+      g.beginPath(); g.moveTo(cx - nx * h, cy - ny * h); g.lineTo(cx + ux * 4 - nx * h * 0.3, cy + uy * 4 - ny * h * 0.3);
+      g.lineTo(cx - ux * 3 + nx * h * 0.3, cy - uy * 3 + ny * h * 0.3); g.lineTo(cx + ux * 2 + nx * h, cy + uy * 2 + ny * h); g.stroke();
+    }
+    g.restore();
+    if (el.brokeAt >= 0) {
+      const age = rt - el.brokeAt;
+      if (age >= 0 && age < 0.7) for (let i = 0; i < 7; i++) {
+        const a = hash(el.id, i + 11), c = hash(i + 5, el.id), x = A[0] + dx * (0.15 + 0.7 * a) + (c - 0.5) * 70 * age, y = A[1] + dy * (0.15 + 0.7 * a) + 480 * age * age - 40 * age * c;
+        g.fillStyle = `rgba(220,245,255,${(0.9 * (1 - age / 0.7)).toFixed(3)})`;
+        g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 5, y + 3); g.lineTo(x - 4, y + 4); g.closePath(); g.fill();
+      }
+    }
+  }
+  /** Wasser unter Eis und Burggraben (ligadeco 'water'): Becken mit Wellen; am Graben zwei Pfosten für die Ketten. */
+  function waterArt(g, el, rt, r) {
+    const { x0, x1, y, y1 } = el, d = 2 * r;
+    const gr = g.createLinearGradient(0, y, 0, y1);
+    gr.addColorStop(0, el.ice ? 'rgba(130,200,236,0.88)' : 'rgba(64,128,140,0.88)'); gr.addColorStop(1, el.ice ? 'rgba(18,48,90,0.96)' : 'rgba(14,40,46,0.96)');
+    g.fillStyle = gr; g.fillRect(x0 + 4, y, x1 - x0 - 8, y1 - y);
+    g.save(); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2;
+    for (let i = 0; i < 2; i++) {
+      g.beginPath();
+      for (let k = 0, x = x0 + 8; x <= x1 - 8; k++, x += 6) { const yy = y + 4 + i * 9 + 2.5 * Math.sin(x * 0.07 + rt * 3 + i * 2); if (k) g.lineTo(x, yy); else g.moveTo(x, yy); }
+      g.stroke();
+    }
+    g.restore();
+    if (el.towers) for (const [tx, ty, h] of el.towers) {
+      const px = tx + (tx < (x0 + x1) / 2 ? -0.42 * d : 0.42 * d);
+      stroke(g, [[px, ty - 0.15 * d], [px, ty - h]], 0.34 * d + 4, '#3a3026'); stroke(g, [[px, ty - 0.15 * d], [px, ty - h]], 0.34 * d, '#9a8a72');
+      g.fillStyle = '#6a5a46'; g.beginPath(); g.roundRect(px - 0.3 * d, ty - h - 0.32 * d, 0.6 * d, 0.32 * d, 4); g.fill();
+      hubDot(g, px, ty - h, 4.5);
+    }
+  }
+  /** Kiste REJECTED unter dem Bahnende (ligadeco 'rejectbin'). */
+  function rejectBinArt(g, el, r) {
+    const { x0, x1, y0, y1 } = el, cx = (x0 + x1) / 2, cy = y0 + (y1 - y0) * 0.5;
+    g.fillStyle = 'rgba(44,16,12,0.88)'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    hazard(g, x0 + 4, y1 - 10, x1 - x0 - 8, 7);
+    g.lineWidth = 2.5; g.strokeStyle = '#e04a34'; g.strokeRect(cx - 1.6 * r, cy - 0.42 * r, 3.2 * r, 0.84 * r);
+    text(g, 'REJECTED', cx, cy + 0.19 * r, 0.52 * r, { weight: 900, align: 'center', color: '#ff6a4c' });
+  }
+  /** Stößel des Sortierers (ligakin 'ram'): Stahlblock mit Warnstreifen an der Stirn; was in der Wand steckt, bleibt
+   *  unsichtbar. */
+  function ramArt(g, el) {
+    const b = el.bodies[0], [face, top, bot] = b.shapes, xa = face.wax, xb = top.wbx, ya = top.way - face.rad, yb = bot.way + face.rad;
+    g.save(); g.beginPath(); g.rect(20, ya - 10, 1040, yb - ya + 20); g.clip();
+    const x0 = Math.min(xa, xb), w = Math.abs(xb - xa);
+    const gr = g.createLinearGradient(0, ya, 0, yb); gr.addColorStop(0, '#dfe5ea'); gr.addColorStop(0.5, '#8f99a1'); gr.addColorStop(1, '#4c545c');
+    g.fillStyle = gr; g.fillRect(x0, ya, w, yb - ya);
+    g.lineWidth = 2; g.strokeStyle = '#272d33'; g.strokeRect(x0, ya, w, yb - ya);
+    stripes(g, [face.wax, face.way], [face.wbx, face.wby], 2 * face.rad + 6, '#f2c230', '#2a2a2a', 4);
+    g.restore();
+  }
+  /** Wagen des Zugs (ligakin 'wagon'): Spielzeugklötze in Rot, Gelb, Blau; vorn die Lok mit Schornstein. */
+  function wagonArt(g, el) {
+    const b = el.bodies[0], x = b.x, y = b.y, w = el.ww, h = el.wh;
+    if (x > 1062 || x + w < 18) return;
+    g.save(); g.beginPath(); g.rect(20, y - 1.5 * h, 1040, 3 * h); g.clip();
+    g.fillStyle = ['#d23a2e', '#f2c230', '#2f7fd8'][el.i % 3]; g.beginPath(); g.roundRect(x, y - h / 2, w, h, 7); g.fill();
+    g.lineWidth = 2.5; g.strokeStyle = 'rgba(30,20,10,0.8)'; g.stroke();
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x + 4, y - h / 2 + 3, w - 8, h * 0.16);
+    if (el.i === 0) {
+      g.fillStyle = '#26303a'; g.fillRect(x + w * 0.55, y - h * 0.3, w * 0.3, h * 0.3);
+      g.fillStyle = '#2e2e32'; g.fillRect(x + w * 0.14, y - h / 2 - h * 0.3, w * 0.2, h * 0.32);
+    } else { g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(x + w * 0.2, y - h * 0.2, w * 0.6, h * 0.34); }
+    for (const fx of [0.25, 0.75]) {
+      g.fillStyle = '#1e1e22'; g.beginPath(); g.arc(x + w * fx, y + h / 2 - 2, h * 0.17, 0, TAU); g.fill();
+      g.fillStyle = '#9aa2aa'; g.beginPath(); g.arc(x + w * fx, y + h / 2 - 2, h * 0.07, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+  /** Gleis mit Andreaskreuz über dem Schacht (ligadeco 'railway'); das Blinklicht geht an, wenn der Zug naht. */
+  function railwayArt(g, el, rt, r) {
+    const { yT, wh, xc0, xc1 } = el, yr = yT + wh / 2 + 5, d = 2 * r;
+    for (const [a, z] of [[20, xc0 - 6], [xc1 + 6, 1060]]) {
+      for (let x = a + 8; x < z - 4; x += 24) stroke(g, [[x, yr - 3], [x, yr + 5]], 3.5, 'rgba(96,64,36,0.7)');
+      stroke(g, [[a, yr], [z, yr]], 3.5, 'rgba(70,72,78,0.9)');
+    }
+    const head = el.head(rt), tail = head + el.n * el.pitch, near = head < xc1 + el.v * 1.0 && tail > xc0 - d;
+    const cx = xc1 + 1.15 * d, cy = yT - 1.5 * d;
+    stroke(g, [[cx, cy - 0.5 * d], [cx, yT - 0.7 * d]], 5, '#3a3a40');
+    for (const a of [0.62, -0.62]) {
+      g.save(); g.translate(cx, cy - 0.62 * d); g.rotate(a);
+      g.fillStyle = '#f4f0e6'; g.fillRect(-0.55 * d, -0.09 * d, 1.1 * d, 0.18 * d); g.lineWidth = 2; g.strokeStyle = '#d23a2e'; g.strokeRect(-0.55 * d, -0.09 * d, 1.1 * d, 0.18 * d);
+      g.restore();
+    }
+    const on = near ? Math.floor(rt * 4) % 2 : -1;
+    for (const k of [0, 1]) {
+      const x = cx + (k ? 0.24 : -0.24) * d;
+      if (on === k) lamp(g, x, cy, 4.5, 'red');
+      else { g.fillStyle = '#4a1a16'; g.beginPath(); g.arc(x, cy, 4.5, 0, TAU); g.fill(); }
+    }
+  }
+  /** Tunnel an beiden Wänden (ligadeco 'tunnels', nach den Wagen gezeichnet, damit sie darin verschwinden). */
+  function tunnelsArt(g, el, r) {
+    const { yT, wh } = el, d = 2 * r;
+    for (const xw of [20, 1060]) {
+      g.fillStyle = '#16110c'; g.beginPath(); g.ellipse(xw, yT, 0.8 * d, 0.62 * d + wh / 2, 0, 0, TAU); g.fill();
+      g.lineWidth = 7; g.strokeStyle = '#7a6a58'; g.stroke();
+    }
+  }
+  /** Zugbrücken-Klappe (ligakin 'leaf'): Holzplanke mit Eisenbeschlägen, Kette zum Pfosten am Ufer. */
+  function leafArt(g, el) {
+    const b = el.bodies[0], s = b.shapes[0];
+    stroke(g, [[el.tx, el.ty], [s.wbx, s.wby]], 2.6, 'rgba(56,56,62,0.92)');
+    woodShapes(g, b, 0);
+    for (const u of [0.3, 0.7]) { const x = s.wax + (s.wbx - s.wax) * u, y = s.way + (s.wby - s.way) * u; g.fillStyle = '#3a3a40'; g.beginPath(); g.arc(x, y, s.rad * 0.55, 0, TAU); g.fill(); }
+    hubDot(g, s.wax, s.way, s.rad * 0.7);
+  }
+  /** Eisstrahler und Eisblöcke (FREEZE RAY): Der Block zeigt die eingefrorene Murmel im Eis; bei der Freigabe schmilzt
+   *  er zu einer Pfütze. Der Strahler an der Wand zielt mit einer gestrichelten Linie und blitzt im Takt. */
+  function freezerArt(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r;
+    for (let i = 0; i < el.n; i++) {
+      const ft = el['ft' + i];
+      if (ft < 0 || rt < ft) continue;
+      const x = el['fx' + i], y = el['fy' + i], M = sim.roster[el['rid' + i]], melt = el.meltAt >= 0 ? Math.min(1, Math.max(0, (rt - el.meltAt) / 0.7)) : 0;
+      if (melt >= 1) continue;
+      if (M && melt < 0.6) marble(g, x, y, r, M.name, M.color, 0, { cm: M.cm, band: M.band, mood: 'out', noShadow: true, t: sim.t, id: el['rid' + i] });
+      const s = r * (1.16 - 0.35 * melt), a = 1 - melt;
+      g.save(); g.translate(x, y + melt * r * 0.4); g.rotate(0.14 * (hash(el.id, i) - 0.5));
+      g.fillStyle = `rgba(190,235,255,${(0.55 * a).toFixed(3)})`; g.beginPath(); g.roundRect(-s, -s, 2 * s, 2 * s, 0.3 * s); g.fill();
+      g.lineWidth = 2.5; g.strokeStyle = `rgba(235,250,255,${(0.95 * a).toFixed(3)})`; g.stroke();
+      g.strokeStyle = `rgba(255,255,255,${(0.85 * a).toFixed(3)})`; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(-s * 0.6, -s * 0.72); g.lineTo(-s * 0.1, -s * 0.72); g.moveTo(-s * 0.72, -s * 0.6); g.lineTo(-s * 0.72, -s * 0.15); g.stroke();
+      g.restore();
+      const age = rt - ft;
+      if (age < 0.35) {
+        const k = 1 - age / 0.35, gl = g.createRadialGradient(x, y, 2, x, y, 2.2 * r);
+        gl.addColorStop(0, `rgba(200,245,255,${(0.9 * k).toFixed(3)})`); gl.addColorStop(1, 'rgba(200,245,255,0)');
+        g.fillStyle = gl; g.beginPath(); g.arc(x, y, 2.2 * r, 0, TAU); g.fill();
+      }
+      if (melt > 0) { g.fillStyle = `rgba(150,210,240,${(0.5 * (1 - melt)).toFixed(3)})`; g.beginPath(); g.ellipse(x, y + r, r * (0.6 + melt), r * 0.25, 0, 0, TAU); g.fill(); }
+    }
+    const live = el.closedAt < 0, th = el.theta(live ? rt : el.closedAt), ux = Math.cos(th), uy = Math.sin(th), zap = live && el.zapping(rt);
+    if (live) {
+      const L = el.len;
+      if (zap) {
+        g.save(); g.shadowColor = 'rgba(120,220,255,0.95)'; g.shadowBlur = 24;
+        stroke(g, [[el.ex, el.ey], [el.ex + ux * L, el.ey + uy * L]], 2 * el.beamR + 8, 'rgba(140,225,255,0.5)');
+        stroke(g, [[el.ex, el.ey], [el.ex + ux * L, el.ey + uy * L]], 5, 'rgba(240,252,255,0.95)');
+        g.restore();
+      } else for (let s0 = 0.8 * d; s0 < L; s0 += 26) {
+        const s1 = Math.min(L, s0 + 12);
+        stroke(g, [[el.ex + ux * s0, el.ey + uy * s0], [el.ex + ux * s1, el.ey + uy * s1]], 2, 'rgba(150,228,255,0.45)');
+      }
+    }
+    stroke(g, [[el.ex, el.ey], [1060, el.ey]], 9, '#3a4048');
+    g.save(); g.translate(el.ex, el.ey); g.rotate(th);
+    g.fillStyle = '#56687a'; g.beginPath(); g.roundRect(-0.45 * d, -0.3 * d, 0.95 * d, 0.6 * d, 8); g.fill();
+    g.lineWidth = 2; g.strokeStyle = '#26303a'; g.stroke();
+    g.fillStyle = '#9fd8f0'; g.beginPath(); g.roundRect(0.3 * d, -0.19 * d, 0.45 * d, 0.38 * d, 5); g.fill();
+    g.fillStyle = zap ? '#ffffff' : '#bfefff'; g.beginPath(); g.arc(0.76 * d, 0, 0.13 * d, 0, TAU); g.fill();
+    g.restore();
+    hubDot(g, el.ex, el.ey, 7);
+  }
+  /** Rote Kiste (A2): rote Kiste unter dem Deckel, an der Kontrolllinie ein Pfosten mit Zielflagge und Lampe. */
+  function redBoxArt(g, el, r) {
+    const c = el.crate, d = 2 * r, s = el.bodies[0].shapes[0];
+    g.save(); g.shadowColor = S.track.shadow; g.shadowBlur = 10; g.shadowOffsetX = 3; g.shadowOffsetY = 5;
+    g.fillStyle = '#9a1e1e'; g.fillRect(c.x0, c.y0, c.x1 - c.x0, c.y1 - c.y0); g.restore();
+    g.fillStyle = '#340808'; g.fillRect(c.x0 + 5, c.y0, c.x1 - c.x0 - 10, (c.y1 - c.y0) * 0.5);
+    g.lineWidth = 3; g.strokeStyle = '#560c0c'; g.strokeRect(c.x0, c.y0, c.x1 - c.x0, c.y1 - c.y0);
+    text(g, 'LAST PLACE', (c.x0 + c.x1) / 2, c.y1 - 0.2 * d, 0.5 * r, { weight: 900, align: 'center', color: '#ffd8c8' });
+    bar(g, [s.wax, s.way], [s.wbx, s.wby], 2 * s.rad + 2, '#d8343a', '#4a0c0c', 'rgba(255,220,210,0.7)');
+    hubDot(g, s.wax, s.way, s.rad * 0.6);
+    const xl = el.xl, yl = c.yl, h = 1.6 * d, fw = 0.6 * d, fh = 0.38 * d;
+    stroke(g, [[xl, yl - 0.2 * d], [xl, yl - h]], 4, '#2a2a2e');
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
+      g.fillStyle = (i + j) % 2 ? '#f4f4f4' : '#1a1a1a';
+      g.fillRect(el.dir > 0 ? xl + i * fw / 4 : xl - (i + 1) * fw / 4, yl - h + j * fh / 3, fw / 4, fh / 3);
+    }
+    lamp(g, xl, yl - h - 9, 5, el.openAt >= 0 || el.closedAt >= 0 ? 'green' : 'red');
+  }
+  /** Bewegte Teile mit eigenem Bild (type 'ligakin', 'ligatrap'); false: wie alle übrigen Teile zeichnen. */
   function ligaKin(g, el, r) {
     switch (el.skin) {
       case 'plateflap': case 'goldflap': flapArt(g, el); return true;
@@ -2779,6 +2976,9 @@
       case 'hourglass': hourglassArt(g, el, r); return true;
       case 'cups': cupsArt(g, el, r); return true;
       case 'cupgate': { const s = el.bodies[0].shapes[0]; bar(g, [s.wax, s.way], [s.wbx, s.wby], 2 * s.rad + 2, '#f07ab0', '#3a1030'); return true; }
+      case 'ram': ramArt(g, el); return true;
+      case 'wagon': wagonArt(g, el); return true;
+      case 'leaf': leafArt(g, el); return true;
       default: return false;
     }
   }
@@ -2796,7 +2996,15 @@
       case 'grabber': { if (ligaGrabber(g, el, sim, rt)) return; if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level && sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
       case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); else if (el.skin === 'plate') plateArt(g, el, rt); else if (el.skin === 'sign') eventSign(g, el, rt, sim.r); return; }
       case 'bucket': { bucketArt(g, el); return; }
-      case 'ligadeco': { if (el.skin === 'toaster') toasterArt(g, el, sim.r); else if (el.skin === 'pockets') pocketsArt(g, el); return; }
+      case 'ligadeco': {
+        if (el.skin === 'toaster') toasterArt(g, el, sim.r); else if (el.skin === 'pockets') pocketsArt(g, el);
+        else if (el.skin === 'water') waterArt(g, el, rt, sim.r); else if (el.skin === 'rejectbin') rejectBinArt(g, el, sim.r);
+        else if (el.skin === 'railway') railwayArt(g, el, rt, sim.r); else if (el.skin === 'tunnels') tunnelsArt(g, el, sim.r);
+        return;
+      }
+      case 'iceplate': { icePlateArt(g, el, rt); return; }
+      case 'redbox': { redBoxArt(g, el, sim.r); return; }
+      case 'freezer': { freezerArt(g, el, sim, rt); return; }
       case 'calm': return;
       case 'sticky': { stickyGum(g, el, sim); return; }
       case 'area': { areaZone(g, el, sim, rt); return; }
@@ -2941,7 +3149,7 @@
         // sonst wie alle übrigen Teile
       default: {
         if (el.type === 'turnstile' && fineParts(sim)) { fineTurnstile(g, el, sim); return; }
-        if (el.type === 'ligakin' && ligaKin(g, el, sim.r)) return;
+        if ((el.type === 'ligakin' || el.type === 'ligatrap') && ligaKin(g, el, sim.r)) return;
         for (const b of el.bodies) {
           metalShapes(g, b);
           if (b.hub) hubDot(g, b.x, b.y, Math.min(b.hub, 26));
