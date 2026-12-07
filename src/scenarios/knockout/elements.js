@@ -59,6 +59,13 @@
     if (d > lim || d < -lim) return (f < 0 ? -f : f) < (b < 0 ? -b : b) ? f : b;
     return (q1 - q0) / (2 * HD);
   }
+  /** Punkt auf einem Linienzug pts (Bogenlängen cum) bei Anteil k (0 bis 1). */
+  function polyAt(pts, cum, k) {
+    const s = Math.max(0, Math.min(1, k)) * cum[cum.length - 1];
+    let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
+    const f = cum[i] > cum[i - 1] ? (s - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0;
+    return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+  }
   /** Kreisbogen als Punktliste (48 Teile je Vollkreis). */
   function arcPts(cx, cy, R, a0, a1, segs) {
     const n = segs || Math.max(2, Math.ceil(Math.abs(a1 - a0) / TAU * 48)), out = [];
@@ -223,8 +230,12 @@
      *  mode 'carry' Wer die erste Stelle von path berührt (Umkreis reach), wird in dur Sekunden den Weg entlang getragen
      *               und am Ende mit dem Tempo out losgelassen; danach bleibt der Eingang cool Sekunden zu.
      *  Getragene Murmeln stoßen nicht. Wer gepackt wird und wie gezählt wird, steht in levelsim.js (grabLogic); hier nur
-     *  Bauwerte, Zustand und Takt. Der Takt läuft ab arm(t), das ruft der Ablauf beim Eintritt in den Abschnitt. */
-    grabber({ mode = 'out', spots, path, order, period = 3, phase = 0, warn = 0.6, open = 0.5, reach, how = 'cuckoo', max = 1, dur = 0.4, cool = 4, out = [0, 300], skin, label }) {
+     *  Bauwerte, Zustand und Takt. Der Takt läuft ab arm(t), das ruft der Ablauf beim Eintritt in den Abschnitt.
+     *  Charge B (Welle 2): away [[x, y], …] trägt die Gepackte nach dem Heranziehen in awayDur Sekunden von der Stelle
+     *  aus diesen Weg entlang (Greifarm zur Preiskiste, Ufo nach oben, Rüssel durch den Schlauch); note 'bad' meldet beim
+     *  Tragen Pech statt Glück, silent gar nichts (Haken am Seil). skin wählt nur das Bild (art.js). */
+    grabber({ mode = 'out', spots, path, order, period = 3, phase = 0, warn = 0.6, open = 0.5, reach, how = 'cuckoo', max = 1, dur = 0.4, cool = 4, out = [0, 300], skin, label,
+      away, awayDur = 1, note, silent = false, look }) {
       const pts = mode === 'carry' ? path : spots, cum = [0];
       for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
       const pad = 2.5 * this.d, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
@@ -232,12 +243,22 @@
         period, phase, warn, open, reach: reach || this.d * 1.1, how, max, dur, cool, out, bodies: [],
         box: { x0: Math.min(...xs) - pad, y0: Math.min(...ys) - pad, x1: Math.max(...xs) + pad, y1: Math.max(...ys) + pad },
         t0: -1, lastK: -1, count: 0, closedAt: -1, heldRid: -1, heldT: -1, heldSpot: -1, hx: 0, hy: 0, readyAt: 0 };
+      // away: ein Weg für alle Stellen oder je Stelle einer ([[[x, y], …], …]); look.box: weitere Punkte des Bildes
+      // (Schiene, Maschine), damit die Darstellung den Baustein nicht zu früh weglässt
+      const perSpot = !!away && Array.isArray(away[0][0]), grow = ([x, y]) => {
+        el.box.x0 = Math.min(el.box.x0, x - pad); el.box.x1 = Math.max(el.box.x1, x + pad); el.box.y0 = Math.min(el.box.y0, y - pad); el.box.y1 = Math.max(el.box.y1, y + pad);
+      };
+      if (away) { el.away = away; el.awayDur = awayDur; for (const p of perSpot ? away.flat() : away) grow(p); }
+      if (note) el.note = note;
+      if (silent) el.silent = true;
+      if (look) { el.look = look; for (const p of look.box || []) grow(p); }   // Bildwerte für art.js; die Simulation liest sie nicht
       /** Punkt auf dem Weg bei Anteil k (0 bis 1) nach Bogenlänge. */
-      el.at = (k) => {
-        const s = Math.max(0, Math.min(1, k)) * cum[cum.length - 1];
-        let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
-        const f = cum[i] > cum[i - 1] ? (s - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0;
-        return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+      el.at = (k) => polyAt(pts, cum, k);
+      /** Punkt auf dem Weg away ab der Stelle i bei Anteil q (0 bis 1). */
+      el.awayAt = (i, q) => {
+        const p = [pts[i], ...(perSpot ? el.away[i] : el.away)], c = [0];
+        for (let j = 1; j < p.length; j++) c.push(c[j - 1] + Math.hypot(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]));
+        return polyAt(p, c, q);
       };
       warpable(el);                                // Takt durch Ereignisse änderbar (T4); grabLogic rechnet mit el.tau
       el.arm = (t) => { el.t0 = t; el.lastK = -1; };

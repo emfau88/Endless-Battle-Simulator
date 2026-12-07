@@ -476,10 +476,15 @@
             const [px, py] = g.at(k), f = Math.min(1, k / 0.15);
             m.x = g.hx + (px - g.hx) * f; m.y = g.hy + (py - g.hy) * f; m.vx = 0; m.vy = 0;
             if (k >= 1) { m.collide = true; m.vx = g.out[0]; m.vy = g.out[1]; u.carried = false; g.heldRid = -1; g.readyAt = rt + g.cool; }
-          } else {
+          } else if (k < 1 || !g.away) {
             const s = g.spots[g.heldSpot], e = k * k * (3 - 2 * k);
             m.x = g.hx + (s[0] - g.hx) * e; m.y = g.hy + (s[1] - g.hy) * e; m.vx = 0; m.vy = 0;
             if (k >= 1) { m.active = false; g.heldRid = -1; }
+          } else {
+            // Charge B: danach den Weg away entlang (zur Preiskiste, nach oben, durch den Schlauch), dann weg
+            const q = (rt - g.heldT - g.dur) / g.awayDur, [px, py] = g.awayAt(g.heldSpot, q);
+            m.x = px; m.y = py; m.vx = 0; m.vy = 0;
+            if (q >= 1) { m.active = false; g.heldRid = -1; }
           }
           continue;
         }
@@ -509,7 +514,7 @@
           this.hazardCap();
         } else {
           best.carried = true; best.idle = 0;
-          this.notes.push({ kind: 'luck', what: g.label || 'SHORTCUT', rid: best.rid, t: this.t, x: m.x, y: m.y });
+          if (!g.silent) this.notes.push({ kind: g.note || 'luck', what: g.label || 'SHORTCUT', rid: best.rid, t: this.t, x: m.x, y: m.y });
           this.emit('bumper', m.x, m.y, 0.6, best.rid);
         }
       }

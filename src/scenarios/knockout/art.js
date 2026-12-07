@@ -2096,6 +2096,295 @@
     g.restore();
     lamp(g, a[0], a[1] - w / 2 - 22, 7, ready ? 'green' : 'red');
   }
+  // ---------------------------------------------------------------- Greifer in vielen Gesichtern (Charge B, Welle 2)
+  // Alles aus Bauwerten, dem Zustand des Greifers (t0, Takt, heldRid, heldT, heldSpot, readyAt, count, closedAt) und der
+  // Lage der gepackten Murmel (Seek-Regel). Der Kopf fährt zwischen den Stellen im Takt: Nach dem Zugriff hebt er sich,
+  // fährt zur nächsten Stelle und senkt sich in den letzten warn Sekunden davor (das ist die Ansage).
+  const smooth01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  /** Takt eines Greifers (mode 'out'): Stelle jetzt, nächste Stelle, Zeit seit dem Zugriff, schlafend. */
+  function grabClock(el, rt) {
+    const n = el.order.length, armed = el.t0 >= 0, asleep = armed && el.heldRid < 0 && (el.closedAt >= 0 || el.count >= el.max);
+    const ph = armed ? (el.tau(rt) - el.t0 - el.phase) / el.period : -1, kf = Math.floor(ph), since = (ph - kf) * el.period;
+    const at = (k) => el.order[((k % n) + n) % n];
+    return { armed, asleep, kf, since, toNext: el.period - since, cur: at(kf), nxt: at(kf + 1) };
+  }
+  /** Lage des Kopfs (x, Tiefe 0 bis 1) nach dem Takt; nach dem Loslassen gleitet er 0,6 s zurück in den Takt. */
+  function grabHead(el, rt, noBack = false) {
+    const c = grabClock(el, rt), P = el.period, A = el.spots[c.cur], B = el.spots[c.nxt];
+    let x = A[0], y = A[1], depth = 0;
+    if (!c.armed) return { x: el.spots[el.order[0]][0], y: el.spots[el.order[0]][1], depth: 0, c };
+    if (c.asleep) return { x: A[0], y: A[1], depth: 0, c };
+    const u0 = 0.22 * P, u1 = P - el.warn, f = smooth01((c.since - u0) / Math.max(0.05, u1 - u0));
+    x = A[0] + (B[0] - A[0]) * f; y = A[1] + (B[1] - A[1]) * f;
+    depth = c.since < u0 ? 1 - smooth01(c.since / u0) : c.toNext < el.warn ? smooth01(1 - c.toNext / el.warn) : 0;
+    const relT = el.heldT >= 0 ? el.heldT + el.dur + (el.away ? el.awayDur : 0) : -9;
+    if (!noBack && el.heldRid < 0 && rt - relT < 0.6 && el.away) {
+      const q = smooth01((rt - relT) / 0.6), [rx, ry] = el.awayAt(el.heldSpot, 1);
+      return { x: rx + (x - rx) * q, y: ry + (y - ry) * q, depth: depth * q, c, back: true };
+    }
+    return { x, y, depth, c };
+  }
+  const heldMarble = (el, sim) => (el.heldRid >= 0 ? sim.runners.find((u) => u.rid === el.heldRid) : null);
+
+  /** THE CLAW: Schiene mit Laufkatze, Seil, Greifer mit drei Fingern; oben rechts die Preiskiste. */
+  function clawGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, L = el.look, [xa, xb, yr] = L.rail, H = grabHead(el, rt), u = heldMarble(el, sim);
+    // Preiskiste
+    const [px, py] = L.prize;
+    g.save(); g.fillStyle = '#5a1f3a'; g.beginPath(); g.roundRect(px - 1.0 * d, py - 0.2 * d, 2.0 * d, 1.5 * d, 8); g.fill();
+    g.fillStyle = '#e84a7f'; g.beginPath(); g.roundRect(px - 0.92 * d, py - 0.12 * d, 1.84 * d, 0.5 * d, 6); g.fill(); g.restore();
+    text(g, 'PRIZES', px, py + 0.95 * d, r * 0.55, { weight: 900, align: 'center', color: '#ffe3f0', outline: true });
+    // Schiene
+    stroke(g, [[xa, yr], [xb, yr]], 14, '#2a2f36'); stroke(g, [[xa, yr], [xb, yr]], 8, '#c9d2d9'); stroke(g, [[xa, yr - 2], [xb, yr - 2]], 2, '#ffffff');
+    // Kopf: gepackt → über der Murmel; sonst nach dem Takt
+    let hx = H.x, hy;
+    const low = H.y - 0.9 * r, high = yr + 1.6 * d;
+    if (u) { hx = u.pm.x; hy = u.pm.y - 1.25 * r; } else hy = high + (low - high) * H.depth;
+    // Laufkatze und Seil
+    g.save(); g.fillStyle = '#e8c048'; g.beginPath(); g.roundRect(hx - 0.55 * d, yr - 0.32 * d, 1.1 * d, 0.5 * d, 6); g.fill();
+    g.lineWidth = 2; g.strokeStyle = '#6a4a0c'; g.stroke(); g.restore();
+    stroke(g, [[hx, yr + 0.18 * d], [hx, hy - 0.45 * d]], 4, '#3a3f45');
+    // Greifer: Nabe und drei Finger; offen beim Senken, zu beim Tragen
+    const open = u ? 0.15 : 0.25 + 0.65 * H.depth, fl = 1.25 * r;
+    g.save(); g.translate(hx, hy);
+    for (const s of [-1, 0, 1]) {
+      const a = PI_2 + s * (0.25 + 0.55 * open);
+      const kx = Math.cos(a) * fl, ky = Math.sin(a) * fl;
+      stroke(g, [[0, -0.1 * r], [kx, ky], [kx - s * 0.4 * r, ky + 0.55 * r]], 10, '#3a3f45'); stroke(g, [[0, -0.1 * r], [kx, ky], [kx - s * 0.4 * r, ky + 0.55 * r]], 5, '#c9d2d9');
+    }
+    g.fillStyle = '#e8c048'; g.beginPath(); g.arc(0, -0.35 * r, 0.62 * r, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = '#6a4a0c'; g.stroke();
+    g.restore();
+    lamp(g, hx, yr - 0.32 * d - 10, 5, H.c.asleep ? 'red' : H.c.toNext < el.warn && Math.floor(rt * 10) % 2 ? 'amber' : 'green');
+    if (H.c.asleep && !u) text(g, 'z Z', hx + 0.5 * d, yr - 0.5 * d, 24, { weight: 900, color: '#cfe8ff', alpha: 0.9 });
+  }
+
+  /** UFO: Untertasse mit Kuppel und Lichtern; vor dem Zugriff wird der Lichtkegel heller, beim Tragen hell und fest. */
+  function ufoGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, H = grabHead(el, rt, true), u = heldMarble(el, sim), hov = el.look.hover;
+    const bob = Math.sin(rt * 2.4) * 5, ux = u ? el.spots[el.heldSpot][0] : H.x, uy = (u ? el.spots[el.heldSpot][1] : H.y) - hov + bob - (H.c.asleep ? 0.8 * d : 0);
+    // Lichtkegel
+    const beam = u ? 1 : H.c.asleep ? 0 : H.depth;
+    if (beam > 0.05) {
+      const ty = u ? Math.max(u.pm.y + r, uy + d) : uy + hov + 0.6 * d, w0 = 0.55 * d, w1 = 1.4 * d;
+      const gr = g.createLinearGradient(0, uy, 0, ty); gr.addColorStop(0, `rgba(170,255,200,${0.55 * beam})`); gr.addColorStop(1, `rgba(170,255,200,${0.12 * beam})`);
+      g.save(); g.fillStyle = gr; g.beginPath(); g.moveTo(ux - w0, uy + 0.2 * d); g.lineTo(ux + w0, uy + 0.2 * d); g.lineTo(ux + w1, ty); g.lineTo(ux - w1, ty); g.closePath(); g.fill(); g.restore();
+    }
+    // Untertasse
+    g.save(); g.translate(ux, uy); g.scale(1.3, 1.3);
+    const dome = g.createRadialGradient(-0.15 * d, -0.45 * d, 2, 0, -0.3 * d, 0.6 * d); dome.addColorStop(0, '#e8fbff'); dome.addColorStop(1, 'rgba(120,200,230,0.75)');
+    g.fillStyle = dome; g.beginPath(); g.ellipse(0, -0.2 * d, 0.55 * d, 0.5 * d, 0, Math.PI, 0); g.fill();
+    // Kleiner Pilot: grünes Köpfchen mit zwei Augen
+    g.fillStyle = '#7ad66a'; g.beginPath(); g.arc(0, -0.38 * d, 0.2 * d, 0, TAU); g.fill();
+    g.fillStyle = '#111'; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 0.08 * d, -0.4 * d, 0.045 * d, 0, TAU); g.fill(); }
+    const body = g.createLinearGradient(0, -0.25 * d, 0, 0.25 * d); body.addColorStop(0, '#dfe6ec'); body.addColorStop(1, '#6d7a86');
+    g.fillStyle = body; g.beginPath(); g.ellipse(0, 0, 1.15 * d, 0.3 * d, 0, 0, TAU); g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#3a434c'; g.stroke();
+    for (let i = 0; i < 6; i++) {
+      const a = rt * 3 + i * TAU / 6, lx = Math.cos(a) * 0.85 * d, on = Math.sin(a) > -0.2;
+      if (!on) continue;
+      g.fillStyle = H.c.asleep ? '#7b7f86' : i % 2 ? '#ffd24a' : '#7cf0ff'; g.beginPath(); g.arc(lx, 0.08 * d, 0.08 * d, 0, TAU); g.fill();
+    }
+    g.restore();
+    if (H.c.asleep && !u) text(g, 'z Z', ux + 0.9 * d, uy - 0.5 * d, 24, { weight: 900, color: '#cfe8ff', alpha: 0.9 });
+  }
+
+  /** VACUUM: Maschine oben in der Ecke mit Anzeige, Schlauch zur Düse; vor dem Zugriff ziehen Luftstriche zur Düse. */
+  function vacuumGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, [mx, my] = el.look.mach, H = grabHead(el, rt), u = heldMarble(el, sim);
+    const s = u ? el.spots[el.heldSpot] : [H.x, H.y], nx = s[0], ny = s[1] - (1.3 - 0.75 * (u ? 1 : H.depth)) * d;
+    // Schlauch: weicher Bogen von der Maschine zur Düse, Rillen quer
+    const c1 = [mx, my + 2.2 * d], c2 = [nx, ny - 2.4 * d], pts = [];
+    for (let i = 0; i <= 24; i++) { const q = i / 24, a = (1 - q) ** 3, b = 3 * (1 - q) ** 2 * q, cc = 3 * (1 - q) * q * q, e = q ** 3; pts.push([a * mx + b * c1[0] + cc * c2[0] + e * nx, a * (my + 0.9 * d) + b * c1[1] + cc * c2[1] + e * ny]); }
+    stroke(g, pts, 30, '#2b3a46'); stroke(g, pts, 22, '#5d7a8c');
+    g.save(); g.strokeStyle = 'rgba(20,30,38,0.6)'; g.lineWidth = 2;
+    for (let i = 1; i < pts.length - 1; i += 2) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i + 1], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, qx = -dy / L * 11, qy = dx / L * 11, [cx, cy] = pts[i]; g.beginPath(); g.moveTo(cx - qx, cy - qy); g.lineTo(cx + qx, cy + qy); g.stroke(); }
+    g.restore();
+    // Düse
+    g.save(); g.translate(nx, ny); g.scale(1.5, 1.5); g.fillStyle = '#2b3a46'; g.beginPath(); g.moveTo(-0.32 * d, -0.2 * d); g.lineTo(0.32 * d, -0.2 * d); g.lineTo(0.6 * d, 0.35 * d); g.lineTo(-0.6 * d, 0.35 * d); g.closePath(); g.fill();
+    g.fillStyle = '#e8c048'; g.fillRect(-0.62 * d, 0.3 * d, 1.24 * d, 0.1 * d); g.restore();
+    if (!H.c.asleep && !u && H.depth > 0.1) {
+      g.save(); g.strokeStyle = `rgba(220,240,255,${0.5 * H.depth})`; g.lineWidth = 3;
+      for (let i = 0; i < 5; i++) { const q = (rt * 2.5 + hash(i, el.id)) % 1, a = Math.PI * (0.15 + 0.7 * hash(i, 3)), R = (1.6 - 1.1 * q) * d; g.beginPath(); g.moveTo(nx + Math.cos(a) * R, ny + 0.4 * d + Math.sin(a) * R * 0.6); g.lineTo(nx + Math.cos(a) * (R - 0.3 * d), ny + 0.4 * d + Math.sin(a) * (R - 0.3 * d) * 0.6); g.stroke(); }
+      g.restore();
+    }
+    // Maschine
+    g.save(); g.translate(mx, my); g.scale(1.35, 1.35); g.translate(-mx, -my); g.fillStyle = '#c23b3b'; g.beginPath(); g.roundRect(mx - 1.1 * d, my - 0.4 * d, 2.2 * d, 1.5 * d, 12); g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#5a1414'; g.stroke();
+    g.fillStyle = '#f5f0e6'; g.beginPath(); g.arc(mx - 0.45 * d, my + 0.3 * d, 0.32 * d, 0, TAU); g.fill();
+    const needle = -2.4 + (u ? 1.8 : H.c.asleep ? 0 : 1.4 * H.depth); g.strokeStyle = '#1b1b1b'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(mx - 0.45 * d, my + 0.3 * d); g.lineTo(mx - 0.45 * d + Math.cos(needle) * 0.26 * d, my + 0.3 * d + Math.sin(needle) * 0.26 * d); g.stroke();
+    g.restore();
+    lamp(g, mx + 0.74 * d, my + 0.14 * d, 7, H.c.asleep ? 'red' : 'green');
+    text(g, 'VAC', mx + 0.6 * d, my + 1.0 * d, r * 0.68, { weight: 900, align: 'center', color: '#fff3e0' });
+  }
+
+  /** Maul an einer festen Stelle (Truhe oder Frosch): zu, Ansage (wackelt, Spalt), offen, schnappt; danach Bäuerchen. */
+  function mouthGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, c = grabClock(el, rt), n = el.order.length;
+    el.spots.forEach(([x, y], i) => {
+      let open = 0, shake = 0;
+      const mine = el.heldRid >= 0 && el.heldSpot === i;
+      if (mine) open = Math.max(0, 1 - (rt - el.heldT) / el.dur) * 0.9 + 0.1;
+      else if (c.armed && !c.asleep) {
+        if (c.kf >= 0 && el.order[((c.kf % n) + n) % n] === i && c.since < el.open) open = Math.min(1, c.since / 0.06) * Math.min(1, (el.open - c.since) / 0.12);
+        else if (c.nxt === i && c.toNext < el.warn) { shake = Math.sin(rt * 46) * 2.5; open = 0.35 * (1 - c.toNext / el.warn); }
+      }
+      const burp = el.heldSpot === i && el.heldT >= 0 && !mine ? rt - el.heldT - el.dur : -1;
+      if (el.skin === 'chest') chestFace(g, x + shake, y - 0.15 * d, d, open, c.asleep && !mine, rt, burp);
+      else frogFace(g, x + shake, y - 0.75 * d, d, open, c.asleep && !mine, rt, burp, mine ? heldMarble(el, sim) : null);
+    });
+  }
+  function chestFace(g, x, y, d, open, asleep, rt, burp) {
+    const w = 2.1 * d, h = 1.1 * d, lid = open * 0.95;
+    g.save(); g.translate(x, y);
+    // Kasten
+    const wood = g.createLinearGradient(0, -h / 2, 0, h / 2); wood.addColorStop(0, '#a8692e'); wood.addColorStop(1, '#6b3f17');
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(0, h / 2 + 4, w * 0.55, 8, 0, 0, TAU); g.fill();
+    g.fillStyle = wood; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 8); g.fill(); g.lineWidth = 3; g.strokeStyle = '#3d2208'; g.stroke();
+    g.fillStyle = '#e0b040'; for (const s of [-1, 1]) g.fillRect(s * w * 0.32 - 5, -h / 2, 10, h);
+    // Inneres mit Zähnen, wenn offen
+    if (lid > 0.05) {
+      g.fillStyle = '#2a0c0c'; g.beginPath(); g.ellipse(0, -h / 2, w * 0.44, h * 0.55 * lid, 0, Math.PI, 0); g.fill();
+      g.fillStyle = '#fff6e0'; for (let k = 0; k < 5; k++) { const tx = -w * 0.36 + k * w * 0.18; g.beginPath(); g.moveTo(tx, -h / 2); g.lineTo(tx + w * 0.09, -h / 2); g.lineTo(tx + w * 0.045, -h / 2 - h * 0.22 * lid); g.closePath(); g.fill(); }
+    }
+    // Deckel klappt nach hinten auf
+    g.save(); g.translate(0, -h / 2); g.scale(1, Math.max(0.12, 1 - lid * 1.6));
+    g.fillStyle = '#b8783a'; g.beginPath(); g.roundRect(-w / 2 - 3, -h * 0.42, w + 6, h * 0.42, [12, 12, 2, 2]); g.fill(); g.lineWidth = 3; g.strokeStyle = '#3d2208'; g.stroke();
+    g.restore();
+    // Augen am Kasten
+    for (const s of [-1, 1]) {
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(s * w * 0.16, -h * 0.05, d * 0.13, asleep ? d * 0.02 : d * 0.15, 0, 0, TAU); g.fill();
+      if (!asleep) { g.fillStyle = '#111'; g.beginPath(); g.arc(s * w * 0.16 + 2, -h * 0.02, d * 0.06, 0, TAU); g.fill(); }
+    }
+    g.fillStyle = '#e0b040'; g.beginPath(); g.roundRect(-8, h * 0.12, 16, 18, 4); g.fill();
+    g.restore();
+    if (asleep) text(g, 'z Z', x + w * 0.45, y - h, 24, { weight: 900, color: '#cfe8ff', alpha: 0.9 });
+    if (burp >= 0 && burp < 1.3) { const q = burp / 1.3; feather(g, x + 0.3 * d * Math.sin(q * 6), y - h - 0.9 * d * q, d * 0.42, 1 - q * q, q * 2.4); }
+  }
+  function feather(g, x, y, s, a, rot) {
+    g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(rot);
+    g.fillStyle = '#f7f2ea'; g.beginPath(); g.ellipse(0, 0, s * 0.28, s, 0, 0, TAU); g.fill();
+    g.strokeStyle = '#a89a86'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -s); g.lineTo(0, s * 1.2); g.stroke(); g.restore();
+  }
+  function frogFace(g, x, y, d, open, asleep, rt, burp, held) {
+    const w = 1.9 * d, h = 1.2 * d;
+    // Zunge zur gepackten Murmel (zieht sie heran)
+    if (held) { stroke(g, [[x, y + 0.12 * d], [held.pm.x, held.pm.y]], 12, '#b0284a'); stroke(g, [[x, y + 0.12 * d], [held.pm.x, held.pm.y]], 7, '#ff6f91'); }
+    g.save(); g.translate(x, y);
+    g.fillStyle = 'rgba(40,120,60,0.55)'; g.beginPath(); g.ellipse(0, h * 0.62, w * 0.8, h * 0.22, 0, 0, TAU); g.fill();    // Seerose
+    const body = g.createRadialGradient(-w * 0.15, -h * 0.2, 4, 0, 0, w * 0.7); body.addColorStop(0, '#9be36a'); body.addColorStop(1, '#3f8f2c');
+    g.fillStyle = body; g.beginPath(); g.ellipse(0, 0, w / 2, h / 2, 0, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = '#1f4f16'; g.stroke();
+    // Maul: Linie, die sich öffnet
+    const m = open * h * 0.32;
+    g.fillStyle = '#5a1020'; g.beginPath(); g.ellipse(0, h * 0.12, w * 0.32, Math.max(2, m), 0, 0, TAU); g.fill();
+    if (m > 4) { g.fillStyle = '#ff6f91'; g.beginPath(); g.ellipse(0, h * 0.12 + m * 0.4, w * 0.16, m * 0.45, 0, 0, TAU); g.fill(); }
+    // Augen oben auf dem Kopf
+    for (const s of [-1, 1]) {
+      g.fillStyle = body; g.beginPath(); g.arc(s * w * 0.24, -h * 0.42, d * 0.2, 0, TAU); g.fill(); g.strokeStyle = '#1f4f16'; g.lineWidth = 2.5; g.stroke();
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(s * w * 0.24, -h * 0.44, d * 0.13, asleep ? d * 0.02 : d * 0.14, 0, 0, TAU); g.fill();
+      if (!asleep) { g.fillStyle = '#111'; g.beginPath(); g.arc(s * w * 0.24 + 2, -h * 0.42, d * 0.065, 0, TAU); g.fill(); }
+    }
+    g.restore();
+    if (asleep) text(g, 'z Z', x + w * 0.5, y - h * 0.8, 24, { weight: 900, color: '#cfe8ff', alpha: 0.9 });
+    if (burp >= 0 && burp < 1.3) {
+      const q = burp / 1.3; g.save(); g.globalAlpha = 1 - q; g.strokeStyle = '#d8f6ff'; g.lineWidth = 3; g.fillStyle = 'rgba(200,240,255,0.25)';
+      g.beginPath(); g.arc(x + 0.2 * d * Math.sin(q * 5), y - h * 0.6 - d * q, d * (0.18 + 0.12 * q), 0, TAU); g.fill(); g.stroke(); g.restore();
+    }
+  }
+
+  /** Greifer zum Tragen (mode 'carry'): Kran mit weißem Handschuh, Haken am Seil, Glasrohr, Leiter, Schlange. */
+  function carryHead(el, sim, rt) {
+    const u = heldMarble(el, sim), end = el.spots[el.spots.length - 1];
+    if (u) return { x: u.pm.x, y: u.pm.y, held: true };
+    if (rt < el.readyAt && el.cool > 0) { const q = 1 - (el.readyAt - rt) / el.cool, [x, y] = el.at(1 - smooth01(q)); return { x, y, back: true }; }
+    return { x: el.spots[0][0], y: el.spots[0][1], ready: true, end };
+  }
+  function craneGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, [x0, x1, py] = el.look.rail, H = carryHead(el, sim, rt), hy = H.y - (H.held ? 0.55 * r : 0.4 * r);
+    // Goldene Laufschiene mit Fachwerk, an beiden Enden ein Lager
+    stroke(g, [[x0, py], [x1, py]], 18, '#6a4a0c'); stroke(g, [[x0, py], [x1, py]], 12, '#f2c440'); stroke(g, [[x0, py - 3], [x1, py - 3]], 2.5, '#fff2b0');
+    g.save(); g.strokeStyle = '#b8901c'; g.lineWidth = 2; g.beginPath();
+    for (let x = x0 + 20; x < x1 - 20; x += 40) { g.moveTo(x, py - 6); g.lineTo(x + 20, py + 6); } g.stroke(); g.restore();
+    for (const x of [x0, x1]) hubDot(g, x, py, 10);
+    // Laufkatze, goldener Teleskoparm, großer weißer Handschuh
+    g.fillStyle = '#f2c440'; g.beginPath(); g.roundRect(H.x - 0.5 * d, py - 0.3 * d, 1.0 * d, 0.6 * d, 8); g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#6a4a0c'; g.stroke();
+    const top = py + 0.3 * d, bot = hy - 1.0 * r;
+    if (bot > top) { stroke(g, [[H.x, top], [H.x, bot]], 12, '#6a4a0c'); stroke(g, [[H.x, top], [H.x, bot]], 7, '#f2c440'); for (let y = top + 14; y < bot; y += 22) stroke(g, [[H.x - 7, y], [H.x + 7, y]], 3, '#b8901c'); }
+    glove(g, H.x, hy, r * 1.7, H.held);
+    lamp(g, H.x, py - 0.3 * d - 10, 6, H.ready ? 'green' : 'red');
+  }
+  function glove(g, x, y, r, closed) {
+    g.save(); g.translate(x, y);
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#2a2a2a'; g.lineWidth = 3;
+    g.beginPath(); g.roundRect(-0.55 * r, -0.75 * r, 1.1 * r, 0.75 * r, 8); g.fill(); g.stroke();
+    for (const s of [-1, 1]) {
+      const a = PI_2 + s * (closed ? 0.25 : 0.6);
+      g.beginPath(); g.ellipse(Math.cos(a) * 0.55 * r, Math.sin(a) * 0.3 * r, 0.22 * r, 0.42 * r, a - PI_2, 0, TAU); g.fill(); g.stroke();
+    }
+    g.fillStyle = '#f2c440'; g.fillRect(-0.6 * r, -0.95 * r, 1.2 * r, 0.25 * r);
+    g.restore();
+  }
+  function hookGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, yc = el.look.cable, red = el.look.red, H = carryHead(el, sim, rt);
+    const hy = H.held ? H.y - 1.1 * r : H.y - 1.5 * r;
+    // Seil quer über die Etappe: nur der erste Haken trägt es (look.wire)
+    if (el.look.wire) {
+      const [wx0, wx1] = el.look.wire;
+      stroke(g, [[wx0, yc], [wx1, yc]], 5, '#3a3f45'); stroke(g, [[wx0, yc - 1], [wx1, yc - 1]], 2, '#9aa4ad');
+      for (const x of [wx0, wx1]) hubDot(g, x, yc, 10);
+    }
+    stroke(g, [[H.x, yc], [H.x, hy - 0.5 * r]], 3, '#3a3f45');
+    g.fillStyle = red ? '#d83a3a' : '#e8c048'; g.beginPath(); g.roundRect(H.x - 0.5 * r, yc - 0.4 * r, 1.0 * r, 0.8 * r, 5); g.fill(); g.lineWidth = 2; g.strokeStyle = '#3a2a08'; g.stroke();
+    g.save(); g.lineCap = 'round';
+    for (const [w, c] of [[13, '#2a2f36'], [8, red ? '#e04848' : '#c9d2d9']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(H.x, hy - 0.5 * r); g.lineTo(H.x, hy + 0.3 * r); g.arc(H.x - 0.55 * r, hy + 0.3 * r, 0.55 * r, 0, Math.PI * 0.95); g.stroke(); }
+    g.restore();
+  }
+  function glassGrabber(g, el, sim, rt) {
+    const pts = el.spots, w = 68, ready = el.heldRid < 0 && rt >= el.readyAt, a = pts[0], z = pts[pts.length - 1];
+    g.save(); g.lineJoin = 'round';
+    stroke(g, pts, w + 8, 'rgba(225,242,250,0.55)'); stroke(g, pts, w, 'rgba(160,215,235,0.16)');
+    stroke(g, pts, 4, 'rgba(255,255,255,0.7)', -w * 0.32, -w * 0.12);
+    for (const [px, py] of [a, z]) { g.lineWidth = 8; g.strokeStyle = '#a8743e'; g.beginPath(); g.arc(px, py, w / 2 + 2, 0, TAU); g.stroke(); }
+    g.restore();
+    lamp(g, a[0], a[1] - w / 2 - 20, 6, ready ? 'green' : 'red');
+    const col = el.note === 'bad' ? '#ffb3c8' : '#fff1a8';
+    text(g, el.label, z[0], z[1] - w / 2 - 14, 20, { weight: 900, align: 'center', color: col, outline: true, max: 230 });
+  }
+  function ladderGrabber(g, el, sim, rt) {
+    const [a, , z] = el.spots, ready = el.heldRid < 0 && rt >= el.readyAt, dx = z[0] - a[0], dy = z[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L * 22, ny = dx / L * 22;
+    for (const s of [-1, 1]) { stroke(g, [[a[0] + s * nx, a[1] + s * ny], [z[0] + s * nx, z[1] + s * ny]], 9, '#7a5a10'); stroke(g, [[a[0] + s * nx, a[1] + s * ny], [z[0] + s * nx, z[1] + s * ny]], 5, '#f2c440'); }
+    for (let q = 0.06; q < 1; q += 0.11) { const x = a[0] + dx * q, y = a[1] + dy * q; stroke(g, [[x - nx, y - ny], [x + nx, y + ny]], 5, '#f2c440'); }
+    lamp(g, a[0] + nx * 1.6, a[1] + ny * 1.6 - 20, 5, ready ? 'green' : 'red');
+  }
+  function snakeGrabber(g, el, sim, rt) {
+    const pts = el.spots, r = sim.r, ready = el.heldRid < 0 && rt >= el.readyAt, head = pts[0], tail = pts[pts.length - 1];
+    // Körper als weiche Kurve mit leichter Welle
+    const body = [];
+    for (let i = 0; i <= 30; i++) { const q = i / 30, [x, y] = el.at(q), w = Math.sin(q * Math.PI * 3 + rt * 2) * 10 * Math.sin(q * Math.PI); body.push([x + w, y]); }
+    stroke(g, body, 34, '#8a2f62'); stroke(g, body, 26, '#f06aa8');
+    g.save(); g.fillStyle = '#ffd1e6'; for (let i = 2; i < 29; i += 3) { const [x, y] = body[i]; g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill(); } g.restore();
+    stroke(g, [body[29], [tail[0], tail[1] + 6]], 10, '#f06aa8');
+    // Kopf am Eingang: Maul offen, wenn bereit
+    g.save(); g.translate(head[0], head[1] - 0.2 * r);
+    g.fillStyle = '#f06aa8'; g.beginPath(); g.ellipse(0, 0, 1.0 * r, 0.8 * r, 0, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = '#8a2f62'; g.stroke();
+    if (ready) { g.fillStyle = '#4a0d26'; g.beginPath(); g.ellipse(0, 0.25 * r, 0.55 * r, 0.32 * r, 0, 0, TAU); g.fill(); }
+    for (const s of [-1, 1]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(s * 0.38 * r, -0.4 * r, 0.24 * r, 0, TAU); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(s * 0.38 * r + 2, -0.38 * r, 0.11 * r, 0, TAU); g.fill(); }
+    g.restore();
+  }
+  /** Verteiler für die Gesichter der Greifer. */
+  function ligaGrabber(g, el, sim, rt) {
+    switch (el.skin) {
+      case 'claw': clawGrabber(g, el, sim, rt); return true;
+      case 'ufo': ufoGrabber(g, el, sim, rt); return true;
+      case 'vacuum': vacuumGrabber(g, el, sim, rt); return true;
+      case 'chest': case 'frog': mouthGrabber(g, el, sim, rt); return true;
+      case 'crane': craneGrabber(g, el, sim, rt); return true;
+      case 'hook': hookGrabber(g, el, sim, rt); return true;
+      case 'glass': glassGrabber(g, el, sim, rt); return true;
+      case 'ladder': ladderGrabber(g, el, sim, rt); return true;
+      case 'snake': snakeGrabber(g, el, sim, rt); return true;
+      default: return false;
+    }
+  }
+
   /** Gondel-Arten des Riesenrads (Murmel-Liga, Designbuch 5.4): Falltür gelb-schwarz mit Lämpchen (offen: zwei
    *  hängende Klappen), Trampolin orange mit Federn, Gold mit Stern. Alles aus der Lage der Gondel und der Zeit. */
   function cupKind(g, b, base, lips, el, rt) {
@@ -2329,7 +2618,7 @@
         if (el.kind === 'gate') lamp(g, el.x, el.y - el.h - 30, 6, f > 0.5 ? 'green' : 'red');
         return;
       }
-      case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level && sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
+      case 'grabber': { if (ligaGrabber(g, el, sim, rt)) return; if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level && sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
       case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); return; }
       case 'sticky': { stickyGum(g, el, sim); return; }
       case 'area': { areaZone(g, el, sim, rt); return; }

@@ -315,3 +315,29 @@ test('Galerie Charge E (B15): jedes Teil läuft durch, Quote stimmt, Gondeln und
   for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
   assert.equal(a.stateHash(), b.stateHash());
 });
+
+test('Galerie Charge B (B12): Greifer in vielen Gesichtern; jedes Teil läuft durch, Quote stimmt, Laden mitten im Griff', () => {
+  const parts = EBS.KnockoutLigaParts.PARTS.filter((P) => P.batch === 'B12');
+  assert.equal(parts.length, 9);
+  const what = new Set(), how = new Set();
+  for (const P of parts) for (const seed of [1, 2]) {
+    const sim = run(seed, { levelId: `lg-${P.id}` }, PORTRAIT);
+    assert.equal(sim.phase, 'end', `${P.id} Seed ${seed} endet`);
+    const outs = sim.notes.filter((n) => n.kind === 'out');
+    assert.equal(outs.length, P.field - P.keep, `${P.id} Seed ${seed}: Aus`);
+    assert.equal(sim.stats.stuck, 0, `${P.id} Seed ${seed}: fest`); assert.equal(sim.stats.timeUp, 0);
+    for (const n of sim.notes) { if (n.what) what.add(n.what); if (n.how) how.add(n.how); }
+  }
+  for (const w of ['HELPING HAND', 'HOOKED', 'LET GO!', 'EXPRESS', 'RETURN TO SENDER', 'LOOP', 'LADDER', 'SNAKE']) assert.ok(what.has(w), w);
+  for (const h of ['claw', 'ufo', 'vacuum', 'chest', 'frog']) assert.ok(how.has(h), h);
+  // Laden, während der Greifarm eine Murmel zur Preiskiste trägt und während ein Haken eine trägt: gleicher Ausgang
+  for (const [id, until] of [['lg-claw', (s) => s.grabbers.some((g) => g.heldRid >= 0 && s.world.t - g.heldT > g.dur)], ['lg-hooks', (s) => s.grabbers.some((g) => g.heldRid >= 0)]]) {
+    const make = () => new Sim({ seed: 4, params: { mode: 'level', level: 'standard', intro: 'off', levelId: id }, world: PORTRAIT });
+    const a = make();
+    for (let k = 0; !until(a) && k < 60 * 60; k++) a.stepOnce();
+    assert.ok(until(a), `${id}: Griff erreicht`);
+    const b = make(); b.loadState(a.saveState());
+    for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
+    assert.equal(a.stateHash(), b.stateHash(), id);
+  }
+});
