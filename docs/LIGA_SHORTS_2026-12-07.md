@@ -13,7 +13,8 @@ Welche Shorts schon erschienen sind, steht nur lokal (öffentliches Repository).
   auszuscheiden mit eigenem Text, 46 neue Teile, Glück, Pech, Ereignisse und Gags, acht wählbare Welten (vier davon
   neu und mit bewegtem Hintergrund) und Werkzeuge zum Messen, Casten und Prüfen.
 - **Fertig als Short** sind zwei Türme: CLOCK TOWER (mit Kader) und TOY TOWER (mit Farben). Beide lassen sich in
-  jeder der acht Welten zeigen.
+  jeder der acht Welten zeigen. Nachtrag: Seit dem Abend des 07.12. ist **LUCKY TOWER** der erste Sprint-Turm aus
+  den neuen Teilen (Abschnitt 4.3).
 - **Der Engpass:** Die 46 neuen Teile stecken bisher nur in sechs Probe-Türmen. Die sind mit 42 bis 67 s zu lang,
   haben noch kein Casting und tragen ein geliehenes Finale. Ein kleiner Baukasten für Sprint-Türme mit drei Teilen
   macht daraus **rund zehn neue Shorts** ohne neue Physik (Abschnitt 4).
@@ -47,6 +48,7 @@ Welche Shorts schon erschienen sind, steht nur lokal (öffentliches Repository).
 |---|---|---|---|---|
 | **CLOCK TOWER** | TURNSTILE ROW (24 → 14), GEAR WALL (→ 10), PENDULUMS (→ 7), STRIKE TWELVE (→ 1) | Aus: zu langsam, Sturz, Kuckuck. Glück: Rohr, zweite Chance, Trampolin im Loch. Pech: Kaugummi, Pendel, Drehbühne. Ereignisse: `HURRY UP!`, `MYSTERY BOX!`. Gags in jeder Etappe. | rund 40 s | mit Kader; Casting über 200 Seeds ergibt drei sehr gute Seeds |
 | **TOY TOWER** | TRAMPOLINES (24 → 14), BIG JUMP über das Bällebad (→ 10), FLIPPERS (→ 7), FINAL mit Drehbühne (→ 1) | Aus: zu langsam, Sturz ins Bällebad. Trampoline mit `BOING!`. Konfetti beim Sieg. | rund 35 s | mit Farben statt Kader (`PICK YOUR COLOR!`); Vorlage auf Seed 16 |
+| **LUCKY TOWER** (07.12., Abschnitt 4.3) | LUCKY SLOTS (24 → 14), ROULETTE (→ 10), FREEZE RAY (→ 7), FINAL mit Drehbühne (→ 1) | Aus: `WRONG DOOR`, `RED POCKET`, `FROZEN SOLID`, zu langsam. Glück: FAST-Schlitz, `GREEN POCKET`. Pech: SLOW-Schlitz. | rund 37 s | mit Kader; erster Sprint-Turm aus den Galerie-Teilen, Welt Lebkuchen-Bäckerei |
 
 ### 2.3 Welten (für jeden Turm wählbar)
 
@@ -202,6 +204,44 @@ Block A überbrückt die Zeit, bis die neuen Türme fertig sind. Er erfüllt die
 
 **Reihenfolge:** wie die Nummern. Die Welten wechseln dabei immer. Die Winter- und Bäckerei-Türme passen in den
 Dezember, COUNTDOWN gehört auf den Jahreswechsel. Block B braucht zuerst den Baukasten S1; bis dahin trägt Block A.
+
+### 4.3 Erster Sprint-Turm: LUCKY TOWER (07.12.)
+
+Wunsch des Nutzers am Abend des 07.12.: ein Short aus den neuen Teilen, der heute ohne Umbau fertig wird und sich von
+den bisherigen klar abhebt. Dafür kommen nur Teile unter 11 s infrage; sie brauchen keine kurze Fassung.
+
+**Vergleich vorab** (je 100 Läufe, reine Simulation, Turm wie unten, Schleusen 24 → 14 → 10 → 7 → 1):
+
+| Turm | Teile | Welt | Länge Median | sichtbare Aus je Rennen | vollständig |
+|---|---|---|---|---|---|
+| **LUCKY TOWER** | LUCKY SLOTS, ROULETTE, FREEZE RAY | Bäckerei | 37,3 s | 5,2 (`WRONG DOOR`, `RED POCKET`, `FROZEN SOLID`) | 5 |
+| BALL TOWER | CARAMEL, WRECKING BALL, FREEZE RAY | Bäckerei | 36,7 s | 3,7 | 7 |
+| BAKERY TOWER | CARAMEL, ROULETTE, FREEZE RAY | Bäckerei | 35,4 s | 3,0 | 6 |
+| BAKERY TOWER 2 | ROULETTE, CARAMEL, FREEZE RAY | Bäckerei | 35,6 s | 3,4 | 5; 13 Läufe mit Anstoß |
+| REEF TOWER | CARAMEL, BLACK HOLE, FREEZE RAY | Riff | 35,1 s | 3,2 | 2 |
+
+Gewählt: LUCKY TOWER. Jede Etappe hat ihren eigenen sichtbaren Grund fürs Aus, und die Gefahr (OUT-Schlitze) ist
+schon im ersten Bild zu sehen. Die Werte der Vergleichsläufe gelten nur für die Probe-Fassung; der angemeldete Turm
+rechnet mit seinem eigenen Namen und hat deshalb andere Rennen je Seed.
+
+**Bau:** `src/scenarios/knockout/levels/sprint.js` mit `sprint(id, title, ids, { look, words, hook, menu, h })`. Ein
+Sprint-Turm übernimmt Kader, Anzeige und Gags von CLOCK TOWER und das Finale aus TRAP TOWER. LUCKY TOWER: Welt
+`bakeryHoch`, Comic-Wörter `YUM`, `CRUNCH`, `POP`, `BONK` (nur Bild).
+
+**Casting** (`node scripts/knockout-casting.mjs --level luckytower --from 1 --to 200`): 7 von 200 vollständig, Länge
+Median 37 s, kürzeste 33,8 s, ohne Anstoß 195 von 200, keine Invariante verletzt. Beste Seeds 18, 75, 156 (je rund
+0,15 s im Ziel), dazu 27, 100, 104, 107. **Gewählt: Seed 18** (37,5 s, 0,15 s im Ziel, knappster Schnitt 0,40
+Murmelbreiten). Je zwei Aus am Schlitz, am Roulette und am Strahl; FAST- und SLOW-Schlitze, einmal `GREEN POCKET`.
+
+**Export:** 9:16, 1080 × 1920, 60 fps, mit Vorspann, Welt `bakery`: 38,05 s, 2283 Bilder, Prüfung OK. Ton
+−21,2 LUFS (fester Pegel), also weiter leiser als üblich (Abschnitt 5). Die drei Teile haben noch keinen eigenen Klang.
+
+**Prüfung:** `node --test test/knockout-liga.test.mjs` grün (neuer Test: Etappen, Schleusen, Kader, Seed 18 mit
+Siegerin und den sechs Aus wie im Short); `npm run golden` identisch mit der Referenz. Alte Level bleiben unberührt;
+die neue Datei meldet nur ein Level an.
+
+**Folgen für die Liste:** ROULETTE und LUCKY SLOTS sind damit schon gezeigt. CUPCAKE TOWER (Nr. 5) und PRIZE TOWER
+(Nr. 6) brauchen beim Bau je ein anderes Teil an ihrer Stelle, damit jeder Short ein neues Teil zeigt.
 
 ## 5 · Ton: Stand und Vorschläge
 
