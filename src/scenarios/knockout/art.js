@@ -2607,6 +2607,181 @@
       default: round(alpha('#ffffff', 0.05), null);
     }
   }
+  // ---------------------------------------------------------------- Ereignis-Teile (Charge C, Welle 2)
+  // Alles aus der Lage der Körper und dem Zustand der Bausteine (tipAt, firedAt, count) und der Zeit: Seek-Regel.
+  /** Stab mit Umriss und Glanz in eigener Farbe. */
+  function bar(g, a, b, w, base, dark, light = 'rgba(255,255,255,0.5)') {
+    stroke(g, [a, b], w + 4, dark); stroke(g, [a, b], w, base); stroke(g, [a, b], Math.max(1, w * 0.26), light, -w * 0.1, -w * 0.18);
+  }
+  /** Stab mit Warnstreifen (Riegel, Druckplatte). */
+  function stripes(g, a, b, w, c1, c2, n) {
+    stroke(g, [a, b], w + 4, '#241a10');
+    for (let i = 0; i < n; i++) {
+      const u0 = i / n, u1 = (i + 1) / n, p = [a[0] + (b[0] - a[0]) * u0, a[1] + (b[1] - a[1]) * u0], q = [a[0] + (b[0] - a[0]) * u1, a[1] + (b[1] - a[1]) * u1];
+      stroke(g, [p, q], w, i % 2 ? c2 : c1, 0, 0, 'butt');
+    }
+  }
+  /** Kippeimer (BUCKET LINE): Blecheimer mit dunklem Inneren und roten Randkappen, Lager in der Bodenmitte; am Zulauf
+   *  der rot-weiße Riegel, der beim Kippen hochfährt. */
+  function bucketArt(g, el) {
+    const cup = el.bodies[0], [a, , c] = cup.shapes, P = [[a.wax, a.way], [a.wbx, a.wby], [c.wax, c.way], [c.wbx, c.wby]];
+    if (el.bodies[1]) { const s = el.bodies[1].shapes[0]; stripes(g, [s.wax, s.way], [s.wbx, s.wby], 2 * s.rad + 3, '#e8e2d4', '#d23a2e', 4); }
+    g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (const p of P.slice(1)) g.lineTo(p[0], p[1]); g.closePath();
+    const gr = g.createLinearGradient(P[1][0], P[1][1], P[0][0], P[0][1]); gr.addColorStop(0, 'rgba(24,16,8,0.62)'); gr.addColorStop(1, 'rgba(24,16,8,0.25)');
+    g.fillStyle = gr; g.fill();
+    for (const s of cup.shapes) capsule(g, s, 2 * s.rad + 6, '#3a2a18');
+    for (const s of cup.shapes) capsule(g, s, 2 * s.rad + 2, '#c9d2da');
+    for (const s of cup.shapes) stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], 2.2, 'rgba(255,255,255,0.75)', -1.5, -2);
+    const rr = a.rad + 4;
+    for (const [x, y] of [P[0], P[3]]) { g.fillStyle = '#5a1810'; g.beginPath(); g.arc(x, y, rr + 1.5, 0, TAU); g.fill(); g.fillStyle = '#d23a2e'; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.fill(); }
+    hubDot(g, cup.x, cup.y, 7);
+  }
+  /** Klappe in der Bahn (PRESSURE PLATE: Stahl mit Warnstreifen, GOLD RUSH!: Gold mit Glanz). */
+  function flapArt(g, el) {
+    const b = el.bodies[0], s = b.shapes[0], A = [s.wax, s.way], B = [s.wbx, s.wby];
+    if (el.skin === 'goldflap') bar(g, A, B, 2 * s.rad + 2, '#f2c43d', '#6a4a0c', 'rgba(255,248,210,0.85)');
+    else stripes(g, A, B, 2 * s.rad + 2, '#f2c230', '#2a2a2a', 7);
+    hubDot(g, b.x, b.y, 6);
+  }
+  /** Druckplatte auf der Bahn (Auslöser skin 'plate'): gelb-schwarz, beim Auslösen kurz eingedrückt und hell; die
+   *  Lampe daneben zeigt, ob sie sich wieder drücken lässt. */
+  function plateArt(g, el, rt) {
+    const R = el.R; if (!R) return;
+    const age = el.firedAt < 0 ? -1 : rt - el.firedAt, hot = age >= 0 && age < 0.35, ready = el.firedAt < 0 || age >= (el.again || 0);
+    const dy = hot ? -4 : -8, x0 = el.x0 + 6, x1 = el.x1 - 6, A = [x0, R(x0) + dy], B = [x1, R(x1) + dy];
+    if (hot) { g.save(); g.shadowColor = 'rgba(255,214,80,0.95)'; g.shadowBlur = 22; stroke(g, [A, B], 12, '#ffd84a'); g.restore(); }
+    stripes(g, A, B, 7, '#f2c230', '#2a2a2a', 9);
+    lamp(g, el.x1 + 16, R(el.x1) - 34, 6, ready ? 'green' : 'red');
+  }
+  /** Leuchttafel eines Zeit-Auslösers (skin 'sign': GOLD RUSH!, MUSIC STOPS!, REVERSE!): vorher dunkel mit
+   *  wanderndem Lauflicht, beim Auslösen hell und blinkend, danach bleibt sie halb hell. */
+  function eventSign(g, el, rt, r) {
+    const label = (el.effect && el.effect.text) || el.title, size = 0.62 * r, w = Math.max(el.x1 - el.x0, label.length * 0.44 * size + 1.6 * r), h = 1.5 * r;
+    const age = el.firedAt < 0 ? -1 : rt - el.firedAt, armed = el.t0 >= 0, lit = age < 0 ? 0 : age < 2.4 ? 1 : 0.5;
+    g.save(); g.translate(el.x, el.y);
+    if (lit) { g.shadowColor = 'rgba(255,200,80,0.9)'; g.shadowBlur = 34 * lit; }
+    g.fillStyle = lit ? '#4a1e3a' : '#22142a'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 10); g.fill();
+    g.shadowColor = 'transparent'; g.lineWidth = 4; g.strokeStyle = '#e0b040'; g.stroke();
+    const nb = 2 * Math.round(w / (0.7 * r)) + 4, per = 2 * (w + h);
+    for (let i = 0; i < nb; i++) {
+      let u = i / nb * per, x, y;
+      if (u < w) { x = -w / 2 + u; y = -h / 2; } else if ((u -= w) < h) { x = w / 2; y = -h / 2 + u; } else if ((u -= h) < w) { x = w / 2 - u; y = h / 2; } else { u -= w; x = -w / 2; y = h / 2 - u; }
+      const on = lit ? (age < 2.4 ? (Math.floor(age * 7) + i) % 2 === 0 : true) : armed && (Math.floor(rt * 4) + i) % 5 === 0;
+      g.fillStyle = on ? '#fff2b0' : '#6a5030'; g.beginPath(); g.arc(x, y, on ? 3.4 : 2.6, 0, TAU); g.fill();
+    }
+    g.restore();
+    text(g, label, el.x, el.y + size * 0.36, size, { weight: 900, align: 'center', color: lit ? '#fff3c4' : '#9a7aa8', outline: !!lit });
+  }
+  /** Toaster (ligadeco 'toaster'): je Schlitz ein Chromgehäuse unter der Bahn mit dunklem Schacht, darin die
+   *  Brotscheibe (die Platte aus der Physik) und seitlich der Hebel, der mit ihr fährt. */
+  function toasterArt(g, el, r) {
+    const d = 2 * r;
+    for (const s of el.slots) {
+      const b = s.body, sh = b.shapes[0], w = el.w, x0 = s.x - w / 2 - 0.42 * d, x1 = s.x + w / 2 + 0.42 * d, yt = s.y + 0.3 * d, yb = s.y + el.dep + 1.0 * d;
+      g.save(); g.shadowColor = S.track.shadow; g.shadowBlur = 12; g.shadowOffsetX = 4; g.shadowOffsetY = 6;
+      const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#7d8790'); gr.addColorStop(0.28, '#eef3f6'); gr.addColorStop(0.62, '#b4bec6'); gr.addColorStop(1, '#646e78');
+      g.fillStyle = gr; g.beginPath(); g.roundRect(x0, yt, x1 - x0, yb - yt, 0.28 * d); g.fill(); g.restore();
+      g.lineWidth = 2.4; g.strokeStyle = '#3e464e'; g.beginPath(); g.roundRect(x0, yt, x1 - x0, yb - yt, 0.28 * d); g.stroke();
+      g.fillStyle = '#1c1309'; g.fillRect(s.x - w / 2 + 4, yt - 0.3 * d, w - 8, el.dep + 0.62 * d);
+      // Brotscheibe: Oberseite ist die Platte, die Scheibe hängt darunter
+      const ang = Math.atan2(sh.wby - sh.way, sh.wbx - sh.wax), L = Math.hypot(sh.wbx - sh.wax, sh.wby - sh.way) + 2 * sh.rad;
+      g.save(); g.translate((sh.wax + sh.wbx) / 2, (sh.way + sh.wby) / 2); g.rotate(ang);
+      g.fillStyle = '#8a5222'; g.beginPath(); g.roundRect(-L / 2, -sh.rad - 1, L, 0.62 * d, 7); g.fill();
+      g.fillStyle = '#e8b868'; g.beginPath(); g.roundRect(-L / 2 + 4, -sh.rad + 3, L - 8, 0.62 * d - 8, 5); g.fill();
+      g.fillStyle = 'rgba(160,96,40,0.5)'; for (const [dx, dy] of [[-0.25, 0.3], [0.15, 0.45], [0.3, 0.2]]) { g.beginPath(); g.arc(dx * L, dy * d * 0.62, 2.2, 0, TAU); g.fill(); }
+      g.restore();
+      // Hebel an der Bergseite: fährt mit der Scheibe
+      const up = s.y + el.dep - b.y, hx = s.sl > 0 ? x0 - 5 : x1 + 5, hy = yb - 0.32 * d - Math.max(0, Math.min(1, up / (0.9 * d))) * 0.42 * d;
+      stroke(g, [[hx, yt + 0.25 * d], [hx, yb - 0.2 * d]], 4, '#3e464e');
+      g.fillStyle = '#d23a2e'; g.beginPath(); g.roundRect(hx - 9, hy - 5, 18, 10, 4); g.fill();
+      lamp(g, s.x, yb - 0.18 * d, 3.2, up > 0.3 * d ? 'amber' : 'red');
+    }
+  }
+  /** Katapult (ligakin 'spoon'): Holzarm mit eisernem Löffel auf einem kurzen Bock. */
+  function spoonArt(g, el, r) {
+    const b = el.bodies[0], [lip, floor, back, arm] = b.shapes, px = b.x, py = b.y;
+    stroke(g, [[px - 1.0 * r, py + 1.6 * r], [px, py], [px + 1.0 * r, py + 1.6 * r]], 11, '#3a2410');
+    stroke(g, [[px - 1.0 * r, py + 1.6 * r], [px, py], [px + 1.0 * r, py + 1.6 * r]], 7, '#9a6a34');
+    woodShapes(g, { shapes: [arm] }, 0);
+    const cup = [[lip.wax, lip.way], [floor.wax, floor.way], [floor.wbx, floor.wby], [back.wbx, back.wby]];
+    g.beginPath(); g.moveTo(cup[0][0], cup[0][1]); for (const p of cup.slice(1)) g.lineTo(p[0], p[1]); g.closePath(); g.fillStyle = 'rgba(30,26,22,0.5)'; g.fill();
+    for (const s of [lip, floor, back]) capsule(g, s, 2 * s.rad + 5, '#26262a');
+    for (const s of [lip, floor, back]) capsule(g, s, 2 * s.rad + 1, '#7d848c');
+    for (const s of [lip, floor, back]) stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], 2, 'rgba(255,255,255,0.45)', -1, -1.5);
+    hubDot(g, px, py, 9);
+  }
+  /** Sanduhr (ligakin 'hourglass'): zwei Glasbecher, Holzrahmen mit zwei Säulen, Messingrand; dreht als Ganzes. */
+  function hourglassArt(g, el, r) {
+    const b = el.bodies[0], { wR, wB, H, s, n } = el, pxl = wB + 0.75 * r;
+    g.save(); g.translate(b.x, b.y); g.rotate(b.a);
+    for (const sy of [-1, 1]) {
+      g.beginPath(); g.moveTo(-wR, sy * H); g.lineTo(-wB, sy * s); g.lineTo(-n, 0); g.lineTo(n, 0); g.lineTo(wB, sy * s); g.lineTo(wR, sy * H); g.closePath();
+      const gr = g.createLinearGradient(-wB, 0, wB, 0); gr.addColorStop(0, 'rgba(190,225,255,0.10)'); gr.addColorStop(0.3, 'rgba(235,248,255,0.30)'); gr.addColorStop(1, 'rgba(150,195,230,0.08)');
+      g.fillStyle = gr; g.fill();
+    }
+    for (const sx of [-1, 1]) {
+      stroke(g, [[sx * pxl, -H - 0.3 * r], [sx * pxl, H + 0.3 * r]], 13, '#3a2410'); stroke(g, [[sx * pxl, -H - 0.3 * r], [sx * pxl, H + 0.3 * r]], 9, '#a8743a');
+      for (const sy of [-1, 1]) { stroke(g, [[sx * pxl, sy * H], [sx * wR, sy * H]], 9, '#3a2410'); stroke(g, [[sx * pxl, sy * H], [sx * wR, sy * H]], 5, '#c08a48'); }
+    }
+    g.restore();
+    for (const sh of b.shapes) capsule(g, sh, 2 * sh.rad + 4, 'rgba(70,110,140,0.85)');
+    for (const sh of b.shapes) capsule(g, sh, 2 * sh.rad, 'rgba(225,242,255,0.9)');
+    for (const sh of b.shapes) stroke(g, [[sh.wax, sh.way], [sh.wbx, sh.wby]], 1.6, '#ffffff', -1, -1);
+    hubDot(g, b.x, b.y, 6);
+  }
+  /** Wippe mit Mulden (ligakin 'cups'): Partybalken in Pink auf einem Bock, unter dem Profil ein dunkler Träger. */
+  function cupsArt(g, el, r) {
+    const b = el.bodies[0], px = b.x, py = b.y;
+    stroke(g, [[px - 1.3 * r, py + 3.0 * r], [px, py], [px + 1.3 * r, py + 3.0 * r]], 11, '#2a0e26');
+    stroke(g, [[px - 1.3 * r, py + 3.0 * r], [px, py], [px + 1.3 * r, py + 3.0 * r]], 7, '#8a3a7a');
+    g.save(); g.translate(px, py); g.rotate(b.a);
+    g.fillStyle = '#4a1a44'; g.beginPath(); g.roundRect(-el.Lh, el.nd + 3, 2 * el.Lh, 0.55 * r, 5); g.fill();
+    for (let i = 0; i < el.n; i++) { g.fillStyle = ['#ffd84a', '#5ad1ff', '#7aff8a', '#ff8ac8'][i % 4]; g.beginPath(); g.arc(-el.Lh + (i + 0.5) * el.p, el.nd + 3 + 0.27 * r, 3, 0, TAU); g.fill(); }
+    g.restore();
+    for (const s of b.shapes) capsule(g, s, 2 * s.rad + 4, '#3a1030');
+    for (const s of b.shapes) capsule(g, s, 2 * s.rad, '#f07ab0');
+    for (const s of b.shapes) stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], 1.6, 'rgba(255,230,245,0.8)', -1, -1.4);
+    hubDot(g, px, py, 8);
+  }
+  /** Roulette-Rad (wheel skin 'roulette'): Scheibe mit roten, schwarzen und einem grünen Feld hinter den goldenen
+   *  Schaufeln; die Scheibe dreht mit dem Körper. */
+  function rouletteWheel(g, el) {
+    const b = el.bodies[0], [hub, ...pad] = b.shapes, R = Math.hypot(pad[0].bx, pad[0].by), x = b.x, y = b.y, n = 18;
+    g.save(); g.translate(x, y); g.rotate(b.a);
+    g.shadowColor = S.track.shadow; g.shadowBlur = 14; g.shadowOffsetX = 5; g.shadowOffsetY = 8;
+    g.fillStyle = '#5a3a1c'; g.beginPath(); g.arc(0, 0, R + 9, 0, TAU); g.fill(); g.shadowColor = 'transparent';
+    for (let i = 0; i < n; i++) {
+      const a0 = i * TAU / n, a1 = (i + 1) * TAU / n;
+      g.fillStyle = i === 0 ? '#1f9a4c' : i % 2 ? '#c8283a' : '#1e1e24'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R + 2, a0, a1); g.closePath(); g.fill();
+    }
+    const gr = g.createRadialGradient(-R * 0.2, -R * 0.22, R * 0.05, 0, 0, R * 0.6); gr.addColorStop(0, '#f6dc8a'); gr.addColorStop(1, '#8a5a1c');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 0.6, 0, TAU); g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#e0b040'; g.beginPath(); g.arc(0, 0, R + 8, 0, TAU); g.stroke();
+    g.restore();
+    for (const s of pad) capsule(g, s, 2 * s.rad + 4, '#5a3a0c');
+    for (const s of pad) capsule(g, s, 2 * s.rad, '#e8c25a');
+    hubDot(g, x, y, Math.min(hub.rad, 20));
+  }
+  /** Roulette-Fächer (ligadeco 'pockets'): Farbe je Fach, nach unten kräftiger. */
+  function pocketsArt(g, el) {
+    el.kinds.forEach((k, i) => {
+      const x0 = el.edges[i] + 4, x1 = el.edges[i + 1] - 4, col = k === 'red' ? '200,40,58' : k === 'green' ? '31,154,76' : '24,24,30', top = k === 'black' ? 0.45 : 0.85;
+      const gr = g.createLinearGradient(0, el.yb, 0, el.ybe); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(0.4, `rgba(${col},${top * 0.6})`); gr.addColorStop(1, `rgba(${col},${top})`);
+      g.fillStyle = gr; g.fillRect(x0, el.yb, x1 - x0, el.ybe - el.yb);
+    });
+  }
+  /** Bewegte Teile mit eigenem Bild (type 'ligakin'); false: wie alle übrigen Teile zeichnen. */
+  function ligaKin(g, el, r) {
+    switch (el.skin) {
+      case 'plateflap': case 'goldflap': flapArt(g, el); return true;
+      case 'toast': return true;                         // zeichnet der Toaster (ligadeco), damit die Scheibe im Schacht liegt
+      case 'spoon': spoonArt(g, el, r); return true;
+      case 'hourglass': hourglassArt(g, el, r); return true;
+      case 'cups': cupsArt(g, el, r); return true;
+      case 'cupgate': { const s = el.bodies[0].shapes[0]; bar(g, [s.wax, s.way], [s.wbx, s.wby], 2 * s.rad + 2, '#f07ab0', '#3a1030'); return true; }
+      default: return false;
+    }
+  }
   function drawElement(g, el, sim, rt, t) {
     switch (el.type) {
       case 'gate': {
@@ -2619,7 +2794,10 @@
         return;
       }
       case 'grabber': { if (ligaGrabber(g, el, sim, rt)) return; if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level && sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
-      case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); return; }
+      case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); else if (el.skin === 'plate') plateArt(g, el, rt); else if (el.skin === 'sign') eventSign(g, el, rt, sim.r); return; }
+      case 'bucket': { bucketArt(g, el); return; }
+      case 'ligadeco': { if (el.skin === 'toaster') toasterArt(g, el, sim.r); else if (el.skin === 'pockets') pocketsArt(g, el); return; }
+      case 'calm': return;
       case 'sticky': { stickyGum(g, el, sim); return; }
       case 'area': { areaZone(g, el, sim, rt); return; }
       case 'release': {
@@ -2759,9 +2937,11 @@
       }
       case 'wheel':
         if (el.gear) { if (fineParts(sim)) fineGear(g, el); else gearWheel(g, el); return; }
+        if (el.skin === 'roulette') { rouletteWheel(g, el); return; }
         // sonst wie alle übrigen Teile
       default: {
         if (el.type === 'turnstile' && fineParts(sim)) { fineTurnstile(g, el, sim); return; }
+        if (el.type === 'ligakin' && ligaKin(g, el, sim.r)) return;
         for (const b of el.bodies) {
           metalShapes(g, b);
           if (b.hub) hubDot(g, b.x, b.y, Math.min(b.hub, 26));

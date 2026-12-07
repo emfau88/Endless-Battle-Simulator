@@ -329,12 +329,55 @@
      *  Seed gewählt (steht also vor dem Rennen fest, das Casting kann sie aussuchen). target nennt die Art der
      *  Bausteine des Abschnitts, deren Tempo dur Sekunden lang k-fach läuft (warpable); close nennt die Art, deren Fallen
      *  sofort schließen (closeTraps); ohne beides passiert nur die Meldung. Die Prüfung steht in levelsim.js (triggerLogic). */
-    trigger({ x0, y0, x1, y1, on = 'enter', at = 0, effect, outcomes, skin = 'box', title = '' }) {
+    trigger({ x0, y0, x1, y1, on = 'enter', at = 0, effect, outcomes, skin = 'box', title = '', again = 0 }) {
       const pick = outcomes ? outcomes[Math.floor(this.rng.next() * outcomes.length)] : effect, pad = 2 * this.d;
       const el = { type: 'trigger', on, at, effect: pick, skin, title, x0, y0, x1, y1, x: (x0 + x1) / 2, y: (y0 + y1) / 2,
         box: { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad }, t0: -1, firedAt: -1, bodies: [] };
       el.arm = (t) => { el.t0 = t; };
       el.state = () => [el.t0, el.firedAt];
+      // again (Charge C, Druckplatte): löst immer wieder aus, frühestens again Sekunden nach dem letzten Mal; die
+      // Meldung kommt nur beim ersten Mal. count zählt mit (nur dann im Zustand, alte Auslöser bleiben gleich).
+      if (again > 0) { el.again = again; el.count = 0; el.state = () => [el.t0, el.firedAt, el.count]; }
+      return this._add(el);
+    }
+    /** Kippeimer (Charge C, BUCKET LINE): Becher mit Boden bei (x, y) (Mitte), innen w breit und h hoch, gelagert in der
+     *  Bodenmitte. Liegen n Murmeln darin oder ist seit der ersten wait Sekunden keine weitere gekommen, kippt er in tip
+     *  Sekunden um ang zur Seite side (+1 rechts), schüttet aus (hold) und kommt in back Sekunden zurück. Er überstreicht
+     *  einen Kreis mit dem Halbmesser hypot(w/2, hb·h) um die Bodenmitte (hb, hp: Höhe der hinteren und der
+     *  Schüttwand als Vielfaches von h). stop [x, y]: Ende der Zulaufbahn; dort fährt
+     *  beim Kippen ein Riegel hoch, bis der Eimer zurück ist. Zustand tipAt, fillT, count; die Lage hängt nur daran und
+     *  an der Zeit (Seek-Regel). */
+    bucket({ x, y, w, h, side = 1, n = 4, wait = 1.2, tip = 0.45, hold = 0.7, back = 0.7, ang = 2.0, stop = null, hb = 1, hp = 1 }) {
+      const rad = this.rad * 0.8, r = this.r, px = x, py = y, T = tip + hold + back;
+      const P = (X, Y) => ({ x: X, y: Y });
+      const seg = (a, b) => ({ ax: a.x, ay: a.y, bx: b.x, by: b.y, rad });
+      const lo = P(-w / 2, 0), ro = P(w / 2, 0), lt = P(-w / 2, -(side > 0 ? hb : hp) * h), rt = P(w / 2, -(side > 0 ? hp : hb) * h);
+      const el = { type: 'bucket', x, y, w, h, side, n, wait, tip, hold, back, ang, px, py, tipAt: -1, fillT: -1, count: 0, bodies: [] };
+
+      const f = (t) => {
+        if (el.tipAt < 0) return 0;
+        const u = t - el.tipAt;
+        return u <= 0 ? 0 : u < tip ? ease(u / tip) : u < tip + hold ? 1 : u < T ? 1 - ease((u - tip - hold) / back) : 0;
+      };
+      el.tipped = f;
+      el.bodies.push(this._body([seg(lt, lo), seg(lo, ro), seg(ro, rt)], (t) => ({ x: px, y: py, a: side * ang * f(t) }), { look: 'bucket', tag: 'bucket' }));
+      if (stop) {
+        const [sx, sy] = stop, sh = 0.95 * this.d, dn = sh + rad + 2;
+        el.stop = stop;
+        el.bodies.push(this._body([{ ax: 0, ay: -sh, bx: 0, by: 0, rad }], (t) => ({ x: sx, y: sy + (1 - f(t)) * dn, a: 0 }), { look: 'bucket', tag: 'bucket' }));
+      }
+      el.box = { x0: x - w / 2 - 3 * this.d, y0: y - h - 3 * this.d, x1: x + w / 2 + 3 * this.d, y1: y + 3 * this.d };
+      const inside = (m) => m.active && m.collide && m.x > x - w / 2 && m.x < x + w / 2 && m.y > y - h - r && m.y < y;
+      el.update = (st) => {
+        const t = st.t;
+        if (el.tipAt >= 0) { if (t - el.tipAt >= T) { el.tipAt = -1; el.fillT = -1; } return; }
+        let k = 0;
+        for (const m of st.marbles) if (inside(m)) k++;
+        if (!k) { el.fillT = -1; return; }
+        if (el.fillT < 0) el.fillT = t;
+        if (k >= n || t - el.fillT >= wait) { el.tipAt = t; el.count++; st.emit('gate', px, py, 1, -1); }
+      };
+      el.state = () => [el.tipAt, el.fillT, el.count];
       return this._add(el);
     }
     /** Ziel: Lichtschranke von a nach b (Murmeln kreuzen sie in Fahrtrichtung). Ein Tor dahinter schließt beim Aus. */

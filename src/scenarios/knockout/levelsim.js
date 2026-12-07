@@ -76,6 +76,7 @@
       // Rückkehr (T5): Zellen mit Falltür und Glücks-Stellen
       this.backs = this.stage.elements.filter((el) => el.type === 'release' || el.type === 'luckspot');
       this.wheels = this.stage.elements.filter((el) => el.type === 'ferris' && el.kinds);             // Gondel-Arten
+      this.calms = this.stage.elements.filter((el) => el.calm).map((el) => el.calm);   // Warteplätze ohne Stoß (Charge C)
       for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
@@ -193,7 +194,7 @@
           this.progress(u);
           const v2 = m.vx * m.vx + m.vy * m.vy;
           if (u.prog > u.best + RULES.stuckMin) { u.best = u.prog; u.idle = 0; }
-          else if (m.collide && m.zone < 0 && v2 < RULES.stillSpeed * RULES.stillSpeed && !this.waiting(m)) u.idle += h;
+          else if (m.collide && m.zone < 0 && v2 < RULES.stillSpeed * RULES.stillSpeed && !this.waiting(m) && !this.calmAt(m)) u.idle += h;
           if (m.collide && u.idle > RULES.stuckWindow * (u.nudges + 1) && u.nudges < 3) {
             // Liegt sie schon im Becken, nur oben auf den anderen über der Lichtschranke (das Becken ist voll, weil
             // genau so viele übrig sind, wie weiterkommen), zählt sie als angekommen statt einen Stoß zu bekommen.
@@ -249,6 +250,12 @@
     waiting(m) {
       const hd = this.sec.hold;
       return !!hd && !this.holdOpen && m.x > hd.x0 && m.x < hd.x1 && m.y > hd.y0 && m.y < hd.y1;
+    }
+    /** Warteplatz eines Bausteins (el.calm, Rechteck): Wer dort liegt, wartet gewollt (Mulden der Wippe) und bekommt
+     *  keinen Stoß. Ohne solche Bausteine ist die Liste leer, ältere Level laufen gleich. */
+    calmAt(m) {
+      for (const z of this.calms) if (m.x > z.x0 && m.x < z.x1 && m.y > z.y0 && m.y < z.y1) return true;
+      return false;
     }
     /** Starttor: öffnet settle Sekunden, nachdem alle im Rennen davor warten, spätestens wait Sekunden nach der
      *  Ersten. Dazu die Einblendung FINAL SPRINT. */
@@ -444,7 +451,8 @@
       if (this.phase !== 'race' || this.closeT >= 0) return;
       const speed = (type, k, dur) => { for (const el of this.stage.elements.slice(sec.els[0], sec.els[1])) if (el.setWarp && (!type || el.type === type)) el.setWarp(rt, k, dur); };
       for (const g of this.triggers) {
-        if (g.firedAt >= 0 || g.secNo !== this.secNo || g.t0 < 0) continue;
+        if (g.secNo !== this.secNo || g.t0 < 0) continue;
+        if (g.firedAt >= 0 && !(g.again && rt - g.firedAt >= g.again)) continue;   // again: Druckplatte (Charge C)
         let who = null;
         if (g.on === 'time') { if (rt - g.t0 < g.at) continue; }
         else {
@@ -452,10 +460,11 @@
           if (!who) continue;
         }
         g.firedAt = rt;
+        if (g.again) g.count++;
         const e = g.effect || {};
         if (e.target) speed(e.target, e.k, e.dur);
         if (e.close) for (const el of this.stage.elements.slice(sec.els[0], sec.els[1])) if (el.type === e.close && el.closeTraps) el.closeTraps(rt);
-        this.notes.push({ kind: 'event', what: e.text || '', title: g.title, id: e.id || '', rid: who ? who.rid : -1, t: this.t, x: g.x, y: g.y });
+        if (!g.again || g.count === 1) this.notes.push({ kind: 'event', what: e.text || '', title: g.title, id: e.id || '', rid: who ? who.rid : -1, t: this.t, x: g.x, y: g.y });
         this.emit('gate', g.x, g.y, 1, who ? who.rid : -1);
       }
       const hurry = this.level.sections[this.secNo].hurry;
@@ -776,7 +785,7 @@
     conveyor: ['pos', 'speed'], trapdoors: ['closedAt'], bridge: ['startT', 'closedAt', 'passed', 'npassed'],
     schleuse: ['closedAt', 'openAt'], turnstile: ['closedAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'], wheel: ['warpOff', 'warpAt', 'warpUntil', 'warpK'],
     grabber: ['t0', 'lastK', 'count', 'closedAt', 'heldRid', 'heldT', 'heldSpot', 'hx', 'hy', 'readyAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'],
-    trigger: ['t0', 'firedAt'], release: ['openAt', 'rid'], sticky: ['lastT'], area: ['lastT'],
+    trigger: ['t0', 'firedAt', 'count'], release: ['openAt', 'rid'], bucket: ['tipAt', 'fillT', 'count'], sticky: ['lastT'], area: ['lastT'],
   };
   const stateOf = (el) => {
     const keys = STATE_KEYS[el.type];

@@ -630,11 +630,12 @@
   for (const P of PARTS) registerPart(P);
   /** Probe-Turm einer Charge: vier Teile hintereinander und das Finale aus TRAP TOWER (Drehbühne). look: Themenwelt
    *  (06.12.2026), sonst die Optik von CLOCK TOWER. */
-  function probe(id, title, ids, menu, look) {
+  /** h: Höhe des Turms (Rahmen fürs Aus); hohe Teile wie in Charge C brauchen mehr als die üblichen 9000. */
+  function probe(id, title, ids, menu, look, h = 9000) {
     const parts = ids.map((p) => PARTS.find((q) => q.id === p));
     return register({
       ...BASE, id, title, hook: 'PICK YOUR MARBLE!', rules: { ...BASE.rules }, gold: null, premiere: ids, look: look || BASE.look,
-      bounds: { x0: 0, y0: 0, x1: 1080, y1: 9000 }, quota: [16, 12, 9, 6, 1],
+      bounds: { x0: 0, y0: 0, x1: 1080, y1: h }, quota: [16, 12, 9, 6, 1],
       sections: [
         ...parts.map((P) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, hurry: P.hurry, build: stage(P), tags: P.tags })),
         { id: 'final', title: 'FINAL', world: 'gold', build: finalBuild, tags: T([], ['turntable'], []) },
