@@ -318,9 +318,11 @@
     }
     /** Glücks-Stelle (Murmel-Liga): Rechteck, das nur meldet, wer hineinkommt (BOUNCED BACK über einem Trampolin im
      *  Loch). Je Murmel höchstens alle cool Sekunden. Ohne eigenen Zustand. */
-    luckSpot({ x0, y0, x1, y1, label, cool = 2, note }) {
+    luckSpot({ x0, y0, x1, y1, label, cool = 2, note, max, glitter }) {
       const el = { type: 'luckspot', x0, y0, x1, y1, label, cool, bodies: [] };
       if (note) el.note = note;                  // 'bad' (Galerie der Murmel-Liga): meldet Pech statt Glück, zum Beispiel DETOUR
+      if (max) el.max = max;                     // höchstens so viele Meldungen je Abschnitt (GOLD RUSH: nur die erste)
+      if (glitter) { el.glitter = true; el.box = { x0, y0, x1, y1 }; }   // im Bild funkelt, wer durchrollt (art.js)
       return this._add(el);
     }
     /** T4 Auslöser (Murmel-Liga, Bauplan Abschnitt 12): ein Rechteck, das einmal je Rennen etwas auslöst.

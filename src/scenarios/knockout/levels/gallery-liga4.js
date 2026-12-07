@@ -30,8 +30,8 @@
   const CHARGE_D = {
     ice: { slope: 8, drop: 2.4, n: 3, w: 2.3, at: [0.2, 0.22], stress: 0.6, fall: 0.16, hold: 0.5, back: 0.3 },
     sort: { slope: 12, gap: 3.0, drop: 3.3, bin: 2.6, floor: 2.1, ramH: 1.1, ramY: 1.25, over: 0.8, period: 1.3, ext: 0.2, hold: 0.12, back: 0.4 },
-    cross: { slope: 8, cw: 1.8, train: 1.7, ledge: 1.95, lslope: 4, l2: 6, n: 3, ww: 1.1, wh: 0.9, wg: 0.25, v: 420, period: 4.2 },
-    draw: { slope: 7, xm: 6.0, gap: 5.2, ang: 1.4, period: 2.4, rise: 0.15, up: 0.5, low: 0.5, slope2: 12 },
+    cross: { slope: 8, cw: 1.8, train: 1.7, ledge: 1.95, lslope: 4, l2: 6, n: 3, ww: 1.1, wh: 0.9, wg: 0.25, v: 420, period: 4.2, hole: [0.9, 2.5] },
+    draw: { slope: 11, xm: 4.5, gap: 4.6, ang: 1.4, period: 2.4, rise: 0.15, up: 0.5, low: 0.5, slope2: 0 },   // Nachjustiert: ohne zweite Bahn, Brücke früher und steiler
     ray: { rows: 5, R: 0.42, dy: 2.3, top: 3.4, Ps: 2.6, amp: 0.42, mid: PI, zap: 0.7, zon: 0.25, n: 3, beam: 0.25 },
     drop: { slope: 5, n: 14, delay: 1.2, v: [250, 700], trig: 2.5, slope2: 10 },
     box: { slope: 8, bw: 1.9, at: [0.62, 0.62], drop: 2.4 },
@@ -131,7 +131,8 @@
 
   /** CROSSING (N11): Die obere Bahn endet in der Mitte über einem Schacht. Quer durch den Schacht fährt im Takt ein Zug
    *  aus drei Klötzen von rechts nach links. Wer beim Fallen getroffen wird, wird auf den Sims links geschoben: die
-   *  langsame Spur mit Kaugummi (DERAILED). Alle anderen fallen über einen Leitbahn-Knick auf die schnelle Bahn. */
+   *  langsame Spur mit Kaugummi (DERAILED), vor ihrem Ende eine Lücke (HIT BY THE TRAIN), bis nach trapsAt Stürzen ein
+   *  Deckel sie schließt. Alle anderen fallen über einen Leitbahn-Knick auf die schnelle Bahn. */
   function crossing(b, c, y0) {
     const d = c.d, Z = CHARGE_D.cross, feed = feedLeft(b, d, y0), k1 = tand(Z.slope);
     const top = feed.yEnd + 2.4 * d, R1 = (x) => top + (x - X0) * k1, xc0 = CX - Z.cw / 2 * d, xc1 = CX + Z.cw / 2 * d;
@@ -141,8 +142,13 @@
     b.track([[xc0 + 0.1 * d, yT + 1.8 * d], [xc1 + 0.6 * d, yT + 2.6 * d]]);    // Knick im Schacht: weiter nach rechts
     // Sims links (langsame Spur, Kaugummi) und die schnelle Bahn darunter von der linken Wand nach rechts
     const yL = yT + Z.ledge * d, LL = (x) => yL + (xc0 - x) * tand(Z.lslope), xle = X0 + 2.3 * d, xl0 = xc0 - 0.1 * d;
-    b.track([[xl0, LL(xl0)], [xle, LL(xle)]]);
-    b.area({ kind: 'sticky', x0: xle, y0: LL(xle) - 1.3 * d, x1: xc0 - 1.2 * d, y1: LL(xle) + 0.2 * d, report: { kind: 'bad', label: 'DERAILED' }, every: 5, surf: [[xc0 - 1.2 * d, LL(xc0 - 1.2 * d)], [xle, LL(xle)]] });
+    // Lücke im Sims vor seinem Ende: Wen der Zug getroffen hat, der rollt mit Kaugummi hinein (HIT BY THE TRAIN). Nach
+    // trapsAt Stürzen fährt ein Deckel hoch, dann bleibt es bei der langsamen Spur.
+    const xg0 = xle + Z.hole[0] * d, xg1 = xle + Z.hole[1] * d;
+    b.track([[xl0, LL(xl0)], [xg1, LL(xg1)]]); b.track([[xg0, LL(xg0)], [xle, LL(xle)]]);
+    b.pit(xg0 + 4, xg1 - 4, LL(xg1) + 0.35 * d, LL(xg0) + 1.7 * d, { kill: true, depth: 0.9 * d, how: 'hit' });
+    b.lid({ x0: xg0 - 0.1 * d, y0: LL(xg0 - 0.1 * d), x1: xg1 + 0.1 * d, y1: LL(xg1 + 0.1 * d), drop: 1.1 * d });
+    b.area({ kind: 'sticky', x0: xg1, y0: LL(xg1) - 1.3 * d, x1: xc0 - 1.2 * d, y1: LL(xg1) + 0.2 * d, report: { kind: 'bad', label: 'DERAILED' }, every: 5, surf: [[xc0 - 1.2 * d, LL(xc0 - 1.2 * d)], [xg1, LL(xg1)]] });
     const y2 = LL(xle) + 2.4 * d, R2 = (x) => y2 + (x - X0) * tand(Z.l2), xe2 = X1 - 2.3 * d;
     b.track([[X0, R2(X0)], [xe2, R2(xe2)]]);
     // Zug: Kopf fährt von rechts hinter der Wand bis links hinter die Wand, dann wartet er verborgen auf den nächsten Takt
@@ -180,10 +186,11 @@
     deco(b, 'water', { x0: xm0 - d, y0: ym - 3 * d, x1: xm1 + d, y1: ym + 3 * d }, { x0: xm0, x1: xm1, y: ym + 0.4 * d, y1: ym + 1.8 * d, towers: [[xm0, R1(xm0), tw], [xm1, R1(xm1), tw]] });
     // Wer vor der hochgeklappten Brücke wartet, wartet gewollt: Warteplatz ohne Stoß
     b._add({ type: 'calm', bodies: [], calm: { x0: xm0 - 3.5 * d, y0: R1(xm0) - 2.5 * d, x1: xm0 + 1.2 * d, y1: R1(xm0) + 0.4 * d } });
+    b.sign(X1 - 2.6 * d, top - 1.6 * d, 'DRAWBRIDGE', { size: 18, h: 8 });
+    if (!Z.slope2) { const Fy = R1(xe) + 2.4 * d; return { Fy, path: [...feed.path, [X0 + d, R1(X0 + d) - 0.7 * d], [xe, R1(xe) - 0.7 * d], [X1 - 1.2 * d, Fy - d]] }; }
     const y2 = R1(xe) + 2.4 * d, R2 = (x) => y2 + (X1 - x) * tand(Z.slope2), x2 = X0 + 2.3 * d;
     b.track([[X1, R2(X1)], [x2, R2(x2)]]);
     const Fy = R2(x2) + 2.4 * d;
-    b.sign(X1 - 2.6 * d, top - 1.6 * d, 'DRAWBRIDGE', { size: 18, h: 8 });
     return { Fy, path: [...feed.path, [X0 + d, R1(X0 + d) - 0.7 * d], [xe, R1(xe) - 0.7 * d], [X1 - 1.2 * d, R2(X1) - d], [x2 + d, R2(x2 + d) - 0.7 * d], [X0 + 1.2 * d, Fy - d]] };
   }
 
@@ -317,14 +324,14 @@
   const NEW = [
     { id: 'thinice', title: 'THIN ICE', batch: 'B14', world: 'ice', field: 14, keep: 10, hazard: true, trapsAt: 2, build: thinIce, tags: T([], [], ['ice', 'late']) },
     { id: 'sorter', title: 'SORTER', batch: 'B14', world: 'slate', field: 14, keep: 10, hazard: true, trapsAt: 2, build: sorter, tags: T([], [], ['rejected', 'late']) },
-    { id: 'crossing', title: 'CROSSING', batch: 'B14', world: 'petrol', field: 14, keep: 10, build: crossing, tags: T([], ['derailed']) },
+    { id: 'crossing', title: 'CROSSING', batch: 'B14', world: 'petrol', field: 14, keep: 10, hazard: true, trapsAt: 2, build: crossing, tags: T([], ['derailed'], ['hit', 'late']) },
     { id: 'drawbridge', title: 'DRAWBRIDGE', batch: 'B14', world: 'forest', field: 14, keep: 10, hazard: true, trapsAt: 2, build: drawbridge, tags: T([], [], ['moat', 'late']) },
     { id: 'freezeray', title: 'FREEZE RAY', batch: 'B14', world: 'night', field: 14, keep: 10, hazard: true, trapsAt: 2, build: freezeRay, tags: T([], [], ['frozen', 'late']) },
     { id: 'suddendrop', title: 'SUDDEN DROP', batch: 'B14', world: 'dusk', field: 14, keep: 10, hazard: true, trapsAt: 1, build: suddenDrop, tags: T([], [], ['behind', 'late']) },
     { id: 'redbox', title: 'RED BOX', batch: 'B14', world: 'plum', field: 14, keep: 10, hazard: true, trapsAt: 2, build: redBoxes, tags: T([], [], ['last', 'late']) },
   ];
   for (const P of NEW) { G.PARTS.push(P); G.registerPart(P); }
-  G.probe('lg-probe-d', 'SIEVE TOWER', ['thinice', 'crossing', 'redbox', 'freezeray'], 'Galerie B14 · Probe-Turm Charge D (in Arbeit)', 'forestHoch', 10400);
+  G.probe('lg-probe-d', 'SIEVE TOWER', ['thinice', 'crossing', 'redbox', 'freezeray'], 'Galerie B14 · Probe-Turm Charge D (in Arbeit)', 'snowdayHoch', 10400);   // Winterwunderland passt zu Eis und Gefrierstrahl
 
   Object.assign(G, { CHARGE_D, trapKin, parked });
 })(typeof window !== 'undefined' ? window : globalThis);

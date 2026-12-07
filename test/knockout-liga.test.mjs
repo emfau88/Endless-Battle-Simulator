@@ -353,6 +353,7 @@ test('Galerie Charge C (B13): Ereignis-Teile; jedes Teil läuft durch, Quote sti
     assert.equal(outs.length, P.field - P.keep, `${P.id} Seed ${seed}: Aus`);
     assert.equal(sim.stats.stuck, 0, `${P.id} Seed ${seed}: fest`); assert.equal(sim.stats.timeUp, 0);
     for (const n of sim.notes) { if (n.what) what.add(n.what); if (n.how) how.add(n.how); }
+    if (P.id === 'goldrush') assert.ok(sim.notes.filter((n) => n.what === 'GOLD RUSH').length <= 1, `GOLD RUSH Seed ${seed}: höchstens eine Meldung`);
   }
   for (const w of ['OPEN SESAME!', 'OPEN SESAME', 'LAUNCHED', 'GREEN POCKET', 'MUSIC STOPS!', 'REVERSE!', 'GOLD RUSH!', 'GOLD RUSH']) assert.ok(what.has(w), w);
   for (const h of ['moat', 'roulette', 'cup']) assert.ok(how.has(h), h);
@@ -382,7 +383,7 @@ test('Galerie Charge D (B14): neue Siebe; jedes Teil läuft durch, Quote stimmt,
     assert.equal(sim.stats.stuck, 0, `${P.id} Seed ${seed}: fest`); assert.equal(sim.stats.timeUp, 0);
     for (const n of sim.notes) { if (n.what) what.add(n.what); if (n.how) how.add(n.how); }
   }
-  for (const h of ['ice', 'rejected', 'moat', 'frozen', 'behind', 'last']) { assert.ok(how.has(h), h); assert.ok(EBS.KnockoutLiga.OUT_KINDS[h], `${h} hat einen Text`); }
+  for (const h of ['ice', 'rejected', 'hit', 'moat', 'frozen', 'behind', 'last']) { assert.ok(how.has(h), h); assert.ok(EBS.KnockoutLiga.OUT_KINDS[h], `${h} hat einen Text`); }
   assert.ok(what.has('DERAILED'), 'CROSSING: DERAILED');
   // Laden, während eine Eisplatte bricht, nachdem der Strahler eingefroren hat und während Murmeln die rote Kiste passieren
   const el = (s, type) => s.stage.elements.filter((e) => e.type === type);

@@ -421,9 +421,12 @@
         if (g.secNo !== this.secNo) continue;
         const inside = (m) => m.x > g.x0 && m.x < g.x1 && m.y > g.y0 && m.y < g.y1;
         if (g.type === 'luckspot') {
+          // max: höchstens so viele Meldungen je Abschnitt; gezählt wird in den Meldungen selbst (kein eigener Zustand)
+          let left = g.max ? g.max - this.notes.filter((q) => q.what === g.label && q.t >= this.secT).length : Infinity;
           for (const u of this.runners) {
+            if (left <= 0) break;
             if (u.out || u.finished || !u.pm.active || !inside(u.pm) || this.t - (u.luckT >= 0 ? u.luckT : -9) < g.cool) continue;
-            u.luckT = this.t; this.notes.push({ kind: g.note || 'luck', what: g.label, rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y });
+            u.luckT = this.t; this.notes.push({ kind: g.note || 'luck', what: g.label, rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y }); left--;
           }
           continue;
         }

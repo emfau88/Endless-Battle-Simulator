@@ -2680,7 +2680,23 @@
       g.fillStyle = on ? '#fff2b0' : '#6a5030'; g.beginPath(); g.arc(x, y, on ? 3.4 : 2.6, 0, TAU); g.fill();
     }
     g.restore();
-    text(g, label, el.x, el.y + size * 0.36, size, { weight: 900, align: 'center', color: lit ? '#fff3c4' : '#9a7aa8', outline: !!lit });
+    // Vorher nur ??? (Wunsch vom 07.12.2026): Die Tafel kündigt an, verrät aber nicht, was kommt
+    text(g, lit ? label : '???', el.x, el.y + size * 0.36, size, { weight: 900, align: 'center', color: lit ? '#fff3c4' : '#9a7aa8', outline: !!lit });
+  }
+  /** Goldglitzern (Glücks-Stelle mit glitter, GOLD RUSH!): Wer durch die goldene Rinne rollt, funkelt, auch ohne
+   *  Meldung. Hängt nur an Zeit und Lage der Murmeln. */
+  function goldGlitter(g, el, sim, rt) {
+    const r = sim.r;
+    g.save(); g.fillStyle = '#fff0a0'; g.shadowColor = 'rgba(255,210,80,0.95)'; g.shadowBlur = 12;
+    for (const u of sim.runners) {
+      const m = u.pm;
+      if (u.out || !m.active || m.x < el.x0 || m.x > el.x1 || m.y < el.y0 || m.y > el.y1) continue;
+      for (let i = 0; i < 4; i++) {
+        const a = i * TAU / 4 + rt * 2.5 + u.rid, R = r * (1.45 + 0.25 * Math.sin(rt * 7 + 1.7 * i)), sz = r * (0.3 + 0.14 * Math.sin(rt * 11 + i + u.rid));
+        sparkle(g, m.x + R * Math.cos(a), m.y + R * Math.sin(a), sz);
+      }
+    }
+    g.restore();
   }
   /** Toaster (ligadeco 'toaster'): je Schlitz ein Chromgehäuse unter der Bahn mit dunklem Schacht, darin die
    *  Brotscheibe (die Platte aus der Physik) und seitlich der Hebel, der mit ihr fährt. */
@@ -3002,6 +3018,7 @@
         else if (el.skin === 'railway') railwayArt(g, el, rt, sim.r); else if (el.skin === 'tunnels') tunnelsArt(g, el, sim.r);
         return;
       }
+      case 'luckspot': { if (el.glitter) goldGlitter(g, el, sim, rt); return; }
       case 'iceplate': { icePlateArt(g, el, rt); return; }
       case 'redbox': { redBoxArt(g, el, sim.r); return; }
       case 'freezer': { freezerArt(g, el, sim, rt); return; }

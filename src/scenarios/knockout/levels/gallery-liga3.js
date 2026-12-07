@@ -35,12 +35,12 @@
   const CHARGE_C = {
     bucket: { w: 3.8, h: 1.4, hb: 1.35, hp: 0.85, gap: 0.12, slope: 9, feed: 14, n: 6, wait: 1.3, tip: 0.35, hold: 0.35, back: 0.45, ang: 2.0, over: 0.35, under: 3.1, lip: 0.35 },
     plate: { slope: 10, slope2: 14, slope3: 14, plate: [1.4, 3.6], gap: 6.0, gw: 1.7, open: 1.6, again: 3.4 },
-    toast: { slope: 10, drop: 2.6, w: 1.3, dep: 1.0, tilt: 30, stroke: 1.35, period: 1.6, fast: 0.09, hold: 0.08, back: 0.35, at: [[0.35, 0.7], [0.4, 0.75]] },
+    toast: { slope: 20, drop: 2.2, w: 1.3, dep: 1.0, tilt: 30, stroke: 1.35, period: 0.8, fast: 0.09, hold: 0.08, back: 0.35, at: [[0.35, 0.7], [0.4, 0.75]] },   // Nachjustiert: steiler und schneller, Etappe um 10 s
     cat: { slope: 12, xp: 7.0, L: 3.0, cw: 2.3, swing: 0.9, period: 2.2, fast: 0.17, hold: 0.3, back: 0.7, m0: 1.0, m1: 5.2, under: 0.8, bslope: 12 },
     glass: { top: 6.6, wR: 1.25, wB: 2.0, H: 3.0, s: 1.4, n: 0.35, period: 3.2, flip: 0.9 },
     roul: { R: 2.3, hub: 0.45, paddles: 6, rps: 0.55, bw: 1.6, bh: 2.4, below: 3.6, pegs: 2, kinds: ['black', 'red', 'black', 'green', 'black', 'red', 'black'] },
     cups: { n: 12, nd: 0.4, amp: 0.12, pm: 2.2, xs: 0.5, at: [4.6, 5.3, 6.0], still: 0.6, kt: 0.42, hold: 1.4, et: 1.2 },
-    rev: { slope: 4, R: 2.0, hub: 0.5, clear: 0.25, n: 5, rps: 0.6, at: [3.4, 4.2, 5.0], dur: 1.8, slope2: 12 },
+    rev: { slope: 7, R: 2.0, hub: 0.5, clear: 0.25, n: 5, rps: 1.2, at: [2.4, 3.0, 3.6], dur: 1.2, slope2: 0 },   // Nachjustiert: ohne zweite Bahn (slope2 0), schnellere Räder
     gold: { slope: 10, slope2: 14, slope3: 14, gap: 4.6, gw: 1.7, at: [3.2, 4.0, 4.8], open: 1.8 },
   };
 
@@ -80,7 +80,7 @@
   /** Bahn mit Klappe zur Abkürzung (PRESSURE PLATE, GOLD RUSH!): Bahn 1 von der linken Wand nach rechts mit einer Lücke,
    *  die eine Klappe schließt. Offen fällt man durch, rollt über eine Leitbahn in die Rinne an der linken Wand und
    *  direkt in den Trichter. Zu geht es nach rechts, zurück nach links und wieder nach rechts. */
-  function flapRun(b, c, y0, Z, open, skin, label) {
+  function flapRun(b, c, y0, Z, open, skin, label, spot = {}) {
     const d = c.d, feed = feedLeft(b, d, y0), xw = X0 + 1.6 * d;
     const top = feed.yEnd + 2.4 * d, R1 = rampY(X0, top, Z.slope), xg0 = X0 + Z.gap * d, xg1 = xg0 + Z.gw * d, xe = X1 - 2.3 * d;
     b.track([[X0, R1(X0)], [xg0, R1(xg0)]]); b.track([[xg1, R1(xg1)], [xe, R1(xe)]]);
@@ -95,7 +95,7 @@
     b.track([[xw, R3(xw)], [x3, R3(x3)]]);
     b.wall([[xw, G1(xw) + 0.3 * d], [xw, R3(xw)]]);
     const Fy = R3(x3) + 2.4 * d;
-    b.luckSpot({ x0: X0, y0: G1(xw) + 0.6 * d, x1: xw, y1: R3(xw), label, cool: 6 });
+    b.luckSpot({ x0: X0, y0: G1(xw) + 0.6 * d, x1: xw, y1: R3(xw), label, cool: 6, ...spot });
     const path = [...feed.path, [X0 + d, R1(X0 + d) - 0.7 * d], [xe, R1(xe) - 0.7 * d], [X1 - 1.2 * d, R2(X1) - d], [x2 + d, R2(x2 + d) - 0.7 * d],
       [xw + 1.2 * d, R3(xw) - d], [x3, R3(x3) - 0.7 * d], [X1 - 1.2 * d, Fy - d]];
     return { Fy, path, R1, fl };
@@ -113,10 +113,10 @@
     return { Fy: out.Fy, path: out.path };
   }
   /** GOLD RUSH! (S3): Zu einer festen, aber vorher unbekannten Zeit öffnet sich die goldene Klappe für drei Sekunden.
-   *  Wer dann darüber rollt, fällt in die goldene Rinne (GOLD RUSH). */
+   *  Wer dann darüber rollt, fällt in die goldene Rinne. Gemeldet wird nur die erste (GOLD RUSH), alle funkeln. */
   function goldRush(b, c, y0) {
     const d = c.d, Z = CHARGE_C.gold, box = { trg: null };
-    const out = flapRun(b, c, y0, Z, (t) => (box.trg ? openWin(box.trg.firedAt, Z.open, t) : 0), 'goldflap', 'GOLD RUSH');
+    const out = flapRun(b, c, y0, Z, (t) => (box.trg ? openWin(box.trg.firedAt, Z.open, t) : 0), 'goldflap', 'GOLD RUSH', { max: 1, glitter: true });
     const at = Z.at[Math.floor(b.rng.next() * Z.at.length)];
     const xs = X0 + (Z.gap + Z.gw / 2) * d;
     box.trg = b.trigger({ x0: xs - d, y0: out.R1(xs) - 3.4 * d, x1: xs + d, y1: out.R1(xs) - 1.4 * d, on: 'time', at, skin: 'sign', title: 'GOLD RUSH!',
@@ -316,10 +316,11 @@
     const at = Z.at[Math.floor(b.rng.next() * Z.at.length)];
     b.trigger({ x0: CX - d, y0: top - 5.4 * d, x1: CX + d, y1: top - 3.4 * d, on: 'time', at, skin: 'sign', title: 'REVERSE!',
       effect: { id: 'reverse', text: 'REVERSE!', target: 'wheel', k: -1, dur: Z.dur } });
+    b.sign(X1 - 2.6 * d, top - 5.0 * d, 'REVERSE!', { size: 18, h: 8 });
+    if (!Z.slope2) { const Fy = R1(xe) + 2.4 * d; return { Fy, path: [...feed.path, [X0 + d, R1(X0 + d) - 0.7 * d], [xe, R1(xe) - 0.7 * d], [X1 - 1.2 * d, Fy - d]] }; }
     const y2 = R1(xe) + 2.4 * d, R2 = (x) => y2 + (X1 - x) * tand(Z.slope2), x2 = X0 + 2.3 * d;
     b.track([[X1, R2(X1)], [x2, R2(x2)]]);
     const Fy = R2(x2) + 2.4 * d;
-    b.sign(X1 - 2.6 * d, top - 5.0 * d, 'REVERSE!', { size: 18, h: 8 });
     return { Fy, path: [...feed.path, [X0 + d, R1(X0 + d) - 0.7 * d], [xe, R1(xe) - 0.7 * d], [X1 - 1.2 * d, R2(X1) - d], [x2 + d, R2(x2 + d) - 0.7 * d], [X0 + 1.2 * d, Fy - d]] };
   }
 
