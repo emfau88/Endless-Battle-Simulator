@@ -59,6 +59,13 @@
     if (d > lim || d < -lim) return (f < 0 ? -f : f) < (b < 0 ? -b : b) ? f : b;
     return (q1 - q0) / (2 * HD);
   }
+  /** Punkt auf einem Linienzug pts (Bogenlängen cum) bei Anteil k (0 bis 1). */
+  function polyAt(pts, cum, k) {
+    const s = Math.max(0, Math.min(1, k)) * cum[cum.length - 1];
+    let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
+    const f = cum[i] > cum[i - 1] ? (s - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0;
+    return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+  }
   /** Kreisbogen als Punktliste (48 Teile je Vollkreis). */
   function arcPts(cx, cy, R, a0, a1, segs) {
     const n = segs || Math.max(2, Math.ceil(Math.abs(a1 - a0) / TAU * 48)), out = [];
@@ -223,8 +230,12 @@
      *  mode 'carry' Wer die erste Stelle von path berührt (Umkreis reach), wird in dur Sekunden den Weg entlang getragen
      *               und am Ende mit dem Tempo out losgelassen; danach bleibt der Eingang cool Sekunden zu.
      *  Getragene Murmeln stoßen nicht. Wer gepackt wird und wie gezählt wird, steht in levelsim.js (grabLogic); hier nur
-     *  Bauwerte, Zustand und Takt. Der Takt läuft ab arm(t), das ruft der Ablauf beim Eintritt in den Abschnitt. */
-    grabber({ mode = 'out', spots, path, order, period = 3, phase = 0, warn = 0.6, open = 0.5, reach, how = 'cuckoo', max = 1, dur = 0.4, cool = 4, out = [0, 300], skin, label }) {
+     *  Bauwerte, Zustand und Takt. Der Takt läuft ab arm(t), das ruft der Ablauf beim Eintritt in den Abschnitt.
+     *  Charge B (Welle 2): away [[x, y], …] trägt die Gepackte nach dem Heranziehen in awayDur Sekunden von der Stelle
+     *  aus diesen Weg entlang (Greifarm zur Preiskiste, Ufo nach oben, Rüssel durch den Schlauch); note 'bad' meldet beim
+     *  Tragen Pech statt Glück, silent gar nichts (Haken am Seil). skin wählt nur das Bild (art.js). */
+    grabber({ mode = 'out', spots, path, order, period = 3, phase = 0, warn = 0.6, open = 0.5, reach, how = 'cuckoo', max = 1, dur = 0.4, cool = 4, out = [0, 300], skin, label,
+      away, awayDur = 1, note, silent = false, look }) {
       const pts = mode === 'carry' ? path : spots, cum = [0];
       for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
       const pad = 2.5 * this.d, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
@@ -232,12 +243,22 @@
         period, phase, warn, open, reach: reach || this.d * 1.1, how, max, dur, cool, out, bodies: [],
         box: { x0: Math.min(...xs) - pad, y0: Math.min(...ys) - pad, x1: Math.max(...xs) + pad, y1: Math.max(...ys) + pad },
         t0: -1, lastK: -1, count: 0, closedAt: -1, heldRid: -1, heldT: -1, heldSpot: -1, hx: 0, hy: 0, readyAt: 0 };
+      // away: ein Weg für alle Stellen oder je Stelle einer ([[[x, y], …], …]); look.box: weitere Punkte des Bildes
+      // (Schiene, Maschine), damit die Darstellung den Baustein nicht zu früh weglässt
+      const perSpot = !!away && Array.isArray(away[0][0]), grow = ([x, y]) => {
+        el.box.x0 = Math.min(el.box.x0, x - pad); el.box.x1 = Math.max(el.box.x1, x + pad); el.box.y0 = Math.min(el.box.y0, y - pad); el.box.y1 = Math.max(el.box.y1, y + pad);
+      };
+      if (away) { el.away = away; el.awayDur = awayDur; for (const p of perSpot ? away.flat() : away) grow(p); }
+      if (note) el.note = note;
+      if (silent) el.silent = true;
+      if (look) { el.look = look; for (const p of look.box || []) grow(p); }   // Bildwerte für art.js; die Simulation liest sie nicht
       /** Punkt auf dem Weg bei Anteil k (0 bis 1) nach Bogenlänge. */
-      el.at = (k) => {
-        const s = Math.max(0, Math.min(1, k)) * cum[cum.length - 1];
-        let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
-        const f = cum[i] > cum[i - 1] ? (s - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0;
-        return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+      el.at = (k) => polyAt(pts, cum, k);
+      /** Punkt auf dem Weg away ab der Stelle i bei Anteil q (0 bis 1). */
+      el.awayAt = (i, q) => {
+        const p = [pts[i], ...(perSpot ? el.away[i] : el.away)], c = [0];
+        for (let j = 1; j < p.length; j++) c.push(c[j - 1] + Math.hypot(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]));
+        return polyAt(p, c, q);
       };
       warpable(el);                                // Takt durch Ereignisse änderbar (T4); grabLogic rechnet mit el.tau
       el.arm = (t) => { el.t0 = t; el.lastK = -1; };
@@ -297,9 +318,11 @@
     }
     /** Glücks-Stelle (Murmel-Liga): Rechteck, das nur meldet, wer hineinkommt (BOUNCED BACK über einem Trampolin im
      *  Loch). Je Murmel höchstens alle cool Sekunden. Ohne eigenen Zustand. */
-    luckSpot({ x0, y0, x1, y1, label, cool = 2, note }) {
+    luckSpot({ x0, y0, x1, y1, label, cool = 2, note, max, glitter }) {
       const el = { type: 'luckspot', x0, y0, x1, y1, label, cool, bodies: [] };
       if (note) el.note = note;                  // 'bad' (Galerie der Murmel-Liga): meldet Pech statt Glück, zum Beispiel DETOUR
+      if (max) el.max = max;                     // höchstens so viele Meldungen je Abschnitt (GOLD RUSH: nur die erste)
+      if (glitter) { el.glitter = true; el.box = { x0, y0, x1, y1 }; }   // im Bild funkelt, wer durchrollt (art.js)
       return this._add(el);
     }
     /** T4 Auslöser (Murmel-Liga, Bauplan Abschnitt 12): ein Rechteck, das einmal je Rennen etwas auslöst.
@@ -308,12 +331,55 @@
      *  Seed gewählt (steht also vor dem Rennen fest, das Casting kann sie aussuchen). target nennt die Art der
      *  Bausteine des Abschnitts, deren Tempo dur Sekunden lang k-fach läuft (warpable); close nennt die Art, deren Fallen
      *  sofort schließen (closeTraps); ohne beides passiert nur die Meldung. Die Prüfung steht in levelsim.js (triggerLogic). */
-    trigger({ x0, y0, x1, y1, on = 'enter', at = 0, effect, outcomes, skin = 'box', title = '' }) {
+    trigger({ x0, y0, x1, y1, on = 'enter', at = 0, effect, outcomes, skin = 'box', title = '', again = 0 }) {
       const pick = outcomes ? outcomes[Math.floor(this.rng.next() * outcomes.length)] : effect, pad = 2 * this.d;
       const el = { type: 'trigger', on, at, effect: pick, skin, title, x0, y0, x1, y1, x: (x0 + x1) / 2, y: (y0 + y1) / 2,
         box: { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad }, t0: -1, firedAt: -1, bodies: [] };
       el.arm = (t) => { el.t0 = t; };
       el.state = () => [el.t0, el.firedAt];
+      // again (Charge C, Druckplatte): löst immer wieder aus, frühestens again Sekunden nach dem letzten Mal; die
+      // Meldung kommt nur beim ersten Mal. count zählt mit (nur dann im Zustand, alte Auslöser bleiben gleich).
+      if (again > 0) { el.again = again; el.count = 0; el.state = () => [el.t0, el.firedAt, el.count]; }
+      return this._add(el);
+    }
+    /** Kippeimer (Charge C, BUCKET LINE): Becher mit Boden bei (x, y) (Mitte), innen w breit und h hoch, gelagert in der
+     *  Bodenmitte. Liegen n Murmeln darin oder ist seit der ersten wait Sekunden keine weitere gekommen, kippt er in tip
+     *  Sekunden um ang zur Seite side (+1 rechts), schüttet aus (hold) und kommt in back Sekunden zurück. Er überstreicht
+     *  einen Kreis mit dem Halbmesser hypot(w/2, hb·h) um die Bodenmitte (hb, hp: Höhe der hinteren und der
+     *  Schüttwand als Vielfaches von h). stop [x, y]: Ende der Zulaufbahn; dort fährt
+     *  beim Kippen ein Riegel hoch, bis der Eimer zurück ist. Zustand tipAt, fillT, count; die Lage hängt nur daran und
+     *  an der Zeit (Seek-Regel). */
+    bucket({ x, y, w, h, side = 1, n = 4, wait = 1.2, tip = 0.45, hold = 0.7, back = 0.7, ang = 2.0, stop = null, hb = 1, hp = 1 }) {
+      const rad = this.rad * 0.8, r = this.r, px = x, py = y, T = tip + hold + back;
+      const P = (X, Y) => ({ x: X, y: Y });
+      const seg = (a, b) => ({ ax: a.x, ay: a.y, bx: b.x, by: b.y, rad });
+      const lo = P(-w / 2, 0), ro = P(w / 2, 0), lt = P(-w / 2, -(side > 0 ? hb : hp) * h), rt = P(w / 2, -(side > 0 ? hp : hb) * h);
+      const el = { type: 'bucket', x, y, w, h, side, n, wait, tip, hold, back, ang, px, py, tipAt: -1, fillT: -1, count: 0, bodies: [] };
+
+      const f = (t) => {
+        if (el.tipAt < 0) return 0;
+        const u = t - el.tipAt;
+        return u <= 0 ? 0 : u < tip ? ease(u / tip) : u < tip + hold ? 1 : u < T ? 1 - ease((u - tip - hold) / back) : 0;
+      };
+      el.tipped = f;
+      el.bodies.push(this._body([seg(lt, lo), seg(lo, ro), seg(ro, rt)], (t) => ({ x: px, y: py, a: side * ang * f(t) }), { look: 'bucket', tag: 'bucket' }));
+      if (stop) {
+        const [sx, sy] = stop, sh = 0.95 * this.d, dn = sh + rad + 2;
+        el.stop = stop;
+        el.bodies.push(this._body([{ ax: 0, ay: -sh, bx: 0, by: 0, rad }], (t) => ({ x: sx, y: sy + (1 - f(t)) * dn, a: 0 }), { look: 'bucket', tag: 'bucket' }));
+      }
+      el.box = { x0: x - w / 2 - 3 * this.d, y0: y - h - 3 * this.d, x1: x + w / 2 + 3 * this.d, y1: y + 3 * this.d };
+      const inside = (m) => m.active && m.collide && m.x > x - w / 2 && m.x < x + w / 2 && m.y > y - h - r && m.y < y;
+      el.update = (st) => {
+        const t = st.t;
+        if (el.tipAt >= 0) { if (t - el.tipAt >= T) { el.tipAt = -1; el.fillT = -1; } return; }
+        let k = 0;
+        for (const m of st.marbles) if (inside(m)) k++;
+        if (!k) { el.fillT = -1; return; }
+        if (el.fillT < 0) el.fillT = t;
+        if (k >= n || t - el.fillT >= wait) { el.tipAt = t; el.count++; st.emit('gate', px, py, 1, -1); }
+      };
+      el.state = () => [el.tipAt, el.fillT, el.count];
       return this._add(el);
     }
     /** Ziel: Lichtschranke von a nach b (Murmeln kreuzen sie in Fahrtrichtung). Ein Tor dahinter schließt beim Aus. */

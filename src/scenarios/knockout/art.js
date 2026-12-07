@@ -1708,9 +1708,19 @@
    *  (Abgrund); front: der Teil vor den Murmeln. cache nimmt feste Zwischenbilder auf (hängen nur an der Grube). */
   function hole(g, h, front) {
     const p = h.p, c = h.cache || (h.cache = {});
+    if (h.type === 'water') { if (front) waterFront(g, p); return; }
     if (h.type === 'crate') { if (LOOK && LOOK.crate) LOOK.crate(g, p, front); else (front ? crateFront : crateBack)(g, p); }   // Themenwelt: eigene Kiste
     else if (h.type === 'shaft') (front ? shaftFront : shaftBack)(g, p, c);
     else (front ? chasmFront : chasmBack)(g, p, c);
+  }
+  /** Wassergrube (B14, pit look 'water' / 'icewater'): vor den Murmeln nur die Oberfläche ab halber Tötungstiefe,
+   *  durchsichtig und nach unten dichter; wer hineinfällt, taucht sichtbar ein. Das Becken mit Wellen zeichnet die
+   *  Deko 'water' dahinter. Fest, ohne Zeit (Seek-Regel). */
+  function waterFront(g, p) {
+    const y = p.y0 + 0.5 * p.depth, ice = p.look === 'icewater', gr = g.createLinearGradient(0, y, 0, p.y1);
+    gr.addColorStop(0, ice ? 'rgba(150,215,245,0.3)' : 'rgba(84,152,166,0.3)'); gr.addColorStop(1, ice ? 'rgba(18,48,90,0.85)' : 'rgba(14,40,46,0.85)');
+    g.fillStyle = gr; g.fillRect(p.x0, y, p.x1 - p.x0, p.y1 - y);
+    g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(p.x0, y, p.x1 - p.x0, 2);
   }
   /** Teile vor den Murmeln (Gruben, Zulaufrinnen vorn) in eine durchsichtige Leinwand. */
   function paintFront(g, sim, st) {
@@ -2096,6 +2106,295 @@
     g.restore();
     lamp(g, a[0], a[1] - w / 2 - 22, 7, ready ? 'green' : 'red');
   }
+  // ---------------------------------------------------------------- Greifer in vielen Gesichtern (Charge B, Welle 2)
+  // Alles aus Bauwerten, dem Zustand des Greifers (t0, Takt, heldRid, heldT, heldSpot, readyAt, count, closedAt) und der
+  // Lage der gepackten Murmel (Seek-Regel). Der Kopf fährt zwischen den Stellen im Takt: Nach dem Zugriff hebt er sich,
+  // fährt zur nächsten Stelle und senkt sich in den letzten warn Sekunden davor (das ist die Ansage).
+  const smooth01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  /** Takt eines Greifers (mode 'out'): Stelle jetzt, nächste Stelle, Zeit seit dem Zugriff, schlafend. */
+  function grabClock(el, rt) {
+    const n = el.order.length, armed = el.t0 >= 0, asleep = armed && el.heldRid < 0 && (el.closedAt >= 0 || el.count >= el.max);
+    const ph = armed ? (el.tau(rt) - el.t0 - el.phase) / el.period : -1, kf = Math.floor(ph), since = (ph - kf) * el.period;
+    const at = (k) => el.order[((k % n) + n) % n];
+    return { armed, asleep, kf, since, toNext: el.period - since, cur: at(kf), nxt: at(kf + 1) };
+  }
+  /** Lage des Kopfs (x, Tiefe 0 bis 1) nach dem Takt; nach dem Loslassen gleitet er 0,6 s zurück in den Takt. */
+  function grabHead(el, rt, noBack = false) {
+    const c = grabClock(el, rt), P = el.period, A = el.spots[c.cur], B = el.spots[c.nxt];
+    let x = A[0], y = A[1], depth = 0;
+    if (!c.armed) return { x: el.spots[el.order[0]][0], y: el.spots[el.order[0]][1], depth: 0, c };
+    if (c.asleep) return { x: A[0], y: A[1], depth: 0, c };
+    const u0 = 0.22 * P, u1 = P - el.warn, f = smooth01((c.since - u0) / Math.max(0.05, u1 - u0));
+    x = A[0] + (B[0] - A[0]) * f; y = A[1] + (B[1] - A[1]) * f;
+    depth = c.since < u0 ? 1 - smooth01(c.since / u0) : c.toNext < el.warn ? smooth01(1 - c.toNext / el.warn) : 0;
+    const relT = el.heldT >= 0 ? el.heldT + el.dur + (el.away ? el.awayDur : 0) : -9;
+    if (!noBack && el.heldRid < 0 && rt - relT < 0.6 && el.away) {
+      const q = smooth01((rt - relT) / 0.6), [rx, ry] = el.awayAt(el.heldSpot, 1);
+      return { x: rx + (x - rx) * q, y: ry + (y - ry) * q, depth: depth * q, c, back: true };
+    }
+    return { x, y, depth, c };
+  }
+  const heldMarble = (el, sim) => (el.heldRid >= 0 ? sim.runners.find((u) => u.rid === el.heldRid) : null);
+
+  /** THE CLAW: Schiene mit Laufkatze, Seil, Greifer mit drei Fingern; oben rechts die Preiskiste. */
+  function clawGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, L = el.look, [xa, xb, yr] = L.rail, H = grabHead(el, rt), u = heldMarble(el, sim);
+    // Preiskiste
+    const [px, py] = L.prize;
+    g.save(); g.fillStyle = '#5a1f3a'; g.beginPath(); g.roundRect(px - 1.0 * d, py - 0.2 * d, 2.0 * d, 1.5 * d, 8); g.fill();
+    g.fillStyle = '#e84a7f'; g.beginPath(); g.roundRect(px - 0.92 * d, py - 0.12 * d, 1.84 * d, 0.5 * d, 6); g.fill(); g.restore();
+    text(g, 'PRIZES', px, py + 0.95 * d, r * 0.55, { weight: 900, align: 'center', color: '#ffe3f0', outline: true });
+    // Schiene
+    stroke(g, [[xa, yr], [xb, yr]], 14, '#2a2f36'); stroke(g, [[xa, yr], [xb, yr]], 8, '#c9d2d9'); stroke(g, [[xa, yr - 2], [xb, yr - 2]], 2, '#ffffff');
+    // Kopf: gepackt → über der Murmel; sonst nach dem Takt
+    let hx = H.x, hy;
+    const low = H.y - 0.9 * r, high = yr + 1.6 * d;
+    if (u) { hx = u.pm.x; hy = u.pm.y - 1.25 * r; } else hy = high + (low - high) * H.depth;
+    // Laufkatze und Seil
+    g.save(); g.fillStyle = '#e8c048'; g.beginPath(); g.roundRect(hx - 0.55 * d, yr - 0.32 * d, 1.1 * d, 0.5 * d, 6); g.fill();
+    g.lineWidth = 2; g.strokeStyle = '#6a4a0c'; g.stroke(); g.restore();
+    stroke(g, [[hx, yr + 0.18 * d], [hx, hy - 0.45 * d]], 4, '#3a3f45');
+    // Greifer: Nabe und drei Finger; offen beim Senken, zu beim Tragen
+    const open = u ? 0.15 : 0.25 + 0.65 * H.depth, fl = 1.25 * r;
+    g.save(); g.translate(hx, hy);
+    for (const s of [-1, 0, 1]) {
+      const a = PI_2 + s * (0.25 + 0.55 * open);
+      const kx = Math.cos(a) * fl, ky = Math.sin(a) * fl;
+      stroke(g, [[0, -0.1 * r], [kx, ky], [kx - s * 0.4 * r, ky + 0.55 * r]], 10, '#3a3f45'); stroke(g, [[0, -0.1 * r], [kx, ky], [kx - s * 0.4 * r, ky + 0.55 * r]], 5, '#c9d2d9');
+    }
+    g.fillStyle = '#e8c048'; g.beginPath(); g.arc(0, -0.35 * r, 0.62 * r, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = '#6a4a0c'; g.stroke();
+    g.restore();
+    lamp(g, hx, yr - 0.32 * d - 10, 5, H.c.asleep ? 'red' : H.c.toNext < el.warn && Math.floor(rt * 10) % 2 ? 'amber' : 'green');
+    if (H.c.asleep && !u) text(g, 'z Z', hx + 0.5 * d, yr - 0.5 * d, 24, { weight: 900, color: '#cfe8ff', alpha: 0.9 });
+  }
+
+  /** UFO: Untertasse mit Kuppel und Lichtern; vor dem Zugriff wird der Lichtkegel heller, beim Tragen hell und fest. */
+  function ufoGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, H = grabHead(el, rt, true), u = heldMarble(el, sim), hov = el.look.hover;
+    const bob = Math.sin(rt * 2.4) * 5, ux = u ? el.spots[el.heldSpot][0] : H.x, uy = (u ? el.spots[el.heldSpot][1] : H.y) - hov + bob - (H.c.asleep ? 0.8 * d : 0);
+    // Lichtkegel
+    const beam = u ? 1 : H.c.asleep ? 0 : H.depth;
+    if (beam > 0.05) {
+      const ty = u ? Math.max(u.pm.y + r, uy + d) : uy + hov + 0.6 * d, w0 = 0.55 * d, w1 = 1.4 * d;
+      const gr = g.createLinearGradient(0, uy, 0, ty); gr.addColorStop(0, `rgba(170,255,200,${0.55 * beam})`); gr.addColorStop(1, `rgba(170,255,200,${0.12 * beam})`);
+      g.save(); g.fillStyle = gr; g.beginPath(); g.moveTo(ux - w0, uy + 0.2 * d); g.lineTo(ux + w0, uy + 0.2 * d); g.lineTo(ux + w1, ty); g.lineTo(ux - w1, ty); g.closePath(); g.fill(); g.restore();
+    }
+    // Untertasse
+    g.save(); g.translate(ux, uy); g.scale(1.3, 1.3);
+    const dome = g.createRadialGradient(-0.15 * d, -0.45 * d, 2, 0, -0.3 * d, 0.6 * d); dome.addColorStop(0, '#e8fbff'); dome.addColorStop(1, 'rgba(120,200,230,0.75)');
+    g.fillStyle = dome; g.beginPath(); g.ellipse(0, -0.2 * d, 0.55 * d, 0.5 * d, 0, Math.PI, 0); g.fill();
+    // Kleiner Pilot: grünes Köpfchen mit zwei Augen
+    g.fillStyle = '#7ad66a'; g.beginPath(); g.arc(0, -0.38 * d, 0.2 * d, 0, TAU); g.fill();
+    g.fillStyle = '#111'; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 0.08 * d, -0.4 * d, 0.045 * d, 0, TAU); g.fill(); }
+    const body = g.createLinearGradient(0, -0.25 * d, 0, 0.25 * d); body.addColorStop(0, '#dfe6ec'); body.addColorStop(1, '#6d7a86');
+    g.fillStyle = body; g.beginPath(); g.ellipse(0, 0, 1.15 * d, 0.3 * d, 0, 0, TAU); g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#3a434c'; g.stroke();
+    for (let i = 0; i < 6; i++) {
+      const a = rt * 3 + i * TAU / 6, lx = Math.cos(a) * 0.85 * d, on = Math.sin(a) > -0.2;
+      if (!on) continue;
+      g.fillStyle = H.c.asleep ? '#7b7f86' : i % 2 ? '#ffd24a' : '#7cf0ff'; g.beginPath(); g.arc(lx, 0.08 * d, 0.08 * d, 0, TAU); g.fill();
+    }
+    g.restore();
+    if (H.c.asleep && !u) text(g, 'z Z', ux + 0.9 * d, uy - 0.5 * d, 24, { weight: 900, color: '#cfe8ff', alpha: 0.9 });
+  }
+
+  /** VACUUM: Maschine oben in der Ecke mit Anzeige, Schlauch zur Düse; vor dem Zugriff ziehen Luftstriche zur Düse. */
+  function vacuumGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, [mx, my] = el.look.mach, H = grabHead(el, rt), u = heldMarble(el, sim);
+    const s = u ? el.spots[el.heldSpot] : [H.x, H.y], nx = s[0], ny = s[1] - (1.3 - 0.75 * (u ? 1 : H.depth)) * d;
+    // Schlauch: weicher Bogen von der Maschine zur Düse, Rillen quer
+    const c1 = [mx, my + 2.2 * d], c2 = [nx, ny - 2.4 * d], pts = [];
+    for (let i = 0; i <= 24; i++) { const q = i / 24, a = (1 - q) ** 3, b = 3 * (1 - q) ** 2 * q, cc = 3 * (1 - q) * q * q, e = q ** 3; pts.push([a * mx + b * c1[0] + cc * c2[0] + e * nx, a * (my + 0.9 * d) + b * c1[1] + cc * c2[1] + e * ny]); }
+    stroke(g, pts, 30, '#2b3a46'); stroke(g, pts, 22, '#5d7a8c');
+    g.save(); g.strokeStyle = 'rgba(20,30,38,0.6)'; g.lineWidth = 2;
+    for (let i = 1; i < pts.length - 1; i += 2) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i + 1], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, qx = -dy / L * 11, qy = dx / L * 11, [cx, cy] = pts[i]; g.beginPath(); g.moveTo(cx - qx, cy - qy); g.lineTo(cx + qx, cy + qy); g.stroke(); }
+    g.restore();
+    // Düse
+    g.save(); g.translate(nx, ny); g.scale(1.5, 1.5); g.fillStyle = '#2b3a46'; g.beginPath(); g.moveTo(-0.32 * d, -0.2 * d); g.lineTo(0.32 * d, -0.2 * d); g.lineTo(0.6 * d, 0.35 * d); g.lineTo(-0.6 * d, 0.35 * d); g.closePath(); g.fill();
+    g.fillStyle = '#e8c048'; g.fillRect(-0.62 * d, 0.3 * d, 1.24 * d, 0.1 * d); g.restore();
+    if (!H.c.asleep && !u && H.depth > 0.1) {
+      g.save(); g.strokeStyle = `rgba(220,240,255,${0.5 * H.depth})`; g.lineWidth = 3;
+      for (let i = 0; i < 5; i++) { const q = (rt * 2.5 + hash(i, el.id)) % 1, a = Math.PI * (0.15 + 0.7 * hash(i, 3)), R = (1.6 - 1.1 * q) * d; g.beginPath(); g.moveTo(nx + Math.cos(a) * R, ny + 0.4 * d + Math.sin(a) * R * 0.6); g.lineTo(nx + Math.cos(a) * (R - 0.3 * d), ny + 0.4 * d + Math.sin(a) * (R - 0.3 * d) * 0.6); g.stroke(); }
+      g.restore();
+    }
+    // Maschine
+    g.save(); g.translate(mx, my); g.scale(1.35, 1.35); g.translate(-mx, -my); g.fillStyle = '#c23b3b'; g.beginPath(); g.roundRect(mx - 1.1 * d, my - 0.4 * d, 2.2 * d, 1.5 * d, 12); g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#5a1414'; g.stroke();
+    g.fillStyle = '#f5f0e6'; g.beginPath(); g.arc(mx - 0.45 * d, my + 0.3 * d, 0.32 * d, 0, TAU); g.fill();
+    const needle = -2.4 + (u ? 1.8 : H.c.asleep ? 0 : 1.4 * H.depth); g.strokeStyle = '#1b1b1b'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(mx - 0.45 * d, my + 0.3 * d); g.lineTo(mx - 0.45 * d + Math.cos(needle) * 0.26 * d, my + 0.3 * d + Math.sin(needle) * 0.26 * d); g.stroke();
+    g.restore();
+    lamp(g, mx + 0.74 * d, my + 0.14 * d, 7, H.c.asleep ? 'red' : 'green');
+    text(g, 'VAC', mx + 0.6 * d, my + 1.0 * d, r * 0.68, { weight: 900, align: 'center', color: '#fff3e0' });
+  }
+
+  /** Maul an einer festen Stelle (Truhe oder Frosch): zu, Ansage (wackelt, Spalt), offen, schnappt; danach Bäuerchen. */
+  function mouthGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, c = grabClock(el, rt), n = el.order.length;
+    el.spots.forEach(([x, y], i) => {
+      let open = 0, shake = 0;
+      const mine = el.heldRid >= 0 && el.heldSpot === i;
+      if (mine) open = Math.max(0, 1 - (rt - el.heldT) / el.dur) * 0.9 + 0.1;
+      else if (c.armed && !c.asleep) {
+        if (c.kf >= 0 && el.order[((c.kf % n) + n) % n] === i && c.since < el.open) open = Math.min(1, c.since / 0.06) * Math.min(1, (el.open - c.since) / 0.12);
+        else if (c.nxt === i && c.toNext < el.warn) { shake = Math.sin(rt * 46) * 2.5; open = 0.35 * (1 - c.toNext / el.warn); }
+      }
+      const burp = el.heldSpot === i && el.heldT >= 0 && !mine ? rt - el.heldT - el.dur : -1;
+      if (el.skin === 'chest') chestFace(g, x + shake, y - 0.15 * d, d, open, c.asleep && !mine, rt, burp);
+      else frogFace(g, x + shake, y - 0.75 * d, d, open, c.asleep && !mine, rt, burp, mine ? heldMarble(el, sim) : null);
+    });
+  }
+  function chestFace(g, x, y, d, open, asleep, rt, burp) {
+    const w = 2.1 * d, h = 1.1 * d, lid = open * 0.95;
+    g.save(); g.translate(x, y);
+    // Kasten
+    const wood = g.createLinearGradient(0, -h / 2, 0, h / 2); wood.addColorStop(0, '#a8692e'); wood.addColorStop(1, '#6b3f17');
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(0, h / 2 + 4, w * 0.55, 8, 0, 0, TAU); g.fill();
+    g.fillStyle = wood; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 8); g.fill(); g.lineWidth = 3; g.strokeStyle = '#3d2208'; g.stroke();
+    g.fillStyle = '#e0b040'; for (const s of [-1, 1]) g.fillRect(s * w * 0.32 - 5, -h / 2, 10, h);
+    // Inneres mit Zähnen, wenn offen
+    if (lid > 0.05) {
+      g.fillStyle = '#2a0c0c'; g.beginPath(); g.ellipse(0, -h / 2, w * 0.44, h * 0.55 * lid, 0, Math.PI, 0); g.fill();
+      g.fillStyle = '#fff6e0'; for (let k = 0; k < 5; k++) { const tx = -w * 0.36 + k * w * 0.18; g.beginPath(); g.moveTo(tx, -h / 2); g.lineTo(tx + w * 0.09, -h / 2); g.lineTo(tx + w * 0.045, -h / 2 - h * 0.22 * lid); g.closePath(); g.fill(); }
+    }
+    // Deckel klappt nach hinten auf
+    g.save(); g.translate(0, -h / 2); g.scale(1, Math.max(0.12, 1 - lid * 1.6));
+    g.fillStyle = '#b8783a'; g.beginPath(); g.roundRect(-w / 2 - 3, -h * 0.42, w + 6, h * 0.42, [12, 12, 2, 2]); g.fill(); g.lineWidth = 3; g.strokeStyle = '#3d2208'; g.stroke();
+    g.restore();
+    // Augen am Kasten
+    for (const s of [-1, 1]) {
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(s * w * 0.16, -h * 0.05, d * 0.13, asleep ? d * 0.02 : d * 0.15, 0, 0, TAU); g.fill();
+      if (!asleep) { g.fillStyle = '#111'; g.beginPath(); g.arc(s * w * 0.16 + 2, -h * 0.02, d * 0.06, 0, TAU); g.fill(); }
+    }
+    g.fillStyle = '#e0b040'; g.beginPath(); g.roundRect(-8, h * 0.12, 16, 18, 4); g.fill();
+    g.restore();
+    if (asleep) text(g, 'z Z', x + w * 0.45, y - h, 24, { weight: 900, color: '#cfe8ff', alpha: 0.9 });
+    if (burp >= 0 && burp < 1.3) { const q = burp / 1.3; feather(g, x + 0.3 * d * Math.sin(q * 6), y - h - 0.9 * d * q, d * 0.42, 1 - q * q, q * 2.4); }
+  }
+  function feather(g, x, y, s, a, rot) {
+    g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(rot);
+    g.fillStyle = '#f7f2ea'; g.beginPath(); g.ellipse(0, 0, s * 0.28, s, 0, 0, TAU); g.fill();
+    g.strokeStyle = '#a89a86'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -s); g.lineTo(0, s * 1.2); g.stroke(); g.restore();
+  }
+  function frogFace(g, x, y, d, open, asleep, rt, burp, held) {
+    const w = 1.9 * d, h = 1.2 * d;
+    // Zunge zur gepackten Murmel (zieht sie heran)
+    if (held) { stroke(g, [[x, y + 0.12 * d], [held.pm.x, held.pm.y]], 12, '#b0284a'); stroke(g, [[x, y + 0.12 * d], [held.pm.x, held.pm.y]], 7, '#ff6f91'); }
+    g.save(); g.translate(x, y);
+    g.fillStyle = 'rgba(40,120,60,0.55)'; g.beginPath(); g.ellipse(0, h * 0.62, w * 0.8, h * 0.22, 0, 0, TAU); g.fill();    // Seerose
+    const body = g.createRadialGradient(-w * 0.15, -h * 0.2, 4, 0, 0, w * 0.7); body.addColorStop(0, '#9be36a'); body.addColorStop(1, '#3f8f2c');
+    g.fillStyle = body; g.beginPath(); g.ellipse(0, 0, w / 2, h / 2, 0, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = '#1f4f16'; g.stroke();
+    // Maul: Linie, die sich öffnet
+    const m = open * h * 0.32;
+    g.fillStyle = '#5a1020'; g.beginPath(); g.ellipse(0, h * 0.12, w * 0.32, Math.max(2, m), 0, 0, TAU); g.fill();
+    if (m > 4) { g.fillStyle = '#ff6f91'; g.beginPath(); g.ellipse(0, h * 0.12 + m * 0.4, w * 0.16, m * 0.45, 0, 0, TAU); g.fill(); }
+    // Augen oben auf dem Kopf
+    for (const s of [-1, 1]) {
+      g.fillStyle = body; g.beginPath(); g.arc(s * w * 0.24, -h * 0.42, d * 0.2, 0, TAU); g.fill(); g.strokeStyle = '#1f4f16'; g.lineWidth = 2.5; g.stroke();
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(s * w * 0.24, -h * 0.44, d * 0.13, asleep ? d * 0.02 : d * 0.14, 0, 0, TAU); g.fill();
+      if (!asleep) { g.fillStyle = '#111'; g.beginPath(); g.arc(s * w * 0.24 + 2, -h * 0.42, d * 0.065, 0, TAU); g.fill(); }
+    }
+    g.restore();
+    if (asleep) text(g, 'z Z', x + w * 0.5, y - h * 0.8, 24, { weight: 900, color: '#cfe8ff', alpha: 0.9 });
+    if (burp >= 0 && burp < 1.3) {
+      const q = burp / 1.3; g.save(); g.globalAlpha = 1 - q; g.strokeStyle = '#d8f6ff'; g.lineWidth = 3; g.fillStyle = 'rgba(200,240,255,0.25)';
+      g.beginPath(); g.arc(x + 0.2 * d * Math.sin(q * 5), y - h * 0.6 - d * q, d * (0.18 + 0.12 * q), 0, TAU); g.fill(); g.stroke(); g.restore();
+    }
+  }
+
+  /** Greifer zum Tragen (mode 'carry'): Kran mit weißem Handschuh, Haken am Seil, Glasrohr, Leiter, Schlange. */
+  function carryHead(el, sim, rt) {
+    const u = heldMarble(el, sim), end = el.spots[el.spots.length - 1];
+    if (u) return { x: u.pm.x, y: u.pm.y, held: true };
+    if (rt < el.readyAt && el.cool > 0) { const q = 1 - (el.readyAt - rt) / el.cool, [x, y] = el.at(1 - smooth01(q)); return { x, y, back: true }; }
+    return { x: el.spots[0][0], y: el.spots[0][1], ready: true, end };
+  }
+  function craneGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, [x0, x1, py] = el.look.rail, H = carryHead(el, sim, rt), hy = H.y - (H.held ? 0.55 * r : 0.4 * r);
+    // Goldene Laufschiene mit Fachwerk, an beiden Enden ein Lager
+    stroke(g, [[x0, py], [x1, py]], 18, '#6a4a0c'); stroke(g, [[x0, py], [x1, py]], 12, '#f2c440'); stroke(g, [[x0, py - 3], [x1, py - 3]], 2.5, '#fff2b0');
+    g.save(); g.strokeStyle = '#b8901c'; g.lineWidth = 2; g.beginPath();
+    for (let x = x0 + 20; x < x1 - 20; x += 40) { g.moveTo(x, py - 6); g.lineTo(x + 20, py + 6); } g.stroke(); g.restore();
+    for (const x of [x0, x1]) hubDot(g, x, py, 10);
+    // Laufkatze, goldener Teleskoparm, großer weißer Handschuh
+    g.fillStyle = '#f2c440'; g.beginPath(); g.roundRect(H.x - 0.5 * d, py - 0.3 * d, 1.0 * d, 0.6 * d, 8); g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#6a4a0c'; g.stroke();
+    const top = py + 0.3 * d, bot = hy - 1.0 * r;
+    if (bot > top) { stroke(g, [[H.x, top], [H.x, bot]], 12, '#6a4a0c'); stroke(g, [[H.x, top], [H.x, bot]], 7, '#f2c440'); for (let y = top + 14; y < bot; y += 22) stroke(g, [[H.x - 7, y], [H.x + 7, y]], 3, '#b8901c'); }
+    glove(g, H.x, hy, r * 1.7, H.held);
+    lamp(g, H.x, py - 0.3 * d - 10, 6, H.ready ? 'green' : 'red');
+  }
+  function glove(g, x, y, r, closed) {
+    g.save(); g.translate(x, y);
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#2a2a2a'; g.lineWidth = 3;
+    g.beginPath(); g.roundRect(-0.55 * r, -0.75 * r, 1.1 * r, 0.75 * r, 8); g.fill(); g.stroke();
+    for (const s of [-1, 1]) {
+      const a = PI_2 + s * (closed ? 0.25 : 0.6);
+      g.beginPath(); g.ellipse(Math.cos(a) * 0.55 * r, Math.sin(a) * 0.3 * r, 0.22 * r, 0.42 * r, a - PI_2, 0, TAU); g.fill(); g.stroke();
+    }
+    g.fillStyle = '#f2c440'; g.fillRect(-0.6 * r, -0.95 * r, 1.2 * r, 0.25 * r);
+    g.restore();
+  }
+  function hookGrabber(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, yc = el.look.cable, red = el.look.red, H = carryHead(el, sim, rt);
+    const hy = H.held ? H.y - 1.1 * r : H.y - 1.5 * r;
+    // Seil quer über die Etappe: nur der erste Haken trägt es (look.wire)
+    if (el.look.wire) {
+      const [wx0, wx1] = el.look.wire;
+      stroke(g, [[wx0, yc], [wx1, yc]], 5, '#3a3f45'); stroke(g, [[wx0, yc - 1], [wx1, yc - 1]], 2, '#9aa4ad');
+      for (const x of [wx0, wx1]) hubDot(g, x, yc, 10);
+    }
+    stroke(g, [[H.x, yc], [H.x, hy - 0.5 * r]], 3, '#3a3f45');
+    g.fillStyle = red ? '#d83a3a' : '#e8c048'; g.beginPath(); g.roundRect(H.x - 0.5 * r, yc - 0.4 * r, 1.0 * r, 0.8 * r, 5); g.fill(); g.lineWidth = 2; g.strokeStyle = '#3a2a08'; g.stroke();
+    g.save(); g.lineCap = 'round';
+    for (const [w, c] of [[13, '#2a2f36'], [8, red ? '#e04848' : '#c9d2d9']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(H.x, hy - 0.5 * r); g.lineTo(H.x, hy + 0.3 * r); g.arc(H.x - 0.55 * r, hy + 0.3 * r, 0.55 * r, 0, Math.PI * 0.95); g.stroke(); }
+    g.restore();
+  }
+  function glassGrabber(g, el, sim, rt) {
+    const pts = el.spots, w = 68, ready = el.heldRid < 0 && rt >= el.readyAt, a = pts[0], z = pts[pts.length - 1];
+    g.save(); g.lineJoin = 'round';
+    stroke(g, pts, w + 8, 'rgba(225,242,250,0.55)'); stroke(g, pts, w, 'rgba(160,215,235,0.16)');
+    stroke(g, pts, 4, 'rgba(255,255,255,0.7)', -w * 0.32, -w * 0.12);
+    for (const [px, py] of [a, z]) { g.lineWidth = 8; g.strokeStyle = '#a8743e'; g.beginPath(); g.arc(px, py, w / 2 + 2, 0, TAU); g.stroke(); }
+    g.restore();
+    lamp(g, a[0], a[1] - w / 2 - 20, 6, ready ? 'green' : 'red');
+    const col = el.note === 'bad' ? '#ffb3c8' : '#fff1a8';
+    text(g, el.label, z[0], z[1] - w / 2 - 14, 20, { weight: 900, align: 'center', color: col, outline: true, max: 230 });
+  }
+  function ladderGrabber(g, el, sim, rt) {
+    const [a, , z] = el.spots, ready = el.heldRid < 0 && rt >= el.readyAt, dx = z[0] - a[0], dy = z[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L * 22, ny = dx / L * 22;
+    for (const s of [-1, 1]) { stroke(g, [[a[0] + s * nx, a[1] + s * ny], [z[0] + s * nx, z[1] + s * ny]], 9, '#7a5a10'); stroke(g, [[a[0] + s * nx, a[1] + s * ny], [z[0] + s * nx, z[1] + s * ny]], 5, '#f2c440'); }
+    for (let q = 0.06; q < 1; q += 0.11) { const x = a[0] + dx * q, y = a[1] + dy * q; stroke(g, [[x - nx, y - ny], [x + nx, y + ny]], 5, '#f2c440'); }
+    lamp(g, a[0] + nx * 1.6, a[1] + ny * 1.6 - 20, 5, ready ? 'green' : 'red');
+  }
+  function snakeGrabber(g, el, sim, rt) {
+    const pts = el.spots, r = sim.r, ready = el.heldRid < 0 && rt >= el.readyAt, head = pts[0], tail = pts[pts.length - 1];
+    // Körper als weiche Kurve mit leichter Welle
+    const body = [];
+    for (let i = 0; i <= 30; i++) { const q = i / 30, [x, y] = el.at(q), w = Math.sin(q * Math.PI * 3 + rt * 2) * 10 * Math.sin(q * Math.PI); body.push([x + w, y]); }
+    stroke(g, body, 34, '#8a2f62'); stroke(g, body, 26, '#f06aa8');
+    g.save(); g.fillStyle = '#ffd1e6'; for (let i = 2; i < 29; i += 3) { const [x, y] = body[i]; g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill(); } g.restore();
+    stroke(g, [body[29], [tail[0], tail[1] + 6]], 10, '#f06aa8');
+    // Kopf am Eingang: Maul offen, wenn bereit
+    g.save(); g.translate(head[0], head[1] - 0.2 * r);
+    g.fillStyle = '#f06aa8'; g.beginPath(); g.ellipse(0, 0, 1.0 * r, 0.8 * r, 0, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = '#8a2f62'; g.stroke();
+    if (ready) { g.fillStyle = '#4a0d26'; g.beginPath(); g.ellipse(0, 0.25 * r, 0.55 * r, 0.32 * r, 0, 0, TAU); g.fill(); }
+    for (const s of [-1, 1]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(s * 0.38 * r, -0.4 * r, 0.24 * r, 0, TAU); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(s * 0.38 * r + 2, -0.38 * r, 0.11 * r, 0, TAU); g.fill(); }
+    g.restore();
+  }
+  /** Verteiler für die Gesichter der Greifer. */
+  function ligaGrabber(g, el, sim, rt) {
+    switch (el.skin) {
+      case 'claw': clawGrabber(g, el, sim, rt); return true;
+      case 'ufo': ufoGrabber(g, el, sim, rt); return true;
+      case 'vacuum': vacuumGrabber(g, el, sim, rt); return true;
+      case 'chest': case 'frog': mouthGrabber(g, el, sim, rt); return true;
+      case 'crane': craneGrabber(g, el, sim, rt); return true;
+      case 'hook': hookGrabber(g, el, sim, rt); return true;
+      case 'glass': glassGrabber(g, el, sim, rt); return true;
+      case 'ladder': ladderGrabber(g, el, sim, rt); return true;
+      case 'snake': snakeGrabber(g, el, sim, rt); return true;
+      default: return false;
+    }
+  }
+
   /** Gondel-Arten des Riesenrads (Murmel-Liga, Designbuch 5.4): Falltür gelb-schwarz mit Lämpchen (offen: zwei
    *  hängende Klappen), Trampolin orange mit Federn, Gold mit Stern. Alles aus der Lage der Gondel und der Zeit. */
   function cupKind(g, b, base, lips, el, rt) {
@@ -2318,6 +2617,387 @@
       default: round(alpha('#ffffff', 0.05), null);
     }
   }
+  // ---------------------------------------------------------------- Ereignis-Teile (Charge C, Welle 2)
+  // Alles aus der Lage der Körper und dem Zustand der Bausteine (tipAt, firedAt, count) und der Zeit: Seek-Regel.
+  /** Stab mit Umriss und Glanz in eigener Farbe. */
+  function bar(g, a, b, w, base, dark, light = 'rgba(255,255,255,0.5)') {
+    stroke(g, [a, b], w + 4, dark); stroke(g, [a, b], w, base); stroke(g, [a, b], Math.max(1, w * 0.26), light, -w * 0.1, -w * 0.18);
+  }
+  /** Stab mit Warnstreifen (Riegel, Druckplatte). */
+  function stripes(g, a, b, w, c1, c2, n) {
+    stroke(g, [a, b], w + 4, '#241a10');
+    for (let i = 0; i < n; i++) {
+      const u0 = i / n, u1 = (i + 1) / n, p = [a[0] + (b[0] - a[0]) * u0, a[1] + (b[1] - a[1]) * u0], q = [a[0] + (b[0] - a[0]) * u1, a[1] + (b[1] - a[1]) * u1];
+      stroke(g, [p, q], w, i % 2 ? c2 : c1, 0, 0, 'butt');
+    }
+  }
+  /** Kippeimer (BUCKET LINE): Blecheimer mit dunklem Inneren und roten Randkappen, Lager in der Bodenmitte; am Zulauf
+   *  der rot-weiße Riegel, der beim Kippen hochfährt. */
+  function bucketArt(g, el) {
+    const cup = el.bodies[0], [a, , c] = cup.shapes, P = [[a.wax, a.way], [a.wbx, a.wby], [c.wax, c.way], [c.wbx, c.wby]];
+    if (el.bodies[1]) { const s = el.bodies[1].shapes[0]; stripes(g, [s.wax, s.way], [s.wbx, s.wby], 2 * s.rad + 3, '#e8e2d4', '#d23a2e', 4); }
+    g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (const p of P.slice(1)) g.lineTo(p[0], p[1]); g.closePath();
+    const gr = g.createLinearGradient(P[1][0], P[1][1], P[0][0], P[0][1]); gr.addColorStop(0, 'rgba(24,16,8,0.62)'); gr.addColorStop(1, 'rgba(24,16,8,0.25)');
+    g.fillStyle = gr; g.fill();
+    for (const s of cup.shapes) capsule(g, s, 2 * s.rad + 6, '#3a2a18');
+    for (const s of cup.shapes) capsule(g, s, 2 * s.rad + 2, '#c9d2da');
+    for (const s of cup.shapes) stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], 2.2, 'rgba(255,255,255,0.75)', -1.5, -2);
+    const rr = a.rad + 4;
+    for (const [x, y] of [P[0], P[3]]) { g.fillStyle = '#5a1810'; g.beginPath(); g.arc(x, y, rr + 1.5, 0, TAU); g.fill(); g.fillStyle = '#d23a2e'; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.fill(); }
+    hubDot(g, cup.x, cup.y, 7);
+  }
+  /** Klappe in der Bahn (PRESSURE PLATE: Stahl mit Warnstreifen, GOLD RUSH!: Gold mit Glanz). */
+  function flapArt(g, el) {
+    const b = el.bodies[0], s = b.shapes[0], A = [s.wax, s.way], B = [s.wbx, s.wby];
+    if (el.skin === 'goldflap') bar(g, A, B, 2 * s.rad + 2, '#f2c43d', '#6a4a0c', 'rgba(255,248,210,0.85)');
+    else stripes(g, A, B, 2 * s.rad + 2, '#f2c230', '#2a2a2a', 7);
+    hubDot(g, b.x, b.y, 6);
+  }
+  /** Druckplatte auf der Bahn (Auslöser skin 'plate'): gelb-schwarz, beim Auslösen kurz eingedrückt und hell; die
+   *  Lampe daneben zeigt, ob sie sich wieder drücken lässt. */
+  function plateArt(g, el, rt) {
+    const R = el.R; if (!R) return;
+    const age = el.firedAt < 0 ? -1 : rt - el.firedAt, hot = age >= 0 && age < 0.35, ready = el.firedAt < 0 || age >= (el.again || 0);
+    const dy = hot ? -4 : -8, x0 = el.x0 + 6, x1 = el.x1 - 6, A = [x0, R(x0) + dy], B = [x1, R(x1) + dy];
+    if (hot) { g.save(); g.shadowColor = 'rgba(255,214,80,0.95)'; g.shadowBlur = 22; stroke(g, [A, B], 12, '#ffd84a'); g.restore(); }
+    stripes(g, A, B, 7, '#f2c230', '#2a2a2a', 9);
+    lamp(g, el.x1 + 16, R(el.x1) - 34, 6, ready ? 'green' : 'red');
+  }
+  /** Leuchttafel eines Zeit-Auslösers (skin 'sign': GOLD RUSH!, MUSIC STOPS!, REVERSE!): vorher dunkel mit
+   *  wanderndem Lauflicht, beim Auslösen hell und blinkend, danach bleibt sie halb hell. */
+  function eventSign(g, el, rt, r) {
+    const label = (el.effect && el.effect.text) || el.title, size = 0.62 * r, w = Math.max(el.x1 - el.x0, label.length * 0.44 * size + 1.6 * r), h = 1.5 * r;
+    const age = el.firedAt < 0 ? -1 : rt - el.firedAt, armed = el.t0 >= 0, lit = age < 0 ? 0 : age < 2.4 ? 1 : 0.5;
+    g.save(); g.translate(el.x, el.y);
+    if (lit) { g.shadowColor = 'rgba(255,200,80,0.9)'; g.shadowBlur = 34 * lit; }
+    g.fillStyle = lit ? '#4a1e3a' : '#22142a'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 10); g.fill();
+    g.shadowColor = 'transparent'; g.lineWidth = 4; g.strokeStyle = '#e0b040'; g.stroke();
+    const nb = 2 * Math.round(w / (0.7 * r)) + 4, per = 2 * (w + h);
+    for (let i = 0; i < nb; i++) {
+      let u = i / nb * per, x, y;
+      if (u < w) { x = -w / 2 + u; y = -h / 2; } else if ((u -= w) < h) { x = w / 2; y = -h / 2 + u; } else if ((u -= h) < w) { x = w / 2 - u; y = h / 2; } else { u -= w; x = -w / 2; y = h / 2 - u; }
+      const on = lit ? (age < 2.4 ? (Math.floor(age * 7) + i) % 2 === 0 : true) : armed && (Math.floor(rt * 4) + i) % 5 === 0;
+      g.fillStyle = on ? '#fff2b0' : '#6a5030'; g.beginPath(); g.arc(x, y, on ? 3.4 : 2.6, 0, TAU); g.fill();
+    }
+    g.restore();
+    // Vorher nur ??? (Wunsch vom 07.12.2026): Die Tafel kündigt an, verrät aber nicht, was kommt
+    text(g, lit ? label : '???', el.x, el.y + size * 0.36, size, { weight: 900, align: 'center', color: lit ? '#fff3c4' : '#9a7aa8', outline: !!lit });
+  }
+  /** Goldglitzern (Glücks-Stelle mit glitter, GOLD RUSH!): Wer durch die goldene Rinne rollt, funkelt, auch ohne
+   *  Meldung. Hängt nur an Zeit und Lage der Murmeln. */
+  function goldGlitter(g, el, sim, rt) {
+    const r = sim.r;
+    g.save(); g.fillStyle = '#fff0a0'; g.shadowColor = 'rgba(255,210,80,0.95)'; g.shadowBlur = 12;
+    for (const u of sim.runners) {
+      const m = u.pm;
+      if (u.out || !m.active || m.x < el.x0 || m.x > el.x1 || m.y < el.y0 || m.y > el.y1) continue;
+      for (let i = 0; i < 4; i++) {
+        const a = i * TAU / 4 + rt * 2.5 + u.rid, R = r * (1.45 + 0.25 * Math.sin(rt * 7 + 1.7 * i)), sz = r * (0.3 + 0.14 * Math.sin(rt * 11 + i + u.rid));
+        sparkle(g, m.x + R * Math.cos(a), m.y + R * Math.sin(a), sz);
+      }
+    }
+    g.restore();
+  }
+  /** Toaster (ligadeco 'toaster'): je Schlitz ein Chromgehäuse unter der Bahn mit dunklem Schacht, darin die
+   *  Brotscheibe (die Platte aus der Physik) und seitlich der Hebel, der mit ihr fährt. */
+  function toasterArt(g, el, r) {
+    const d = 2 * r;
+    for (const s of el.slots) {
+      const b = s.body, sh = b.shapes[0], w = el.w, x0 = s.x - w / 2 - 0.42 * d, x1 = s.x + w / 2 + 0.42 * d, yt = s.y + 0.3 * d, yb = s.y + el.dep + 1.0 * d;
+      g.save(); g.shadowColor = S.track.shadow; g.shadowBlur = 12; g.shadowOffsetX = 4; g.shadowOffsetY = 6;
+      const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#7d8790'); gr.addColorStop(0.28, '#eef3f6'); gr.addColorStop(0.62, '#b4bec6'); gr.addColorStop(1, '#646e78');
+      g.fillStyle = gr; g.beginPath(); g.roundRect(x0, yt, x1 - x0, yb - yt, 0.28 * d); g.fill(); g.restore();
+      g.lineWidth = 2.4; g.strokeStyle = '#3e464e'; g.beginPath(); g.roundRect(x0, yt, x1 - x0, yb - yt, 0.28 * d); g.stroke();
+      g.fillStyle = '#1c1309'; g.fillRect(s.x - w / 2 + 4, yt - 0.3 * d, w - 8, el.dep + 0.62 * d);
+      // Brotscheibe: Oberseite ist die Platte, die Scheibe hängt darunter
+      const ang = Math.atan2(sh.wby - sh.way, sh.wbx - sh.wax), L = Math.hypot(sh.wbx - sh.wax, sh.wby - sh.way) + 2 * sh.rad;
+      g.save(); g.translate((sh.wax + sh.wbx) / 2, (sh.way + sh.wby) / 2); g.rotate(ang);
+      g.fillStyle = '#8a5222'; g.beginPath(); g.roundRect(-L / 2, -sh.rad - 1, L, 0.62 * d, 7); g.fill();
+      g.fillStyle = '#e8b868'; g.beginPath(); g.roundRect(-L / 2 + 4, -sh.rad + 3, L - 8, 0.62 * d - 8, 5); g.fill();
+      g.fillStyle = 'rgba(160,96,40,0.5)'; for (const [dx, dy] of [[-0.25, 0.3], [0.15, 0.45], [0.3, 0.2]]) { g.beginPath(); g.arc(dx * L, dy * d * 0.62, 2.2, 0, TAU); g.fill(); }
+      g.restore();
+      // Hebel an der Bergseite: fährt mit der Scheibe
+      const up = s.y + el.dep - b.y, hx = s.sl > 0 ? x0 - 5 : x1 + 5, hy = yb - 0.32 * d - Math.max(0, Math.min(1, up / (0.9 * d))) * 0.42 * d;
+      stroke(g, [[hx, yt + 0.25 * d], [hx, yb - 0.2 * d]], 4, '#3e464e');
+      g.fillStyle = '#d23a2e'; g.beginPath(); g.roundRect(hx - 9, hy - 5, 18, 10, 4); g.fill();
+      lamp(g, s.x, yb - 0.18 * d, 3.2, up > 0.3 * d ? 'amber' : 'red');
+    }
+  }
+  /** Katapult (ligakin 'spoon'): Holzarm mit eisernem Löffel auf einem kurzen Bock. */
+  function spoonArt(g, el, r) {
+    const b = el.bodies[0], [lip, floor, back, arm] = b.shapes, px = b.x, py = b.y;
+    stroke(g, [[px - 1.0 * r, py + 1.6 * r], [px, py], [px + 1.0 * r, py + 1.6 * r]], 11, '#3a2410');
+    stroke(g, [[px - 1.0 * r, py + 1.6 * r], [px, py], [px + 1.0 * r, py + 1.6 * r]], 7, '#9a6a34');
+    woodShapes(g, { shapes: [arm] }, 0);
+    const cup = [[lip.wax, lip.way], [floor.wax, floor.way], [floor.wbx, floor.wby], [back.wbx, back.wby]];
+    g.beginPath(); g.moveTo(cup[0][0], cup[0][1]); for (const p of cup.slice(1)) g.lineTo(p[0], p[1]); g.closePath(); g.fillStyle = 'rgba(30,26,22,0.5)'; g.fill();
+    for (const s of [lip, floor, back]) capsule(g, s, 2 * s.rad + 5, '#26262a');
+    for (const s of [lip, floor, back]) capsule(g, s, 2 * s.rad + 1, '#7d848c');
+    for (const s of [lip, floor, back]) stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], 2, 'rgba(255,255,255,0.45)', -1, -1.5);
+    hubDot(g, px, py, 9);
+  }
+  /** Sanduhr (ligakin 'hourglass'): zwei Glasbecher, Holzrahmen mit zwei Säulen, Messingrand; dreht als Ganzes. */
+  function hourglassArt(g, el, r) {
+    const b = el.bodies[0], { wR, wB, H, s, n } = el, pxl = wB + 0.75 * r;
+    g.save(); g.translate(b.x, b.y); g.rotate(b.a);
+    for (const sy of [-1, 1]) {
+      g.beginPath(); g.moveTo(-wR, sy * H); g.lineTo(-wB, sy * s); g.lineTo(-n, 0); g.lineTo(n, 0); g.lineTo(wB, sy * s); g.lineTo(wR, sy * H); g.closePath();
+      const gr = g.createLinearGradient(-wB, 0, wB, 0); gr.addColorStop(0, 'rgba(190,225,255,0.10)'); gr.addColorStop(0.3, 'rgba(235,248,255,0.30)'); gr.addColorStop(1, 'rgba(150,195,230,0.08)');
+      g.fillStyle = gr; g.fill();
+    }
+    for (const sx of [-1, 1]) {
+      stroke(g, [[sx * pxl, -H - 0.3 * r], [sx * pxl, H + 0.3 * r]], 13, '#3a2410'); stroke(g, [[sx * pxl, -H - 0.3 * r], [sx * pxl, H + 0.3 * r]], 9, '#a8743a');
+      for (const sy of [-1, 1]) { stroke(g, [[sx * pxl, sy * H], [sx * wR, sy * H]], 9, '#3a2410'); stroke(g, [[sx * pxl, sy * H], [sx * wR, sy * H]], 5, '#c08a48'); }
+    }
+    g.restore();
+    for (const sh of b.shapes) capsule(g, sh, 2 * sh.rad + 4, 'rgba(70,110,140,0.85)');
+    for (const sh of b.shapes) capsule(g, sh, 2 * sh.rad, 'rgba(225,242,255,0.9)');
+    for (const sh of b.shapes) stroke(g, [[sh.wax, sh.way], [sh.wbx, sh.wby]], 1.6, '#ffffff', -1, -1);
+    hubDot(g, b.x, b.y, 6);
+  }
+  /** Wippe mit Mulden (ligakin 'cups'): Partybalken in Pink auf einem Bock, unter dem Profil ein dunkler Träger. */
+  function cupsArt(g, el, r) {
+    const b = el.bodies[0], px = b.x, py = b.y;
+    stroke(g, [[px - 1.3 * r, py + 3.0 * r], [px, py], [px + 1.3 * r, py + 3.0 * r]], 11, '#2a0e26');
+    stroke(g, [[px - 1.3 * r, py + 3.0 * r], [px, py], [px + 1.3 * r, py + 3.0 * r]], 7, '#8a3a7a');
+    g.save(); g.translate(px, py); g.rotate(b.a);
+    g.fillStyle = '#4a1a44'; g.beginPath(); g.roundRect(-el.Lh, el.nd + 3, 2 * el.Lh, 0.55 * r, 5); g.fill();
+    for (let i = 0; i < el.n; i++) { g.fillStyle = ['#ffd84a', '#5ad1ff', '#7aff8a', '#ff8ac8'][i % 4]; g.beginPath(); g.arc(-el.Lh + (i + 0.5) * el.p, el.nd + 3 + 0.27 * r, 3, 0, TAU); g.fill(); }
+    g.restore();
+    for (const s of b.shapes) capsule(g, s, 2 * s.rad + 4, '#3a1030');
+    for (const s of b.shapes) capsule(g, s, 2 * s.rad, '#f07ab0');
+    for (const s of b.shapes) stroke(g, [[s.wax, s.way], [s.wbx, s.wby]], 1.6, 'rgba(255,230,245,0.8)', -1, -1.4);
+    hubDot(g, px, py, 8);
+  }
+  /** Roulette-Rad (wheel skin 'roulette'): Scheibe mit roten, schwarzen und einem grünen Feld hinter den goldenen
+   *  Schaufeln; die Scheibe dreht mit dem Körper. */
+  function rouletteWheel(g, el) {
+    const b = el.bodies[0], [hub, ...pad] = b.shapes, R = Math.hypot(pad[0].bx, pad[0].by), x = b.x, y = b.y, n = 18;
+    g.save(); g.translate(x, y); g.rotate(b.a);
+    g.shadowColor = S.track.shadow; g.shadowBlur = 14; g.shadowOffsetX = 5; g.shadowOffsetY = 8;
+    g.fillStyle = '#5a3a1c'; g.beginPath(); g.arc(0, 0, R + 9, 0, TAU); g.fill(); g.shadowColor = 'transparent';
+    for (let i = 0; i < n; i++) {
+      const a0 = i * TAU / n, a1 = (i + 1) * TAU / n;
+      g.fillStyle = i === 0 ? '#1f9a4c' : i % 2 ? '#c8283a' : '#1e1e24'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R + 2, a0, a1); g.closePath(); g.fill();
+    }
+    const gr = g.createRadialGradient(-R * 0.2, -R * 0.22, R * 0.05, 0, 0, R * 0.6); gr.addColorStop(0, '#f6dc8a'); gr.addColorStop(1, '#8a5a1c');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 0.6, 0, TAU); g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#e0b040'; g.beginPath(); g.arc(0, 0, R + 8, 0, TAU); g.stroke();
+    g.restore();
+    for (const s of pad) capsule(g, s, 2 * s.rad + 4, '#5a3a0c');
+    for (const s of pad) capsule(g, s, 2 * s.rad, '#e8c25a');
+    hubDot(g, x, y, Math.min(hub.rad, 20));
+  }
+  /** Roulette-Fächer (ligadeco 'pockets'): Farbe je Fach, nach unten kräftiger. */
+  function pocketsArt(g, el) {
+    el.kinds.forEach((k, i) => {
+      const x0 = el.edges[i] + 4, x1 = el.edges[i + 1] - 4, col = k === 'red' ? '200,40,58' : k === 'green' ? '31,154,76' : '24,24,30', top = k === 'black' ? 0.45 : 0.85;
+      const gr = g.createLinearGradient(0, el.yb, 0, el.ybe); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(0.4, `rgba(${col},${top * 0.6})`); gr.addColorStop(1, `rgba(${col},${top})`);
+      g.fillStyle = gr; g.fillRect(x0, el.yb, x1 - x0, el.ybe - el.yb);
+    });
+  }
+  // ---------------------------------------------------------------- Neue Siebe (Charge D, Welle 2)
+  // Alles aus der Lage der Körper, dem Zustand der Bausteine (stress, brokeAt, openAt, Eisblöcke) und der Zeit: Seek-Regel.
+  /** Eisplatte (THIN ICE): helles Eis mit Glanzkante; die Risse wachsen mit der Last, beim Brechen fliegen Splitter. */
+  function icePlateArt(g, el, rt) {
+    const b = el.bodies[0], s = b.shapes[0], A = [s.wax, s.way], B = [s.wbx, s.wby], w = 2 * s.rad + 5;
+    const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+    stroke(g, [A, B], w + 4, 'rgba(40,90,130,0.9)');
+    stroke(g, [A, B], w, 'rgba(205,238,255,0.95)');
+    stroke(g, [A, B], 2.2, 'rgba(255,255,255,0.95)', 0, -w * 0.22);
+    const nc = el.brokeAt >= 0 ? 4 : Math.min(3, Math.floor(4 * el.stress / el.need));
+    g.save(); g.strokeStyle = 'rgba(30,80,120,0.9)'; g.lineWidth = 1.6; g.lineJoin = 'round';
+    for (let i = 0; i < nc; i++) {
+      const u = 0.2 + 0.2 * i + 0.08 * (hash(el.id, i) - 0.5), cx = A[0] + dx * u, cy = A[1] + dy * u, h = w * 0.5;
+      g.beginPath(); g.moveTo(cx - nx * h, cy - ny * h); g.lineTo(cx + ux * 4 - nx * h * 0.3, cy + uy * 4 - ny * h * 0.3);
+      g.lineTo(cx - ux * 3 + nx * h * 0.3, cy - uy * 3 + ny * h * 0.3); g.lineTo(cx + ux * 2 + nx * h, cy + uy * 2 + ny * h); g.stroke();
+    }
+    g.restore();
+    if (el.brokeAt >= 0) {
+      const age = rt - el.brokeAt;
+      if (age >= 0 && age < 0.7) for (let i = 0; i < 7; i++) {
+        const a = hash(el.id, i + 11), c = hash(i + 5, el.id), x = A[0] + dx * (0.15 + 0.7 * a) + (c - 0.5) * 70 * age, y = A[1] + dy * (0.15 + 0.7 * a) + 480 * age * age - 40 * age * c;
+        g.fillStyle = `rgba(220,245,255,${(0.9 * (1 - age / 0.7)).toFixed(3)})`;
+        g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 5, y + 3); g.lineTo(x - 4, y + 4); g.closePath(); g.fill();
+      }
+    }
+  }
+  /** Wasser unter Eis und Burggraben (ligadeco 'water'): Becken mit Wellen; am Graben zwei Pfosten für die Ketten. */
+  function waterArt(g, el, rt, r) {
+    const { x0, x1, y, y1 } = el, d = 2 * r;
+    const gr = g.createLinearGradient(0, y, 0, y1);
+    gr.addColorStop(0, el.ice ? 'rgba(130,200,236,0.88)' : 'rgba(64,128,140,0.88)'); gr.addColorStop(1, el.ice ? 'rgba(18,48,90,0.96)' : 'rgba(14,40,46,0.96)');
+    g.fillStyle = gr; g.fillRect(x0 + 4, y, x1 - x0 - 8, y1 - y);
+    g.save(); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2;
+    for (let i = 0; i < 2; i++) {
+      g.beginPath();
+      for (let k = 0, x = x0 + 8; x <= x1 - 8; k++, x += 6) { const yy = y + 4 + i * 9 + 2.5 * Math.sin(x * 0.07 + rt * 3 + i * 2); if (k) g.lineTo(x, yy); else g.moveTo(x, yy); }
+      g.stroke();
+    }
+    g.restore();
+    if (el.towers) for (const [tx, ty, h] of el.towers) {
+      const px = tx + (tx < (x0 + x1) / 2 ? -0.42 * d : 0.42 * d);
+      stroke(g, [[px, ty - 0.15 * d], [px, ty - h]], 0.34 * d + 4, '#3a3026'); stroke(g, [[px, ty - 0.15 * d], [px, ty - h]], 0.34 * d, '#9a8a72');
+      g.fillStyle = '#6a5a46'; g.beginPath(); g.roundRect(px - 0.3 * d, ty - h - 0.32 * d, 0.6 * d, 0.32 * d, 4); g.fill();
+      hubDot(g, px, ty - h, 4.5);
+    }
+  }
+  /** Kiste REJECTED unter dem Bahnende (ligadeco 'rejectbin'). */
+  function rejectBinArt(g, el, r) {
+    const { x0, x1, y0, y1 } = el, cx = (x0 + x1) / 2, cy = y0 + (y1 - y0) * 0.5;
+    g.fillStyle = 'rgba(44,16,12,0.88)'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    hazard(g, x0 + 4, y1 - 10, x1 - x0 - 8, 7);
+    g.lineWidth = 2.5; g.strokeStyle = '#e04a34'; g.strokeRect(cx - 1.6 * r, cy - 0.42 * r, 3.2 * r, 0.84 * r);
+    text(g, 'REJECTED', cx, cy + 0.19 * r, 0.52 * r, { weight: 900, align: 'center', color: '#ff6a4c' });
+  }
+  /** Stößel des Sortierers (ligakin 'ram'): Stahlblock mit Warnstreifen an der Stirn; was in der Wand steckt, bleibt
+   *  unsichtbar. */
+  function ramArt(g, el) {
+    const b = el.bodies[0], [face, top, bot] = b.shapes, xa = face.wax, xb = top.wbx, ya = top.way - face.rad, yb = bot.way + face.rad;
+    g.save(); g.beginPath(); g.rect(20, ya - 10, 1040, yb - ya + 20); g.clip();
+    const x0 = Math.min(xa, xb), w = Math.abs(xb - xa);
+    const gr = g.createLinearGradient(0, ya, 0, yb); gr.addColorStop(0, '#dfe5ea'); gr.addColorStop(0.5, '#8f99a1'); gr.addColorStop(1, '#4c545c');
+    g.fillStyle = gr; g.fillRect(x0, ya, w, yb - ya);
+    g.lineWidth = 2; g.strokeStyle = '#272d33'; g.strokeRect(x0, ya, w, yb - ya);
+    stripes(g, [face.wax, face.way], [face.wbx, face.wby], 2 * face.rad + 6, '#f2c230', '#2a2a2a', 4);
+    g.restore();
+  }
+  /** Wagen des Zugs (ligakin 'wagon'): Spielzeugklötze in Rot, Gelb, Blau; vorn die Lok mit Schornstein. */
+  function wagonArt(g, el) {
+    const b = el.bodies[0], x = b.x, y = b.y, w = el.ww, h = el.wh;
+    if (x > 1062 || x + w < 18) return;
+    g.save(); g.beginPath(); g.rect(20, y - 1.5 * h, 1040, 3 * h); g.clip();
+    g.fillStyle = ['#d23a2e', '#f2c230', '#2f7fd8'][el.i % 3]; g.beginPath(); g.roundRect(x, y - h / 2, w, h, 7); g.fill();
+    g.lineWidth = 2.5; g.strokeStyle = 'rgba(30,20,10,0.8)'; g.stroke();
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x + 4, y - h / 2 + 3, w - 8, h * 0.16);
+    if (el.i === 0) {
+      g.fillStyle = '#26303a'; g.fillRect(x + w * 0.55, y - h * 0.3, w * 0.3, h * 0.3);
+      g.fillStyle = '#2e2e32'; g.fillRect(x + w * 0.14, y - h / 2 - h * 0.3, w * 0.2, h * 0.32);
+    } else { g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(x + w * 0.2, y - h * 0.2, w * 0.6, h * 0.34); }
+    for (const fx of [0.25, 0.75]) {
+      g.fillStyle = '#1e1e22'; g.beginPath(); g.arc(x + w * fx, y + h / 2 - 2, h * 0.17, 0, TAU); g.fill();
+      g.fillStyle = '#9aa2aa'; g.beginPath(); g.arc(x + w * fx, y + h / 2 - 2, h * 0.07, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+  /** Gleis mit Andreaskreuz über dem Schacht (ligadeco 'railway'); das Blinklicht geht an, wenn der Zug naht. */
+  function railwayArt(g, el, rt, r) {
+    const { yT, wh, xc0, xc1 } = el, yr = yT + wh / 2 + 5, d = 2 * r;
+    for (const [a, z] of [[20, xc0 - 6], [xc1 + 6, 1060]]) {
+      for (let x = a + 8; x < z - 4; x += 24) stroke(g, [[x, yr - 3], [x, yr + 5]], 3.5, 'rgba(96,64,36,0.7)');
+      stroke(g, [[a, yr], [z, yr]], 3.5, 'rgba(70,72,78,0.9)');
+    }
+    const head = el.head(rt), tail = head + el.n * el.pitch, near = head < xc1 + el.v * 1.0 && tail > xc0 - d;
+    const cx = xc1 + 1.15 * d, cy = yT - 1.5 * d;
+    stroke(g, [[cx, cy - 0.5 * d], [cx, yT - 0.7 * d]], 5, '#3a3a40');
+    for (const a of [0.62, -0.62]) {
+      g.save(); g.translate(cx, cy - 0.62 * d); g.rotate(a);
+      g.fillStyle = '#f4f0e6'; g.fillRect(-0.55 * d, -0.09 * d, 1.1 * d, 0.18 * d); g.lineWidth = 2; g.strokeStyle = '#d23a2e'; g.strokeRect(-0.55 * d, -0.09 * d, 1.1 * d, 0.18 * d);
+      g.restore();
+    }
+    const on = near ? Math.floor(rt * 4) % 2 : -1;
+    for (const k of [0, 1]) {
+      const x = cx + (k ? 0.24 : -0.24) * d;
+      if (on === k) lamp(g, x, cy, 4.5, 'red');
+      else { g.fillStyle = '#4a1a16'; g.beginPath(); g.arc(x, cy, 4.5, 0, TAU); g.fill(); }
+    }
+  }
+  /** Tunnel an beiden Wänden (ligadeco 'tunnels', nach den Wagen gezeichnet, damit sie darin verschwinden). */
+  function tunnelsArt(g, el, r) {
+    const { yT, wh } = el, d = 2 * r;
+    for (const xw of [20, 1060]) {
+      g.fillStyle = '#16110c'; g.beginPath(); g.ellipse(xw, yT, 0.8 * d, 0.62 * d + wh / 2, 0, 0, TAU); g.fill();
+      g.lineWidth = 7; g.strokeStyle = '#7a6a58'; g.stroke();
+    }
+  }
+  /** Zugbrücken-Klappe (ligakin 'leaf'): Holzplanke mit Eisenbeschlägen, Kette zum Pfosten am Ufer. */
+  function leafArt(g, el) {
+    const b = el.bodies[0], s = b.shapes[0];
+    stroke(g, [[el.tx, el.ty], [s.wbx, s.wby]], 2.6, 'rgba(56,56,62,0.92)');
+    woodShapes(g, b, 0);
+    for (const u of [0.3, 0.7]) { const x = s.wax + (s.wbx - s.wax) * u, y = s.way + (s.wby - s.way) * u; g.fillStyle = '#3a3a40'; g.beginPath(); g.arc(x, y, s.rad * 0.55, 0, TAU); g.fill(); }
+    hubDot(g, s.wax, s.way, s.rad * 0.7);
+  }
+  /** Eisstrahler und Eisblöcke (FREEZE RAY): Der Block zeigt die eingefrorene Murmel im Eis; bei der Freigabe schmilzt
+   *  er zu einer Pfütze. Der Strahler an der Wand zielt mit einer gestrichelten Linie und blitzt im Takt. */
+  function freezerArt(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r;
+    for (let i = 0; i < el.n; i++) {
+      const ft = el['ft' + i];
+      if (ft < 0 || rt < ft) continue;
+      const x = el['fx' + i], y = el['fy' + i], M = sim.roster[el['rid' + i]], melt = el.meltAt >= 0 ? Math.min(1, Math.max(0, (rt - el.meltAt) / 0.7)) : 0;
+      if (melt >= 1) continue;
+      if (M && melt < 0.6) marble(g, x, y, r, M.name, M.color, 0, { cm: M.cm, band: M.band, mood: 'out', noShadow: true, t: sim.t, id: el['rid' + i] });
+      const s = r * (1.16 - 0.35 * melt), a = 1 - melt;
+      g.save(); g.translate(x, y + melt * r * 0.4); g.rotate(0.14 * (hash(el.id, i) - 0.5));
+      g.fillStyle = `rgba(190,235,255,${(0.55 * a).toFixed(3)})`; g.beginPath(); g.roundRect(-s, -s, 2 * s, 2 * s, 0.3 * s); g.fill();
+      g.lineWidth = 2.5; g.strokeStyle = `rgba(235,250,255,${(0.95 * a).toFixed(3)})`; g.stroke();
+      g.strokeStyle = `rgba(255,255,255,${(0.85 * a).toFixed(3)})`; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(-s * 0.6, -s * 0.72); g.lineTo(-s * 0.1, -s * 0.72); g.moveTo(-s * 0.72, -s * 0.6); g.lineTo(-s * 0.72, -s * 0.15); g.stroke();
+      g.restore();
+      const age = rt - ft;
+      if (age < 0.35) {
+        const k = 1 - age / 0.35, gl = g.createRadialGradient(x, y, 2, x, y, 2.2 * r);
+        gl.addColorStop(0, `rgba(200,245,255,${(0.9 * k).toFixed(3)})`); gl.addColorStop(1, 'rgba(200,245,255,0)');
+        g.fillStyle = gl; g.beginPath(); g.arc(x, y, 2.2 * r, 0, TAU); g.fill();
+      }
+      if (melt > 0) { g.fillStyle = `rgba(150,210,240,${(0.5 * (1 - melt)).toFixed(3)})`; g.beginPath(); g.ellipse(x, y + r, r * (0.6 + melt), r * 0.25, 0, 0, TAU); g.fill(); }
+    }
+    const live = el.closedAt < 0, th = el.theta(live ? rt : el.closedAt), ux = Math.cos(th), uy = Math.sin(th), zap = live && el.zapping(rt);
+    if (live) {
+      const L = el.len;
+      if (zap) {
+        g.save(); g.shadowColor = 'rgba(120,220,255,0.95)'; g.shadowBlur = 24;
+        stroke(g, [[el.ex, el.ey], [el.ex + ux * L, el.ey + uy * L]], 2 * el.beamR + 8, 'rgba(140,225,255,0.5)');
+        stroke(g, [[el.ex, el.ey], [el.ex + ux * L, el.ey + uy * L]], 5, 'rgba(240,252,255,0.95)');
+        g.restore();
+      } else for (let s0 = 0.8 * d; s0 < L; s0 += 26) {
+        const s1 = Math.min(L, s0 + 12);
+        stroke(g, [[el.ex + ux * s0, el.ey + uy * s0], [el.ex + ux * s1, el.ey + uy * s1]], 2, 'rgba(150,228,255,0.45)');
+      }
+    }
+    stroke(g, [[el.ex, el.ey], [1060, el.ey]], 9, '#3a4048');
+    g.save(); g.translate(el.ex, el.ey); g.rotate(th);
+    g.fillStyle = '#56687a'; g.beginPath(); g.roundRect(-0.45 * d, -0.3 * d, 0.95 * d, 0.6 * d, 8); g.fill();
+    g.lineWidth = 2; g.strokeStyle = '#26303a'; g.stroke();
+    g.fillStyle = '#9fd8f0'; g.beginPath(); g.roundRect(0.3 * d, -0.19 * d, 0.45 * d, 0.38 * d, 5); g.fill();
+    g.fillStyle = zap ? '#ffffff' : '#bfefff'; g.beginPath(); g.arc(0.76 * d, 0, 0.13 * d, 0, TAU); g.fill();
+    g.restore();
+    hubDot(g, el.ex, el.ey, 7);
+  }
+  /** Rote Kiste (A2): rote Kiste unter dem Deckel, an der Kontrolllinie ein Pfosten mit Zielflagge und Lampe. */
+  function redBoxArt(g, el, r) {
+    const c = el.crate, d = 2 * r, s = el.bodies[0].shapes[0];
+    g.save(); g.shadowColor = S.track.shadow; g.shadowBlur = 10; g.shadowOffsetX = 3; g.shadowOffsetY = 5;
+    g.fillStyle = '#9a1e1e'; g.fillRect(c.x0, c.y0, c.x1 - c.x0, c.y1 - c.y0); g.restore();
+    g.fillStyle = '#340808'; g.fillRect(c.x0 + 5, c.y0, c.x1 - c.x0 - 10, (c.y1 - c.y0) * 0.5);
+    g.lineWidth = 3; g.strokeStyle = '#560c0c'; g.strokeRect(c.x0, c.y0, c.x1 - c.x0, c.y1 - c.y0);
+    text(g, 'LAST PLACE', (c.x0 + c.x1) / 2, c.y1 - 0.2 * d, 0.5 * r, { weight: 900, align: 'center', color: '#ffd8c8' });
+    bar(g, [s.wax, s.way], [s.wbx, s.wby], 2 * s.rad + 2, '#d8343a', '#4a0c0c', 'rgba(255,220,210,0.7)');
+    hubDot(g, s.wax, s.way, s.rad * 0.6);
+    const xl = el.xl, yl = c.yl, h = 1.6 * d, fw = 0.6 * d, fh = 0.38 * d;
+    stroke(g, [[xl, yl - 0.2 * d], [xl, yl - h]], 4, '#2a2a2e');
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
+      g.fillStyle = (i + j) % 2 ? '#f4f4f4' : '#1a1a1a';
+      g.fillRect(el.dir > 0 ? xl + i * fw / 4 : xl - (i + 1) * fw / 4, yl - h + j * fh / 3, fw / 4, fh / 3);
+    }
+    lamp(g, xl, yl - h - 9, 5, el.openAt >= 0 || el.closedAt >= 0 ? 'green' : 'red');
+  }
+  /** Bewegte Teile mit eigenem Bild (type 'ligakin', 'ligatrap'); false: wie alle übrigen Teile zeichnen. */
+  function ligaKin(g, el, r) {
+    switch (el.skin) {
+      case 'plateflap': case 'goldflap': flapArt(g, el); return true;
+      case 'toast': return true;                         // zeichnet der Toaster (ligadeco), damit die Scheibe im Schacht liegt
+      case 'spoon': spoonArt(g, el, r); return true;
+      case 'hourglass': hourglassArt(g, el, r); return true;
+      case 'cups': cupsArt(g, el, r); return true;
+      case 'cupgate': { const s = el.bodies[0].shapes[0]; bar(g, [s.wax, s.way], [s.wbx, s.wby], 2 * s.rad + 2, '#f07ab0', '#3a1030'); return true; }
+      case 'ram': ramArt(g, el); return true;
+      case 'wagon': wagonArt(g, el); return true;
+      case 'leaf': leafArt(g, el); return true;
+      default: return false;
+    }
+  }
   function drawElement(g, el, sim, rt, t) {
     switch (el.type) {
       case 'gate': {
@@ -2329,8 +3009,20 @@
         if (el.kind === 'gate') lamp(g, el.x, el.y - el.h - 30, 6, f > 0.5 ? 'green' : 'red');
         return;
       }
-      case 'grabber': { if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level && sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
-      case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); return; }
+      case 'grabber': { if (ligaGrabber(g, el, sim, rt)) return; if (el.skin === 'tube') tubeGrabber(g, el, rt); else { cuckooDoors(g, el, rt, sim.r); if (sim.level && sim.level.gags) cuckooCall(g, el, rt, sim.r); } return; }
+      case 'trigger': { if (el.skin === 'box') mysteryBox(g, el, rt, sim.r); else if (el.skin === 'plate') plateArt(g, el, rt); else if (el.skin === 'sign') eventSign(g, el, rt, sim.r); return; }
+      case 'bucket': { bucketArt(g, el); return; }
+      case 'ligadeco': {
+        if (el.skin === 'toaster') toasterArt(g, el, sim.r); else if (el.skin === 'pockets') pocketsArt(g, el);
+        else if (el.skin === 'water') waterArt(g, el, rt, sim.r); else if (el.skin === 'rejectbin') rejectBinArt(g, el, sim.r);
+        else if (el.skin === 'railway') railwayArt(g, el, rt, sim.r); else if (el.skin === 'tunnels') tunnelsArt(g, el, sim.r);
+        return;
+      }
+      case 'luckspot': { if (el.glitter) goldGlitter(g, el, sim, rt); return; }
+      case 'iceplate': { icePlateArt(g, el, rt); return; }
+      case 'redbox': { redBoxArt(g, el, sim.r); return; }
+      case 'freezer': { freezerArt(g, el, sim, rt); return; }
+      case 'calm': return;
       case 'sticky': { stickyGum(g, el, sim); return; }
       case 'area': { areaZone(g, el, sim, rt); return; }
       case 'release': {
@@ -2470,9 +3162,11 @@
       }
       case 'wheel':
         if (el.gear) { if (fineParts(sim)) fineGear(g, el); else gearWheel(g, el); return; }
+        if (el.skin === 'roulette') { rouletteWheel(g, el); return; }
         // sonst wie alle übrigen Teile
       default: {
         if (el.type === 'turnstile' && fineParts(sim)) { fineTurnstile(g, el, sim); return; }
+        if ((el.type === 'ligakin' || el.type === 'ligatrap') && ligaKin(g, el, sim.r)) return;
         for (const b of el.bodies) {
           metalShapes(g, b);
           if (b.hub) hubDot(g, b.x, b.y, Math.min(b.hub, 26));

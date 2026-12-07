@@ -614,26 +614,30 @@
   ];
   const BASE = LEVELS.clocktower;
   const finalBuild = LEVELS.trapkamin.sections.find((s) => s.id === 'final').build;
-  for (const P of PARTS) {
+  /** Ein Teil als eigenes Level lg-<id> anmelden (auch für die Teile aus gallery-liga2.js). P.hurry: HURRY UP! in
+   *  der Etappe (Faktor), P.events: zusätzliche Felder des Abschnitts. */
+  function registerPart(P) {
     register({
       ...BASE, id: `lg-${P.id}`, title: P.title, hook: '', rules: { ...BASE.rules }, castN: P.field, gold: null, premiere: [P.id],
       bounds: { x0: 0, y0: 0, x1: 1080, y1: P.h || 3600 }, quota: [P.keep, P.keep],
       sections: [
-        { id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, build: stage(P), tags: P.tags },
+        { id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, hurry: P.hurry, build: stage(P), tags: P.tags },
         { id: 'end', title: 'END', world: 'slate', placeholder: true, build: catchBasin, tags: T([], []) },
       ],
       menu: `Galerie ${P.batch} · ${P.title} (in Arbeit)`,
     });
   }
+  for (const P of PARTS) registerPart(P);
   /** Probe-Turm einer Charge: vier Teile hintereinander und das Finale aus TRAP TOWER (Drehbühne). look: Themenwelt
    *  (06.12.2026), sonst die Optik von CLOCK TOWER. */
-  function probe(id, title, ids, menu, look) {
+  /** h: Höhe des Turms (Rahmen fürs Aus); hohe Teile wie in Charge C brauchen mehr als die üblichen 9000. */
+  function probe(id, title, ids, menu, look, h = 9000) {
     const parts = ids.map((p) => PARTS.find((q) => q.id === p));
     return register({
       ...BASE, id, title, hook: 'PICK YOUR MARBLE!', rules: { ...BASE.rules }, gold: null, premiere: ids, look: look || BASE.look,
-      bounds: { x0: 0, y0: 0, x1: 1080, y1: 9000 }, quota: [16, 12, 9, 6, 1],
+      bounds: { x0: 0, y0: 0, x1: 1080, y1: h }, quota: [16, 12, 9, 6, 1],
       sections: [
-        ...parts.map((P) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, build: stage(P), tags: P.tags })),
+        ...parts.map((P) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, hurry: P.hurry, build: stage(P), tags: P.tags })),
         { id: 'final', title: 'FINAL', world: 'gold', build: finalBuild, tags: T([], ['turntable'], []) },
       ],
       menu,
@@ -643,5 +647,6 @@
   probe('lg-probe-a', 'FUNFAIR TOWER', ['moguls', 'luckyslots', 'press', 'wreckingball'], 'Galerie B11 · Probe-Turm Charge A (in Arbeit)', 'bakeryHoch');
   probe('lg-probe-e', 'SKY TOWER', ['blackhole', 'cannon', 'ferris', 'geysers'], 'Galerie B15 · Probe-Turm Charge E (in Arbeit)', 'snowdayHoch');
 
-  EBS.KnockoutLigaParts = { PARTS, ZONES, CHARGE_A, CHARGE_E, stage, funnel, funnelY, catchBasin, probe };
+  EBS.KnockoutLigaParts = { PARTS, ZONES, CHARGE_A, CHARGE_E, stage, funnel, funnelY, catchBasin, probe, registerPart, T,
+    feedLeft, kinBody, smooth, window01, bumps, slotLid, CX, X0, X1 };
 })(typeof window !== 'undefined' ? window : globalThis);

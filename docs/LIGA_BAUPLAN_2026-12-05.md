@@ -34,7 +34,7 @@ Abschnitt 15 genannt.
 |---|---|---|
 | 0 · Übergabe | B0 | **Erledigt** (05.12.2026) |
 | 1 · Musterstück CLOCK TOWER | B1 bis B9 | **Erledigt** (05.12.2026): gebaut, gemessen und an Stopp 1 abgenommen (Texte A, Gefängnis B, Teile B, Dichte, Gags, Kaugummi und Tempo in Ordnung). Offene Reste (Klänge, goldener Zahn, eigenes Finale) stehen in der ROADMAP. Messwerte, Abweichungen von den Startwerten und Grenzen: [Bericht Welle 1](LIGA_WELLE1_2026-12-05.md) |
-| 2 · Baukasten verbreitern | B10 bis B16 | **Läuft**: Bündel 1 gebaut und gemessen (05.12.2026): B10 Zonen mit sechs Teilen, B11 Charge A mit sieben Teilen, B15 Charge E mit acht Teilen (Riesenrad mit Gondel-Arten, GOLDEN TOOTH als Rest aus Welle 1), je Charge ein Probe-Turm; am 06.12. nach `main` zusammengeführt. Offen: Bündel 2 (B12 bis B14); B16 nur nach Bedarf. [Bericht Welle 2](LIGA_WELLE2_2026-12-05.md) |
+| 2 · Baukasten verbreitern | B10 bis B16 | **Läuft**: Bündel 1 gebaut und gemessen (05.12.2026): B10 Zonen mit sechs Teilen, B11 Charge A mit sieben Teilen, B15 Charge E mit acht Teilen (Riesenrad mit Gondel-Arten, GOLDEN TOOTH als Rest aus Welle 1), je Charge ein Probe-Turm; am 06.12. nach `main` zusammengeführt. Bündel 2 gebaut und gemessen (07.12.2026): B12 Charge B mit neun Greifer-Teilen, B13 Charge C mit neun Ereignis-Teilen, B14 Charge D mit sieben neuen Sieben, je Charge ein Probe-Turm; nach den Geschmacksfragen nachjustiert und am 07.12. nach `main` zusammengeführt. B16 nur nach Bedarf. [Bericht Welle 2](LIGA_WELLE2_2026-12-05.md) |
 | 3 · Anzeige und Fließband | B17 bis B20 | Offen |
 | 4 · Strecken und Welten | B21 bis B27 | Offen |
 | 5 · Rennformen | B28 bis B32 | Offen |

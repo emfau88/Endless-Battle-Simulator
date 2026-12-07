@@ -174,6 +174,7 @@
     let run = null;
     for (const p of pits) {
       if (!p.kill || p.jail) continue;                                // Gefängnis: eigene Zeichnung (decor 'jail')
+      if (p.look === 'water' || p.look === 'icewater') { out.push({ type: 'water', p }); run = null; continue; }   // Wasser (B14): Becken als Deko, vorn nur die Oberfläche
       if (p.look === 'out' || p.stripes) { out.push({ type: p.look === 'out' ? 'crate' : 'shaft', p }); run = null; continue; }
       if (run && p.x0 <= run[run.length - 1].x1 && p.x1 >= run[run.length - 1].x0) run.push(p);
       else { run = [p]; out.push({ type: 'chasm', parts: run }); }

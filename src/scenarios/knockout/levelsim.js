@@ -76,7 +76,9 @@
       // Rückkehr (T5): Zellen mit Falltür und Glücks-Stellen
       this.backs = this.stage.elements.filter((el) => el.type === 'release' || el.type === 'luckspot');
       this.wheels = this.stage.elements.filter((el) => el.type === 'ferris' && el.kinds);             // Gondel-Arten
-      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.calms = this.stage.elements.filter((el) => el.calm).map((el) => el.calm);   // Warteplätze ohne Stoß (Charge C)
+      this.freezers = this.stage.elements.filter((el) => el.type === 'freezer');         // Eisstrahler (Charge D, T6)
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -193,7 +195,7 @@
           this.progress(u);
           const v2 = m.vx * m.vx + m.vy * m.vy;
           if (u.prog > u.best + RULES.stuckMin) { u.best = u.prog; u.idle = 0; }
-          else if (m.collide && m.zone < 0 && v2 < RULES.stillSpeed * RULES.stillSpeed && !this.waiting(m)) u.idle += h;
+          else if (m.collide && m.zone < 0 && v2 < RULES.stillSpeed * RULES.stillSpeed && !this.waiting(m) && !this.calmAt(m)) u.idle += h;
           if (m.collide && u.idle > RULES.stuckWindow * (u.nudges + 1) && u.nudges < 3) {
             // Liegt sie schon im Becken, nur oben auf den anderen über der Lichtschranke (das Becken ist voll, weil
             // genau so viele übrig sind, wie weiterkommen), zählt sie als angekommen statt einen Stoß zu bekommen.
@@ -209,6 +211,7 @@
         if ((this.inKill(m) && !(u.backT >= 0 && this.t - u.backT < 1.5)) || this.outside(m)) this.fell(u);
       }
       if (this.grabbers.length) this.grabLogic();
+      if (this.freezers.length) this.freezeLogic();
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
       if (this.wheels.length) this.ferrisLogic();
@@ -249,6 +252,12 @@
     waiting(m) {
       const hd = this.sec.hold;
       return !!hd && !this.holdOpen && m.x > hd.x0 && m.x < hd.x1 && m.y > hd.y0 && m.y < hd.y1;
+    }
+    /** Warteplatz eines Bausteins (el.calm, Rechteck): Wer dort liegt, wartet gewollt (Mulden der Wippe) und bekommt
+     *  keinen Stoß. Ohne solche Bausteine ist die Liste leer, ältere Level laufen gleich. */
+    calmAt(m) {
+      for (const z of this.calms) if (m.x > z.x0 && m.x < z.x1 && m.y > z.y0 && m.y < z.y1) return true;
+      return false;
     }
     /** Starttor: öffnet settle Sekunden, nachdem alle im Rennen davor warten, spätestens wait Sekunden nach der
      *  Ersten. Dazu die Einblendung FINAL SPRINT. */
@@ -412,9 +421,12 @@
         if (g.secNo !== this.secNo) continue;
         const inside = (m) => m.x > g.x0 && m.x < g.x1 && m.y > g.y0 && m.y < g.y1;
         if (g.type === 'luckspot') {
+          // max: höchstens so viele Meldungen je Abschnitt; gezählt wird in den Meldungen selbst (kein eigener Zustand)
+          let left = g.max ? g.max - this.notes.filter((q) => q.what === g.label && q.t >= this.secT).length : Infinity;
           for (const u of this.runners) {
+            if (left <= 0) break;
             if (u.out || u.finished || !u.pm.active || !inside(u.pm) || this.t - (u.luckT >= 0 ? u.luckT : -9) < g.cool) continue;
-            u.luckT = this.t; this.notes.push({ kind: g.note || 'luck', what: g.label, rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y });
+            u.luckT = this.t; this.notes.push({ kind: g.note || 'luck', what: g.label, rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y }); left--;
           }
           continue;
         }
@@ -444,7 +456,8 @@
       if (this.phase !== 'race' || this.closeT >= 0) return;
       const speed = (type, k, dur) => { for (const el of this.stage.elements.slice(sec.els[0], sec.els[1])) if (el.setWarp && (!type || el.type === type)) el.setWarp(rt, k, dur); };
       for (const g of this.triggers) {
-        if (g.firedAt >= 0 || g.secNo !== this.secNo || g.t0 < 0) continue;
+        if (g.secNo !== this.secNo || g.t0 < 0) continue;
+        if (g.firedAt >= 0 && !(g.again && rt - g.firedAt >= g.again)) continue;   // again: Druckplatte (Charge C)
         let who = null;
         if (g.on === 'time') { if (rt - g.t0 < g.at) continue; }
         else {
@@ -452,10 +465,11 @@
           if (!who) continue;
         }
         g.firedAt = rt;
+        if (g.again) g.count++;
         const e = g.effect || {};
         if (e.target) speed(e.target, e.k, e.dur);
         if (e.close) for (const el of this.stage.elements.slice(sec.els[0], sec.els[1])) if (el.type === e.close && el.closeTraps) el.closeTraps(rt);
-        this.notes.push({ kind: 'event', what: e.text || '', title: g.title, id: e.id || '', rid: who ? who.rid : -1, t: this.t, x: g.x, y: g.y });
+        if (!g.again || g.count === 1) this.notes.push({ kind: 'event', what: e.text || '', title: g.title, id: e.id || '', rid: who ? who.rid : -1, t: this.t, x: g.x, y: g.y });
         this.emit('gate', g.x, g.y, 1, who ? who.rid : -1);
       }
       const hurry = this.level.sections[this.secNo].hurry;
@@ -476,10 +490,15 @@
             const [px, py] = g.at(k), f = Math.min(1, k / 0.15);
             m.x = g.hx + (px - g.hx) * f; m.y = g.hy + (py - g.hy) * f; m.vx = 0; m.vy = 0;
             if (k >= 1) { m.collide = true; m.vx = g.out[0]; m.vy = g.out[1]; u.carried = false; g.heldRid = -1; g.readyAt = rt + g.cool; }
-          } else {
+          } else if (k < 1 || !g.away) {
             const s = g.spots[g.heldSpot], e = k * k * (3 - 2 * k);
             m.x = g.hx + (s[0] - g.hx) * e; m.y = g.hy + (s[1] - g.hy) * e; m.vx = 0; m.vy = 0;
             if (k >= 1) { m.active = false; g.heldRid = -1; }
+          } else {
+            // Charge B: danach den Weg away entlang (zur Preiskiste, nach oben, durch den Schlauch), dann weg
+            const q = (rt - g.heldT - g.dur) / g.awayDur, [px, py] = g.awayAt(g.heldSpot, q);
+            m.x = px; m.y = py; m.vx = 0; m.vy = 0;
+            if (q >= 1) { m.active = false; g.heldRid = -1; }
           }
           continue;
         }
@@ -509,9 +528,39 @@
           this.hazardCap();
         } else {
           best.carried = true; best.idle = 0;
-          this.notes.push({ kind: 'luck', what: g.label || 'SHORTCUT', rid: best.rid, t: this.t, x: m.x, y: m.y });
+          if (!g.silent) this.notes.push({ kind: g.note || 'luck', what: g.label || 'SHORTCUT', rid: best.rid, t: this.t, x: m.x, y: m.y });
           this.emit('bumper', m.x, m.y, 0.6, best.rid);
         }
+      }
+    }
+    /** T6 Verwandlung (Murmel-Liga, Charge D, FREEZE RAY): Blitzt der Strahl, wird die erste Murmel auf seinem Weg zum
+     *  Eisblock, höchstens eine je Blitz. Sie ist raus (FROZEN SOLID) und verschwindet aus der Physik; an ihrer Stelle
+     *  liegt ein fester Kreis gleicher Größe, an dem andere abprallen. Gibt die Schleuse ihres Abschnitts frei, schmilzt
+     *  er. Der Strahl wirkt nur, wo der Baustein es erlaubt (z.ok: im Feld der Höhle, fern von Wand, Pollern und Blöcken). */
+    freezeLogic() {
+      const rt = this.world.t;
+      for (const z of this.freezers) {
+        if (z.meltAt < 0 && z.count > 0 && this.secNo > z.secNo) { z.meltAt = rt; for (const b of z.bodies) b.enabled = false; }
+        if (z.secNo !== this.secNo || this.phase !== 'race' || this.closeT >= 0 || z.closedAt >= 0 || z.count >= z.n || this.hazardLeft() <= 0) continue;
+        if (!z.zapping(rt)) continue;
+        const k = z.zapK(rt);
+        if (k <= z.lastK) continue;
+        const [ex, ey, ux, uy, len] = z.ray(rt), lim = this.r + z.beamR;
+        let best = null, bs = len;
+        for (const u of this.runners) {
+          const m = u.pm;
+          if (u.out || u.finished || u.carried || !m.active || !m.collide) continue;
+          const dx = m.x - ex, dy = m.y - ey, s = dx * ux + dy * uy, q = dx * uy - dy * ux;
+          if (s > 0 && s < bs && q < lim && q > -lim && z.ok(m.x, m.y)) { bs = s; best = u; }
+        }
+        if (!best) continue;
+        z.lastK = k;
+        const m = best.pm, i = z.count++;
+        z['fx' + i] = m.x; z['fy' + i] = m.y; z['rid' + i] = best.rid; z['ft' + i] = rt; z.bodies[i].enabled = true;
+        best.out = true; this.markOut(best, 'frozen');
+        m.active = false; m.vx = 0; m.vy = 0;
+        this.emit('knockout', m.x, m.y, 2, best.rid);
+        this.hazardCap();
       }
     }
     hatch(u, how) {
@@ -771,7 +820,10 @@
     conveyor: ['pos', 'speed'], trapdoors: ['closedAt'], bridge: ['startT', 'closedAt', 'passed', 'npassed'],
     schleuse: ['closedAt', 'openAt'], turnstile: ['closedAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'], wheel: ['warpOff', 'warpAt', 'warpUntil', 'warpK'],
     grabber: ['t0', 'lastK', 'count', 'closedAt', 'heldRid', 'heldT', 'heldSpot', 'hx', 'hy', 'readyAt', 'warpOff', 'warpAt', 'warpUntil', 'warpK'],
-    trigger: ['t0', 'firedAt'], release: ['openAt', 'rid'], sticky: ['lastT'], area: ['lastT'],
+    trigger: ['t0', 'firedAt', 'count'], release: ['openAt', 'rid'], bucket: ['tipAt', 'fillT', 'count'], sticky: ['lastT'], area: ['lastT'],
+    // Charge D (B14): Eisplatte, rote Kiste, Teile mit Ruhelage nach closeTraps, Eisstrahler mit drei Blöcken
+    iceplate: ['stress', 'brokeAt', 'closedAt'], redbox: ['passed', 'npassed', 'openAt', 'closedAt'], ligatrap: ['closedAt'],
+    freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
   };
   const stateOf = (el) => {
     const keys = STATE_KEYS[el.type];
