@@ -57,5 +57,12 @@
   sprint('sp-probe', 'LUCKY TOWER', ['luckyslots', 'roulette', 'freezeray'],
     { v: 2, look: 'bakeryHoch', words: ['YUM', 'CRUNCH', 'POP', 'BONK'], hook: 'WHO GETS LUCKY?', menu: 'Sprint · Probe neue Vorlage (in Arbeit)' });
 
+  // Staffel 1 (Fahrplan Shorts P2, 08.12.2026): erste Türme mit der neuen Vorlage. In Arbeit, bis Messung, Seed und
+  // Bilderbogen abgenommen sind.
+  sprint('smashtower', 'SMASH TOWER', ['caramel', 'wreckingball', 'freezeray'],
+    { v: 2, look: 'candyHoch', words: ['SMASH', 'CRUNCH', 'POP', 'BONK'], hook: 'DODGE THE WRECKING BALL!', menu: 'Sprint · Smash Tower (in Arbeit)' });
+  sprint('ufotower', 'UFO TOWER', ['moonzone', 'ufo', 'blackhole'],
+    { v: 2, look: 'toyHoch', words: ['ZAP', 'WHOOSH', 'BEEP', 'BONK'], hook: "DON'T GET ABDUCTED!", menu: 'Sprint · Ufo Tower (in Arbeit)' });
+
   G.sprint = sprint; G.SPRINT_RULE = RULE;
 })(typeof window !== 'undefined' ? window : globalThis);
