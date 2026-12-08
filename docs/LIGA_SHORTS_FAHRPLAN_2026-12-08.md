@@ -1,6 +1,6 @@
 # Murmel-Liga · Fahrplan für die Shorts (08.12.2026)
 
-**Status:** Vom Nutzer am 08.12.2026 angenommen. Paket P0 ist gebaut ([Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)), Stopp P0 entschieden: Tempo 1,0, Regelzeile groß in der Mitte. Die Brücke ist vorbereitet (Seed, Frage, Bilderbogen) und zum Export freigegeben; der Upload ist eine eigene Freigabe. Als Nächstes folgt P1.
+**Status:** Vom Nutzer am 08.12.2026 angenommen. Paket P0 ist gebaut ([Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)), Stopp P0 entschieden: Tempo 1,0, Regelzeile groß in der Mitte. Die Brücke ist vorbereitet (Seed, Frage, Bilderbogen) und zum Export freigegeben; der Upload ist eine eigene Freigabe. Paket P1 ist gebaut ([Bericht](LIGA_SHORTS_TON_2026-12-08.md)), Stopp P1 offen: Hörprobe.
 
 **Anlass (Nutzer, 08.12.2026):** Welche Shorts sind noch offen, was ist die professionelle Vorgehensweise, und was
 muss je Short getan werden? Dazu die Beobachtung am letzten Short: fast zu schnell, um die Hindernisse rechtzeitig
@@ -243,7 +243,7 @@ rücken die Welten vor. Zeigt sich kein Unterschied, bleibt die Reihenfolge nach
 |---|---|---|
 | **Brücke** (vorbereitet) | CLOCK TOWER im Riff exportieren | Freigabe für Export und Upload |
 | **P0** (fertig, [Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)) | Verstehen, Tempo, Einstieg, Casting (Abschnitt 4) | zwei Proben und Bogen: Tempo und Regelzeile wählen |
-| **P1** | Ton-Grundlage (Abschnitt 4) | Hörprobe |
+| **P1** (gebaut, [Bericht](LIGA_SHORTS_TON_2026-12-08.md)) | Ton-Grundlage (Abschnitt 4) | Hörprobe |
 | **P2** | Staffel 1 und die Zusatzteile | Bilderbögen und Proben der Staffel, dann Freigabe der Exporte |
 | **P3** | Staffel 2, kurze Fassungen, COUNTDOWN | wie P2; Vorschaubild Feuerwerk |
 | **P4** | Staffel 3 | wie P2 |
