@@ -24,7 +24,7 @@
    *  nächste Hindernis (peek) und die Freigabe kommt später (release); dazu Regelzeile, längere Aus-Karten und
    *  höchstens zwei kleine Karten zugleich (show, nur Bild). peek und release ändern den Ablauf; Türme ohne v bleiben
    *  deshalb bitgleich (LUCKY TOWER ist so erschienen). */
-  const V2 = { rules: { release: 1.0, peek: 0.3 }, show: { rule: 'mid', outT: 3.0, maxTags: 2 } };
+  const V2 = { rules: { release: 1.0, peek: 0.3 }, show: { rule: 'mid', outT: 3.0, maxTags: 2 }, sound: 'full' };
 
   /** Sprint-Turm anmelden: drei Teile ids, dann das Finale. o.look Welt, o.words Gag-Wörter, o.hook Frage im ersten
    *  Bild, o.menu Eintrag in der Auswahl, o.h Höhe des Turms (Rahmen fürs Aus), o.v 2 für die neue Vorlage,
@@ -35,7 +35,7 @@
     const finalBuild = LEVELS.trapkamin.sections.find((s) => s.id === 'final').build;
     return register({
       ...BASE, id, title, hook: o.hook || BASE.hook, rules: { ...BASE.rules, ...(v2 ? V2.rules : {}) }, gold: null, premiere: ids,
-      ...(v2 ? { show: { ...V2.show } } : {}),
+      ...(v2 ? { show: { ...V2.show }, sound: V2.sound } : {}),
       look: o.look || BASE.look, words: o.words || BASE.words,
       bounds: { x0: 0, y0: 0, x1: 1080, y1: o.h || 9000 }, quota: [14, 10, 7, 1],
       sections: [

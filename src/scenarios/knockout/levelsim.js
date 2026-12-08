@@ -36,6 +36,8 @@
       this.level = spec; this.R = spec.rules; this.r = spec.r; this.T = spec.T;
       this.dt = EBS.DT; this.step = 0; this.t = 0;
       this.events = new Array(512); this.eventSeq = 0;
+      // Ton (Fahrplan Shorts P1): Klänge zu Meldungen nur, wenn Einstellung oder Level sie wählen; sonst wie bisher
+      this.tone = EBS.KnockoutCues.toneOf(params, spec); this.cueN = 0;
       this.mode = 'level';
       this.slow = { on: false, from: 0, until: 0, count: 0, rate: 1, finalDone: false };
       // hook: Frage im ersten Bild, vom Level; eine Folge darf sie per Einstellung ersetzen (nur Darstellung)
@@ -163,8 +165,16 @@
         }
         default: break;
       }
+      if (this.tone !== 'classic') this.cueNotes();
       this.camera(dt);
       this.t += dt; this.step++; this.phaseT += dt;
+    }
+    /** Klänge zu neuen Meldungen (cues.js). Liest die Meldungen nur; Klang-Ereignisse zählen nicht zum Zustands-Hash. */
+    cueNotes() {
+      for (; this.cueN < this.notes.length; this.cueN++) {
+        const n = this.notes[this.cueN], type = EBS.KnockoutCues.cueOf(n);
+        if (type) this.emit(type, n.x === undefined ? this.camX() : n.x, n.y === undefined ? this.camY() : n.y, 0, n.rid === undefined ? -1 : n.rid);
+      }
     }
     setPhase(p) { this.phase = p; this.phaseT = 0; }
 

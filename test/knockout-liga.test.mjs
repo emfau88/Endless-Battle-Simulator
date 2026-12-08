@@ -2,7 +2,10 @@
 //   node --test test/knockout-liga.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadKnockout, makeSim } from '../scripts/knockout-lab.mjs';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { loadKnockout, loadKnockoutScenario, makeSim } from '../scripts/knockout-lab.mjs';
+import { AUDIO_DIR, synthSample } from '../lib/audio.mjs';
 
 const EBS = loadKnockout();
 const { LEVELS, register, resolve, menu } = EBS.KnockoutLevels;
@@ -456,4 +459,47 @@ test('Galerie Charge D (B14): neue Siebe; jedes Teil läuft durch, Quote stimmt,
     for (const s of [a, b]) for (let k = 0; s.phase !== 'end' && k < 60 * 120; k++) s.stepOnce();
     assert.equal(a.stateHash(), b.stateHash(), id);
   }
+});
+
+test('Ton für Shorts (Fahrplan P1): Klänge zu Meldungen und Grundgeräusch nur auf Wahl; das Rennen bleibt gleich', () => {
+  const C = EBS.KnockoutCues, sc = loadKnockoutScenario().getScenario('knockout');
+  // Zuordnung Meldung → Klang
+  assert.equal(C.cueOf({ kind: 'luck' }), 'cue_luck'); assert.equal(C.cueOf({ kind: 'luck', back: true }), 'cue_back');
+  assert.equal(C.cueOf({ kind: 'bad' }), 'cue_bad'); assert.equal(C.cueOf({ kind: 'event', id: 'hurry' }), 'cue_hurry');
+  assert.equal(C.cueOf({ kind: 'event', id: 'double' }), 'cue_event'); assert.equal(C.cueOf({ kind: 'event', id: 'back' }), '');
+  assert.equal(C.cueOf({ kind: 'out', how: 'frozen' }), 'cue_freeze'); assert.equal(C.cueOf({ kind: 'out', how: 'late' }), '');
+  assert.equal(C.cueOf({ kind: 'winner' }), 'cue_outro'); assert.equal(C.cueOf({ kind: 'leader' }), '');
+  for (const how of Object.keys(C.OUT)) assert.ok(EBS.KnockoutLiga.OUT_KINDS[how], `Aus-Grund ${how} ist bekannt`);
+  // Jeder Klang lässt sich erzeugen, jede Schleife liegt in assets/audio
+  for (const [key, def] of Object.entries(C.EVENTS)) for (const s of def.samples) assert.ok(synthSample(s).length > 1000, `${key}: ${s}`);
+  for (const [world, bed] of Object.entries(C.BEDS)) assert.ok(existsSync(join(AUDIO_DIR, bed.file)), `${world}: ${bed.file}`);
+  // Wahl: alte Level und der erschienene LUCKY TOWER wie bisher, die neue Vorlage mit Klängen und Grundgeräusch
+  const audio = (p) => sc.audioForParams(sc.normalizeParams({ mode: 'level', ...p }));
+  assert.equal(audio({ levelId: 'luckytower' }), sc.audio); assert.equal(audio({ levelId: 'clocktower', look: 'reef' }), sc.audio);
+  assert.equal(sc.audioForParams(sc.normalizeParams({ mode: 'race' })), sc.audio);
+  assert.deepEqual([sc.audio.fixedGainDb, sc.audio.ceilingDb, sc.audio.background, Object.keys(sc.audio.events).length], [1, -6, undefined, 15]);
+  const full = audio({ levelId: 'sp-probe' }), cues = audio({ levelId: 'sp-probe', tone: 'cues' }), loud = audio({ levelId: 'clocktower', look: 'reef', tone: 'loud' });
+  assert.equal(full.background.file, 'liga-bed-oven.ogg'); assert.equal(cues.background, undefined);
+  assert.deepEqual([full.fixedGainDb, full.ceilingDb, full.mixProfile], [1, -6, 'marbleworks-soft-v1']);
+  assert.deepEqual([loud.fixedGainDb, loud.ceilingDb, loud.background.file, loud.background.gainDb], [4, -3, 'liga-bed-reef.ogg', C.BEDS.reef.gainDb + 3]);
+  // Vorrang: Sieg, Aus und Ziel zuerst, dann die neuen Klänge, dann der Aufprall
+  const order = Object.keys(full.events);
+  assert.deepEqual(order.slice(0, 3), ['winner', 'knockout', 'finish']);
+  assert.ok(order.indexOf('cue_luck') > order.indexOf('fall') && order.indexOf('cue_void') < order.indexOf('hit_track'));
+  // Gleicher Lauf mit und ohne Klänge; ohne Wahl entsteht kein einziges neues Klang-Ereignis
+  const go = (levelId, tone) => {
+    const sim = makeSim(EBS, { seed: 6, aspect: '9:16', params: { mode: 'level', levelId, intro: 'on', ...(tone ? { tone } : {}) } }), types = new Set();
+    for (let n = 0, seen = 0; sim.t < 16 && n < 60 * 60; n++) { sim.stepOnce(); for (; seen < sim.eventSeq; seen++) types.add(sim.events[seen % sim.events.length].type); }
+    return { sim, cues: [...types].filter((t) => t.startsWith('cue_')) };
+  };
+  const a = go('sp-probe', 'classic'), b = go('sp-probe'), c = go('luckytower');
+  assert.equal(a.sim.stateHash(), b.sim.stateHash(), 'Klänge ändern das Rennen nicht');
+  assert.deepEqual(a.cues, []); assert.deepEqual(c.cues, []); assert.equal(c.sim.tone, 'classic'); assert.equal(b.sim.tone, 'full');
+  assert.ok(b.cues.includes('cue_luck') || b.cues.includes('cue_bad'), `Klänge im Lauf: ${b.cues}`);
+  assert.ok(b.sim.eventSeq > a.sim.eventSeq);
+  // Mischplan: ein neuer Klang bekommt vollen Pegel, auch wenn im selben Schritt Aufprall anliegt
+  const ev = (seq, type) => ({ seq, step: 100, t: 1, type, x: 500, y: 900, p: 0.5, c: 0 });
+  const plan = sc.createAudioMixPlan([ev(0, 'hit_track'), ev(1, 'hit_marble'), ev(2, 'peg'), ev(3, 'cue_luck')],
+    { cfg: { params: sc.normalizeParams({ mode: 'level', levelId: 'sp-probe' }), video: { aspect: '9:16', volume: {} } } });
+  assert.equal(plan.events[3].gain, 1); assert.equal(plan.events.filter((d) => d.gain > 0).length, 3);
 });

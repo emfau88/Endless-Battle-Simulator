@@ -198,3 +198,21 @@ Wippe, Sprung, Landung und Dekoration. Wasser und einzelne Ereignisse sind getre
 es kommt keine Musik hinzu. Die 20-s-Proben beider Formate erreichen im fertigen AAC −24,3 LUFS
 und höchstens −7,0 dBTP. Konfiguration, Messwerte und Grenzen stehen im
 [Wasserpark-Bericht](../../docs/WASSERPARK_UMSETZUNG_2026-11-16.md).
+
+## Murmel-Liga · Ton für Shorts (Fahrplan P1)
+
+Wahl über die Einstellung `tone` des Szenarios Marble Knockout; ohne Wahl bleibt der Ton oben unverändert.
+Es kommt kein fremdes Material dazu, alles entsteht deterministisch aus Code:
+
+| Klang | Name | Herkunft |
+|---|---|---|
+| Glück, Pech | `synth:liga-luck`, `synth:liga-bad` | Synthese in `lib/audio.mjs` |
+| Ereignis, HURRY UP, Rückkehr, Ausklang | `synth:liga-dingdong`, `-ticks`, `-tada`, `-outro` | Synthese in `lib/audio.mjs` |
+| Eingefroren, getroffen, Eis bricht, ins Schwarze gezogen | `synth:liga-freeze`, `-thud`, `-crack`, `-void` | Synthese in `lib/audio.mjs` |
+| Vom Ufo geholt | `synth:ufo` | vorhandener Syntheseklang (Endless Pyramid) |
+| Grundgeräusch je Welt | `liga-bed-snow.ogg`, `-oven`, `-reef`, `-forest`, `-toy`, `-candy`, `-clock` | Synthese, Stereo, 1 s Vorlauf und 24 s nahtlose Schleife (2 s Überblendung) |
+
+Die sieben Schleifen baut `node scripts/build-liga-audio.mjs` (fester Zufall je Welt, Effektivwert −26 dBFS,
+OGG Vorbis Stufe 3). Im Export liegen sie bei rund −33 LUFS; die Pegel je Welt stehen in
+`src/scenarios/knockout/cues.js`. Messwerte und Grenzen im
+[Bericht](../../docs/LIGA_SHORTS_TON_2026-12-08.md).
