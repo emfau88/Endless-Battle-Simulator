@@ -1,6 +1,7 @@
 # Murmel-Liga · Ton für Shorts, Paket P1 (08.12.2026)
 
-**Status:** gebaut und geprüft, **Stopp P1 offen**: Hörprobe. Das Hörurteil liegt beim Nutzer.
+**Status:** gebaut und geprüft. **Stopp P1 entschieden (Nutzer, 08.12.2026):** Am besten gefiel die Hörprobe aus
+dem Riff mit Klängen zu den Ereignissen und Grundgeräusch. Standard ist damit `full` in normaler Lautheit.
 
 Paket P1 aus dem [Fahrplan für die Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md), Abschnitt 4. Ausgangslage: Die
 neuen Teile und alle Liga-Ereignisse waren stumm, alle Welten klangen gleich, und die Shorts lagen bei rund
@@ -28,7 +29,7 @@ weicher Einsatz, kaum Obertöne.
 | `loud` | wie `full`, das Ganze 3 dB lauter |
 
 Ohne Angabe gilt für alte Level und für den erschienenen LUCKY TOWER `classic`: Sie klingen wie bisher, Ereignis für
-Ereignis. Türme der neuen Vorlage (`v: 2`) stehen vorläufig auf `full`; der Wert wird nach der Hörprobe fest.
+Ereignis. Türme der neuen Vorlage (`v: 2`) stehen auf `full` (Entscheidung nach der Hörprobe).
 
 **Der Ton ändert das Rennen nicht.** Die Simulation liest nur ihre eigenen Meldungen und legt Klang-Ereignisse an;
 diese zählen nicht zum Zustands-Hash. Ein neuer Klang hat im Mischplan Vorrang vor dem Aufprall (höchstens drei
@@ -85,10 +86,12 @@ Assistent kann die Klänge nur messen, nicht anhören. Ob sie gefallen, entschei
 - Keine hörbare Vorschau im Simulator; den neuen Ton hört man nur im Export.
 - Die Hörproben liegen nur lokal unter `output/shorts-p1/`.
 
-## 5 · Offen für den Nutzer (Stopp P1)
+## 5 · Entscheidung des Nutzers (Stopp P1, 08.12.2026)
 
-1. **Gefallen die Klänge?** Wenn einer stört (zu hell, zu laut, zu oft), genügt der Name: Jeder hat einen eigenen
-   Regler und eine eigene Zeile.
-2. **Grundgeräusch ja oder nein**, und wenn ja: zu leise, richtig, zu laut?
-3. **Lautheit:** Fassung 3 (wie bisher) oder Fassung 4 (3 dB lauter). Empfehlung: Fassung 4, wenn sie nicht härter
-   klingt; die Mischung ist dieselbe, nur der Pegel steigt.
+1. **Standard: Klänge zu den Ereignissen und Grundgeräusch (`full`), normale Lautheit.** Dem Nutzer gefiel die
+   Hörprobe 5 am besten (CLOCK TOWER im Riff mit Tick-Tack, Ding-dong und Blubbern).
+2. Die lautere Stufe (`loud`) bleibt als Einstellung erhalten, ist aber nicht Standard. Die Lautheit bleibt damit
+   bei rund −21 bis −22 LUFS, bis die Musik (Paket P5) dazukommt.
+3. Wenn später ein einzelner Klang stört, genügt der Name: Jeder hat einen eigenen Regler und eine eigene Zeile.
+4. Ältere Türme in einer neuen Welt (zum Beispiel CLOCK TOWER im Riff) bekommen den neuen Ton über die Einstellung
+   `tone: full` in der Vorlage des Shorts; ohne sie klingen sie wie bisher.
