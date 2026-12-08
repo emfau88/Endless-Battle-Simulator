@@ -1,6 +1,7 @@
 # Murmel-Liga · Neue Vorlage für Shorts, Paket P0 (08.12.2026)
 
-**Status:** gebaut und geprüft, **Stopp P0 offen**: Der Nutzer wählt Tempo und Fassung der Regelzeile.
+**Status:** gebaut und geprüft. **Stopp P0 entschieden (Nutzer, 08.12.2026):** Tempo 1,0 und Regelzeile groß in
+der Mitte (`mid`).
 
 Paket P0 aus dem [Fahrplan für die Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md), Abschnitt 4. Anlass war die
 Beobachtung des Nutzers, der letzte Short sei fast zu schnell, um die Hindernisse rechtzeitig zu lesen.
@@ -69,10 +70,12 @@ Werkzeug kennt noch kein Tempo), ein Bilderbogen im Querformat (Sprint-Türme si
   noch nicht ganz im Bild.
 - Die Proben und Bögen liegen nur lokal unter `output/shorts-p0/` und kommen nicht ins Repository.
 
-## 5 · Offen für den Nutzer (Stopp P0)
+## 5 · Entscheidung des Nutzers (Stopp P0, 08.12.2026)
 
-1. **Tempo:** 1,0 oder 0,9. Empfehlung: 1,0 mit neuer Vorlage. Regelzeile und Vorschau lösen das Leseproblem
-   gezielt; 0,9 macht jeden Short rund 4 s länger und kostet damit Wiedergabedauer in Prozent.
-2. **Regelzeile:** groß in der Mitte (`mid`) oder klein als Kapsel (`pill`). Empfehlung: `mid`. Sie steht dort,
-   wo man beim Etappenwechsel ohnehin hinschaut; die Kapsel überdeckt am Etappenanfang Murmeln.
-3. Danach wird die Wahl fest in `sprint.js` eingetragen und der Probe-Turm entfällt.
+1. **Tempo: 1,0.** Regelzeile und Vorschau lösen das Leseproblem gezielt; 0,9 hätte jeden Short rund 4 s länger
+   gemacht und damit Wiedergabedauer in Prozent gekostet. Der Schalter `--tempo` bleibt für spätere Vergleiche.
+2. **Regelzeile: groß in der Mitte (`mid`).** Sie steht dort, wo man beim Etappenwechsel ohnehin hinschaut; die
+   Kapsel hätte am Etappenanfang Murmeln überdeckt. Die Fassung `pill` bleibt als Einstellung erhalten.
+3. Beides ist schon der Startwert der neuen Vorlage in `sprint.js`, es ändert sich kein Programm. Der Probe-Turm
+   `sp-probe` bleibt, bis der erste Turm der Staffel 1 steht; dann zieht der Test auf diesen Turm um und der
+   Probe-Turm entfällt.
