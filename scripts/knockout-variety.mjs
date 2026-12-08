@@ -28,7 +28,7 @@ const uni = (k) => [...new Set(secs.flatMap((s) => tagOf(s)[k] || []))];
 // ---------------------------------------------------------------- Läufe
 const perRun = [], seen = {}, count = (k) => { seen[k] = (seen[k] || 0) + 1; };
 for (let seed = from; seed <= to; seed++) {
-  const sim = makeSim(loadKnockout(), { seed, aspect, params: { mode: 'level', levelId, intro: 'off' } });
+  const sim = makeSim(loadKnockout(), { seed, aspect, params: { mode: 'level', levelId, intro: 'off' }, tempo: Number(arg('tempo', 1)) });   // --tempo wie im Export
   while (sim.phase !== 'end' && sim.t < 600) sim.stepOnce();
   const kinds = new Set(), marks = new Set(); let fired = 0;
   for (const n of sim.notes) {

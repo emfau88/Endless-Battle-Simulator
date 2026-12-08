@@ -45,14 +45,14 @@ if (arg('merge')) {
     const params = { mode: 'level', level, slowmo: 'on', intro: arg('intro', 'on'), cam: 'ride' };
     if (!LEVEL[id]) params.levelId = id;
     if (script) params.script = script;
-    const r = measureAction(EBS, makeSim(EBS, { seed, aspect, params }));
+    const r = measureAction(EBS, makeSim(EBS, { seed, aspect, params, tempo: Number(arg('tempo', 1)) }));   // --tempo 0.9: wie im Export
     rows.push({ seed, ...r });
     console.log(line(rows[rows.length - 1]));
   }
   if (arg('json')) writeFileSync(arg('json'), JSON.stringify(rows));
 }
 const real = rows[0].secs.filter((s) => !s.placeholder);
-console.log(`\n${id} (${level}, ${aspect}), Seeds ${rows[0].seed}–${rows[rows.length - 1].seed} (${rows.length} Läufe)${script ? `, Drehbuch ${script.join(',')}` : ''}`);
+console.log(`\n${id} (${level}, ${aspect}), Seeds ${rows[0].seed}–${rows[rows.length - 1].seed} (${rows.length} Läufe)${script ? `, Drehbuch ${script.join(',')}` : ''}${Number(arg('tempo', 1)) !== 1 ? `, Tempo ${arg('tempo')} (Zeiten in Videozeit)` : ''}`);
 console.log(`  Median: Video ${f1(med(rows.map((r) => r.len)))} s · im Spiel ${f1(med(rows.map((r) => r.live)))} · bewegt im Bild ${f1(med(rows.map((r) => r.mIn)))}`
   + ` · ruhig ${f1(med(rows.map((r) => r.quiet)))} s · Läufe mit Anstoß ${rows.filter((r) => r.nudges).length}/${rows.length}`);
 console.log('  Abschnitt              | Dauer (Median) | längster Lauf | bewegt im Bild | Stürze (Median) | nur mitfahren (Median / max) | Platzwechsel (Median)');

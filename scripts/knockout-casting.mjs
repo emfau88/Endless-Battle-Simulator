@@ -15,6 +15,10 @@
 // Gesamtlevel (R43 Teil 2): ganzes Level je Seed, Prüfpunkte unten bei castLevelMain:
 //   node scripts/knockout-casting.mjs --level tower [--from 1 --to 200]
 //   node scripts/knockout-casting.mjs --level gauntlet [--from 1 --to 20 --photo 0.3]
+// Sprint-Türme der neuen Vorlage (Fahrplan Shorts P0.6, Level mit show): zusätzlich drei Arten auszuscheiden im Lauf,
+// ein sichtbares Glück und das erste Ereignis in den ersten 6 s; Länge bis 42 s. --tempo 0.9 wie im Export (Zeiten in
+// Videozeit), --maxlen 40 eigene Grenze für die Länge:
+//   node scripts/knockout-casting.mjs --level sp-probe --tempo 0.9 [--from 1 --to 200 --list]
 //
 // Gesamtlevel-Drehbuch (G6): THE GAUNTLET Abschnitt für Abschnitt mit Sichern und Laden, je Grund-Seed; seit R44 R4
 // auch THE AVALANCHE (--level avalanche):
@@ -270,9 +274,10 @@ function castLevelMain() {
   const id = arg('level', 'tower'), spec = EBS.KnockoutLevels.LEVELS[id], aspect = spec.format === 'short' ? '9:16' : '16:9';
   const act0 = RUSH_ACTION[id], level = id === 'trapkamin' ? 'kamin' : id === 'toytower' || id === 'toyavalanche' ? 'kids' : act0 ? 'rush' : 'standard';
   const LIGA = !!spec.cast;   // Murmel-Liga (L1): angemeldete Strecken mit Kader laufen über levelId
-  const MAX_LEN = spec.format === 'short' ? 40 : 600, GAP = Number(arg('photo', act0 ? 0.3 : 0.8)), CUT = Number(arg('cut', 1.5)), gold = argv.includes('--gold'), rows = [];
+  const NEW = !!spec.show, tempo = Number(arg('tempo', 1));   // neue Vorlage für Shorts; Tempo wie im Export
+  const MAX_LEN = Number(arg('maxlen', spec.format === 'short' ? (NEW ? 42 : 40) : 600)), GAP = Number(arg('photo', act0 ? 0.3 : 0.8)), CUT = Number(arg('cut', 1.5)), gold = argv.includes('--gold'), rows = [];
   for (let seed = from; seed <= to; seed++) {
-    const sim = makeSim(EBS, { seed, aspect, params: { mode: 'level', level, ...(LIGA ? { levelId: id } : {}) } });
+    const sim = makeSim(EBS, { seed, aspect, params: { mode: 'level', level, ...(LIGA ? { levelId: id } : {}) }, tempo });
     const last = sim.sections.length - 1, fl = sim.sections[last].fin, fs = fl && (fl.sense || fl);
     let leads = 0, lastLead = -1, cand = -1, held = 0, sample = 0, f0 = -1, ghost = false;
     // Geist (R5 Teil 2): Eine Ausgeschiedene rollt vor dem Sieg an der Ziellinie (weniger als eine Murmelbreite davon)
@@ -291,18 +296,23 @@ function castLevelMain() {
         if (held === 4 && cand !== lastLead) { if (lastLead >= 0) leads++; lastLead = cand; }
       }
     });
-    const len = sim.phase === 'end' ? sim.t : Infinity, gap = sim.finalGap >= 0 ? sim.finalGap : Infinity;
+    const len = sim.phase === 'end' ? sim.t / tempo : Infinity, gap = sim.finalGap >= 0 ? sim.finalGap / tempo : Infinity;
+    // Neue Vorlage: was im Lauf wirklich vorkommt (aus den Meldungen)
+    const outN = sim.notes.filter((n) => n.kind === 'out'), kinds = new Set(outN.map((n) => n.how)).size, lucks = sim.notes.filter((n) => n.kind === 'luck').length;
+    const firstEv = Math.min(Infinity, ...sim.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad' || (n.kind === 'out' && n.how !== 'late')).map((n) => n.t)) / tempo;
     const falls = sim.roster.filter((m) => m.how === 'fell').length, cut = Math.min(...sim.cuts.map((c) => c.gap), Infinity);
     const nudges = sim.runners.reduce((a, u) => a + u.nudges, 0) + 10 * (sim.stats.stuck + sim.stats.timeUp);
     const goldIn = sim.roster.some((m) => m.name === 'GOLD' && m.alive);
     const longest = Math.max(...act.secs.filter((s) => !s.placeholder).map((s) => s.dur));
     const action = !act0 || (act.live >= act0.live && act.mIn >= act0.mIn && act.quiet <= act0.quiet && longest <= act0.sec);
-    const checks = [len <= MAX_LEN, cut < CUT || falls >= 1, gap < GAP || sim.slow.finalDone, leads >= 1, nudges === 0, !gold || goldIn, action, !ghost];
-    rows.push({ seed, len, gap, cut, leads, falls, goldIn, slow: sim.slow.finalDone, winner: sim.winner >= 0 ? sim.roster[sim.winner].name : '-', checks, complete: checks.every(Boolean), ok: sim.checkInvariants().ok });
+    const checks = [len <= MAX_LEN, cut < CUT || falls >= 1, gap < GAP || sim.slow.finalDone, leads >= 1, nudges === 0, !gold || goldIn, action, !ghost,
+      !NEW || kinds >= 3, !NEW || lucks >= 1, !NEW || firstEv <= 6];
+    rows.push({ seed, len, gap, cut, leads, falls, goldIn, kinds, lucks, firstEv, slow: sim.slow.finalDone, winner: sim.winner >= 0 ? sim.roster[sim.winner].name : '-', checks, complete: checks.every(Boolean), ok: sim.checkInvariants().ok });
   }
   const good = rows.filter((r) => r.complete), pct = (n) => `${n} von ${rows.length} (${Math.round(n / rows.length * 100)} %)`;
-  console.log(`Gesamtlevel ${spec.title}, Seeds ${from}–${to}: vollständig bei ${pct(good.length)}.`);
-  [`Länge bis ${MAX_LEN} s`, `knapper Schnitt (< ${CUT} d) oder Sturz`, `Finale knapp (< ${GAP} s oder Zeitlupe)`, 'Führungswechsel im Finale', 'ohne Anstoß und Festsitzen', 'GOLD im Finale (nur --gold)', 'Aktionswerte (nur Rush)', 'keine Ausgeschiedene am Ziel vor dem Sieg']
+  console.log(`Gesamtlevel ${spec.title}, Seeds ${from}–${to}: vollständig bei ${pct(good.length)}.${tempo !== 1 ? ` Tempo ${tempo}, Zeiten in Videozeit.` : ''}`);
+  [`Länge bis ${MAX_LEN} s`, `knapper Schnitt (< ${CUT} d) oder Sturz`, `Finale knapp (< ${GAP} s oder Zeitlupe)`, 'Führungswechsel im Finale', 'ohne Anstoß und Festsitzen', 'GOLD im Finale (nur --gold)', 'Aktionswerte (nur Rush)', 'keine Ausgeschiedene am Ziel vor dem Sieg',
+    ...(NEW ? ['drei Arten auszuscheiden im Lauf', 'mindestens ein sichtbares Glück', 'erstes Ereignis in 6 s'] : [])]
     .forEach((l, i) => console.log(`  ${l.padEnd(36)} ${pct(rows.filter((r) => r.checks[i]).length)}`));
   const lens = rows.map((r) => r.len).filter(Number.isFinite).sort((a, b) => a - b);
   console.log(`  Länge Median ${lens[lens.length >> 1]?.toFixed(1)} s (kürzeste ${lens[0]?.toFixed(1)} s) · Invarianten verletzt: ${rows.filter((r) => !r.ok).length}`);
@@ -311,8 +321,8 @@ function castLevelMain() {
   const best = Number(arg('best', 24));
   if (argv.includes('--list')) console.log(`\nBeste ${best} Seeds:\n` + JSON.stringify(good.slice(0, best).map((r) => r.seed).sort((a, b) => a - b)));
   const f = (v) => (Number.isFinite(v) ? v.toFixed(2).padStart(5) : '  –  ');
-  console.log('\n Seed | Länge | Abstand 1–2 | Schnitt | Wechsel | Stürze | GOLD | Sieger');
-  for (const r of good.slice(0, top)) console.log(`${String(r.seed).padStart(5)} | ${r.len.toFixed(1).padStart(5)} | ${f(r.gap)} s${r.slow ? ' Z' : '  '}  | ${f(r.cut)} d | ${String(r.leads).padStart(7)} | ${String(r.falls).padStart(6)} | ${r.goldIn ? ' ja ' : ' –  '} | ${r.winner}`);
+  console.log(`\n Seed | Länge | Abstand 1–2 | Schnitt | Wechsel | Stürze | GOLD | Sieger${NEW ? ' | Arten | Glück | erstes Ereignis' : ''}`);
+  for (const r of good.slice(0, top)) console.log(`${String(r.seed).padStart(5)} | ${r.len.toFixed(1).padStart(5)} | ${f(r.gap)} s${r.slow ? ' Z' : '  '}  | ${f(r.cut)} d | ${String(r.leads).padStart(7)} | ${String(r.falls).padStart(6)} | ${r.goldIn ? ' ja ' : ' –  '} | ${r.winner}${NEW ? ` | ${r.kinds} | ${r.lucks} | ${r.firstEv.toFixed(1)} s` : ''}`);
 }
 
 // ===================================================================== Gesamtlevel-Drehbuch (G6)
