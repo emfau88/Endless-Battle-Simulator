@@ -25,6 +25,7 @@ Dieser Plan ist der **Einstieg für jeden, der an der Liga baut**, auch für ein
 | Welle 1 (Musterstück): was gebaut ist, Messwerte, Abweichungen, Fragen für Stopp 1 | [Bericht Welle 1](LIGA_WELLE1_2026-12-05.md) |
 | Welle 2 (Teile-Galerie): Teile, Messwerte je Teil, Probe-Türme, Grenzen | [Bericht Welle 2](LIGA_WELLE2_2026-12-05.md) |
 | Was für Shorts schon geht, die nächsten 20 Shorts, Ton und Musik | [Vorschlag Shorts](LIGA_SHORTS_2026-12-07.md) |
+| Shorts: Reihenfolge, Pakete P0 bis P7, Abnahme-Liste, Arbeit je Short | [Fahrplan Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md) |
 
 Dieser Plan wiederholt das Designbuch nicht. Wo er ihm widerspricht, gilt dieser Plan; die Stellen sind in
 Abschnitt 15 genannt.

@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 08.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R48, Murmel-Liga, Shorts: **Fahrplan für die Shorts (Entwurf).** Wunsch des Nutzers: professionelle Vorgehensweise und was je Short zu tun ist; dazu seine Beobachtung, der letzte Short sei fast zu schnell zum Lesen der Hindernisse. Inhalt: Grundsätze, Abnahme-Liste, zwei Pakete für die Vorlage (P0 Verstehen, Tempo, Einstieg; P1 Ton-Grundlage), Fließband mit neun Schritten, Reihenfolge in drei Staffeln mit Arbeitskarte je Short, Umriss für den Neubau, Messen und Stopps. Ersetzt Reihenfolge und Pakete im Vorschlag vom 07.12. Nur Dokumente, kein Programm geändert, keine Tests nötig | dieser Commit | [Fahrplan](LIGA_SHORTS_FAHRPLAN_2026-12-08.md) |
+
 ## 07.12.2026
 
 | Was | Commit | Bericht |
