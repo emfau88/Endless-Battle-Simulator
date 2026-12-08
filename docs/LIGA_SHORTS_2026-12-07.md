@@ -7,6 +7,11 @@ Diese Datei ist ein **Vorschlag zur Auswahl**. Die Aufgaben daraus stehen in der
 allem steht der [Masterplan](MASTERPLAN_2026-12-04.md); was gebaut wird, steht im [Bauplan](LIGA_BAUPLAN_2026-12-05.md).
 Welche Shorts schon erschienen sind, steht nur lokal (öffentliches Repository).
 
+**Nachtrag 08.12.2026:** Reihenfolge, Pakete, Abnahme-Liste und die Arbeit je Short stehen jetzt im
+[Fahrplan für die Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md). Er ersetzt hier die Reihenfolge am Ende von
+Abschnitt 4.2 und die Pakete in Abschnitt 7. Die Listen der Teile, Welten und Ideen und die Vorschläge zu Ton und
+Musik gelten weiter.
+
 ## 1 · Kurzfassung
 
 - **Gebaut seit dem 04.12.:** fester Kader mit 24 Murmeln und Augen, eine Anzeige für Shorts ohne Rahmen, 36 Arten
@@ -204,6 +209,7 @@ Block A überbrückt die Zeit, bis die neuen Türme fertig sind. Er erfüllt die
 
 **Reihenfolge:** wie die Nummern. Die Welten wechseln dabei immer. Die Winter- und Bäckerei-Türme passen in den
 Dezember, COUNTDOWN gehört auf den Jahreswechsel. Block B braucht zuerst den Baukasten S1; bis dahin trägt Block A.
+**Ersetzt am 08.12.** durch die Staffeln im [Fahrplan](LIGA_SHORTS_FAHRPLAN_2026-12-08.md), Abschnitt 6.
 
 ### 4.3 Erster Sprint-Turm: LUCKY TOWER (07.12.)
 
@@ -311,6 +317,9 @@ Bedingungen je Titel prüfen; manche verlangen eine Namensnennung in der Beschre
 sicherer.
 
 ## 7 · Vorgeschlagene Pakete
+
+**Ersetzt am 08.12.** durch die Pakete P0 bis P7 im [Fahrplan](LIGA_SHORTS_FAHRPLAN_2026-12-08.md), Abschnitt 10.
+Die Tabelle bleibt als Stand vom 07.12. stehen.
 
 | Paket | Inhalt | Fertig, wenn |
 |---|---|---|
