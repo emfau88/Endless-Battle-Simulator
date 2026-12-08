@@ -70,7 +70,14 @@
         const [x, y] = c.prev.exit;
         y0 = y + 140; pre = [[x, y + 10]];
       }
+      const n0 = b.pits.length;
       const out = P.build(b, c, y0);
+      // extra.moat 'water' | 'icewater' (nur Bild): der Graben des Teils wird als Wasser gezeichnet statt als Schacht
+      if (extra && extra.moat) for (const p of b.pits.slice(n0)) if (p.how === 'moat') {
+        p.look = extra.moat; p.stripes = false;
+        EBS.KnockoutLigaParts.deco(b, 'water', { x0: p.x0 - d, y0: p.y0 - 3 * d, x1: p.x1 + d, y1: p.y1 + d },
+          { x0: p.x0, x1: p.x1, y: p.y0 + 0.4 * d, y1: p.y1, ice: extra.moat === 'icewater' });
+      }
       const { sch, ny } = funnel(b, c, out.Fy);
       if (extra) addons(b, c, out.Fy, extra);
       if (out.after) out.after(sch);

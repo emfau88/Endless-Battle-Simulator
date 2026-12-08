@@ -3,6 +3,8 @@
 **Status:** SMASH TOWER und UFO TOWER sind gebaut, gemessen und haben je einen vorgeschlagenen Seed mit Bilderbogen.
 Beide stehen in der Auswahl noch als „in Arbeit“, bis der Nutzer die Bilderbögen abgenommen hat. Der dritte Short
 der Staffel (TOY TOWER im Märchenwald) ist offen. Ein Export in voller Länge ist noch nicht gelaufen.
+**Nachtrag vom selben Tag (Abschnitt 6):** FAIRYTALE TOWER und SNOWBALL TOWER aus Staffel 3 sind vorgezogen, gebaut,
+gemessen und haben je einen vorgeschlagenen Seed mit Bilderbogen. Damit sind vier Türme bereit für den Export.
 
 Paket P2 aus dem [Fahrplan für die Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md), Abschnitt 6. Es sind die ersten
 Türme mit der neuen Vorlage ([P0](LIGA_SHORTS_VORLAGE_2026-12-08.md)) und dem neuen Ton
@@ -82,3 +84,60 @@ Gelaufen:
 - Seed-Suche wie in Abschnitt 2.
 
 Nicht gelaufen: der vollständige `npm test`, die Browser-Tests, ein Export.
+
+## 6 · Nachtrag: FAIRYTALE TOWER und SNOWBALL TOWER (vorgezogen aus Staffel 3)
+
+Wunsch des Nutzers am 08.12.: mehrere Shorts auf Vorrat, die an aufeinander folgenden Tagen erscheinen können.
+Beide Türme standen im Fahrplan in Staffel 3 mit dem Aufwand „Teile kürzen“. Seit die Länge frei ist, entfällt das
+Kürzen; die Teile laufen ungekürzt wie in der Galerie. Zusatzteile am Trichter braucht keiner der beiden.
+
+| Turm | Teile | Welt | Frage | Regelzeilen |
+|---|---|---|---|---|
+| **FAIRYTALE TOWER** | SNAKES & LADDERS, THE FROG, DRAWBRIDGE, Finale | Märchenwald | `THE FROG IS HUNGRY!` | `LADDERS GOOD, SNAKES BAD`, `WATCH THE TONGUE`, `CROSS BEFORE IT FLIPS` |
+| **SNOWBALL TOWER** | CATAPULT, HALFPIPE, SUDDEN DROP, Finale | Winterwunderland | `THE BRIDGE IS FALLING!` | `CLEAR THE MOAT`, `SPEED GETS YOU OVER`, `DON'T FALL BEHIND` |
+
+Neu im Bild: Der Graben am Katapult ist im SNOWBALL TOWER als Eiswasser gezeichnet (`extra: { catapult: { moat:
+'icewater' } }`). Das ändert nur das Bild; der Ablauf ist bitgleich, und in der Galerie bleibt der Graben ein Schacht.
+
+Messwerte, je 250 Läufe (Seeds 1 bis 250), reine Simulation:
+
+| | FAIRYTALE TOWER | SNOWBALL TOWER |
+|---|---|---|
+| Länge Median (kürzeste) | 47,5 s (44,1 s) | 55,5 s (51,1 s) |
+| drei Arten auszuscheiden | 53 % | 100 % |
+| mindestens ein sichtbares Glück | 100 % | 100 % |
+| erstes Ereignis in 6 s | 100 % | 92 % |
+| Finale knapp | 42 % | 36 % |
+| Führungswechsel im Finale | 42 % | 39 % |
+| knapper Schnitt oder Sturz | 75 % | 14 % |
+| ohne Anstoß und Festsitzen | 99 % | 46 % |
+| vollständig | 10 % (26 Seeds) | 2 % (5 Seeds) |
+| Invarianten verletzt | 0 | 0 |
+
+Vorgeschlagene Seeds:
+
+| Turm | Seed | Länge | Siegerin | Ablauf | Zustands-Hash |
+|---|---|---|---|---|---|
+| FAIRYTALE TOWER | **182** | 47,5 s | TIGER | TIGER nimmt nach 1,5 s die Leiter, rutscht gleich darauf die Schlange hinunter, kommt als Letzte durch die erste Schleuse und gewinnt im Zielfoto. Aus: zweimal Frosch, einmal Burggraben. | `c296ea75` |
+| FAIRYTALE TOWER (Ersatz) | 10 | 47,3 s | ONYX | Zwei Führungswechsel im Finale, Zielfoto | `57cacfe1` |
+| SNOWBALL TOWER | **131** | 54,6 s | FERN | FERN fliegt über den Graben, fällt in der HALFPIPE durch die Klappe, holt trotzdem die Führung und gewinnt mit 0,37 s; die Führung wechselt kurz vor dem Ziel. Aus: zweimal Graben, einmal hinter der einstürzenden Brücke. | `e927e297` |
+| SNOWBALL TOWER (Ersatz) | 98 | 56,9 s | MELON | MELON nimmt vor dem Finale den letzten Platz und gewinnt | `a0546d8b` |
+
+Grenzen:
+
+- **SNOWBALL TOWER, Anstoß im CATAPULT:** In rund jedem zweiten Lauf bekommt eine liegengebliebene Murmel im
+  CATAPULT einmal den versteckten Schubs der Simulation (40 Läufe einzeln gezählt: 19 Läufe mit je einem Anstoß,
+  alle in dieser Etappe). Niemand sitzt fest, kein Lauf endet am Zeitlimit. Der gewählte Seed 131 kommt ohne aus.
+  Für weitere Seeds dieses Turms wäre ein etwas steilerer Zulauf zum Löffel die saubere Lösung.
+- FAIRYTALE TOWER hat nur in gut der Hälfte der Läufe drei Arten auszuscheiden (der Burggraben holt nicht immer
+  jemanden). Der gewählte Seed hat alle drei.
+- Beide Türme zeigen `INTO THE MOAT`; sie sollten nicht an zwei Tagen hintereinander erscheinen.
+- In der HALFPIPE können zwei `DROPPED`-Karten kurz übereinander liegen.
+- Beide Türme sind länger als die ersten zwei (47 und 55 statt 38 Sekunden). Das ist seit der Entscheidung „Länge
+  frei“ gewollt, aber noch nicht an den Zuschauerzahlen geprüft.
+- Kein Export gelaufen; Bild nur an den Bilderbögen geprüft, Ton noch nicht gehört.
+
+Nachweise: `node --test test/knockout-liga.test.mjs` 23 von 23 bestanden (neu: Test „Vorgezogen aus Staffel 3“ mit
+Aufbau, Regelzeilen, beiden Seeds samt Siegerin und Zustands-Hash, Eiswasser nur im SNOWBALL TOWER). `npm run
+golden`: 36 Fälle, identisch mit der Referenz. Nicht gelaufen: der vollständige `npm test`, die Browser-Tests, ein
+Export.

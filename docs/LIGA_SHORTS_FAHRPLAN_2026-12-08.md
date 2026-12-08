@@ -176,9 +176,9 @@ sich ändert und was zu tun ist.
 |---|---|---|---|---|
 | 3.1 | **REEF TOWER** (8) | Unterwasser-Riff | THE CHEST kürzen; BLACK HOLE als Strudel zeichnen mit dem Text `DOWN THE DRAIN` (erst Vorschaubild). War BLACK HOLE schon im UFO TOWER, zählt hier das neue Gesicht. | mittel |
 | 3.2 | **PRIZE TOWER** (6) | Spielzeug | THE CLAW und CROSSING kürzen; statt LUCKY SLOTS ein noch nicht gezeigtes kurzes Teil (Startwert KICKBACKS) | mittel |
-| 3.3 | **FAIRYTALE TOWER** (9) | Märchenwald | THE FROG und SNAKES & LADDERS kürzen; DRAWBRIDGE ist schon gekürzt | mittel |
+| 3.3 | **FAIRYTALE TOWER** (9) | Märchenwald | **Vorgezogen, gebaut und gemessen** ([Bericht, Abschnitt 6](LIGA_SHORTS_STAFFEL1_2026-12-08.md)): Teile ungekürzt, rund 47 s, Seed 182 vorgeschlagen. Offen: Bilderbogen abnehmen, Export. | erledigt bis auf Export |
 | 3.4 | **COZY TOWER** (11) | Kaminzimmer | TUBE MAIL und VACUUM kürzen; Zusatzteil rote Kiste | mittel |
-| 3.5 | **SNOWBALL TOWER** (12) | Winterwunderland | Alle drei Teile kürzen (CATAPULT, HALFPIPE, SUDDEN DROP). Größter Aufwand der Staffel; soll noch im Winter erscheinen. | mittel bis groß |
+| 3.5 | **SNOWBALL TOWER** (12) | Winterwunderland | **Vorgezogen, gebaut und gemessen** ([Bericht, Abschnitt 6](LIGA_SHORTS_STAFFEL1_2026-12-08.md)): Teile ungekürzt, rund 55 s, Graben als Eiswasser, Seed 131 vorgeschlagen. Offen: Bilderbogen abnehmen, Export. | erledigt bis auf Export |
 
 Ebenfalls sofort möglich, aber nur als Lückenfüller: TOY TOWER in der Lebkuchen-Bäckerei (Vorschlag Shorts, Nr. 1).
 Er zeigt nichts Neues außer der Welt.

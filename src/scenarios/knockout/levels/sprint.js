@@ -19,6 +19,8 @@
     blackhole: "DON'T GET SUCKED IN", speedstrip: 'HIT THE ARROWS', thinice: 'THE ICE WILL BREAK', toaster: 'POP UP AND OVER',
     musicalcups: 'FIND A CUP IN TIME', moguls: 'JUMP TO OVERTAKE', goldrush: 'WATCH THE GOLDEN GATE', coinpusher: "DON'T GET PUSHED OFF",
     reverse: 'GEARS MAY TURN BACK', hourglass: 'WAIT FOR THE TURN',
+    snakes: 'LADDERS GOOD, SNAKES BAD', frog: 'WATCH THE TONGUE', drawbridge: 'CROSS BEFORE IT FLIPS',
+    catapult: 'CLEAR THE MOAT', halfpipe: 'SPEED GETS YOU OVER', suddendrop: "DON'T FALL BEHIND",
   };
   /** Neue Vorlage (o.v = 2, Fahrplan Shorts P0): Die Kamera schaut nach dem Schließen der Schleuse schon auf das
    *  nächste Hindernis (peek) und die Freigabe kommt später (release); dazu Regelzeile, längere Aus-Karten und
@@ -29,7 +31,8 @@
   /** Sprint-Turm anmelden: drei Teile ids, dann das Finale. o.look Welt, o.words Gag-Wörter, o.hook Frage im ersten
    *  Bild, o.menu Eintrag in der Auswahl, o.h Höhe des Turms (Rahmen fürs Aus), o.v 2 für die neue Vorlage,
    *  o.rule eigene Regelzeilen je Teil ({ id: 'TEXT' }), o.extra Zusatzteile am Trichter je Teil
-   *  ({ id: { tooth: 'left' | 'right', gum: 'left' | 'right' } }, siehe gallery-liga.js). */
+   *  ({ id: { tooth: 'left' | 'right', gum: 'left' | 'right', moat: 'water' | 'icewater' } }, siehe gallery-liga.js;
+   *  moat ändert nur das Bild des Grabens). */
   function sprint(id, title, ids, o = {}) {
     const BASE = LEVELS.clocktower, parts = ids.map((p) => G.PARTS.find((q) => q.id === p)), v2 = o.v === 2;
     const ruleOf = (P) => (v2 ? (o.rule && o.rule[P.id]) || RULE[P.id] || '' : '');
@@ -68,6 +71,18 @@
   sprint('ufotower', 'UFO TOWER', ['moonzone', 'ufo', 'blackhole'],
     { v: 2, look: 'toyHoch', words: ['ZAP', 'WHOOSH', 'BEEP', 'BONK'], hook: "DON'T GET ABDUCTED!", menu: 'Sprint · Ufo Tower (in Arbeit)',
       extra: { moonzone: { tooth: 'left', gum: 'right' }, ufo: { tooth: 'right' } } });
+
+  // FAIRYTALE TOWER (Fahrplan Shorts, Staffel 3 Nr. 3.3, vorgezogen am 08.12.2026): neue Welt Märchenwald, alle drei
+  // Teile noch in keinem Short. Teile ungekürzt (Entscheidung vom 08.12.: Länge frei). In Arbeit.
+  sprint('fairytower', 'FAIRYTALE TOWER', ['snakes', 'frog', 'drawbridge'],
+    { v: 2, look: 'forestHoch', words: ['RIBBIT', 'HISS', 'SPLASH', 'BONK'], hook: 'THE FROG IS HUNGRY!', menu: 'Sprint · Fairytale Tower (in Arbeit)', h: 14000 });
+
+  // SNOWBALL TOWER (Fahrplan Shorts, Staffel 3 Nr. 3.5, vorgezogen am 08.12.2026, Wunsch des Nutzers: passt zur
+  // Jahreszeit): Welt Winterwunderland. Teile ungekürzt (Länge frei). Der Graben am Katapult ist hier als Eiswasser
+  // gezeichnet (nur Bild; in der Galerie bleibt er ein Schacht). In Arbeit.
+  sprint('snowtower', 'SNOWBALL TOWER', ['catapult', 'halfpipe', 'suddendrop'],
+    { v: 2, look: 'snowdayHoch', words: ['WHEE', 'BRRR', 'CRACK', 'BONK'], hook: 'THE BRIDGE IS FALLING!', menu: 'Sprint · Snowball Tower (in Arbeit)', h: 14000,
+      extra: { catapult: { moat: 'icewater' } } });
 
   G.sprint = sprint; G.SPRINT_RULE = RULE;
 })(typeof window !== 'undefined' ? window : globalThis);
