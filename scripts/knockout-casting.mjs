@@ -275,7 +275,7 @@ function castLevelMain() {
   const act0 = RUSH_ACTION[id], level = id === 'trapkamin' ? 'kamin' : id === 'toytower' || id === 'toyavalanche' ? 'kids' : act0 ? 'rush' : 'standard';
   const LIGA = !!spec.cast;   // Murmel-Liga (L1): angemeldete Strecken mit Kader laufen über levelId
   const NEW = !!spec.show, tempo = Number(arg('tempo', 1));   // neue Vorlage für Shorts; Tempo wie im Export
-  const MAX_LEN = Number(arg('maxlen', spec.format === 'short' ? (NEW ? 42 : 40) : 600)), GAP = Number(arg('photo', act0 ? 0.3 : 0.8)), CUT = Number(arg('cut', 1.5)), gold = argv.includes('--gold'), rows = [];
+  const MAX_LEN = Number(arg('maxlen', spec.format === 'short' ? (NEW ? 90 : 40) : 600)), GAP = Number(arg('photo', act0 ? 0.3 : 0.8)), CUT = Number(arg('cut', 1.5)), gold = argv.includes('--gold'), rows = [];
   for (let seed = from; seed <= to; seed++) {
     const sim = makeSim(EBS, { seed, aspect, params: { mode: 'level', level, ...(LIGA ? { levelId: id } : {}) }, tempo });
     const last = sim.sections.length - 1, fl = sim.sections[last].fin, fs = fl && (fl.sense || fl);

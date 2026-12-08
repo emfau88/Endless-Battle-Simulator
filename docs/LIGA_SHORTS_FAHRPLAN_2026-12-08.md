@@ -1,6 +1,6 @@
 # Murmel-Liga · Fahrplan für die Shorts (08.12.2026)
 
-**Status:** Vom Nutzer am 08.12.2026 angenommen. Paket P0 ist gebaut ([Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)), Stopp P0 entschieden: Tempo 1,0, Regelzeile groß in der Mitte. Die Brücke ist vorbereitet (Seed, Frage, Bilderbogen) und zum Export freigegeben; der Upload ist eine eigene Freigabe. Paket P1 ist gebaut ([Bericht](LIGA_SHORTS_TON_2026-12-08.md)), Stopp P1 entschieden: Klänge zu den Ereignissen, kein Grundgeräusch, normale Lautheit. **Weitere Entscheidungen des Nutzers vom 08.12.:** Musik ist gestrichen (Paket P5 entfällt). Die Länge ist keine harte Grenze mehr: Ein Short darf länger sein, auch über eine Minute, wenn er hochwertig und spannend ist; Hindernisse werden nicht nur wegen der Länge gekürzt. Wo dieser Fahrplan unten noch „kürzen“, „kurz“ oder eine Länge bis 42 s nennt, gilt das nicht mehr. Als Nächstes folgt Staffel 1.
+**Status:** Vom Nutzer am 08.12.2026 angenommen. Paket P0 ist gebaut ([Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)), Stopp P0 entschieden: Tempo 1,0, Regelzeile groß in der Mitte. Die Brücke ist vorbereitet (Seed, Frage, Bilderbogen) und zum Export freigegeben; der Upload ist eine eigene Freigabe. Paket P1 ist gebaut ([Bericht](LIGA_SHORTS_TON_2026-12-08.md)), Stopp P1 entschieden: Klänge zu den Ereignissen, kein Grundgeräusch, normale Lautheit. **Weitere Entscheidungen des Nutzers vom 08.12.:** Musik ist gestrichen (Paket P5 entfällt). Die Länge ist keine harte Grenze mehr: Ein Short darf länger sein, auch über eine Minute, wenn er hochwertig und spannend ist; Hindernisse werden nicht nur wegen der Länge gekürzt. Wo dieser Fahrplan unten noch „kürzen“, „kurz“ oder eine Länge bis 42 s nennt, gilt das nicht mehr. **Staffel 1 läuft** ([Bericht](LIGA_SHORTS_STAFFEL1_2026-12-08.md)): SMASH TOWER und UFO TOWER sind gebaut und gemessen, Seeds vorgeschlagen; offen sind die Abnahme der Bilderbögen, die Exporte und TOY TOWER im Märchenwald.
 
 **Anlass (Nutzer, 08.12.2026):** Welche Shorts sind noch offen, was ist die professionelle Vorgehensweise, und was
 muss je Short getan werden? Dazu die Beobachtung am letzten Short: fast zu schnell, um die Hindernisse rechtzeitig
@@ -147,8 +147,8 @@ Zweck: Der Takt reißt nicht ab, während P0 und P1 gebaut werden. CLOCK TOWER i
 
 | Nr. | Short (Arbeitsname) | Welt | Teile, dann Finale | Aus | Glück, Pech, Ereignis | Frage | Zu tun | Aufwand |
 |---|---|---|---|---|---|---|---|---|
-| 1.1 | **SMASH TOWER** | Süßigkeiten | CARAMEL, WRECKING BALL, FREEZE RAY | `KNOCKED OUT`, `FROZEN SOLID`, `TOO SLOW` | `STICKY`; Glück fehlt, also Zusatzteil goldener Zahn | `DODGE THE WRECKING BALL!` | Als Probe schon gerechnet (rund 37 s). Anmelden, Zusatzteil, Fließband. | klein |
-| 1.2 | **UFO TOWER** | Spielzeug | MOON ZONE, UFO, BLACK HOLE | `ABDUCTED`, `LOST IN SPACE`, `TOO SLOW` | Schweben; Glück und Pech nach der Vielfalts-Prüfung ergänzen | `DON'T GET ABDUCTED!` | Noch nicht gerechnet. Alle drei Teile sind kurz genug. | klein |
+| 1.1 | **SMASH TOWER** | Süßigkeiten | CARAMEL, WRECKING BALL, FREEZE RAY | `KNOCKED OUT`, `FROZEN SOLID`, `TOO SLOW` | `STICKY`; Glück fehlt, also Zusatzteil goldener Zahn | `DODGE THE WRECKING BALL!` | **Gebaut und gemessen** ([Bericht](LIGA_SHORTS_STAFFEL1_2026-12-08.md)): rund 38 s, Zahn in CARAMEL und FREEZE RAY, Seed 174 vorgeschlagen. Offen: Bilderbogen abnehmen, Export. | klein |
+| 1.2 | **UFO TOWER** | Spielzeug | MOON ZONE, UFO, BLACK HOLE | `ABDUCTED`, `LOST IN SPACE`, `TOO SLOW` | Schweben; Glück und Pech nach der Vielfalts-Prüfung ergänzen | `DON'T GET ABDUCTED!` | **Gebaut und gemessen** ([Bericht](LIGA_SHORTS_STAFFEL1_2026-12-08.md)): rund 38 s, Zahn und Kaugummi in MOON ZONE, Zahn in UFO, Seed 300 vorgeschlagen. Offen: Bilderbogen abnehmen, Export. | klein |
 | 1.3 | **TOY TOWER** | Märchenwald | TRAMPOLINES, BIG JUMP, FLIPPERS | Sturz ins Bällebad, `TOO SLOW` | Trampoline | `WHO GETS OUT OF THE WOODS?` | Auf den Kader umstellen (als eigenes Level, das alte bleibt bitgleich). Nur zwei Arten auszuscheiden: ein Zusatzteil ergänzen. Neuer Seed. | klein bis mittel |
 
 UFO TOWER nimmt der späteren Raumstation (Abschnitt 8) nichts weg: Die bekommt eine eigene Welt und andere Teile
@@ -200,7 +200,7 @@ ein Lückenfüller oder der Abstand wird einmal größer.
 | Baustein | Wofür | Wo |
 |---|---|---|
 | ~~Kurze Fassungen~~ von Teilen über 11 s (entfällt, Entscheidung 08.12.) | – | Die Teile bleiben, wie sie sind |
-| **Zusatzteile** (goldener Zahn, Kaugummi-Klecks, rote Kiste) als Anhang an eine Etappe | Vielfalts-Pflicht in Türmen mit drei Teilen | `sprint.js`, Option je Etappe |
+| **Zusatzteile** als Anhang an eine Etappe: goldener Zahn und Kaugummi-Klecks sind **fertig** ([Bericht](LIGA_SHORTS_STAFFEL1_2026-12-08.md)), die rote Kiste fehlt noch | Vielfalts-Pflicht in Türmen mit drei Teilen | `gallery-liga.js` (`addons`), in `sprint.js` je Etappe über `extra` |
 | **Etappen aus fertigen Türmen** (PENDULUMS, STRIKE TWELVE) als Teile | COUNTDOWN | `sprint.js` |
 | **Eigenes Finale je Welt** (nur Gesicht) | weniger Wiederholung; das geliehene Finale macht das Casting knapp | später, nach Staffel 2; echte Finale-Arten stehen im Bauplan 9.2 |
 
@@ -248,7 +248,7 @@ rücken die Welten vor. Zeigt sich kein Unterschied, bleibt die Reihenfolge nach
 | **Brücke** (vorbereitet) | CLOCK TOWER im Riff exportieren | Freigabe für Export und Upload |
 | **P0** (fertig, [Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)) | Verstehen, Tempo, Einstieg, Casting (Abschnitt 4) | zwei Proben und Bogen: Tempo und Regelzeile wählen |
 | **P1** (fertig, [Bericht](LIGA_SHORTS_TON_2026-12-08.md)) | Ton-Grundlage (Abschnitt 4) | Hörprobe |
-| **P2** | Staffel 1 und die Zusatzteile | Bilderbögen und Proben der Staffel, dann Freigabe der Exporte |
+| **P2** (läuft, [Bericht](LIGA_SHORTS_STAFFEL1_2026-12-08.md)) | Staffel 1 und die Zusatzteile | Bilderbögen und Proben der Staffel, dann Freigabe der Exporte |
 | **P3** | Staffel 2, kurze Fassungen, COUNTDOWN | wie P2; Vorschaubild Feuerwerk |
 | **P4** | Staffel 3 | wie P2 |
 | ~~P5~~ | Musik: gestrichen (Entscheidung 08.12.) | – |
