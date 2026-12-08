@@ -12,17 +12,35 @@
   const G = EBS.KnockoutLigaParts;
   const { LEVELS, register } = EBS.KnockoutLevels;
 
+  /** Regelzeile je Teil (Fahrplan Shorts P0.2): höchstens vier Wörter, englisch, sagt, worauf es ankommt. Nur Bild. */
+  const RULE = {
+    luckyslots: 'BLACK SLOT = OUT', roulette: 'RED POCKET = OUT', freezeray: "DON'T GET FROZEN",
+    caramel: 'STICKY = SLOW', wreckingball: 'DODGE THE WRECKING BALL', moonzone: 'LOW GRAVITY', ufo: 'STAY OUT OF THE LIGHT',
+    blackhole: "DON'T GET SUCKED IN", speedstrip: 'HIT THE ARROWS', thinice: 'THE ICE WILL BREAK', toaster: 'POP UP AND OVER',
+    musicalcups: 'FIND A CUP IN TIME', moguls: 'JUMP TO OVERTAKE', goldrush: 'WATCH THE GOLDEN GATE', coinpusher: "DON'T GET PUSHED OFF",
+    reverse: 'GEARS MAY TURN BACK', hourglass: 'WAIT FOR THE TURN',
+  };
+  /** Neue Vorlage (o.v = 2, Fahrplan Shorts P0): Die Kamera schaut nach dem Schließen der Schleuse schon auf das
+   *  nächste Hindernis (peek) und die Freigabe kommt später (release); dazu Regelzeile, längere Aus-Karten und
+   *  höchstens zwei kleine Karten zugleich (show, nur Bild). peek und release ändern den Ablauf; Türme ohne v bleiben
+   *  deshalb bitgleich (LUCKY TOWER ist so erschienen). */
+  const V2 = { rules: { release: 1.0, peek: 0.3 }, show: { rule: 'mid', outT: 3.0, maxTags: 2 } };
+
   /** Sprint-Turm anmelden: drei Teile ids, dann das Finale. o.look Welt, o.words Gag-Wörter, o.hook Frage im ersten
-   *  Bild, o.menu Eintrag in der Auswahl, o.h Höhe des Turms (Rahmen fürs Aus). */
+   *  Bild, o.menu Eintrag in der Auswahl, o.h Höhe des Turms (Rahmen fürs Aus), o.v 2 für die neue Vorlage,
+   *  o.rule eigene Regelzeilen je Teil ({ id: 'TEXT' }). */
   function sprint(id, title, ids, o = {}) {
-    const BASE = LEVELS.clocktower, parts = ids.map((p) => G.PARTS.find((q) => q.id === p));
+    const BASE = LEVELS.clocktower, parts = ids.map((p) => G.PARTS.find((q) => q.id === p)), v2 = o.v === 2;
+    const ruleOf = (P) => (v2 ? (o.rule && o.rule[P.id]) || RULE[P.id] || '' : '');
     const finalBuild = LEVELS.trapkamin.sections.find((s) => s.id === 'final').build;
     return register({
-      ...BASE, id, title, hook: o.hook || BASE.hook, rules: { ...BASE.rules }, gold: null, premiere: ids,
+      ...BASE, id, title, hook: o.hook || BASE.hook, rules: { ...BASE.rules, ...(v2 ? V2.rules : {}) }, gold: null, premiere: ids,
+      ...(v2 ? { show: { ...V2.show } } : {}),
       look: o.look || BASE.look, words: o.words || BASE.words,
       bounds: { x0: 0, y0: 0, x1: 1080, y1: o.h || 9000 }, quota: [14, 10, 7, 1],
       sections: [
-        ...parts.map((P) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, hurry: P.hurry, build: G.stage(P), tags: P.tags })),
+        ...parts.map((P) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, hurry: P.hurry, build: G.stage(P), tags: P.tags,
+          ...(ruleOf(P) ? { rule: ruleOf(P) } : {}) })),
         { id: 'final', title: 'FINAL', world: 'gold', build: finalBuild, tags: G.T([], ['turntable'], []) },
       ],
       menu: o.menu || `Sprint · ${title} (Short)`,
@@ -34,5 +52,10 @@
   sprint('luckytower', 'LUCKY TOWER', ['luckyslots', 'roulette', 'freezeray'],
     { look: 'bakeryHoch', words: ['YUM', 'CRUNCH', 'POP', 'BONK'], menu: 'Spieltag 1 · Lucky Tower (Short)' });
 
-  G.sprint = sprint;
+  // Probe der neuen Vorlage (Fahrplan Shorts P0, 08.12.2026): dieselben Teile wie LUCKY TOWER, zum Vergleich mit dem
+  // erschienenen Short. In Arbeit, kein eigener Short.
+  sprint('sp-probe', 'LUCKY TOWER', ['luckyslots', 'roulette', 'freezeray'],
+    { v: 2, look: 'bakeryHoch', words: ['YUM', 'CRUNCH', 'POP', 'BONK'], hook: 'WHO GETS LUCKY?', menu: 'Sprint · Probe neue Vorlage (in Arbeit)' });
+
+  G.sprint = sprint; G.SPRINT_RULE = RULE;
 })(typeof window !== 'undefined' ? window : globalThis);

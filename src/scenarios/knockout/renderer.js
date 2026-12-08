@@ -472,13 +472,21 @@
     ligaOverlay(g, since, alive, style) {
       const sim = this.sim, W = sim.W, H = sim.H, sec = sim.sec, cam = sim.cam, now = sim.t, big = style === 'ligaBig';
       const LG = EBS.KnockoutLiga, name = (rid) => sim.roster[rid].name;
+      // Neue Vorlage für Shorts (Fahrplan P0, level.show; für eine Vorschau cfg.rule): Regelzeile je Etappe ('mid' groß
+      // unter dem Namen, 'pill' klein unter der Etappen-Karte), Dauer der Aus-Karten, höchstens maxTags kleine Karten
+      // zugleich. Ohne show bleibt alles wie bisher.
+      const show = sim.level.show || {}, ruleMode = sim.cfg.rule || show.rule || 'off', outT = show.outT || 2.4, outHold = show.outT ? show.outT - 0.6 : 1.8, maxTags = show.maxTags || 0;
+      // Die Regelzeile steht am Abschnitt des Levels: sim.sec ist eine schlanke Kopie ohne dieses Feld.
+      const secRule = (sim.level.sections[sim.secNo] || {}).rule || '';
+      const rule = ruleMode !== 'off' && !sec.fin && !sec.placeholder ? secRule : '', mid = !!rule && ruleMode === 'mid';
       // 1 · Haken im ersten Bild, danach die Etappe
       if (sim.secNo === 0 && sim.t < 3.2) {
         A.text(g, sim.hook || 'PICK YOUR MARBLE!', W / 2, H * 0.42, 96, { align: 'center', weight: 900, spacing: 1, outline: true, alpha: fade(sim.t + 0.01, 0.01, 2.6, 0.5), max: W * 0.9 });
-      } else if (!sec.placeholder && since >= 0 && since < 2.2) {
-        const k = fade(since, 0.15, 1.5, 0.5);
+        if (mid) A.text(g, rule, W / 2, H * 0.42 + 86, 50, { align: 'center', weight: 900, spacing: 4, color: '#ffe9a8', outline: true, alpha: fade(sim.t + 0.01, 0.01, 2.6, 0.5), max: W * 0.9 });
+      } else if (!sec.placeholder && since >= 0 && since < (mid ? 3.0 : 2.2)) {
+        const k = fade(since, 0.15, mid ? 2.3 : 1.5, 0.5);
         const head = sec.fin ? 'FINAL' : big ? `${sim.nIn} → TOP ${sim.keep}` : sec.title;
-        const sub = sec.fin ? `${sim.nIn} MARBLES. ONE WINNER.` : big ? sec.title : `ONLY ${sim.keep} OF ${sim.nIn} GO ON`;
+        const sub = sec.fin ? `${sim.nIn} MARBLES. ONE WINNER.` : big ? sec.title : mid ? rule : `ONLY ${sim.keep} OF ${sim.nIn} GO ON`;
         A.text(g, head, W / 2, H * 0.42, big ? 112 : 104, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, max: W * 0.9 });
         A.text(g, sub, W / 2, H * 0.42 + 76, big ? 40 : 46, { align: 'center', weight: 800, spacing: 5, color: big ? A.S.sub : '#ffe9a8', outline: !big, alpha: k, max: W * 0.9 });
       }
@@ -491,12 +499,23 @@
         if (left >= 1 && left <= 2 && sim.placeCount > 0) {
           const p = 1 + 0.06 * Math.sin(now * TAU * 1.5);
           A.text(g, left === 1 ? 'LAST PLACE LEFT!' : '2 PLACES LEFT!', W / 2, y + 74, 40 * p, { align: 'center', weight: 900, spacing: 3, outline: true, color: '#ffe9a8', alpha: k });
+        } else if (rule && ruleMode === 'pill' && since < 6.9) {
+          this.pill(g, rule, W / 2, y + 72, 28, k * fade(since - 1.9, 0.3, 4.2, 0.5), '#ffe9a8');
         } else if (!sec.fin) {
           A.text(g, `STILL IN ${alive}`, W / 2, y + 64, 26 + 6 * flash, { align: 'center', weight: 800, spacing: 4, color: flash > 0 ? '#ffb9ae' : A.S.sub, alpha: k });
         }
       }
       // 3 · Aus-Meldungen (2,4 s): Gruppen mit gleicher Zeit; ab drei Zuspätkommern eine Zeile unter der Karte
-      const outs = sim.notes.filter((x) => x.kind === 'out' && now - x.t < 2.4);
+      const outs = sim.notes.filter((x) => x.kind === 'out' && now - x.t < outT);
+      // Höchstens maxTags kleine Karten zugleich: die jüngsten bleiben; ältere Aus-Meldungen rücken in die Aus-Zeile,
+      // ältere Glücks- und Pech-Karten entfallen
+      const drop = new Set(), rowExtra = [];
+      if (maxTags && !big) {
+        const lateN = new Map(); for (const x of outs) if (x.how === 'late') lateN.set(x.t, (lateN.get(x.t) || 0) + 1);
+        const tags = [...outs.filter((x) => !(x.how === 'late' && lateN.get(x.t) >= 3)), ...sim.notes.filter((q) => (q.kind === 'luck' || q.kind === 'bad') && !q.back && now - q.t < 2.0)];
+        tags.sort((a, b) => b.t - a.t);
+        for (const q of tags.slice(maxTags)) { drop.add(q); if (q.kind === 'out') rowExtra.push(q); }
+      }
       // Läuft gerade das Band eines Ereignisses (Kiste, HURRY UP!), rücken die kleinen Karten darunter
       const top = sim.winnerT < 0 && sim.notes.some((x) => x.kind === 'event' && now - x.t >= 0 && now - x.t < 2.4) ? H * 0.4 : H * 0.29;
       if (outs.length && big) {
@@ -510,9 +529,10 @@
         for (const x of outs) { const key = x.how === 'late' ? `late${x.t}` : `one${x.rid}`; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(x); }
         const placed = [];
         for (const list of groups.values()) {
-          const x = list[0], age = now - x.t, k = fade(age, 0.12, 1.8, 0.45), why = LG.outKind(x.how, x.jail).text;
-          if (list.length >= 3) { this.outRow(g, list.map((q) => sim.roster[q.rid]), k); continue; }
+          const x = list[0], age = now - x.t, k = fade(age, 0.12, outHold, 0.45), why = LG.outKind(x.how, x.jail).text;
+          if (list.length >= 3) { if (maxTags) rowExtra.push(...list); else this.outRow(g, list.map((q) => sim.roster[q.rid]), k); continue; }
           for (const q of list) {
+            if (drop.has(q)) continue;
             // Ort des Geschehens im Bild (aus dem Kamera-Zustand); die Karte steigt in 0,4 s ein Stück auf
             const rise = 26 * Math.min(1, age / 0.4), M = sim.roster[q.rid];
             let sx = W / 2 + (q.x - cam.x) * cam.z, sy = H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - rise;
@@ -522,10 +542,12 @@
             placed.push(this.outTag(g, M, why, sx, sy, k));
           }
         }
+        // Neue Vorlage: eine einzige Aus-Zeile für alle, die keine eigene Karte haben
+        if (maxTags && rowExtra.length) this.outRow(g, rowExtra.map((q) => sim.roster[q.rid]), fade(now - Math.max(...rowExtra.map((q) => q.t)), 0.12, outHold, 0.45));
       }
       // Glück (Rohr, Trampolin, zweite Chance): goldene Karte am Ort; in der großen Fassung eine Zeile
       for (const q of sim.notes) {
-        if ((q.kind !== 'luck' && q.kind !== 'bad') || q.back || now - q.t >= 2.0) continue;   // Rückkehr steht schon groß im Band
+        if ((q.kind !== 'luck' && q.kind !== 'bad') || q.back || now - q.t >= 2.0 || drop.has(q)) continue;   // Rückkehr steht schon groß im Band
         const age = now - q.t, k = fade(age, 0.12, 1.4, 0.45), M = sim.roster[q.rid];
         if (big) { A.text(g, `${M.name} · ${q.what}!`, W / 2, H * 0.26, 50, { align: 'center', weight: 900, spacing: 3, outline: true, color: q.kind === 'bad' ? '#ffb3da' : '#ffe08a', alpha: k, max: W * 0.9 }); continue; }
         const sx = W / 2 + (q.x - cam.x) * cam.z, sy = Math.max(top, Math.min(H * 0.86, H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));

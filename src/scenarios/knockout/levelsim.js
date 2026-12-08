@@ -38,7 +38,8 @@
       this.events = new Array(512); this.eventSeq = 0;
       this.mode = 'level';
       this.slow = { on: false, from: 0, until: 0, count: 0, rate: 1, finalDone: false };
-      this.notes = []; this.outList = []; this.chapterLog = []; this.hook = spec.hook || '';
+      // hook: Frage im ersten Bild, vom Level; eine Folge darf sie per Einstellung ersetzen (nur Darstellung)
+      this.notes = []; this.outList = []; this.chapterLog = []; this.hook = (typeof params.hook === 'string' && params.hook) || spec.hook || '';
       this.stats = { nearMiss: 0, slowmo: 0, stuck: 0, timeUp: 0 };
       this.camStats = { frames: 0, leaderIn: 0, outs: 0, outsIn: 0 };
       this.cuts = [];                                            // je Schleuse: Abstand Letzte drinnen ↔ Erste draußen
@@ -653,6 +654,12 @@
         return { x: (s.x + px) / 2, y: s.y + 0.25 * this.H, z: 1, hold: false };
       }
       if (sch && this.closeT >= 0 && this.releaseT < 0) {
+        // Vorschau auf das nächste Hindernis (Fahrplan Shorts P0.3, Regel peek, nur wo ein Level sie nennt): 0,3 s nach
+        // dem Schließen schaut die Kamera schon ein Stück in die nächste Etappe, das Feld fällt dann ins fertige Bild.
+        if (this.R.peek && this.secNo + 1 < this.sections.length && this.t >= this.closeT + 0.3) {
+          const nx = this.sections[this.secNo + 1], [x, y] = LV.pointAt(path, Math.min(nx.p0 + this.R.peek * span, nx.p1));
+          return { x, y, z: 1, hold: false };
+        }
         const bx = sch.box;
         return { x: (bx.x0 + bx.x1) / 2, y: (bx.y0 + bx.y1) / 2, z: Math.min(1, zfit(bx.x1 - bx.x0, bx.y1 - bx.y0)), hold: true };
       }

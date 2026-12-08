@@ -97,6 +97,8 @@ function normalizeParams(input) {
   if (out.mode === 'level' && typeof p.levelId === 'string' && EBS.KnockoutLevels.LEVELS[p.levelId]) out.levelId = p.levelId;
   // Welt (Themenwelten, 06.12.2026): Optik unabhängig von der Strecke, nur Darstellung. Ohne Angabe die des Levels
   if (out.mode === 'level' && LOOK_CHOICES.some(([id]) => id === p.look)) out.look = p.look;
+  // Frage im ersten Bild (Fahrplan Shorts P0.5): eigener Text für eine Folge, nur Darstellung. Ohne Angabe die des Levels
+  if (out.mode === 'level' && typeof p.hook === 'string' && p.hook.trim()) out.hook = p.hook.trim().toUpperCase().slice(0, 40);
   // Zwei Rennen mit Gesamtwertung (G9, nur im Querformat: THE GAUNTLET, mit Rush THE AVALANCHE): Rennen 2 mit eigenem
   // Seed und Drehbuch
   if (out.mode === 'level') {

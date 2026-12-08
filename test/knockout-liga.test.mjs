@@ -2,7 +2,7 @@
 //   node --test test/knockout-liga.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadKnockout } from '../scripts/knockout-lab.mjs';
+import { loadKnockout, makeSim } from '../scripts/knockout-lab.mjs';
 
 const EBS = loadKnockout();
 const { LEVELS, register, resolve, menu } = EBS.KnockoutLevels;
@@ -91,6 +91,46 @@ test('Sprint-Turm LUCKY TOWER (R48): drei Galerie-Teile und Finale, Seed 18 wie 
   assert.equal(sim.stats.stuck + sim.stats.timeUp, 0);
   const outs = Array.from(sim.notes.filter((n) => n.kind === 'out' && n.how !== 'late'), (n) => n.how);
   assert.deepEqual(outs, ['door', 'door', 'roulette', 'roulette', 'frozen', 'frozen']);
+});
+
+test('Neue Vorlage für Shorts (Fahrplan P0): Probe-Turm mit Vorschau, Regelzeilen und Tempo; LUCKY TOWER bleibt wie erschienen', () => {
+  const old = LEVELS.luckytower, lv = LEVELS['sp-probe'];
+  // LUCKY TOWER ist so erschienen und bleibt bei der alten Vorlage
+  assert.equal(old.rules.release, 0.5); assert.equal(old.rules.peek, undefined); assert.equal(old.show, undefined);
+  assert.ok(Array.from(old.sections).every((s) => s.rule === undefined));
+  // Probe: Freigabe später, Kamera schaut voraus, Regelzeile je Teil (höchstens vier Wörter, englisch, groß)
+  assert.equal(lv.rules.release, 1); assert.equal(lv.rules.peek, 0.3);
+  assert.deepEqual({ ...lv.show }, { rule: 'mid', outT: 3, maxTags: 2 });
+  for (const s of Array.from(lv.sections).slice(0, -1)) assert.ok(s.rule && s.rule.split(' ').length <= 4 && s.rule === s.rule.toUpperCase(), `Regelzeile ${s.id}`);
+  assert.equal(lv.sections[lv.sections.length - 1].rule, undefined, 'das Finale hat keine Regelzeile');
+  assert.ok(/in Arbeit/.test(lv.menu));
+  // Läuft bei Tempo 1 und 0,9 bis zum Sieg. Tempo ändert das Rennen, bleibt aber reproduzierbar
+  const go = (tempo) => {
+    const sim = makeSim(EBS, { seed: 6, aspect: '9:16', params: { mode: 'level', levelId: 'sp-probe', intro: 'on' }, tempo });
+    for (let n = 0; sim.phase !== 'end' && n < 60 * 600; n++) sim.stepOnce();
+    return sim;
+  };
+  const a = go(1), b = go(0.9), b2 = go(0.9);
+  for (const sim of [a, b]) {
+    assert.ok(sim.snapshot().ended && sim.winner >= 0, 'endet mit Siegerin');
+    assert.equal(sim.stats.stuck + sim.stats.timeUp, 0);
+    assert.ok(sim.checkInvariants().ok);
+  }
+  assert.equal(b.dt, EBS.DT * 0.9);
+  assert.ok(EBS.TEMPO_OPTIONS.includes(0.9), 'der Export nimmt Tempo 0,9 an');
+  assert.equal(b.stateHash(), b2.stateHash(), 'gleiches Tempo, gleicher Seed, gleicher Lauf');
+  assert.notEqual(a.stateHash(), b.stateHash(), 'anderes Tempo ist ein anderes Rennen');
+  // Vorschau: 0,6 s nach dem Schließen der ersten Schleuse liegt der Brennpunkt schon unter dem Becken
+  const p = makeSim(EBS, { seed: 6, aspect: '9:16', params: { mode: 'level', levelId: 'sp-probe', intro: 'on' } });
+  for (let n = 0; !(p.closeT >= 0 && p.t >= p.closeT + 0.6) && n < 60 * 60; n++) p.stepOnce();
+  assert.ok(p.secNo === 0 && p.closeT >= 0 && p.releaseT < 0, 'Schleuse zu, noch nicht freigegeben');
+  assert.ok(p.focus().y > p.sec.sch.box.y1, 'Kamera schaut in die nächste Etappe');
+  // Frage im ersten Bild: vom Level, eine Folge darf sie ersetzen (nur Darstellung, gleicher Lauf)
+  const mk = (hook) => new Sim({ seed: 3, params: { mode: 'level', levelId: 'clocktower', intro: 'off', ...(hook ? { hook } : {}) }, world: PORTRAIT });
+  const h0 = mk(), h1 = mk('WHO SURVIVES THE REEF?');
+  assert.equal(h0.hook, 'PICK YOUR MARBLE!'); assert.equal(h1.hook, 'WHO SURVIVES THE REEF?');
+  for (let n = 0; n < 600; n++) { h0.stepOnce(); h1.stepOnce(); }
+  assert.equal(h0.stateHash(), h1.stateHash());
 });
 
 test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
