@@ -1,7 +1,7 @@
 # Murmel-Liga · Ton für Shorts, Paket P1 (08.12.2026)
 
-**Status:** gebaut und geprüft. **Stopp P1 entschieden (Nutzer, 08.12.2026):** Am besten gefiel die Hörprobe aus
-dem Riff mit Klängen zu den Ereignissen und Grundgeräusch. Standard ist damit `full` in normaler Lautheit.
+**Status:** gebaut und geprüft. **Stopp P1 entschieden (Nutzer, 08.12.2026):** Klänge zu den Ereignissen, **kein
+Grundgeräusch**, normale Lautheit. Standard ist damit `cues`. Musik ist gestrichen.
 
 Paket P1 aus dem [Fahrplan für die Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md), Abschnitt 4. Ausgangslage: Die
 neuen Teile und alle Liga-Ereignisse waren stumm, alle Welten klangen gleich, und die Shorts lagen bei rund
@@ -29,7 +29,7 @@ weicher Einsatz, kaum Obertöne.
 | `loud` | wie `full`, das Ganze 3 dB lauter |
 
 Ohne Angabe gilt für alte Level und für den erschienenen LUCKY TOWER `classic`: Sie klingen wie bisher, Ereignis für
-Ereignis. Türme der neuen Vorlage (`v: 2`) stehen auf `full` (Entscheidung nach der Hörprobe).
+Ereignis. Türme der neuen Vorlage (`v: 2`) stehen auf `cues` (Entscheidung nach der Hörprobe).
 
 **Der Ton ändert das Rennen nicht.** Die Simulation liest nur ihre eigenen Meldungen und legt Klang-Ereignisse an;
 diese zählen nicht zum Zustands-Hash. Ein neuer Klang hat im Mischplan Vorrang vor dem Aufprall (höchstens drei
@@ -50,7 +50,8 @@ Probe-Turm `sp-probe`, Seed 6, Welt Lebkuchen-Bäckerei, Ausschnitt 4 s bis 24 s
 - Das Grundgeräusch hebt die Lautheit kaum (mittlerer Pegel +0,5 dB). Es füllt die Stille, mehr nicht.
 - **Das Ziel von rund −16 LUFS ist ohne Musik nicht erreicht.** Fassung 4 kommt auf −18,3 LUFS im Ausschnitt und
   −19,3 LUFS über das ganze Video. Mehr ginge nur mit härterem Begrenzer (klingt gepresst) oder mit einem lauteren
-  Grundgeräusch (klingt nach Rauschen). Den Rest soll die Musik bringen (Paket P5).
+  Grundgeräusch (klingt nach Rauschen). Musik ist gestrichen (Entscheidung vom 08.12.); die Shorts bleiben bei
+  rund −21 bis −22 LUFS.
 - Im Probe-Lauf kommen vor: dreimal Pech, dreimal Glück, zweimal eingefroren, einmal Ausklang.
 
 ## 3 · Was gelaufen ist
@@ -88,10 +89,12 @@ Assistent kann die Klänge nur messen, nicht anhören. Ob sie gefallen, entschei
 
 ## 5 · Entscheidung des Nutzers (Stopp P1, 08.12.2026)
 
-1. **Standard: Klänge zu den Ereignissen und Grundgeräusch (`full`), normale Lautheit.** Dem Nutzer gefiel die
-   Hörprobe 5 am besten (CLOCK TOWER im Riff mit Tick-Tack, Ding-dong und Blubbern).
-2. Die lautere Stufe (`loud`) bleibt als Einstellung erhalten, ist aber nicht Standard. Die Lautheit bleibt damit
-   bei rund −21 bis −22 LUFS, bis die Musik (Paket P5) dazukommt.
+1. **Standard: Klänge zu den Ereignissen, kein Grundgeräusch (`cues`), normale Lautheit.** Dem Nutzer gefielen die
+   Klänge zu den Ereignissen am besten; das Grundgeräusch wollte er ausdrücklich nicht. Der Assistent hatte das
+   Urteil zuerst als „mit Grundgeräusch“ gelesen; das ist hier berichtigt.
+2. Grundgeräusch (`full`) und lautere Stufe (`loud`) bleiben als Einstellung erhalten, sind aber nicht Standard.
+   Die Lautheit bleibt bei rund −21 bis −22 LUFS. **Musik ist gestrichen**: Sie war ein Vorschlag des Assistenten,
+   kein Wunsch des Nutzers.
 3. Wenn später ein einzelner Klang stört, genügt der Name: Jeder hat einen eigenen Regler und eine eigene Zeile.
 4. Ältere Türme in einer neuen Welt (zum Beispiel CLOCK TOWER im Riff) bekommen den neuen Ton über die Einstellung
-   `tone: full` in der Vorlage des Shorts; ohne sie klingen sie wie bisher.
+   `tone: cues` in der Vorlage des Shorts; ohne sie klingen sie wie bisher.

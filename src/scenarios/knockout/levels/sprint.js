@@ -24,7 +24,7 @@
    *  nächste Hindernis (peek) und die Freigabe kommt später (release); dazu Regelzeile, längere Aus-Karten und
    *  höchstens zwei kleine Karten zugleich (show, nur Bild). peek und release ändern den Ablauf; Türme ohne v bleiben
    *  deshalb bitgleich (LUCKY TOWER ist so erschienen). */
-  const V2 = { rules: { release: 1.0, peek: 0.3 }, show: { rule: 'mid', outT: 3.0, maxTags: 2 }, sound: 'full' };
+  const V2 = { rules: { release: 1.0, peek: 0.3 }, show: { rule: 'mid', outT: 3.0, maxTags: 2 }, sound: 'cues' };
 
   /** Sprint-Turm anmelden: drei Teile ids, dann das Finale. o.look Welt, o.words Gag-Wörter, o.hook Frage im ersten
    *  Bild, o.menu Eintrag in der Auswahl, o.h Höhe des Turms (Rahmen fürs Aus), o.v 2 für die neue Vorlage,

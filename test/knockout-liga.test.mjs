@@ -473,12 +473,14 @@ test('Ton für Shorts (Fahrplan P1): Klänge zu Meldungen und Grundgeräusch nur
   // Jeder Klang lässt sich erzeugen, jede Schleife liegt in assets/audio
   for (const [key, def] of Object.entries(C.EVENTS)) for (const s of def.samples) assert.ok(synthSample(s).length > 1000, `${key}: ${s}`);
   for (const [world, bed] of Object.entries(C.BEDS)) assert.ok(existsSync(join(AUDIO_DIR, bed.file)), `${world}: ${bed.file}`);
-  // Wahl: alte Level und der erschienene LUCKY TOWER wie bisher, die neue Vorlage mit Klängen und Grundgeräusch
+  // Wahl: alte Level und der erschienene LUCKY TOWER wie bisher, die neue Vorlage mit Klängen ohne Grundgeräusch
+  // (Entscheidung nach der Hörprobe, 08.12.2026); das Grundgeräusch bleibt als Einstellung full
   const audio = (p) => sc.audioForParams(sc.normalizeParams({ mode: 'level', ...p }));
   assert.equal(audio({ levelId: 'luckytower' }), sc.audio); assert.equal(audio({ levelId: 'clocktower', look: 'reef' }), sc.audio);
   assert.equal(sc.audioForParams(sc.normalizeParams({ mode: 'race' })), sc.audio);
   assert.deepEqual([sc.audio.fixedGainDb, sc.audio.ceilingDb, sc.audio.background, Object.keys(sc.audio.events).length], [1, -6, undefined, 15]);
-  const full = audio({ levelId: 'sp-probe' }), cues = audio({ levelId: 'sp-probe', tone: 'cues' }), loud = audio({ levelId: 'clocktower', look: 'reef', tone: 'loud' });
+  const full = audio({ levelId: 'sp-probe', tone: 'full' }), cues = audio({ levelId: 'sp-probe' }), loud = audio({ levelId: 'clocktower', look: 'reef', tone: 'loud' });
+  assert.equal(EBS.KnockoutLevels.LEVELS['sp-probe'].sound, 'cues');
   assert.equal(full.background.file, 'liga-bed-oven.ogg'); assert.equal(cues.background, undefined);
   assert.deepEqual([full.fixedGainDb, full.ceilingDb, full.mixProfile], [1, -6, 'marbleworks-soft-v1']);
   assert.deepEqual([loud.fixedGainDb, loud.ceilingDb, loud.background.file, loud.background.gainDb], [4, -3, 'liga-bed-reef.ogg', C.BEDS.reef.gainDb + 3]);
@@ -494,7 +496,7 @@ test('Ton für Shorts (Fahrplan P1): Klänge zu Meldungen und Grundgeräusch nur
   };
   const a = go('sp-probe', 'classic'), b = go('sp-probe'), c = go('luckytower');
   assert.equal(a.sim.stateHash(), b.sim.stateHash(), 'Klänge ändern das Rennen nicht');
-  assert.deepEqual(a.cues, []); assert.deepEqual(c.cues, []); assert.equal(c.sim.tone, 'classic'); assert.equal(b.sim.tone, 'full');
+  assert.deepEqual(a.cues, []); assert.deepEqual(c.cues, []); assert.equal(c.sim.tone, 'classic'); assert.equal(b.sim.tone, 'cues');
   assert.ok(b.cues.includes('cue_luck') || b.cues.includes('cue_bad'), `Klänge im Lauf: ${b.cues}`);
   assert.ok(b.sim.eventSeq > a.sim.eventSeq);
   // Mischplan: ein neuer Klang bekommt vollen Pegel, auch wenn im selben Schritt Aufprall anliegt
