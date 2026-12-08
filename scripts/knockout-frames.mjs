@@ -5,6 +5,8 @@
 //   node scripts/knockout-frames.mjs --mode stage --stage 3 --seed 2 --times 2,8,14,20 --aspect 16:9
 //   node scripts/knockout-frames.mjs --mode level --level rush --aspect 9:16 --seed 1 --times 0.2,3,6,9   (R44: TRAP TOWER)
 //   node scripts/knockout-frames.mjs --mode level --levelId bench-avalanche --aspect 9:16 --times 4,13   (Murmel-Liga: angemeldetes Level)
+// --tempo 0.9 (Fahrplan Shorts P0.1): wie im Export; --times sind dann Videozeit. --hook und --rule mid|pill|off: Frage im
+// ersten Bild und Fassung der Regelzeile für eine Vorschau.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { launchBrowser, ROOT } from '../lib/browser.mjs';
@@ -16,7 +18,9 @@ const aspect = arg('aspect', '16:9'), mode = arg('mode', 'gallery');
 const times = arg('times', '1,3,6,10').split(',').map(Number);
 const out = resolve(arg('out', `output/knockout-lab/${mode}-${arg('element', arg('stage', 'x'))}-${aspect.replace(':', 'x')}.jpg`));
 const params = { mode, element: arg('element', 'all'), stage: Number(arg('stage', 0)), short: arg('short', 'A'), slowmo: 'on', field: Number(arg('field', 0)) || undefined, cam: arg('cam', 'ride'), level: arg('level', 'standard'), levelId: arg('levelId', undefined), intro: arg('intro', 'on'), hud: arg('hud', undefined), jail: arg('jail', undefined), parts: arg('parts', undefined), look: arg('look', undefined) };
-const scale = Number(arg('scale', 0.5)), cols = Number(arg('cols', aspect === '9:16' ? 4 : 2));
+const scale = Number(arg('scale', 0.5)), cols = Number(arg('cols', aspect === '9:16' ? 4 : 2)), tempo = Number(arg('tempo', 1));
+if (arg('hook')) params.hook = arg('hook');
+if (arg('rule')) params.rule = arg('rule');
 
 const browser = await launchBrowser({ gpu: false });
 try {
@@ -25,7 +29,7 @@ try {
   await page.setContent('<!doctype html><html><body style="margin:0;background:#000"></body></html>');
   for (const f of [...FILES, 'src/scenarios/knockout/art.js', 'src/scenarios/knockout/renderer.js']) await page.addScriptTag({ path: join(ROOT, f) });
   const each = argv.includes('--each');
-  const data = await page.evaluate(({ aspect, params, times, scale, cols, seed, each }) => {
+  const data = await page.evaluate(({ aspect, params, times, scale, cols, seed, each, tempo }) => {
     const world = aspect === '9:16' ? { w: 1080, h: 1920 } : { w: 1920, h: 1080 };
     // --each: je Galerie-Element ein Bild zur ersten Zeit
     if (each) {
@@ -36,6 +40,7 @@ try {
     // Gesamtlevel (Teil 2): eigener Ablauf und Painter mit Kamera
     const level = params.mode === 'level';
     let sim = each ? sims[0] : level ? new EBS.KnockoutLevelSim.KnockoutLevelSimulation({ seed, params, world }) : new EBS.KnockoutSim.KnockoutSimulation({ seed, params, world });
+    if (tempo !== 1) { sim.dt = EBS.DT * tempo; sim.timeScale = tempo; }
     let P = level ? new EBS.KnockoutRender.LevelPainter(sim, scale) : new EBS.KnockoutRender.Painter(sim, scale);
     const fw = Math.round(world.w * scale), fh = Math.round(world.h * scale), rows = Math.ceil(times.length / cols), head = 26;
     const sheet = document.createElement('canvas'); sheet.width = cols * fw + (cols + 1) * 8; sheet.height = rows * (fh + head) + (rows + 1) * 8;
@@ -44,7 +49,7 @@ try {
     const fg = frame.getContext('2d'), info = [];
     times.forEach((t, i) => {
       if (each) { sim = sims[i]; P = new EBS.KnockoutRender.Painter(sim, scale); }
-      while (sim.t < t - 1e-9) sim.stepOnce();
+      while (sim.t < t * tempo - 1e-9) sim.stepOnce();
       fg.setTransform(scale, 0, 0, scale, 0, 0); P.paint(fg);
       const x = 8 + (i % cols) * (fw + 8), y = 8 + Math.floor(i / cols) * (fh + head + 8);
       sg.drawImage(frame, x, y + head);
@@ -52,7 +57,7 @@ try {
       info.push(sim.snapshot ? JSON.stringify(sim.snapshot()).slice(0, 160) : '');
     });
     return { img: sheet.toDataURL('image/jpeg', 0.88).split(',')[1], info, hash: sim.stateHash() };
-  }, { aspect, params, times, scale, cols, seed: Number(arg('seed', 1)), each });
+  }, { aspect, params, times, scale, cols, seed: Number(arg('seed', 1)), each, tempo });
   if (errors.length) throw errors[0];
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, Buffer.from(data.img, 'base64'));

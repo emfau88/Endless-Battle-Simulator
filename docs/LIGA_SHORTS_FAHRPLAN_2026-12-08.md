@@ -1,6 +1,6 @@
 # Murmel-Liga · Fahrplan für die Shorts (08.12.2026)
 
-**Status:** Entwurf zur Abnahme durch den Nutzer. Gebaut ist davon noch nichts.
+**Status:** Vom Nutzer am 08.12.2026 angenommen. Paket P0 ist gebaut ([Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)), Stopp P0 entschieden: Tempo 1,0, Regelzeile groß in der Mitte. Die Brücke ist vorbereitet (Seed, Frage, Bilderbogen) und zum Export freigegeben; der Upload ist eine eigene Freigabe. Als Nächstes folgt P1.
 
 **Anlass (Nutzer, 08.12.2026):** Welche Shorts sind noch offen, was ist die professionelle Vorgehensweise, und was
 muss je Short getan werden? Dazu die Beobachtung am letzten Short: fast zu schnell, um die Hindernisse rechtzeitig
@@ -241,8 +241,8 @@ rücken die Welten vor. Zeigt sich kein Unterschied, bleibt die Reihenfolge nach
 
 | Paket | Inhalt | Stopp für den Nutzer |
 |---|---|---|
-| **Brücke** | CLOCK TOWER im Riff exportieren | Freigabe für Export und Upload |
-| **P0** | Verstehen, Tempo, Einstieg, Casting (Abschnitt 4) | zwei Proben und Bogen: Tempo und Regelzeile wählen |
+| **Brücke** (vorbereitet) | CLOCK TOWER im Riff exportieren | Freigabe für Export und Upload |
+| **P0** (fertig, [Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)) | Verstehen, Tempo, Einstieg, Casting (Abschnitt 4) | zwei Proben und Bogen: Tempo und Regelzeile wählen |
 | **P1** | Ton-Grundlage (Abschnitt 4) | Hörprobe |
 | **P2** | Staffel 1 und die Zusatzteile | Bilderbögen und Proben der Staffel, dann Freigabe der Exporte |
 | **P3** | Staffel 2, kurze Fassungen, COUNTDOWN | wie P2; Vorschaubild Feuerwerk |
@@ -257,9 +257,9 @@ unter `docs/`, und zieht ROADMAP, CHANGELOG und die Übersichten nach ([AGENTS.m
 
 ## 11 · Offene Entscheidungen des Nutzers
 
-1. **Reihenfolge so?** Vorlage zuerst (P0, P1), dann Staffeln; CLOCK TOWER im Riff als Brücke.
+1. **Reihenfolge so?** Vorlage zuerst (P0, P1), dann Staffeln; CLOCK TOWER im Riff als Brücke. Angenommen am 08.12.
 2. **Takt:** ein Short alle zwei bis drei Tage, mit drei Shorts Vorrat. Passt das?
-3. **Tempo:** Entscheidung an der Probe (P0), Startwert 10 % langsamer.
+3. **Tempo:** entschieden am 08.12. an der Probe: 1,0 mit neuer Vorlage (Regelzeile groß in der Mitte).
 4. **COUNTDOWN** zum Jahreswechsel: ja?
 5. **UFO TOWER jetzt** in der Spielzeug-Welt, oder die Teile für die Raumstation aufheben?
 6. **Musik** (P5): eigene Musik als Hörprobe bauen, Empfehlung ja.

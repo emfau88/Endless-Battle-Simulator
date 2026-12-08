@@ -33,12 +33,19 @@ export function loadKnockoutScenario(root = new URL('../', import.meta.url)) {
   return context.EBS;
 }
 export const WORLD ={ '16:9': { w: 1920, h: 1080 }, '9:16': { w: 1080, h: 1920 } };
-export function makeSim(EBS, { seed = 1, aspect = '16:9', params = {} } = {}) {
+/** tempo (Fahrplan Shorts P0.1): wie der Schalter --tempo im Export. Der Rechenschritt wird kürzer, das Video also
+ *  langsamer; derselbe Seed ergibt dabei ein anderes Rennen. Messung, Casting und Export brauchen dasselbe Tempo. */
+export function makeSim(EBS, { seed = 1, aspect = '16:9', params = {}, tempo = 1 } = {}) {
   const p = { mode: 'race', short: 'A', stage: 0, element: 'all', slowmo: 'on', ...params };
   // Zwei Rennen mit Gesamtwertung (G9): nur im Querformat
-  if (p.mode === 'level' && p.series === 'two' && aspect !== '9:16') return new EBS.KnockoutSeries.KnockoutSeriesSimulation({ seed, params: p, world: WORLD[aspect] });
-  if (p.mode === 'level') return new EBS.KnockoutLevelSim.KnockoutLevelSimulation({ seed, params: p, world: WORLD[aspect] });
-  return new EBS.KnockoutSim.KnockoutSimulation({ seed, params: p, world: WORLD[aspect] });
+  if (p.mode === 'level' && p.series === 'two' && aspect !== '9:16') {
+    if (tempo !== 1) throw new Error('makeSim: tempo gibt es nicht für zwei Rennen mit Gesamtwertung');
+    return new EBS.KnockoutSeries.KnockoutSeriesSimulation({ seed, params: p, world: WORLD[aspect] });
+  }
+  const sim = p.mode === 'level' ? new EBS.KnockoutLevelSim.KnockoutLevelSimulation({ seed, params: p, world: WORLD[aspect] })
+    : new EBS.KnockoutSim.KnockoutSimulation({ seed, params: p, world: WORLD[aspect] });
+  if (tempo !== 1) { sim.dt = EBS.DT * tempo; sim.timeScale = tempo; }   // wie KnockoutLevelScenarioSim in knockout.js
+  return sim;
 }
 
 /** Aktionswerte eines Gesamtlevel-Laufs (R44, Rush-Plan Abschnitt 2); rechnet den Lauf bis zum Ende. Gezählt wird nur
@@ -97,11 +104,13 @@ export function measureAction(EBS, sim, onStep) {
   if (per[sec].t1 < 0) per[sec].t1 = end;
   for (const m of sim.roster) if (isFall(m.how) && m.outStage >= 0) per[m.outStage].falls++;
   per.forEach((p, i) => { p.swaps = entry[i] ? inversions(entry[i], arrive[i]) : NaN; });
+  // Zeiten in Videozeit: Bei Tempo unter 1 dauert dieselbe Rennzeit im Video länger (ts 1 lässt alles unverändert)
+  const ts = sim.timeScale || 1;
   return {
-    len: sim.phase === 'end' ? sim.t : Infinity, live: live / n, mIn: mIn / n, quiet,
+    len: sim.phase === 'end' ? sim.t / ts : Infinity, live: live / n, mIn: mIn / n, quiet,
     nudges: sim.runners.reduce((a, u) => a + u.nudges, 0), stuck: sim.stats.stuck, timeUp: sim.stats.timeUp,
-    falls: sim.roster.filter((m) => isFall(m.how)).length, gap: sim.finalGap, ok: sim.checkInvariants().ok,
-    secs: per.map((p) => ({ ...p, dur: p.t1 - p.t0, mIn: p.n ? p.mIn / p.n : NaN })),
+    falls: sim.roster.filter((m) => isFall(m.how)).length, gap: sim.finalGap >= 0 ? sim.finalGap / ts : sim.finalGap, ok: sim.checkInvariants().ok,
+    secs: per.map((p) => ({ ...p, dur: (p.t1 - p.t0) / ts, ride: p.ride / ts, mIn: p.n ? p.mIn / p.n : NaN })),
   };
 }
 
