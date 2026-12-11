@@ -1,8 +1,8 @@
 # Murmel-Liga · Shorts im Kurzformat: 20 bis 25 Sekunden, jedes Mal ein anderes Ende (Plan, 11.12.2026)
 
 **Status:** Start von K0 am 11.12.2026 vom Nutzer freigegeben; K0 gebaut, Bilderbogen beim Nutzer
-([Bericht K0](LIGA_SHORTS_K0_SNOWBALL_2026-12-11.md)). Short Nr. 2 CANDY TOWER mit Finale F3 FINAL JUMP gebaut,
-Bilderbogen beim Nutzer ([Bericht CANDY](LIGA_SHORTS_CANDY_2026-12-11.md)). Die Vorschläge in Abschnitt 8 sind noch offen. Ersetzt im [Fahrplan für die Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md)
+([Bericht K0](LIGA_SHORTS_K0_SNOWBALL_2026-12-11.md)). Short Nr. 2 CANDY TOWER mit Finale F3 FINAL JUMP gebaut und für den 13.12. geplant
+([Bericht CANDY](LIGA_SHORTS_CANDY_2026-12-11.md)). Die Vorschläge in Abschnitt 8 sind noch offen. Ersetzt im [Fahrplan für die Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md)
 die Entscheidung „Länge frei“ vom 08.12., die Belegung der Staffeln (Abschnitt 6) und den Baukasten (Abschnitt 7).
 Abnahme-Liste, Fließband und Messen (Abschnitte 3, 5 und 9) gelten weiter, mit den Änderungen in Abschnitt 6 hier.
 
