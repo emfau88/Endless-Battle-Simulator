@@ -10,6 +10,13 @@
  * Drehbuch (verdeckt, per Seed reproduzierbar): Er bleibt dicht hinter der Letzten und darf erst zu festen Zeiten
  * zuschnappen (when, Sekunden nach seinem Start), vor dem Sieg höchstens zweimal; die Führende holt er nie. Liegt er
  * weit zurück, rollt er schneller, damit er im Bild bleibt. Nach dem Sieg holt er, wer noch nicht im Ziel ist.
+ *
+ * F3 FINAL JUMP: Fangbahn nach rechts, an der Wand hinab auf einen steilen Anlauf nach links, eine runde Skischanze,
+ * dann eine Lücke über einem Schokoladensee und eine Landebahn mit dem Ziel. Wer zu kurz springt, fällt in die
+ * Schokolade und ist raus (INTO THE CHOCOLATE). Die Erste über der Ziellinie gewinnt.
+ * Drehbuch (verdeckt, per Seed reproduzierbar): Der Plan steht beim Bau fest. Die Ersten am Tor vor dem Bogen springen
+ * zu kurz (eine oder zwei), die Nächste knapp über die Kante, die danach oft weit; so fällt die Entscheidung erst in
+ * der letzten Sekunde, manchmal mit Überholen in der Luft. Auf dem Bogen geht das Tempo leise zum Ziel des Plans.
  */
 (function (global) {
   'use strict';
@@ -51,6 +58,63 @@
     return { cum, len: cum[cum.length - 1], at, turn, proj };
   }
 
+  /** Startwerte F3 (Längen in Murmeln d, Winkel in Grad): Fallhöhe aus der Schleuse fall (E), Fangbahn kA bis edge
+   *  vor der rechten Wand, darunter (step) der Anlauf mit slope bis xk, Bogen mit Radius R bis lip aufwärts, Lücke gap (E)
+   *  über dem Schokoladensee (pool tief), Landebahn drop (E) tiefer mit land, Ziel xf hinter der Landekante.
+   *  Drehbuch: mit two zwei Fehlsprünge, sonst einer; die Nächste landet safe hinter der Kante, die danach mit long weit
+   *  (far), spätere fallen mit late. short: Ein Fehlsprung erreicht die Höhe der Kante schon nach diesem Anteil der
+   *  Lücke. safe und far sind Zielpunkte der Rechnung; die Murmel löst sich etwas vor der Lippe und landet rund 0,7 d
+   *  davor (gemessen: safe 1,7 bis 2,1 d, far 3,1 bis 4,1 d hinter der Kante). gain: so schnell (1/s) geht das Tempo
+   *  auf dem Bogen zum Ziel; ab 60 ist es in jedem Schritt genau das Ziel. crowd: Folgt einer, die zu kurz springen soll,
+   *  eine andere näher als crowd (d), springt die auch zu kurz (levelsim, jumpLogic). */
+  const JUMP = { fall: 230, kA: 9, edge: 2.4, step: 2.4, slope: 34, xk: 870, R: 190, lip: 22, gap: 300, drop: 60, land: 20, xf: 4.6, pool: 2.2,
+    two: 0.45, long: 0.6, late: 0.5, safe: 2.4, far: 3.9, short: 0.8, gain: 60, crowd: 2.5 };
+
+  function jumpFinal(b, c) {
+    const d = c.d, Z = JUMP, [x0, y0] = c.prev.exit, rad = b.rad, r = d / 2, deg = (a) => a * Math.PI / 180;
+    // Fangbahn nach rechts; an ihrem Ende fällt das Feld an der Wand hinab auf den Anlauf
+    const kA = tand(Z.kA), A = (x) => y0 + Z.fall + (x - x0) * kA, xa1 = 1050 - Z.edge * d;
+    b.track([[30, A(30)], [xa1, A(xa1)]]);
+    // Anlauf von der rechten Wand nach links, dann der Bogen bis zur Lippe (wie BIG JUMP in TOY TOWER)
+    const yB = A(xa1) + Z.step * d, B = (x) => yB + (1050 - x) * tand(Z.slope), run = [[1050, yB], [Z.xk, B(Z.xk)]];
+    const s0 = deg(Z.slope), s1 = -deg(Z.lip), n = 10, ds = Z.R * (s0 - s1) / n;
+    for (let k = 1; k <= n; k++) {
+      const f = s0 - (s0 - s1) * (k - 0.5) / n, [px, py] = run[run.length - 1];
+      run.push([px - ds * Math.cos(f), py + ds * Math.sin(f)]);
+    }
+    b.track(run);
+    const [xt, yt] = run[run.length - 1];
+    // Landebahn bis an die linke Wand; Ziel xf hinter der Kante (Fahrt nach links: a oben, b unten)
+    const xl = xt - Z.gap, yl = yt + Z.drop, kC = tand(Z.land), C = (x) => yl + (xl - x) * kC;
+    b.track([[xl, yl], [30, C(30)]]);
+    const xf = xl - Z.xf * d, lo = C(xf) - rad;
+    b.finishLine({ ax: xf, ay: lo - 3 * d, bx: xf, by: lo });
+    // Schokoladensee unter der Lücke: Wer tiefer als depth sinkt, ist raus; Grund und Seiten unsichtbar
+    const top = Math.max(yt, yl) + 0.6 * d, bot = top + Z.pool * d;
+    b.pit(xl + 4, xt - 4, top, bot, { kill: true, depth: 0.9 * d, how: 'choco', stripes: false, look: 'choc', tagBelow: top + 3.1 * d });   // Karten unter der Schüssel (art.js chocBowl)
+    b.track([[xl, yl + rad], [xl, bot]], { hidden: true }); b.track([[xt, yt + rad], [xt, bot]], { hidden: true });
+    b.track([[xl, bot], [xt, bot]], { hidden: true });
+    G.deco(b, 'water', { x0: xl - d, y0: top - 3 * d, x1: xt + d, y1: bot + d }, { x0: xl, x1: xt, y: top + 0.4 * d, y1: bot, choc: true });
+    // Ziel-Tempo an der Lippe: Wurfparabel der Murmelmitte durch einen Punkt (X, Y)
+    const g = b.world.o.gravity, th = deg(Z.lip), cs = Math.cos(th), cx = xt + r * Math.sin(th), cy = yt - r * cs;
+    const vAt = (X, Y) => { const D = cx - X; return Math.sqrt(g * D * D / (2 * cs * cs * (Y - cy + D * Math.tan(th)))); };
+    const onC = (x) => C(x) - r / Math.cos(deg(Z.land));
+    const vt = [vAt(xt - Z.short * Z.gap, yl + r), vAt(xl - Z.safe * d, onC(xl - Z.safe * d)), vAt(xl - Z.far * d, onC(xl - Z.far * d))];
+    // Plan: 0 zu kurz, 1 knapp sicher, 2 weit; in der Reihenfolge am Tor
+    const rn = b.rng, plan = [], two = rn.next() < Z.two;
+    plan.push(0); if (two) plan.push(0);
+    plan.push(1); plan.push(rn.next() < Z.long ? 2 : 1);
+    while (plan.length < 4) plan.push(rn.next() < Z.late ? 0 : 1);
+    const el = { type: 'jumper', gx: Z.xk + 0.5 * d, gy: A(xa1) + d, xt, yt, vt, gain: Z.gain, crowd: Z.crowd * d, n: 0, bodies: [],
+      box: { x0: 0, y0: yB - d, x1: 1080, y1: bot + d } };
+    for (let i = 0; i < 4; i++) { el['p' + i] = plan[i]; el['rid' + i] = -1; }
+    b._add(el);
+    const o = 0.7 * d;
+    const path = [[x0, y0 + 10], [x0, A(x0) - o], [xa1, A(xa1) - o], [1050 - 1.2 * d, B(1050 - 1.2 * d) - o],
+      ...run.slice(1).map(([x, y]) => [x, y - o]), [xl, yl - o], [xf, C(xf) - o]];
+    return { path, fin: b.finish, entry: c.prev.exit, exit: null };
+  }
+
   function snowballFinal(b, c) {
     const d = c.d, Z = SNOW, [x0, y0] = c.prev.exit, rad = b.rad, R0 = Z.r0 * d, gw = 2 * R0 + 0.6 * d;
     const kA = tand(Z.kA), kB = tand(Z.kB), kC = tand(Z.kC);
@@ -88,7 +152,8 @@
   /** Finale-Baukasten: build, Kennzeichen, Regelzeile (höchstens vier Wörter), Siegerkarte (`NAME win`). */
   const FINALES = {
     snowball: { id: 'snowball', title: 'SNOWBALL!', build: snowballFinal, tags: G.T([], ['snowball'], ['snowball']), rule: 'OUTRUN THE SNOWBALL', win: 'ESCAPED!' },
+    jump: { id: 'jump', title: 'FINAL JUMP', build: jumpFinal, tags: G.T([], [], ['choco']), rule: 'STICK THE LANDING', win: 'LANDED IT!' },
   };
 
-  G.FINALES = FINALES; G.SNOW = SNOW;
+  G.FINALES = FINALES; G.SNOW = SNOW; G.JUMPF = JUMP;
 })(typeof window !== 'undefined' ? window : globalThis);

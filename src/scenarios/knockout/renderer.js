@@ -174,7 +174,7 @@
     let run = null;
     for (const p of pits) {
       if (!p.kill || p.jail) continue;                                // Gefängnis: eigene Zeichnung (decor 'jail')
-      if (p.look === 'water' || p.look === 'icewater') { out.push({ type: 'water', p }); run = null; continue; }   // Wasser (B14): Becken als Deko, vorn nur die Oberfläche
+      if (p.look === 'water' || p.look === 'icewater' || p.look === 'choc') { out.push({ type: 'water', p }); run = null; continue; }   // Wasser (B14): Becken als Deko, vorn nur die Oberfläche
       if (p.look === 'out' || p.stripes) { out.push({ type: p.look === 'out' ? 'crate' : 'shaft', p }); run = null; continue; }
       if (run && p.x0 <= run[run.length - 1].x1 && p.x1 >= run[run.length - 1].x0) run.push(p);
       else { run = [p]; out.push({ type: 'chasm', parts: run }); }
@@ -520,6 +520,9 @@
       }
       // Läuft gerade das Band eines Ereignisses (Kiste, HURRY UP!), rücken die kleinen Karten darunter
       const top = sim.winnerT < 0 && sim.notes.some((x) => x.kind === 'event' && now - x.t >= 0 && now - x.t < 2.4) ? H * 0.4 : H * 0.29;
+      // Kurzformat (eigene Siegerkarte, show.win): Ab dem Sieg verblassen die kleinen Karten in 0,3 s, sonst liegen sie
+      // im Finale unter der Siegerkarte (CANDY TOWER: Aus-Karten am Schokoladensee). Ältere Shorts bleiben, wie sie sind.
+      const winFade = show.win && sim.winnerT >= 0 ? Math.max(0, 1 - (now - sim.winnerT) / 0.3) : 1;
       if (outs.length && big) {
         const names = outs.map((x) => name(x.rid)), kinds = new Set(outs.map((x) => LG.outKind(x.how, x.jail).text)), k = fade(now - outs[0].t, 0.15, 1.7, 0.45);
         const why = kinds.size === 1 ? [...kinds][0] : 'OUT';
@@ -531,16 +534,19 @@
         for (const x of outs) { const key = x.how === 'late' ? `late${x.t}` : `one${x.rid}`; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(x); }
         const placed = [];
         for (const list of groups.values()) {
-          const x = list[0], age = now - x.t, k = fade(age, 0.12, outHold, 0.45), why = LG.outKind(x.how, x.jail).text;
+          const x = list[0], age = now - x.t, k = fade(age, 0.12, outHold, 0.45) * winFade, why = LG.outKind(x.how, x.jail).text;
           if (list.length >= 3) { if (maxTags) rowExtra.push(...list); else this.outRow(g, list.map((q) => sim.roster[q.rid]), k); continue; }
           for (const q of list) {
             if (drop.has(q)) continue;
             // Ort des Geschehens im Bild (aus dem Kamera-Zustand); die Karte steigt in 0,4 s ein Stück auf
             const rise = 26 * Math.min(1, age / 0.4), M = sim.roster[q.rid];
             let sx = W / 2 + (q.x - cam.x) * cam.z, sy = H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - rise;
+            // Grube mit tagBelow (FINAL JUMP): Karten mittig unter der Schüssel, damit sie die Landung nicht verdecken
+            const under = sim.killPits.find((p) => p.how === x.how && p.tagBelow !== undefined);
+            if (under) { sx = W / 2 + ((under.x0 + under.x1) / 2 - cam.x) * cam.z; sy = H / 2 + (under.tagBelow - cam.y) * cam.z + 2 * 27 + 20 + 26 - rise; }
             sy = Math.max(top, Math.min(H * 0.86, sy));
             let box = this.outTag(g, M, why, sx, sy, k, true);
-            for (let n = 0; n < 6 && placed.some((p) => box.x0 < p.x0 + p.w && p.x0 < box.x0 + box.w && box.y0 < p.y0 + p.h + 6 && p.y0 < box.y0 + box.h + 6); n++) { sy -= box.h + 8; box = this.outTag(g, M, why, sx, sy, k, true); }
+            for (let n = 0; n < 6 && placed.some((p) => box.x0 < p.x0 + p.w && p.x0 < box.x0 + box.w && box.y0 < p.y0 + p.h + 6 && p.y0 < box.y0 + box.h + 6); n++) { sy += (under ? 1 : -1) * (box.h + 8); box = this.outTag(g, M, why, sx, sy, k, true); }
             placed.push(this.outTag(g, M, why, sx, sy, k));
           }
         }
@@ -550,7 +556,7 @@
       // Glück (Rohr, Trampolin, zweite Chance): goldene Karte am Ort; in der großen Fassung eine Zeile
       for (const q of sim.notes) {
         if ((q.kind !== 'luck' && q.kind !== 'bad') || q.back || now - q.t >= 2.0 || drop.has(q)) continue;   // Rückkehr steht schon groß im Band
-        const age = now - q.t, k = fade(age, 0.12, 1.4, 0.45), M = sim.roster[q.rid];
+        const age = now - q.t, k = fade(age, 0.12, 1.4, 0.45) * winFade, M = sim.roster[q.rid];
         if (big) { A.text(g, `${M.name} · ${q.what}!`, W / 2, H * 0.26, 50, { align: 'center', weight: 900, spacing: 3, outline: true, color: q.kind === 'bad' ? '#ffb3da' : '#ffe08a', alpha: k, max: W * 0.9 }); continue; }
         const sx = W / 2 + (q.x - cam.x) * cam.z, sy = Math.max(top, Math.min(H * 0.86, H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));
         this.outTag(g, M, `${q.what}!`, sx, sy, k, false, q.kind === 'bad' ? 'bad' : true);

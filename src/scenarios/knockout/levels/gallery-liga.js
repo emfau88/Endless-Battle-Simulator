@@ -73,7 +73,8 @@
         y0 = y + 140; pre = [[x, y + 10]];
       }
       const n0 = b.pits.length;
-      const out = P.build(b, c, y0);
+      // extra.short (Kurzformat): Teile mit kurzer Fassung bauen sich kürzer; alle anderen übergehen den Schalter
+      const out = P.build(b, c, y0, extra);
       // extra.moat 'water' | 'icewater' (nur Bild): der Graben des Teils wird als Wasser gezeichnet statt als Schacht
       if (extra && extra.moat) for (const p of b.pits.slice(n0)) if (p.how === 'moat') {
         p.look = extra.moat; p.stripes = false;
@@ -243,12 +244,12 @@
     return pts;
   }
   /** MOGULS (N16): drei steile, breite Abfahrten mit Buckeln, abwechselnd nach rechts und links. Das Feld hebt immer
-   *  wieder ab und überholt in der Luft. */
-  function moguls(b, c, y0) {
-    const d = c.d, Z = CHARGE_A.moguls, gap = 2.3 * d;
+   *  wieder ab und überholt in der Luft. Kurze Fassung (o.short): zwei Abfahrten. */
+  function moguls(b, c, y0, o) {
+    const d = c.d, Z = CHARGE_A.moguls, gap = 2.3 * d, runs = o && o.short ? Z.short.runs : 3;
     let y = y0 + 60;
     const path = [[CX, y0 + 10]];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < runs; i++) {
       // Die Bahn beginnt an der Turmwand (eine eigene Wand davor ließ einen Schlitz, in dem Murmeln klemmten)
       const dir = i % 2 ? -1 : 1, xa = dir > 0 ? X0 : X1, xb = dir > 0 ? X1 - gap : X0 + gap;
       const pts = bumps(xa, y, xb, Z.slope, Z.lam * d, Z.lip, Z.part);
@@ -297,9 +298,10 @@
     return { Fy, path: [[CX, y0 + 10], [X0 + 2 * d, top - 0.8 * d], [X1 - 3.4 * d, ye - 0.8 * d - 2.4 * d * k], [X1 - 1.2 * d, Fy - d]] };
   }
   /** COIN PUSHER (N28): Ablage, leicht zur Wand geneigt, ein Schieber fährt vor und zurück und drückt das Feld in
-   *  Schüben über die Kante. Hinter der Kante ein Spalt (PUSHED OFF, das Aus), wer Schwung hat, fliegt darüber. */
-  function coinPusher(b, c, y0) {
-    const d = c.d, Z = CHARGE_A.pusher, k = tand(Z.slope), top = y0 + Z.top, R1 = (x) => top - (x - X0) * k, xe = Z.edge;
+   *  Schüben über die Kante. Hinter der Kante ein Spalt (PUSHED OFF, das Aus), wer Schwung hat, fliegt darüber.
+   *  Kurze Fassung (o.short): Werte aus pusher.short. */
+  function coinPusher(b, c, y0, o) {
+    const d = c.d, Z = o && o.short ? { ...CHARGE_A.pusher, ...CHARGE_A.pusher.short } : CHARGE_A.pusher, k = tand(Z.slope), top = y0 + Z.top, R1 = (x) => top - (x - X0) * k, xe = Z.edge;
     b.track([[X0, R1(X0)], [xe, R1(xe)]]);
     // Dach über dem Weg des Schiebers: Niemand fällt hinter ihn (sonst klemmt er sie an der Wand ein)
     const rx = Z.reach + 0.7 * d, ry = R1(rx) - 2.7 * d;
@@ -351,10 +353,11 @@
   }
   const CHARGE_A = {
     slots: { rows: 4, h: 3.0, gap: 2.5, slow: 120, kinds: ['FAST', 'SLOW', 'OUT', 'SLOW', 'OUT', 'SLOW', 'FAST'] },
-    moguls: { slope: 22, lam: 3.4, lip: 2, part: 0.4, drop: 2.6 },
+    moguls: { slope: 22, lam: 3.4, lip: 2, part: 0.4, drop: 2.6, short: { runs: 2 } },
     press: { top: 340, slope: 7, w: 2.0, gap: 0.82, lift: 3.0, period: 2.4, fall: 0.18, hold: 0.7, rise: 0.4, at: [300, 560, 820] },
     pop: { n: 8, slope: 6, period: 1.3, up: 0.09, down: 0.3, h: 0.7, tilt: 0.22 },
-    pusher: { top: 330, slope: 4, edge: 800, reach: 560, period: 3.0, push: 1.1, back: 0.9, gap: 1.6 },
+    pusher: { top: 330, slope: 4, edge: 800, reach: 560, period: 3.0, push: 1.1, back: 0.9, gap: 1.6,
+      short: { top: 300, edge: 660, reach: 520, period: 1.8, push: 0.7, back: 0.5, slope: 2 } },
     ball: { rows: 6, L: 11.0, up: 0.8, amp: 0.95, period: 3.6, head: 1.15, pit: 2.2 },
     kick: { slope: 16, neck: 2.2, len: 3.5, swing: 0.6, period: 1.4, snap: 0.12, back: 0.45 },
   };

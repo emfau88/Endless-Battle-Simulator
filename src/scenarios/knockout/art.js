@@ -1717,8 +1717,10 @@
    *  durchsichtig und nach unten dichter; wer hineinfällt, taucht sichtbar ein. Das Becken mit Wellen zeichnet die
    *  Deko 'water' dahinter. Fest, ohne Zeit (Seek-Regel). */
   function waterFront(g, p) {
+    if (p.look === 'choc') { const d = p.depth / 0.9; chocFront(g, chocBowl(p.x0 - 4, p.x1 + 4, p.y0 + 0.4 * d, d)); return; }
     const y = p.y0 + 0.5 * p.depth, ice = p.look === 'icewater', gr = g.createLinearGradient(0, y, 0, p.y1);
-    gr.addColorStop(0, ice ? 'rgba(150,215,245,0.3)' : 'rgba(84,152,166,0.3)'); gr.addColorStop(1, ice ? 'rgba(18,48,90,0.85)' : 'rgba(14,40,46,0.85)');
+    gr.addColorStop(0, ice ? 'rgba(150,215,245,0.3)' : 'rgba(84,152,166,0.3)');
+    gr.addColorStop(1, ice ? 'rgba(18,48,90,0.85)' : 'rgba(14,40,46,0.85)');
     g.fillStyle = gr; g.fillRect(p.x0, y, p.x1 - p.x0, p.y1 - y);
     g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(p.x0, y, p.x1 - p.x0, 2);
   }
@@ -2826,7 +2828,8 @@
   function waterArt(g, el, rt, r) {
     const { x0, x1, y, y1 } = el, d = 2 * r;
     const gr = g.createLinearGradient(0, y, 0, y1);
-    gr.addColorStop(0, el.ice ? 'rgba(130,200,236,0.88)' : 'rgba(64,128,140,0.88)'); gr.addColorStop(1, el.ice ? 'rgba(18,48,90,0.96)' : 'rgba(14,40,46,0.96)');
+    gr.addColorStop(0, el.ice ? 'rgba(130,200,236,0.88)' : 'rgba(64,128,140,0.88)');
+    gr.addColorStop(1, el.ice ? 'rgba(18,48,90,0.96)' : 'rgba(14,40,46,0.96)');
     g.fillStyle = gr; g.fillRect(x0 + 4, y, x1 - x0 - 8, y1 - y);
     g.save(); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2;
     for (let i = 0; i < 2; i++) {
@@ -2841,6 +2844,130 @@
       g.fillStyle = '#6a5a46'; g.beginPath(); g.roundRect(px - 0.3 * d, ty - h - 0.32 * d, 0.6 * d, 0.32 * d, 4); g.fill();
       hubDot(g, px, ty - h, 4.5);
     }
+  }
+  // ---------------------------------------------------------------- Schokoladenschüssel (F3 FINAL JUMP)
+  // Bonbon-Schüssel, randvoll mit Schokolade. Hinten (ligadeco 'water' mit choc, hinter den Murmeln): Rand und
+  // Oberfläche mit Glanz und langsamem Wirbel, Spritzer, wenn eine hineinfällt. Vorn (Grube look 'choc', vor den
+  // Murmeln): Schüssel mit Streifen, Rand, Nasen über den Rand, Fuß. Alles aus Zeit und Meldungen (Seek-Regel).
+  /** Maße: ys Höhe der Oberfläche, Schüssel etwas breiter als die Lücke, Körper H tief. */
+  function chocBowl(x0, x1, ys, d) {
+    const xa = x0 - 0.3 * d, xb = x1 + 0.3 * d, W = xb - xa;
+    return { xa, xb, W, cx: (xa + xb) / 2, ys, d, ry: 0.3 * d, H: 2.0 * d };
+  }
+  const CHOC = { rim: '#fff6f9', line: '#a8456f', stripe: '#f8afcc', base: '#fff1f6', foot: '#ee8fb7', dark: '#52260f', mid: '#7c4220', milk: '#b0713f' };
+  function chocBack(g, el, sim, rt) {
+    const B = chocBowl(el.x0, el.x1, el.y, 2 * sim.r), { xa, xb, W, cx, ys, ry, d } = B;
+    g.save();
+    // Rand hinten, dann die Oberfläche darin
+    g.beginPath(); g.ellipse(cx, ys, W / 2, ry, 0, 0, 2 * Math.PI);
+    g.lineWidth = 11; g.strokeStyle = CHOC.line; g.stroke(); g.lineWidth = 6; g.strokeStyle = CHOC.rim; g.stroke();
+    g.beginPath(); g.ellipse(cx, ys, W / 2 - 4, ry - 2.5, 0, 0, 2 * Math.PI);
+    const gr = g.createLinearGradient(0, ys - ry, 0, ys + ry);
+    gr.addColorStop(0, CHOC.mid); gr.addColorStop(1, CHOC.dark);
+    g.fillStyle = gr; g.fill(); g.clip();
+    // Wirbel aus Milchschokolade, dreht sich langsam
+    g.lineCap = 'round'; g.lineWidth = 3.2; g.strokeStyle = 'rgba(176,113,63,0.85)';
+    for (let s = 0; s < 2; s++) {
+      g.beginPath();
+      for (let k = 0; k <= 40; k++) {
+        const u = k / 40, th = rt * 0.5 + s * Math.PI + u * 3.4 * Math.PI, rr = 0.12 + 0.78 * u;
+        const x = cx + Math.cos(th) * rr * (W / 2 - 10), y = ys + Math.sin(th) * rr * (ry - 3);
+        if (k) g.lineTo(x, y); else g.moveTo(x, y);
+      }
+      g.stroke();
+    }
+    // Glanz hinten links und zwei Lichtpunkte
+    g.lineWidth = 3.5; g.strokeStyle = 'rgba(255,232,205,0.6)';
+    g.beginPath(); g.ellipse(cx - 0.08 * W, ys - 0.1 * ry, 0.34 * W, 0.55 * ry, 0, 1.12 * Math.PI, 1.62 * Math.PI); g.stroke();
+    g.fillStyle = 'rgba(255,236,214,0.7)';
+    g.beginPath(); g.ellipse(cx + 0.22 * W, ys - 0.35 * ry, 9, 3, 0, 0, 2 * Math.PI); g.fill();
+    g.beginPath(); g.ellipse(cx + 0.29 * W, ys - 0.3 * ry, 4, 1.6, 0, 0, 2 * Math.PI); g.fill();
+    // Ringe, wo eine hineingefallen ist
+    const now = sim.t, hits = sim.notes.filter((n) => n.kind === 'out' && n.how === 'choco' && now - n.t >= 0 && now - n.t < 0.9);
+    for (const n of hits) {
+      const age = now - n.t, xs = Math.max(xa + 0.15 * W, Math.min(xb - 0.15 * W, n.x)), rx = 16 + 130 * age;
+      g.lineWidth = 3; g.strokeStyle = `rgba(255,226,196,${(0.75 * (1 - age / 0.9)).toFixed(3)})`;
+      g.beginPath(); g.ellipse(xs, ys + 1, rx, rx * ry / (W / 2) * 2.2, 0, 0, 2 * Math.PI); g.stroke();
+    }
+    g.restore();
+    // Spritzer: Krone aus spitzen Zacken mit Tropfen, dazu Tropfen, die auffliegen und zurückfallen
+    for (const n of hits) {
+      const age = now - n.t, xs = Math.max(xa + 0.15 * W, Math.min(xb - 0.15 * W, n.x));
+      if (age < 0.4) {
+        const k = Math.sin(Math.PI * age / 0.4), spread = 0.35 * d + 0.5 * d * age / 0.4;
+        g.fillStyle = CHOC.mid;
+        g.beginPath(); g.ellipse(xs, ys + 1, spread + 6, 5 + 3 * k, 0, 0, 2 * Math.PI); g.fill();
+        for (let i = 0; i < 7; i++) {
+          const f = (i - 3) / 3, ang = f * 0.95, L = (0.55 + 0.35 * (1 - Math.abs(f))) * d * k, bx = xs + f * spread, w = 7 * (1 - 0.3 * Math.abs(f));
+          const tx = bx + Math.sin(ang) * L, ty = ys - Math.cos(ang) * L;
+          g.beginPath(); g.moveTo(bx - w, ys + 2); g.quadraticCurveTo(bx + Math.sin(ang) * L * 0.5 - w * 0.3, ys - Math.cos(ang) * L * 0.5, tx, ty);
+          g.quadraticCurveTo(bx + Math.sin(ang) * L * 0.5 + w * 0.3, ys - Math.cos(ang) * L * 0.5, bx + w, ys + 2); g.closePath(); g.fill();
+          g.beginPath(); g.arc(tx + Math.sin(ang) * 5, ty - Math.cos(ang) * 5, 4.2, 0, 2 * Math.PI); g.fill();
+        }
+      }
+      for (let i = 0; i < 11; i++) {
+        const a = hash(n.rid * 13 + i, 7), c = hash(i + 3, n.rid + 17), vx = (a - 0.5) * 460, vy = 300 + 280 * c;
+        const x = xs + vx * age, y = ys - vy * age + 750 * age * age;
+        if (y > ys + 2) continue;
+        const rr = (3.5 + 4.5 * c) * (1 - 0.3 * age / 0.9);
+        g.fillStyle = CHOC.mid; g.beginPath(); g.arc(x, y, rr, 0, 2 * Math.PI); g.fill();
+        g.fillStyle = 'rgba(255,224,196,0.65)'; g.beginPath(); g.arc(x - rr * 0.35, y - rr * 0.35, rr * 0.3, 0, 2 * Math.PI); g.fill();
+      }
+    }
+  }
+  function chocFront(g, B) {
+    const { xa, xb, W, cx, ys, ry, H, d } = B, yb = ys + H;
+    g.save();
+    // Fuß
+    g.beginPath(); g.roundRect(cx - 0.2 * W, yb - 6, 0.4 * W, 0.26 * d + 6, 8);
+    g.fillStyle = CHOC.foot; g.fill(); g.lineWidth = 3; g.strokeStyle = CHOC.line; g.stroke();
+    // Körper: Oberkante ist der vordere Bogen der Oberfläche
+    const body = () => {
+      g.beginPath(); g.moveTo(xb, ys);
+      g.ellipse(cx, ys, W / 2, ry, 0, 0, Math.PI);
+      g.bezierCurveTo(xa, ys + 0.8 * H, xa + 0.16 * W, yb, xa + 0.3 * W, yb);
+      g.lineTo(xb - 0.3 * W, yb);
+      g.bezierCurveTo(xb - 0.16 * W, yb, xb, ys + 0.8 * H, xb, ys);
+      g.closePath();
+    };
+    body(); g.fillStyle = CHOC.base; g.fill();
+    g.save(); body(); g.clip();
+    // Bonbon-Streifen, unten zur Mitte hin enger (Rundung der Schüssel)
+    const sw = W / 9;
+    g.fillStyle = CHOC.stripe;
+    for (let k = -5; k <= 5; k++) {
+      const xt = cx + k * sw, xbm = cx + k * sw * 0.6, w1 = sw * 0.27, w2 = w1 * 0.6;
+      g.beginPath(); g.moveTo(xt - w1, ys - ry); g.lineTo(xt + w1, ys - ry); g.lineTo(xbm + w2, yb + 4); g.lineTo(xbm - w2, yb + 4); g.closePath(); g.fill();
+    }
+    // Schatten an den Seiten und unten, Glanzstreif links
+    const sh = g.createLinearGradient(xa, 0, xb, 0);
+    sh.addColorStop(0, 'rgba(140,40,85,0.34)'); sh.addColorStop(0.24, 'rgba(140,40,85,0)'); sh.addColorStop(0.74, 'rgba(140,40,85,0)'); sh.addColorStop(1, 'rgba(140,40,85,0.4)');
+    g.fillStyle = sh; g.fillRect(xa, ys - ry, W, H + ry + 4);
+    const sv = g.createLinearGradient(0, ys + 0.45 * H, 0, yb);
+    sv.addColorStop(0, 'rgba(140,40,85,0)'); sv.addColorStop(1, 'rgba(140,40,85,0.28)');
+    g.fillStyle = sv; g.fillRect(xa, ys + 0.45 * H, W, 0.55 * H + 4);
+    g.lineCap = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(255,255,255,0.75)';
+    g.beginPath(); g.moveTo(xa + 0.12 * W, ys + 0.32 * H); g.quadraticCurveTo(xa + 0.13 * W, ys + 0.62 * H, xa + 0.22 * W, ys + 0.8 * H); g.stroke();
+    g.restore();
+    body(); g.lineWidth = 3; g.strokeStyle = CHOC.line; g.stroke();
+    // Rand vorn
+    g.beginPath(); g.ellipse(cx, ys, W / 2, ry, 0, 0, Math.PI);
+    g.lineWidth = 11; g.strokeStyle = CHOC.line; g.stroke(); g.lineWidth = 6; g.strokeStyle = CHOC.rim; g.stroke();
+    // Nasen: Schokolade läuft über den Rand
+    const drips = [[0.1, 0.5, 0.22], [0.26, 0.28, 0.18], [0.44, 0.72, 0.26], [0.6, 0.36, 0.2], [0.78, 0.56, 0.24], [0.91, 0.26, 0.17]];
+    for (const [u, l, wd] of drips) {
+      const x = xa + u * W, ph = Math.acos(Math.max(-1, Math.min(1, (x - cx) / (W / 2)))), y = ys + Math.sin(ph) * ry, L = l * d, w = wd * d;
+      g.fillStyle = CHOC.dark;
+      g.beginPath(); g.moveTo(x - w / 2 - 3, y - 5); g.lineTo(x + w / 2 + 3, y - 5);
+      g.lineTo(x + w / 2, y + 2); g.lineTo(x + w / 2, y + L - w / 2); g.arc(x, y + L - w / 2, w / 2, 0, Math.PI); g.lineTo(x - w / 2, y + 2); g.closePath(); g.fill();
+      g.beginPath(); g.arc(x, y + L - w * 0.35, w * 0.6, 0, 2 * Math.PI); g.fill();
+      g.lineCap = 'round'; g.lineWidth = 2.2; g.strokeStyle = 'rgba(255,214,178,0.55)';
+      g.beginPath(); g.moveTo(x - w * 0.2, y + 1); g.lineTo(x - w * 0.2, y + L - w * 0.5); g.stroke();
+    }
+    // Schokoladenkante am Rand entlang (die Oberfläche reicht bis an den Rand)
+    g.beginPath(); g.ellipse(cx, ys, W / 2 - 4, ry - 2.5, 0, 0.04 * Math.PI, 0.96 * Math.PI);
+    g.lineWidth = 3; g.strokeStyle = CHOC.dark; g.stroke();
+    g.restore();
   }
   /** Kiste REJECTED unter dem Bahnende (ligadeco 'rejectbin'). */
   function rejectBinArt(g, el, r) {
@@ -3068,7 +3195,7 @@
       case 'bucket': { bucketArt(g, el); return; }
       case 'ligadeco': {
         if (el.skin === 'toaster') toasterArt(g, el, sim.r); else if (el.skin === 'pockets') pocketsArt(g, el);
-        else if (el.skin === 'water') waterArt(g, el, rt, sim.r); else if (el.skin === 'rejectbin') rejectBinArt(g, el, sim.r);
+        else if (el.skin === 'water') { if (el.choc) chocBack(g, el, sim, rt); else waterArt(g, el, rt, sim.r); } else if (el.skin === 'rejectbin') rejectBinArt(g, el, sim.r);
         else if (el.skin === 'railway') railwayArt(g, el, rt, sim.r); else if (el.skin === 'tunnels') tunnelsArt(g, el, sim.r);
         return;
       }
@@ -3490,6 +3617,8 @@
         g.lineWidth = sz * 0.22; g.strokeStyle = LOOK ? LOOK.outline : '#1d1830'; g.strokeText('BOING!', 0, 0);
         g.fillStyle = '#ffe14d'; g.fillText('BOING!', 0, 0); g.restore();
       } else if (e.type === 'knockout' && age < 0.5) {
+        // In der Schokoladenschüssel zeigt der Spritzer das Aus (chocBack); dort kein roter Ring
+        if (sim.killPits.some((p) => p.look === 'choc' && e.wx >= p.x0 - r && e.wx <= p.x1 + r && e.wy >= p.y0 - r && e.wy <= p.y1)) continue;
         const q = age / 0.5;
         g.lineWidth = 2 + 3 * (1 - q); g.strokeStyle = `rgba(255,96,78,${(0.7 * (1 - q)).toFixed(3)})`;
         g.beginPath(); g.arc(e.wx, e.wy, r * (1.1 + 1.6 * q), 0, TAU); g.stroke();
