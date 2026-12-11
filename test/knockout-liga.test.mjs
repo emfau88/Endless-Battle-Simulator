@@ -250,6 +250,39 @@ test('Kurzformat (K0): SNOWBALL TOWER neu mit zwei Teilen und Finale SNOWBALL!; 
   assert.equal(LEVELS.snowtower.show.win, undefined); assert.equal(LEVELS.snowtower.sections[3].title, 'FINAL');
 });
 
+test('Kurzformat (K1): CANDY TOWER mit kurzen Teilen und Finale FINAL JUMP; Seed 184 läuft wie gemessen, Laden gleich', () => {
+  const lv = LEVELS.candy;
+  assert.deepEqual(Array.from(lv.sections, (s) => s.title), ['COIN PUSHER', 'MOGULS', 'FINAL JUMP']);
+  assert.deepEqual(Array.from(lv.quota), [8, 4, 1]); assert.equal(lv.castN, 16); assert.equal(lv.show.win, 'LANDED IT!');
+  assert.equal(lv.sections[2].finale, 'jump'); assert.ok(/in Arbeit/.test(lv.menu));
+  const make = (seed) => makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'candy', intro: 'on' } });
+  const a = make(184);
+  for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) a.stepOnce();
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.equal(a.roster[a.winner].name, 'MINT'); assert.equal(a.stateHash(), 'b169e384');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.deepEqual([...new Set(a.notes.filter((n) => n.kind === 'out').map((n) => n.how))].sort(), ['choco', 'late', 'pushed']);
+  assert.ok(Math.min(...a.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad' || n.kind === 'out').map((n) => n.t)) < 3, 'erstes Ereignis in 3 s');
+  assert.ok(a.notes.some((n) => n.kind === 'photo'), 'Zielfoto');
+  // Drehbuch: die ersten beiden springen zu kurz, die dritte landet sicher und gewinnt; der letzte Sturz in den letzten 2 s
+  const z = a.jumpers[0], choco = a.notes.filter((n) => n.kind === 'out' && n.how === 'choco' && n.t <= a.winnerT);
+  assert.equal([0, 1, 2, 3].map((i) => z['p' + i]).join(''), '0012'); assert.equal(z.rid2, a.winner);
+  assert.equal(choco.length, 2); assert.ok(a.winnerT - choco[1].t < 2);
+  // Sichern nach dem ersten Sprung und in eine neue Simulation laden: gleiches Rennen, gleiches Drehbuch
+  const b = make(184);
+  while (!(b.final && b.jumpers[0].n === 1)) b.stepOnce();
+  const c = make(184); c.loadState(b.saveState());
+  for (const s of [b, c]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(c.stateHash(), 'b169e384'); assert.equal(c.jumpers[0].rid2, z.rid2);
+  // Die Galerie behält die langen Fassungen (drei Abfahrten, alter Schieber)
+  for (const [id, hash] of [['lg-moguls', '28b323cf'], ['lg-coinpusher', '231843ba']]) {
+    const g = makeSim(EBS, { seed: 1, aspect: '9:16', params: { mode: 'level', levelId: id, intro: 'on' } });
+    for (let n = 0; g.phase !== 'end' && n < 60 * 600; n++) g.stepOnce();
+    assert.equal(g.stateHash(), hash, id);
+  }
+});
+
 test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
   const { OUT_KINDS, outKind } = EBS.KnockoutLiga;
   for (const [how, k] of Object.entries(OUT_KINDS)) {

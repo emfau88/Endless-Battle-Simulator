@@ -55,7 +55,7 @@
       bounds: { x0: 0, y0: 0, x1: 1080, y1: o.h || 9000 }, quota: v3 ? V3.quota : [14, 10, 7, 1],
       sections: [
         ...parts.map((P, i) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, hurry: P.hurry,
-          build: G.stage(P, v3 && !i ? { ...(o.extra && o.extra[P.id]), pad: V3.pad } : o.extra && o.extra[P.id]), tags: P.tags,
+          build: G.stage(P, v3 ? { ...(o.extra && o.extra[P.id]), short: true, ...(i ? {} : { pad: V3.pad }) } : o.extra && o.extra[P.id]), tags: P.tags,
           ...(ruleOf(P) ? { rule: ruleOf(P) } : {}) })),
         finalSec,
       ],
@@ -102,6 +102,13 @@
   sprint('snowball', 'SNOWBALL TOWER', ['speedstrip', 'icebowl'],
     { v: 3, final: 'snowball', look: 'snowdayHoch', words: ['WHEE', 'BRRR', 'CRUNCH', 'BONK'], hook: 'RUN FROM THE SNOWBALL!',
       menu: 'Sprint · Snowball Tower kurz (in Arbeit)', h: 9000 });
+
+  // CANDY TOWER im Kurzformat (Plan Kurzformat, Short Nr. 2, 11.12.2026): COIN PUSHER und MOGULS in kurzer Fassung,
+  // dann F3 FINAL JUMP über den Schokoladensee. COIN PUSHER zuerst: Der Schieber bringt das erste Aus nach knapp 3 s
+  // (mit MOGULS zuerst erst nach 11 s). In Arbeit.
+  sprint('candy', 'CANDY TOWER', ['coinpusher', 'moguls'],
+    { v: 3, final: 'jump', look: 'candyHoch', words: ['YUM', 'BOING', 'SPLASH', 'BONK'], hook: 'WHO STICKS THE LANDING?',
+      menu: 'Sprint · Candy Tower kurz (in Arbeit)', h: 9000 });
 
   G.sprint = sprint; G.SPRINT_RULE = RULE;
 })(typeof window !== 'undefined' ? window : globalThis);

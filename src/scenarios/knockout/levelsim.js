@@ -82,7 +82,8 @@
       this.calms = this.stage.elements.filter((el) => el.calm).map((el) => el.calm);   // Warteplätze ohne Stoß (Charge C)
       this.freezers = this.stage.elements.filter((el) => el.type === 'freezer');         // Eisstrahler (Charge D, T6)
       this.chasers = this.stage.elements.filter((el) => el.type === 'chaser');           // Jäger im Finale (F1 SNOWBALL!)
-      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.jumpers = this.stage.elements.filter((el) => el.type === 'jumper');           // Drehbuch der Schanze (F3 FINAL JUMP)
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -225,6 +226,7 @@
       if (this.grabbers.length) this.grabLogic();
       if (this.freezers.length) this.freezeLogic();
       if (this.chasers.length) this.chaseLogic(h);
+      if (this.jumpers.length) this.jumpLogic(h);
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
       if (this.wheels.length) this.ferrisLogic();
@@ -624,6 +626,36 @@
         }
       }
     }
+    /** Schanze (Finale F3 FINAL JUMP, finales.js): verdecktes Drehbuch. Wer das Tor vor dem Bogen (x = gx) passiert,
+     *  bekommt in dieser Reihenfolge den nächsten Platz im Plan (p0 bis p3: 0 zu kurz, 1 knapp sicher, 2 weit). Auf dem
+     *  Bogen geht ihr Tempo mit gain zum Ziel-Tempo vt dieses Plans; so springt sie in den Schokoladensee, knapp über
+     *  die Kante oder weit. Wer keinen Platz hat, springt, wie sie kommt. Folgt einer, die zu kurz springen soll, eine
+     *  andere dichter als crowd, springt die Folgende auch zu kurz (gleiches Tempo, sie schiebt nicht); die Letzte landet
+     *  immer. Wäre die Folgende schon die Letzte, tauschen die beiden ihren Plan. */
+    jumpLogic(h) {
+      for (const z of this.jumpers) {
+        if (z.secNo !== this.secNo) continue;
+        for (const u of this.runners) {
+          const m = u.pm;
+          if (u.out || !m.active || m.y < z.gy) continue;
+          let i = -1;
+          for (let k = 0; k < z.n; k++) if (z['rid' + k] === u.rid) { i = k; break; }
+          if (i < 0 && z.n < 4 && m.x <= z.gx && m.px > z.gx) {
+            i = z.n++; z['rid' + i] = u.rid;
+            if (z['p' + i] === 0 && i < 3 && this.runners.some((w) => w !== u && !w.out && w.pm.active && w.pm.y > z.gy && w.pm.x > m.x &&
+              Math.hypot(w.pm.x - m.x, w.pm.y - m.y) < z.crowd)) {
+              if (i < 2) { z['p' + (i + 1)] = 0; if (z.p2 === 0 && z.p3 === 0) z.p3 = 1; }
+              else { z.p2 = z.p3; z.p3 = 0; }
+            }
+          }
+          if (i < 0 || m.x < z.xt || m.x > z.gx) continue;
+          const vT = z.vt[z['p' + i]], v = Math.sqrt(m.vx * m.vx + m.vy * m.vy);
+          if (v < 1) continue;
+          const f = 1 + (vT / v - 1) * Math.min(1, z.gain * h);
+          m.vx *= f; m.vy *= f;
+        }
+      }
+    }
     hatch(u, how) {
       const m = u.pm;
       if (u.hatchT >= 0) return;
@@ -891,6 +923,7 @@
     // Charge D (B14): Eisplatte, rote Kiste, Teile mit Ruhelage nach closeTraps, Eisstrahler mit drei Blöcken
     iceplate: ['stress', 'brokeAt', 'closedAt'], redbox: ['passed', 'npassed', 'openAt', 'closedAt'], ligatrap: ['closedAt'],
     chaser: ['s', 'v', 'startAt', 'endAt', 'n', 'rid0', 'a0', 'ct0', 'rid1', 'a1', 'ct1', 'rid2', 'a2', 'ct2', 'rid3', 'a3', 'ct3'],
+    jumper: ['n', 'rid0', 'rid1', 'rid2', 'rid3', 'p0', 'p1', 'p2', 'p3'],
     freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
   };
   const stateOf = (el) => {

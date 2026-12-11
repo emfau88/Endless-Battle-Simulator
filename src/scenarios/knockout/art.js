@@ -1717,8 +1717,10 @@
    *  durchsichtig und nach unten dichter; wer hineinfällt, taucht sichtbar ein. Das Becken mit Wellen zeichnet die
    *  Deko 'water' dahinter. Fest, ohne Zeit (Seek-Regel). */
   function waterFront(g, p) {
-    const y = p.y0 + 0.5 * p.depth, ice = p.look === 'icewater', gr = g.createLinearGradient(0, y, 0, p.y1);
-    gr.addColorStop(0, ice ? 'rgba(150,215,245,0.3)' : 'rgba(84,152,166,0.3)'); gr.addColorStop(1, ice ? 'rgba(18,48,90,0.85)' : 'rgba(14,40,46,0.85)');
+    const y = p.y0 + 0.5 * p.depth, ice = p.look === 'icewater', choc = p.look === 'choc', gr = g.createLinearGradient(0, y, 0, p.y1);
+    // choc (F3 FINAL JUMP): Schokoladensee, oben schon dicht, damit wer hineinfällt, darin versinkt
+    gr.addColorStop(0, choc ? 'rgba(122,66,34,0.55)' : ice ? 'rgba(150,215,245,0.3)' : 'rgba(84,152,166,0.3)');
+    gr.addColorStop(1, choc ? 'rgba(52,24,10,0.95)' : ice ? 'rgba(18,48,90,0.85)' : 'rgba(14,40,46,0.85)');
     g.fillStyle = gr; g.fillRect(p.x0, y, p.x1 - p.x0, p.y1 - y);
     g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(p.x0, y, p.x1 - p.x0, 2);
   }
@@ -2826,9 +2828,10 @@
   function waterArt(g, el, rt, r) {
     const { x0, x1, y, y1 } = el, d = 2 * r;
     const gr = g.createLinearGradient(0, y, 0, y1);
-    gr.addColorStop(0, el.ice ? 'rgba(130,200,236,0.88)' : 'rgba(64,128,140,0.88)'); gr.addColorStop(1, el.ice ? 'rgba(18,48,90,0.96)' : 'rgba(14,40,46,0.96)');
+    gr.addColorStop(0, el.choc ? 'rgba(138,78,42,0.96)' : el.ice ? 'rgba(130,200,236,0.88)' : 'rgba(64,128,140,0.88)');
+    gr.addColorStop(1, el.choc ? 'rgba(58,28,12,0.98)' : el.ice ? 'rgba(18,48,90,0.96)' : 'rgba(14,40,46,0.96)');
     g.fillStyle = gr; g.fillRect(x0 + 4, y, x1 - x0 - 8, y1 - y);
-    g.save(); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2;
+    g.save(); g.strokeStyle = el.choc ? 'rgba(255,226,190,0.45)' : 'rgba(255,255,255,0.5)'; g.lineWidth = 2;
     for (let i = 0; i < 2; i++) {
       g.beginPath();
       for (let k = 0, x = x0 + 8; x <= x1 - 8; k++, x += 6) { const yy = y + 4 + i * 9 + 2.5 * Math.sin(x * 0.07 + rt * 3 + i * 2); if (k) g.lineTo(x, yy); else g.moveTo(x, yy); }
