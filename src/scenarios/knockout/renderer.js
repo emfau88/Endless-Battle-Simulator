@@ -541,9 +541,9 @@
             // Ort des Geschehens im Bild (aus dem Kamera-Zustand); die Karte steigt in 0,4 s ein Stück auf
             const rise = 26 * Math.min(1, age / 0.4), M = sim.roster[q.rid];
             let sx = W / 2 + (q.x - cam.x) * cam.z, sy = H / 2 + (q.y - cam.y) * cam.z - 1.6 * sim.r * cam.z - rise;
-            // Grube mit tag 'below' (FINAL JUMP): Karten mittig unter der Grube, damit sie die Landung nicht verdecken
-            const under = sim.killPits.find((p) => p.how === x.how && p.tag === 'below');
-            if (under) { sx = W / 2 + ((under.x0 + under.x1) / 2 - cam.x) * cam.z; sy = H / 2 + (under.y1 - cam.y) * cam.z + 2 * 27 + 20 + 16 + 26 - rise; }
+            // Grube mit tagBelow (FINAL JUMP): Karten mittig unter der Schüssel, damit sie die Landung nicht verdecken
+            const under = sim.killPits.find((p) => p.how === x.how && p.tagBelow !== undefined);
+            if (under) { sx = W / 2 + ((under.x0 + under.x1) / 2 - cam.x) * cam.z; sy = H / 2 + (under.tagBelow - cam.y) * cam.z + 2 * 27 + 20 + 26 - rise; }
             sy = Math.max(top, Math.min(H * 0.86, sy));
             let box = this.outTag(g, M, why, sx, sy, k, true);
             for (let n = 0; n < 6 && placed.some((p) => box.x0 < p.x0 + p.w && p.x0 < box.x0 + box.w && box.y0 < p.y0 + p.h + 6 && p.y0 < box.y0 + box.h + 6); n++) { sy += (under ? 1 : -1) * (box.h + 8); box = this.outTag(g, M, why, sx, sy, k, true); }

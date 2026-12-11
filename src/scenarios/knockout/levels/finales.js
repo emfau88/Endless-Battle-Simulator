@@ -91,7 +91,7 @@
     b.finishLine({ ax: xf, ay: lo - 3 * d, bx: xf, by: lo });
     // Schokoladensee unter der Lücke: Wer tiefer als depth sinkt, ist raus; Grund und Seiten unsichtbar
     const top = Math.max(yt, yl) + 0.6 * d, bot = top + Z.pool * d;
-    b.pit(xl + 4, xt - 4, top, bot, { kill: true, depth: 0.9 * d, how: 'choco', stripes: false, look: 'choc', tag: 'below' });
+    b.pit(xl + 4, xt - 4, top, bot, { kill: true, depth: 0.9 * d, how: 'choco', stripes: false, look: 'choc', tagBelow: top + 3.1 * d });   // Karten unter der Schüssel (art.js chocBowl)
     b.track([[xl, yl + rad], [xl, bot]], { hidden: true }); b.track([[xt, yt + rad], [xt, bot]], { hidden: true });
     b.track([[xl, bot], [xt, bot]], { hidden: true });
     G.deco(b, 'water', { x0: xl - d, y0: top - 3 * d, x1: xt + d, y1: bot + d }, { x0: xl, x1: xt, y: top + 0.4 * d, y1: bot, choc: true });

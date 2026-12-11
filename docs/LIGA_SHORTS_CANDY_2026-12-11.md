@@ -13,7 +13,7 @@ K4 (der Turm selbst). Ziel: 20 bis 25 s, eigenes Ende, Entscheidung in den letzt
 | Finale F3 | `src/scenarios/knockout/levels/finales.js` | **FINAL JUMP**: Anlauf, Bogen zur Schanze, Sprung über einen Schokoladensee auf die Landebahn, kurz dahinter das Ziel. Zu kurz ist raus (`INTO THE CHOCOLATE`). Siegerkarte `NAME LANDED IT!`, Regelzeile `STICK THE LANDING` |
 | Sprung-Logik | `src/scenarios/knockout/levelsim.js` | Baustein `jumper`: Verdecktes Drehbuch. Die Reihenfolge am Anlauf legt fest, wer welchen Sprung bekommt. Plan je Lauf aus dem Seed: die erste springt zu kurz, oft auch die zweite, dann eine sichere Landung, danach sicher, weit oder zu kurz. Auf dem Bogen wird das Tempo genau auf den Zielwert gebracht. Klebt eine Folgende an einer, die fallen soll, fällt sie mit (sonst schiebt sie die Vordere über den See). Zustand im Sichern und Laden |
 | Aus-Art | `src/scenarios/knockout/liga.js` | `choco`: INTO THE CHOCOLATE (Familie Sturz) |
-| Bild | `art.js`, `renderer.js`, `elements.js` | Schokolade als eigene Farbe des Wasser-Sees (braun, Wellen in Sahne). Aus-Karten am See stehen **unter** dem See (Gruben-Kennung `tag: 'below'`), sonst verdecken sie die Landung. Im Kurzformat verblassen die kleinen Karten ab dem Sieg in 0,3 s, damit die Siegerkarte frei steht |
+| Bild | `art.js`, `renderer.js`, `elements.js` | **Schokoladenschüssel**: Bonbon-Schüssel mit rosa Streifen, randvoll mit Schokolade (Glanz, langsamer Wirbel aus Milchschokolade, Nasen über den Rand, Fuß). Fällt eine hinein, spritzt eine Krone mit Tropfen auf und ein Ring läuft über die Oberfläche; der rote Aus-Ring entfällt dort. Aus-Karten stehen **unter** der Schüssel (Gruben-Wert `tagBelow`), sonst verdecken sie die Landung. Im Kurzformat verblassen die kleinen Karten ab dem Sieg in 0,3 s, damit die Siegerkarte frei steht |
 | Turm | `sprint.js` | `candy`: COIN PUSHER (kurz), MOGULS (kurz), Finale FINAL JUMP; Süßigkeiten-Welt, Frage `WHO STICKS THE LANDING?` |
 | Test | `test/knockout-liga.test.mjs` | Aufbau, Seed 184 wie gemessen, Länge 20 bis 25 s, erstes Ereignis unter 3 s, Zielfoto, Drehbuch (zwei zu kurz, die dritte gewinnt, letzter Sturz in den letzten 2 s), Sichern nach dem ersten Sprung gibt dasselbe Rennen, Galerie-Teile unverändert |
 
@@ -37,6 +37,8 @@ Zielfoto gegen ROSIE (0,07 s). Länge 22,5 s, Hash `b169e384`. Ersatz: Seed 6 (R
 
 ## 3 · Unterwegs geändert
 
+- **Schokolade (Rückmeldung des Nutzers zum Bilderbogen):** Der erste See war ein flacher brauner Kasten, „nicht so
+  liebevoll gemacht“. Jetzt eine Bonbon-Schüssel voller Schokolade mit Spritzer beim Sturz (Abschnitt 1).
 - **Reihenfolge der Teile:** Im Plan stand MOGULS vor COIN PUSHER. Mit MOGULS zuerst kam das erste Ereignis erst nach
   11 s. Mit COIN PUSHER zuerst kommt es nach gut 2 s.
 - **Kurze Fassungen:** Ohne sie dauerten die Teile 11,5 und 8,2 s, der Short rund 26 s. Mit ihnen 7,8 und 8,2 s. Das
@@ -57,7 +59,8 @@ Zielfoto gegen ROSIE (0,07 s). Länge 22,5 s, Hash `b169e384`. Ersatz: Seed 6 (R
 | `npm run golden` | 36 Fälle identisch mit der Referenz |
 | SNOWBALL TOWER Seed 78, LUCKY TOWER Seed 18, Galerie MOGULS und COIN PUSHER | Hash gleich wie auf `main` |
 
-Nicht gelaufen: der vollständige `npm test`, der Export (wartet auf das Ok zum Bilderbogen).
+Die Tests liefen nach der neuen Schüssel noch einmal (Liga, Knockout, Browser: alle bestanden). Nicht gelaufen: der
+vollständige `npm test`.
 
 ## 5 · Grenzen
 
@@ -66,5 +69,6 @@ Nicht gelaufen: der vollständige `npm test`, der Export (wartet auf das Ok zum 
 - Oft gewinnt die Dritte am Anlauf (zwei fallen vorher). Für Abwechslung sorgt der Plan je Seed: In 78 von 250 Läufen
   gewinnt die Zweite, in 168 die Dritte, in 4 die Vierte.
 - Weite Sprünge landen manchmal erst an der Ziellinie oder dahinter; das sieht wie ein Sieg im Flug aus.
-- Die Schokolade ist nur Bild; die Grube darunter ist eine gewöhnliche Aus-Grube.
+- Die Schüssel ist nur Bild; darunter liegt eine gewöhnliche Aus-Grube. Ihre Maße stehen in `art.js` (`chocBowl`),
+  der Abstand der Karten in `finales.js` (`tagBelow`); wer die Schüssel größer macht, muss beides anpassen.
 - Länge der Teile knapp über dem Ziel aus dem Plan (siehe Abschnitt 3).

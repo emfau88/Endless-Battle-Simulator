@@ -137,7 +137,7 @@
       if (o.mouth) p.mouth = o.mouth;
       if (o.jail) p.jail = true;
       if (o.how) p.how = o.how;                 // Grund für das Aus in dieser Grube (Murmel-Liga T1, liga.js)
-      if (o.tag) p.tag = o.tag;                 // 'below': Aus-Karten unter die Grube statt darüber (nur Bild)
+      if (o.tagBelow !== undefined) p.tagBelow = o.tagBelow;   // Aus-Karten unter diese Höhe statt über die Grube (nur Bild)
       this.pits.push(p);
     }
     sign(x, y, text, o = {}) { this.signs.push({ x, y, text, size: o.size || 24, h: o.h || 50 }); }
