@@ -35,7 +35,25 @@
 
   /** Etappe aus einem Teil P. In der ersten Etappe: Turmwände, Startregal und ein kurzer Trichter, aus dem das Feld wie
    *  aus einer Schleuse in der Mitte herausfällt (P.spread: ohne diesen Trichter, das Feld fällt über die ganze Breite). */
-  function stage(P) {
+  /** Zusatzteile am Trichter vor der Schleuse (Fahrplan Shorts, Abschnitt 7), für Türme mit drei Teilen, denen Glück
+   *  oder Pech fehlt. extra.tooth 'left' | 'right': goldener Zahn an dieser Wand, wirft zur Mitte (GOLDEN TOOTH, Glück).
+   *  extra.gum 'left' | 'right': Kaugummi-Klecks auf dieser Schräge, bremst kurz (STICKY, Pech). */
+  function addons(b, c, Fy, extra) {
+    const d = c.d;
+    if (extra.tooth) {
+      const Z = CHARGE_E.tooth, s = extra.tooth === 'right' ? 1 : -1, tw = Z.w * d, xw = s > 0 ? X1 : X0, xl = xw - s * tw;
+      const yl = funnelY(Fy, xl) - 0.12 * d, yw = yl - tw * tand(Z.ang);
+      b.world.addStatic({ ax: xl, ay: yl, bx: xw, by: yw, rad: b.rad, rest: 0.85, kick: Z.kick, tag: 'tramp' });
+      b.area({ kind: 'tooth', x0: Math.min(xw, xl), x1: Math.max(xw, xl), y0: yw, y1: yl + 0.2 * d, surf: [[xl, yl], [xw, yw]] });
+      b.luckSpot({ x0: Math.min(xw, xl) - 0.2 * d, x1: Math.max(xw, xl) + 0.2 * d, y0: yw - 1.0 * d, y1: yl, label: 'GOLDEN TOOTH', cool: 4 });
+    }
+    if (extra.gum) {
+      const Z = ZONES.caramel, g0 = extra.gum === 'right' ? X1 - 330 : X0 + 130, g1 = g0 + 200, ya = funnelY(Fy, g0), yb = funnelY(Fy, g1);
+      b.area({ kind: 'sticky', x0: g0, y0: Math.min(ya, yb) - 1.6 * d, x1: g1, y1: Math.max(ya, yb) + 14, vmax: Z.vmax, every: Z.every, surf: [[g0, ya], [g1, yb]] });
+    }
+  }
+
+  function stage(P, extra) {
     return (b, c) => {
       const d = c.d;
       let y0, pre;
@@ -52,8 +70,16 @@
         const [x, y] = c.prev.exit;
         y0 = y + 140; pre = [[x, y + 10]];
       }
+      const n0 = b.pits.length;
       const out = P.build(b, c, y0);
+      // extra.moat 'water' | 'icewater' (nur Bild): der Graben des Teils wird als Wasser gezeichnet statt als Schacht
+      if (extra && extra.moat) for (const p of b.pits.slice(n0)) if (p.how === 'moat') {
+        p.look = extra.moat; p.stripes = false;
+        EBS.KnockoutLigaParts.deco(b, 'water', { x0: p.x0 - d, y0: p.y0 - 3 * d, x1: p.x1 + d, y1: p.y1 + d },
+          { x0: p.x0, x1: p.x1, y: p.y0 + 0.4 * d, y1: p.y1, ice: extra.moat === 'icewater' });
+      }
       const { sch, ny } = funnel(b, c, out.Fy);
+      if (extra) addons(b, c, out.Fy, extra);
       if (out.after) out.after(sch);
       const path = [...pre, ...out.path, [CX, out.Fy + 0.6 * d], [CX, ny], ...sch.path];
       return { path, sch, entry: c.prev ? c.prev.exit : undefined, exit: [sch.cx, sch.floorY] };

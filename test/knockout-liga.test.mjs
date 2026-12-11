@@ -136,6 +136,89 @@ test('Neue Vorlage für Shorts (Fahrplan P0): Probe-Turm mit Vorschau, Regelzeil
   assert.equal(h0.stateHash(), h1.stateHash());
 });
 
+test('Staffel 1 (Fahrplan P2): SMASH TOWER und UFO TOWER mit Zusatzteilen; die gewählten Seeds laufen wie gemessen', () => {
+  const sm = LEVELS.smashtower, uf = LEVELS.ufotower;
+  assert.deepEqual(Array.from(sm.sections, (s) => s.title), ['CARAMEL', 'WRECKING BALL', 'FREEZE RAY', 'FINAL']);
+  assert.deepEqual(Array.from(uf.sections, (s) => s.title), ['MOON ZONE', 'UFO', 'BLACK HOLE', 'FINAL']);
+  for (const lv of [sm, uf]) {
+    assert.deepEqual(Array.from(lv.quota), [14, 10, 7, 1]);
+    assert.equal(lv.cast, 'league24'); assert.equal(lv.sound, 'cues');
+    assert.equal(lv.rules.release, 1); assert.equal(lv.rules.peek, 0.3);
+    assert.deepEqual({ ...lv.show }, { rule: 'mid', outT: 3, maxTags: 2 });
+    for (const s of Array.from(lv.sections).slice(0, -1)) assert.ok(s.rule && s.rule.split(' ').length <= 4 && s.rule === s.rule.toUpperCase(), `Regelzeile ${s.id}`);
+    assert.ok(/in Arbeit/.test(lv.menu), 'in Arbeit, bis der Bilderbogen abgenommen ist');
+  }
+  const go = (levelId, seed) => {
+    const sim = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId, intro: 'on' } });
+    for (let n = 0; sim.phase !== 'end' && n < 60 * 600; n++) sim.stepOnce();
+    return sim;
+  };
+  const kinds = (sim) => [...new Set(sim.notes.filter((n) => n.kind === 'out').map((n) => n.how))].sort();
+  const what = (sim, kind, label) => sim.notes.filter((n) => n.kind === kind && n.what === label);
+  // SMASH TOWER, Seed 174: COMET nimmt zweimal den letzten Platz, erwischt den goldenen Zahn und gewinnt
+  const a = go('smashtower', 174);
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.roster[a.winner].name, 'COMET'); assert.equal(a.stateHash(), '053bcc74');
+  assert.deepEqual(kinds(a), ['frozen', 'knocked', 'late']);
+  assert.equal(what(a, 'luck', 'GOLDEN TOOTH').length, 3, 'Zahn in CARAMEL und in FREEZE RAY');
+  assert.ok(what(a, 'bad', 'STICKY').length >= 1);
+  // Kein Glück für eine, die im selben Augenblick ausscheidet (der Zahn sitzt nicht unter einer Grube)
+  for (const n of what(a, 'luck', 'GOLDEN TOOTH')) assert.ok(!a.notes.some((o) => o.kind === 'out' && o.rid === n.rid && Math.abs(o.t - n.t) < 0.5));
+  // UFO TOWER, Seed 300: GHOST gewinnt; Zahn und Kaugummi schon in der ersten Etappe, damit früh etwas passiert
+  const b = go('ufotower', 300);
+  assert.ok(b.snapshot().ended && b.checkInvariants().ok); assert.equal(b.stats.stuck + b.stats.timeUp, 0);
+  assert.equal(b.roster[b.winner].name, 'GHOST'); assert.equal(b.stateHash(), '2b6134f1');
+  assert.deepEqual(kinds(b), ['late', 'space', 'ufo']);
+  assert.equal(what(b, 'luck', 'GOLDEN TOOTH').length, 6);
+  const first = Math.min(...b.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad').map((n) => n.t));
+  assert.ok(first < 6, 'erstes Ereignis in den ersten sechs Sekunden');
+  for (const n of what(b, 'luck', 'GOLDEN TOOTH')) assert.ok(!b.notes.some((o) => o.kind === 'out' && o.how !== 'late' && o.rid === n.rid && Math.abs(o.t - n.t) < 0.5));
+  // Ohne Zusatzteil bleibt eine Etappe wie bisher: LUCKY TOWER und die Galerie haben keinen Zahn am Trichter
+  const c = run(18, { levelId: 'luckytower', intro: 'on' }, PORTRAIT);
+  assert.equal(what(c, 'luck', 'GOLDEN TOOTH').length, 0);
+});
+
+test('Vorgezogen aus Staffel 3: FAIRYTALE TOWER und SNOWBALL TOWER, ungekürzte Teile; die gewählten Seeds laufen wie gemessen', () => {
+  const fa = LEVELS.fairytower, sn = LEVELS.snowtower;
+  assert.deepEqual(Array.from(fa.sections, (s) => s.title), ['SNAKES & LADDERS', 'THE FROG', 'DRAWBRIDGE', 'FINAL']);
+  assert.deepEqual(Array.from(sn.sections, (s) => s.title), ['CATAPULT', 'HALFPIPE', 'SUDDEN DROP', 'FINAL']);
+  assert.equal(fa.look, 'forestHoch'); assert.equal(sn.look, 'snowdayHoch');
+  for (const lv of [fa, sn]) {
+    assert.deepEqual(Array.from(lv.quota), [14, 10, 7, 1]);
+    assert.equal(lv.cast, 'league24'); assert.equal(lv.sound, 'cues');
+    assert.deepEqual({ ...lv.show }, { rule: 'mid', outT: 3, maxTags: 2 });
+    for (const s of Array.from(lv.sections).slice(0, -1)) assert.ok(s.rule && s.rule.split(' ').length <= 4 && s.rule === s.rule.toUpperCase(), `Regelzeile ${s.id}`);
+    assert.ok(/in Arbeit/.test(lv.menu), 'in Arbeit, bis der Bilderbogen abgenommen ist');
+  }
+  const go = (levelId, seed) => {
+    const sim = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId, intro: 'on' } });
+    for (let n = 0; sim.phase !== 'end' && n < 60 * 600; n++) sim.stepOnce();
+    return sim;
+  };
+  const kinds = (sim) => [...new Set(sim.notes.filter((n) => n.kind === 'out').map((n) => n.how))].sort();
+  const what = (sim, kind, label) => sim.notes.filter((n) => n.kind === kind && n.what === label);
+  const firstEv = (sim) => Math.min(...sim.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad' || n.kind === 'out').map((n) => n.t));
+  // FAIRYTALE TOWER, Seed 182: TIGER nimmt erst die Leiter, dann die Schlange und gewinnt im Zielfoto
+  const a = go('fairytower', 182);
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.roster[a.winner].name, 'TIGER'); assert.equal(a.stateHash(), 'c296ea75');
+  assert.deepEqual(kinds(a), ['frog', 'late', 'moat']);
+  assert.ok(what(a, 'luck', 'LADDER').length >= 3 && what(a, 'bad', 'SNAKE').length >= 3);
+  assert.ok(firstEv(a) < 6, 'erstes Ereignis in den ersten sechs Sekunden');
+  assert.ok(a.notes.some((n) => n.kind === 'photo'), 'Zielfoto');
+  // SNOWBALL TOWER, Seed 131: FERN fliegt über den Graben, fällt in der HALFPIPE durch die Klappe und gewinnt trotzdem
+  const b = go('snowtower', 131);
+  assert.ok(b.snapshot().ended && b.checkInvariants().ok); assert.equal(b.stats.stuck + b.stats.timeUp, 0);
+  assert.equal(b.roster[b.winner].name, 'FERN'); assert.equal(b.stateHash(), 'e927e297');
+  assert.deepEqual(kinds(b), ['behind', 'late', 'moat']);
+  assert.ok(what(b, 'luck', 'LAUNCHED').length >= 3 && what(b, 'luck', 'OVER THE TOP').length >= 3 && what(b, 'bad', 'DROPPED').length >= 3);
+  assert.ok(firstEv(b) < 6, 'erstes Ereignis in den ersten sechs Sekunden');
+  // Der Graben am Katapult ist nur im SNOWBALL TOWER Eiswasser (nur Bild); in der Galerie bleibt er ein Schacht
+  const moat = (sim) => Array.from(sim.killPits.filter((p) => p.how === 'moat'), (p) => p.look || '');
+  assert.deepEqual(moat(b), ['icewater']); assert.deepEqual(moat(a), ['water']);
+  assert.deepEqual(moat(run(1, { levelId: 'lg-catapult' }, PORTRAIT)), ['']);
+});
+
 test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
   const { OUT_KINDS, outKind } = EBS.KnockoutLiga;
   for (const [how, k] of Object.entries(OUT_KINDS)) {
