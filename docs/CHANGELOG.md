@@ -6,6 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
+| R48, Murmel-Liga, Shorts, Kurzformat **K0: neuer SNOWBALL TOWER** mit zwei Teilen (SPEED STRIP, ICE BOWL) und dem ersten Finale aus dem Baukasten, **SNOWBALL!**: Ein Riesenschneeball jagt die letzten Vier, wen er berührt, die ist raus (SNOWBALLED). Vorlage v3 in `sprint.js` (16 Murmeln, Pause 0,5 s, Siegerkarte 1,2 s mit `NAME ESCAPED!`), Jäger-Baustein `chaser` mit verdecktem Drehbuch, neue Aus-Art. 250 Läufe: alle unter 25 s, Median 19,8 s, ohne Schubs; Seed 78 (GOLDIE, Zielfoto, 20,1 s). Alte Türme bitgleich (Referenz-Hashes) | (dieser Pull Request) | [Bericht K0](LIGA_SHORTS_K0_SNOWBALL_2026-12-11.md) |
 | R48, Murmel-Liga, Shorts: **Plan für das Kurzformat.** Vorgabe des Nutzers nach den ersten Shorts der neuen Vorlage: 20 bis 25 s und jedes Mal ein anderes Ende. Gemessen, wo die Sekunden heute hingehen: fast alles in den Teilen (8 bis 17 s je Teil) und im immer gleichen Finale (9,5 s); weniger Murmeln oder schärfere Quoten kürzen kaum. Plan: zwei kurze Teile, Finale-Baukasten mit acht Arten, Siegerkarte 1,2 s, neue Belegung der offenen Shorts, Pakete K0 bis K5; der für 12.12. geplante SNOWBALL TOWER wird ersetzt. | dieser Commit | [Kurzformat-Plan](LIGA_SHORTS_KURZFORMAT_2026-12-11.md) |
 
 ## 08.12.2026

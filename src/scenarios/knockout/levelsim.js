@@ -81,7 +81,8 @@
       this.wheels = this.stage.elements.filter((el) => el.type === 'ferris' && el.kinds);             // Gondel-Arten
       this.calms = this.stage.elements.filter((el) => el.calm).map((el) => el.calm);   // Warteplätze ohne Stoß (Charge C)
       this.freezers = this.stage.elements.filter((el) => el.type === 'freezer');         // Eisstrahler (Charge D, T6)
-      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.chasers = this.stage.elements.filter((el) => el.type === 'chaser');           // Jäger im Finale (F1 SNOWBALL!)
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -223,6 +224,7 @@
       }
       if (this.grabbers.length) this.grabLogic();
       if (this.freezers.length) this.freezeLogic();
+      if (this.chasers.length) this.chaseLogic(h);
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
       if (this.wheels.length) this.ferrisLogic();
@@ -574,6 +576,54 @@
         this.hazardCap();
       }
     }
+    /** Jäger (Finale F1 SNOWBALL!, finales.js): Der Ball rollt sdelay s nach der Freigabe los, erst schneller werdend
+     *  bis vmax; liegt er mehr als far hinter der Letzten, mit boost mal vmax. Wen er berührt, die steckt im Ball und ist
+     *  raus (SNOWBALLED). Verdecktes Drehbuch: Vor dem Sieg darf er die nächste erst ab der Zeit when[n] nach seinem
+     *  Start holen, höchstens when.length, nie die Führende und nur eine je Schritt; vor Geschützten bleibt er keep
+     *  dahinter. Nach dem Sieg holt er, wer noch nicht im Ziel ist. */
+    chaseLogic(h) {
+      const r = this.r;
+      for (const z of this.chasers) {
+        if (z.secNo !== this.secNo || z.endAt >= 0) continue;
+        if (z.startAt < 0) {
+          if (this.t - this.secT < z.delay) continue;
+          z.startAt = this.t; this.emit('gate', z.chock[0], z.chock[1], 1, -1);
+        }
+        const R = z.R0 + z.grow * z.n, after = this.winnerT >= 0;
+        let open = !after && z.n < z.when.length && this.t - z.startAt >= z.when[z.n];
+        const live = [];
+        let lead = null, ls = -Infinity, last = Infinity;
+        for (const u of this.runners) {
+          const m = u.pm;
+          if (u.out || !m.active) continue;
+          const s = z.proj(m.x, m.y - (z.R0 - r));
+          live.push([u, s]);
+          if (!u.finished && s > ls) { ls = s; lead = u; }
+          if (!u.finished && s < last) last = s;
+        }
+        const safe = (u) => u.finished || (!after && (!open || u === lead));
+        let cap = z.len;
+        for (const [u, s] of live) if (safe(u)) cap = Math.min(cap, s - (R + r + z.keep));
+        let v = Math.min(z.vmax, z.v + z.acc * h);
+        if (last < Infinity && last - z.s > z.far) v = Math.max(v, z.vmax * z.boost);
+        let s = z.s + v * h;
+        if (s > cap) { s = Math.max(z.s, cap); v = (s - z.s) / h; }
+        z.v = v; z.s = s;
+        if (s >= z.len) { z.endAt = this.t; this.emit('gate', ...z.at(z.len), 1, -1); continue; }
+        const [bx, by] = z.at(s), cy = by - (R - z.R0);
+        for (const [u] of live) {
+          if (safe(u) || z.n >= 4) continue;
+          const m = u.pm, dx = m.x - bx, dy = m.y - cy, lim = R + 0.7 * r;
+          if (dx * dx + dy * dy > lim * lim) continue;
+          const i = z.n++;
+          z['rid' + i] = u.rid; z['a' + i] = Math.atan2(dy, dx) - z.turn(s); z['ct' + i] = this.t;
+          u.out = true; this.markOut(u, 'snowball');
+          m.active = false; m.vx = 0; m.vy = 0;
+          this.emit('knockout', m.x, m.y, 2, u.rid);
+          open = false;
+        }
+      }
+    }
     hatch(u, how) {
       const m = u.pm;
       if (u.hatchT >= 0) return;
@@ -840,6 +890,7 @@
     trigger: ['t0', 'firedAt', 'count'], release: ['openAt', 'rid'], bucket: ['tipAt', 'fillT', 'count'], sticky: ['lastT'], area: ['lastT'],
     // Charge D (B14): Eisplatte, rote Kiste, Teile mit Ruhelage nach closeTraps, Eisstrahler mit drei Blöcken
     iceplate: ['stress', 'brokeAt', 'closedAt'], redbox: ['passed', 'npassed', 'openAt', 'closedAt'], ligatrap: ['closedAt'],
+    chaser: ['s', 'v', 'startAt', 'endAt', 'n', 'rid0', 'a0', 'ct0', 'rid1', 'a1', 'ct1', 'rid2', 'a2', 'ct2', 'rid3', 'a3', 'ct3'],
     freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
   };
   const stateOf = (el) => {

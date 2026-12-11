@@ -2920,6 +2920,60 @@
   }
   /** Eisstrahler und Eisblöcke (FREEZE RAY): Der Block zeigt die eingefrorene Murmel im Eis; bei der Freigabe schmilzt
    *  er zu einer Pfütze. Der Strahler an der Wand zielt mit einer gestrichelten Linie und blitzt im Takt. */
+  /** Riesenschneeball (type 'chaser', skin 'snowball', Finale F1): Vor dem Start liegt er hinter einem Holzkeil, der
+   *  beim Start wegkippt. Gefangene Murmeln stecken im Ball und drehen mit; der Ball wächst je Fang. Am Ende der Bahn
+   *  zerplatzt er an der Wand zu einem Schneehaufen. Liest nur den Zustand (s, n, rid, a, startAt, endAt). */
+  function snowballArt(g, el, sim) {
+    const r = sim.r, t = sim.t, R = el.R0 + el.grow * el.n, [px, py] = el.at(el.s), x = px, y = py - (R - el.R0), rot = el.turn(el.s);
+    // Keil: steht vor dem Start, kippt in 0,3 s weg und ist dann fort
+    const ka = el.startAt < 0 ? 0 : Math.min(1, (t - el.startAt) / 0.3);
+    if (ka < 1) {
+      const [kx, ky] = el.chock, s = 0.55 * r;
+      g.save(); g.translate(kx, ky); g.rotate(Math.atan(el.kA) + ka * 1.6); g.globalAlpha = 1 - ka * 0.6;
+      g.fillStyle = '#9a6a3c'; g.beginPath(); g.moveTo(-s, 0); g.lineTo(s * 0.9, 0); g.lineTo(-s * 0.6, -1.5 * s); g.closePath(); g.fill();
+      g.lineWidth = 2; g.strokeStyle = '#5e3c1e'; g.stroke(); g.restore();
+    }
+    if (el.endAt >= 0) {
+      // Schneehaufen und Brocken, die auseinanderfliegen
+      const age = t - el.endAt, k = Math.min(1, age / 0.5);
+      g.fillStyle = '#eef6fd'; g.beginPath(); g.ellipse(x + 0.2 * R, py + el.R0 - 0.35 * R, R * 1.15, R * 0.45, 0, Math.PI, TAU); g.fill();
+      if (age < 0.8) for (let i = 0; i < 14; i++) {
+        const a = Math.PI + Math.PI * hash(el.id, i), v = R * (0.8 + 1.6 * hash(el.id, i + 40)), cr = r * (0.25 + 0.4 * hash(el.id, i + 80));
+        g.fillStyle = `rgba(240,248,255,${(1 - age / 0.8).toFixed(3)})`;
+        g.beginPath(); g.arc(x + Math.cos(a) * v * k, y + Math.sin(a) * v * k + 1.5 * R * k * k, cr, 0, TAU); g.fill();
+      }
+      return;
+    }
+    g.save(); g.fillStyle = 'rgba(40,60,90,0.3)'; g.beginPath(); g.ellipse(x + 0.15 * R, y + R * 0.95, R * 0.95, R * 0.2, 0, 0, TAU); g.fill(); g.restore();
+    // Schneestaub hinter dem rollenden Ball (hängt nur an s und v, nicht an der Zahl der Bilder)
+    if (el.startAt >= 0 && el.v > 250) {
+      const [ax, ay] = el.at(Math.max(0, el.s - 0.6 * R)), ux = Math.sign(x - ax) || 1, k = Math.min(1, (el.v - 250) / 500), q = Math.floor(el.s / 18);
+      for (let i = 0; i < 7; i++) {
+        const h1 = hash(q + i, el.id), h2 = hash(el.id, q + i + 99), back = R * (0.3 + 0.9 * h1);
+        g.fillStyle = `rgba(245,250,255,${(0.75 * k * (1 - h1)).toFixed(3)})`;
+        g.beginPath(); g.arc(x - ux * back, y + 0.75 * R - 0.5 * R * h2 * h1, r * (0.18 + 0.3 * h2), 0, TAU); g.fill();
+      }
+    }
+    const gr = g.createRadialGradient(x - 0.35 * R, y - 0.4 * R, 0.08 * R, x, y, R);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.55, '#e8f1fa'); gr.addColorStop(1, '#93b1cf');
+    g.save(); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.clip();
+    // Schneeklumpen, drehen mit dem Ball
+    for (let i = 0; i < 11; i++) {
+      const a = rot + i * 2.39996, q = R * (0.2 + 0.72 * hash(el.id, i + 7)), cr = R * (0.07 + 0.06 * hash(el.id, i + 21));
+      g.fillStyle = 'rgba(160,190,218,0.45)'; g.beginPath(); g.arc(x + Math.cos(a) * q, y + Math.sin(a) * q, cr, 0, TAU); g.fill();
+    }
+    // gefangene Murmeln stecken im Ball (zur Hälfte sichtbar)
+    for (let i = 0; i < el.n; i++) {
+      const M = sim.roster[el['rid' + i]]; if (!M) continue;
+      const a = el['a' + i] + rot, q = R - 0.55 * r, mx = x + Math.cos(a) * q, my = y + Math.sin(a) * q;
+      marble(g, mx, my, r, M.name, M.color, 0, { cm: M.cm, band: M.band, mood: 'out', noShadow: true, t, id: el['rid' + i] });
+      g.fillStyle = 'rgba(236,245,253,0.3)'; g.beginPath(); g.arc(mx, my, r, 0, TAU); g.fill();
+    }
+    g.restore();
+    g.lineWidth = 4.5; g.strokeStyle = '#5a7da3'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    // Glanz oben links
+    g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.ellipse(x - 0.42 * R, y - 0.5 * R, 0.22 * R, 0.12 * R, -0.6, 0, TAU); g.fill();
+  }
   function freezerArt(g, el, sim, rt) {
     const r = sim.r, d = 2 * r;
     for (let i = 0; i < el.n; i++) {
@@ -3022,6 +3076,7 @@
       case 'iceplate': { icePlateArt(g, el, rt); return; }
       case 'redbox': { redBoxArt(g, el, sim.r); return; }
       case 'freezer': { freezerArt(g, el, sim, rt); return; }
+      case 'chaser': { snowballArt(g, el, sim); return; }
       case 'calm': return;
       case 'sticky': { stickyGum(g, el, sim); return; }
       case 'area': { areaZone(g, el, sim, rt); return; }

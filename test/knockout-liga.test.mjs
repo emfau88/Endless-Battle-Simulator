@@ -219,6 +219,37 @@ test('Vorgezogen aus Staffel 3: FAIRYTALE TOWER und SNOWBALL TOWER, ungekürzte 
   assert.deepEqual(moat(run(1, { levelId: 'lg-catapult' }, PORTRAIT)), ['']);
 });
 
+test('Kurzformat (K0): SNOWBALL TOWER neu mit zwei Teilen und Finale SNOWBALL!; Seed 78 läuft wie gemessen, Laden gleich', () => {
+  const lv = LEVELS.snowball;
+  assert.deepEqual(Array.from(lv.sections, (s) => s.title), ['SPEED STRIP', 'ICE BOWL', 'SNOWBALL!']);
+  assert.deepEqual(Array.from(lv.quota), [8, 4, 1]); assert.equal(lv.castN, 16); assert.equal(lv.cast, 'league24');
+  assert.equal(lv.rules.release, 0.5); assert.equal(lv.rules.endHold, 1.2); assert.equal(lv.show.win, 'ESCAPED!');
+  for (const s of Array.from(lv.sections)) assert.ok(s.rule && s.rule.split(' ').length <= 4 && s.rule === s.rule.toUpperCase(), `Regelzeile ${s.id}`);
+  assert.equal(lv.sections[2].finale, 'snowball'); assert.ok(/in Arbeit/.test(lv.menu));
+  const make = (seed) => makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'snowball', intro: 'on' } });
+  const a = make(78);
+  for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) a.stepOnce();
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.equal(a.roster[a.winner].name, 'GOLDIE'); assert.equal(a.stateHash(), '66d3bdf3');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.deepEqual([...new Set(a.notes.filter((n) => n.kind === 'out').map((n) => n.how))].sort(), ['late', 'snowball']);
+  assert.ok(Math.min(...a.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad' || n.kind === 'out').map((n) => n.t)) < 3, 'erstes Ereignis in 3 s');
+  assert.ok(a.notes.some((n) => n.kind === 'photo'), 'Zielfoto');
+  // Der Ball holt vor dem Sieg genau zwei, die letzte in den letzten 2,5 s, und nie die Siegerin
+  const z = a.chasers[0], caught = [0, 1, 2, 3].filter((i) => z['ct' + i] >= 0 && z['ct' + i] <= a.winnerT);
+  assert.equal(caught.length, 2); assert.ok(a.winnerT - z['ct' + caught[1]] < 2.5);
+  assert.ok(![0, 1, 2, 3].some((i) => z['rid' + i] === a.winner));
+  // Sichern mitten in der Verfolgung und in eine neue Simulation laden: gleiches Rennen, gleicher Ball
+  const b = make(78);
+  while (!(b.final && b.chasers[0].startAt >= 0 && b.chasers[0].n === 1)) b.stepOnce();
+  const c = make(78); c.loadState(b.saveState());
+  for (const s of [b, c]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(c.stateHash(), '66d3bdf3'); assert.equal(c.chasers[0].s, z.s); assert.equal(c.chasers[0].n, z.n);
+  // Die alten Sprint-Türme behalten die Drehbühne und die Siegerkarte WINS!
+  assert.equal(LEVELS.snowtower.show.win, undefined); assert.equal(LEVELS.snowtower.sections[3].title, 'FINAL');
+});
+
 test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
   const { OUT_KINDS, outKind } = EBS.KnockoutLiga;
   for (const [how, k] of Object.entries(OUT_KINDS)) {

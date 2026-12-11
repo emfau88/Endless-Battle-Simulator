@@ -59,7 +59,9 @@
       let y0, pre;
       if (!c.prev) {
         b.wall([[20, 110], [20, c.H]]); b.wall([[1060, 110], [1060, c.H]]);
-        b.dropShelf({ x0: 78, x1: 1002, y: 280, n: c.n, flaps: 8, pad: 24, rows: c.n > 12 ? 2 : 1 });
+        // extra.pad (Kurzformat, 16 Murmeln): Startplätze weiter weg von den Wänden; mit 24 dicht genug, sonst verkeilten
+        // sich die beiden äußersten links über dem Scharnier der ersten Klappe
+        b.dropShelf({ x0: 78, x1: 1002, y: 280, n: c.n, flaps: 8, pad: (extra && extra.pad) || 24, rows: c.n > 12 ? 2 : 1 });
         if (P.spread) { y0 = 430; pre = [[CX, 250]]; }
         else {
           const k = tand(15), hw = 1.5 * d, yn = 440 + (CX - hw - X0) * k;

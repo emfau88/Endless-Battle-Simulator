@@ -486,7 +486,9 @@
       } else if (!sec.placeholder && since >= 0 && since < (mid ? 3.0 : 2.2)) {
         const k = fade(since, 0.15, mid ? 2.3 : 1.5, 0.5);
         const head = sec.fin ? 'FINAL' : big ? `${sim.nIn} → TOP ${sim.keep}` : sec.title;
-        const sub = sec.fin ? `${sim.nIn} MARBLES. ONE WINNER.` : big ? sec.title : mid ? rule : `ONLY ${sim.keep} OF ${sim.nIn} GO ON`;
+        // Finale mit eigener Regelzeile (Kurzformat, Finale-Baukasten): die Regel statt der festen Zeile
+        const finRule = sec.fin && ruleMode === 'mid' ? secRule : '';
+        const sub = finRule || (sec.fin ? `${sim.nIn} MARBLES. ONE WINNER.` : big ? sec.title : mid ? rule : `ONLY ${sim.keep} OF ${sim.nIn} GO ON`);
         A.text(g, head, W / 2, H * 0.42, big ? 112 : 104, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, max: W * 0.9 });
         A.text(g, sub, W / 2, H * 0.42 + 76, big ? 40 : 46, { align: 'center', weight: 800, spacing: 5, color: big ? A.S.sub : '#ffe9a8', outline: !big, alpha: k, max: W * 0.9 });
       }
@@ -572,7 +574,9 @@
       // 5 · Sieg
       if (sim.winnerT >= 0 && sim.winner >= 0) {
         const k = fade(now - sim.winnerT, 0.2, 99, 0.3), y = H * 0.42;
-        A.text(g, `${name(sim.winner)} WINS!`, W / 2, y, 120, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#fff3c4', max: W * 0.9 });
+        // Siegerkarte: Text des Finales (show.win, Kurzformat), sonst WINS!
+        const win = (sim.level && sim.level.show && sim.level.show.win) || 'WINS!';
+        A.text(g, `${name(sim.winner)} ${win}`, W / 2, y, 120, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#fff3c4', max: W * 0.9 });
         const ph = sim.notes.find((x) => x.kind === 'photo');
         if (ph) A.text(g, 'PHOTO FINISH', W / 2, y + 92, 52, { align: 'center', weight: 900, spacing: 6, outline: true, color: '#c9f3ff', alpha: fade(now - ph.t, 0.15, 99, 0.3) });
       }

@@ -21,12 +21,17 @@
     reverse: 'GEARS MAY TURN BACK', hourglass: 'WAIT FOR THE TURN',
     snakes: 'LADDERS GOOD, SNAKES BAD', frog: 'WATCH THE TONGUE', drawbridge: 'CROSS BEFORE IT FLIPS',
     catapult: 'CLEAR THE MOAT', halfpipe: 'SPEED GETS YOU OVER', suddendrop: "DON'T FALL BEHIND",
+    icebowl: 'WAIT FOR THE DOOR',
   };
   /** Neue Vorlage (o.v = 2, Fahrplan Shorts P0): Die Kamera schaut nach dem Schließen der Schleuse schon auf das
    *  nächste Hindernis (peek) und die Freigabe kommt später (release); dazu Regelzeile, längere Aus-Karten und
    *  höchstens zwei kleine Karten zugleich (show, nur Bild). peek und release ändern den Ablauf; Türme ohne v bleiben
    *  deshalb bitgleich (LUCKY TOWER ist so erschienen). */
   const V2 = { rules: { release: 1.0, peek: 0.3 }, show: { rule: 'mid', outT: 3.0, maxTags: 2 }, sound: 'cues' };
+  /** Kurzformat (o.v = 3, Plan docs/LIGA_SHORTS_KURZFORMAT_2026-12-11.md, Abschnitt 2): 20 bis 25 s. Zwei Teile, dann
+   *  ein Finale aus dem Baukasten (finales.js, o.final), 16 Murmeln (16 → 8 → 4 → 1), Pause an der Schleuse 0,5 s,
+   *  Siegerkarte 1,2 s mit dem Text des Finales. Anzeige und Ton wie V2. */
+  const V3 = { rules: { release: 0.5, peek: 0.3, endHold: 1.2 }, castN: 16, quota: [8, 4, 1], pad: 90 };
 
   /** Sprint-Turm anmelden: drei Teile ids, dann das Finale. o.look Welt, o.words Gag-Wörter, o.hook Frage im ersten
    *  Bild, o.menu Eintrag in der Auswahl, o.h Höhe des Turms (Rahmen fürs Aus), o.v 2 für die neue Vorlage,
@@ -34,18 +39,25 @@
    *  ({ id: { tooth: 'left' | 'right', gum: 'left' | 'right', moat: 'water' | 'icewater' } }, siehe gallery-liga.js;
    *  moat ändert nur das Bild des Grabens). */
   function sprint(id, title, ids, o = {}) {
-    const BASE = LEVELS.clocktower, parts = ids.map((p) => G.PARTS.find((q) => q.id === p)), v2 = o.v === 2;
+    const BASE = LEVELS.clocktower, parts = ids.map((p) => G.PARTS.find((q) => q.id === p)), v3 = o.v === 3, v2 = o.v === 2 || v3;
     const ruleOf = (P) => (v2 ? (o.rule && o.rule[P.id]) || RULE[P.id] || '' : '');
     const finalBuild = LEVELS.trapkamin.sections.find((s) => s.id === 'final').build;
+    // Kurzformat: Finale aus dem Baukasten (o.final), sonst die Drehbühne aus TRAP TOWER
+    const F = v3 ? G.FINALES[o.final] : null;
+    if (v3 && !F) throw new Error(`Sprint-Turm ${id}: unbekanntes Finale ${o.final}`);
+    const finalSec = F ? { id: 'final', title: F.title, world: 'gold', build: F.build, tags: F.tags, rule: F.rule, finale: F.id }
+      : { id: 'final', title: 'FINAL', world: 'gold', build: finalBuild, tags: G.T([], ['turntable'], []) };
     return register({
-      ...BASE, id, title, hook: o.hook || BASE.hook, rules: { ...BASE.rules, ...(v2 ? V2.rules : {}) }, gold: null, premiere: ids,
-      ...(v2 ? { show: { ...V2.show }, sound: V2.sound } : {}),
+      ...BASE, id, title, hook: o.hook || BASE.hook, rules: { ...BASE.rules, ...(v2 ? V2.rules : {}), ...(v3 ? V3.rules : {}) }, gold: null, premiere: ids,
+      ...(v2 ? { show: { ...V2.show, ...(F ? { win: F.win } : {}) }, sound: V2.sound } : {}),
+      ...(v3 ? { castN: V3.castN } : {}),
       look: o.look || BASE.look, words: o.words || BASE.words,
-      bounds: { x0: 0, y0: 0, x1: 1080, y1: o.h || 9000 }, quota: [14, 10, 7, 1],
+      bounds: { x0: 0, y0: 0, x1: 1080, y1: o.h || 9000 }, quota: v3 ? V3.quota : [14, 10, 7, 1],
       sections: [
-        ...parts.map((P) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, hurry: P.hurry, build: G.stage(P, o.extra && o.extra[P.id]), tags: P.tags,
+        ...parts.map((P, i) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, hurry: P.hurry,
+          build: G.stage(P, v3 && !i ? { ...(o.extra && o.extra[P.id]), pad: V3.pad } : o.extra && o.extra[P.id]), tags: P.tags,
           ...(ruleOf(P) ? { rule: ruleOf(P) } : {}) })),
-        { id: 'final', title: 'FINAL', world: 'gold', build: finalBuild, tags: G.T([], ['turntable'], []) },
+        finalSec,
       ],
       menu: o.menu || `Sprint · ${title} (Short)`,
     });
@@ -83,6 +95,13 @@
   sprint('snowtower', 'SNOWBALL TOWER', ['catapult', 'halfpipe', 'suddendrop'],
     { v: 2, look: 'snowdayHoch', words: ['WHEE', 'BRRR', 'CRACK', 'BONK'], hook: 'THE BRIDGE IS FALLING!', menu: 'Sprint · Snowball Tower (in Arbeit)', h: 14000,
       extra: { catapult: { moat: 'icewater' } } });
+
+  // SNOWBALL TOWER neu im Kurzformat (Plan Kurzformat, Paket K0, 11.12.2026): ersetzt den langen SNOWBALL TOWER
+  // (snowtower, bleibt zum Nachrechnen). SPEED STRIP, ICE BOWL, dann F1 SNOWBALL!. SPEED STRIP zuerst: Die Pfeile
+  // bringen das erste Ereignis nach gut 1 s (mit ICE BOWL zuerst erst nach 8 s). In Arbeit.
+  sprint('snowball', 'SNOWBALL TOWER', ['speedstrip', 'icebowl'],
+    { v: 3, final: 'snowball', look: 'snowdayHoch', words: ['WHEE', 'BRRR', 'CRUNCH', 'BONK'], hook: 'RUN FROM THE SNOWBALL!',
+      menu: 'Sprint · Snowball Tower kurz (in Arbeit)', h: 9000 });
 
   G.sprint = sprint; G.SPRINT_RULE = RULE;
 })(typeof window !== 'undefined' ? window : globalThis);

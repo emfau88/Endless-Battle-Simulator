@@ -10,7 +10,7 @@ import vm from 'node:vm';
 export const FILES = ['src/core.js', 'src/scenarios/knockout/detmath.js', 'src/scenarios/knockout/physics.js', 'src/scenarios/knockout/elements.js',
   'src/scenarios/knockout/gallery.js', 'src/scenarios/knockout/stages.js', 'src/scenarios/knockout/simulation.js',
   'src/scenarios/knockout/camera.js', 'src/scenarios/knockout/level.js', 'src/scenarios/knockout/levels.js', 'src/scenarios/knockout/levels-rush.js', 'src/scenarios/knockout/levels-kids.js',
-  'src/scenarios/knockout/cast.js', 'src/scenarios/knockout/liga.js', 'src/scenarios/knockout/cues.js', 'src/scenarios/knockout/levels/bench.js', 'src/scenarios/knockout/levels/clockwork.js', 'src/scenarios/knockout/levels/gallery-liga.js', 'src/scenarios/knockout/levels/gallery-liga2.js', 'src/scenarios/knockout/levels/gallery-liga3.js', 'src/scenarios/knockout/levels/gallery-liga4.js', 'src/scenarios/knockout/levels/sprint.js', 'src/scenarios/knockout/levelsim.js',
+  'src/scenarios/knockout/cast.js', 'src/scenarios/knockout/liga.js', 'src/scenarios/knockout/cues.js', 'src/scenarios/knockout/levels/bench.js', 'src/scenarios/knockout/levels/clockwork.js', 'src/scenarios/knockout/levels/gallery-liga.js', 'src/scenarios/knockout/levels/gallery-liga2.js', 'src/scenarios/knockout/levels/gallery-liga3.js', 'src/scenarios/knockout/levels/gallery-liga4.js', 'src/scenarios/knockout/levels/finales.js', 'src/scenarios/knockout/levels/sprint.js', 'src/scenarios/knockout/levelsim.js',
   'src/scenarios/knockout/series.js'];
 
 /** Lädt die Knockout-Module in einen eigenen Kontext und gibt EBS zurück. */
