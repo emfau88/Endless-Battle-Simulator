@@ -1,6 +1,6 @@
 # Murmel-Liga · Fahrplan für die Shorts (08.12.2026)
 
-**Status:** Vom Nutzer am 08.12.2026 angenommen. Paket P0 ist gebaut ([Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)), Stopp P0 entschieden: Tempo 1,0, Regelzeile groß in der Mitte. Die Brücke ist vorbereitet (Seed, Frage, Bilderbogen) und zum Export freigegeben; der Upload ist eine eigene Freigabe. Als Nächstes folgt P1.
+**Status:** Vom Nutzer am 08.12.2026 angenommen. Paket P0 ist gebaut ([Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)), Stopp P0 entschieden: Tempo 1,0, Regelzeile groß in der Mitte. Die Brücke ist vorbereitet (Seed, Frage, Bilderbogen) und zum Export freigegeben; der Upload ist eine eigene Freigabe. Paket P1 ist gebaut ([Bericht](LIGA_SHORTS_TON_2026-12-08.md)), Stopp P1 entschieden: Klänge zu den Ereignissen, kein Grundgeräusch, normale Lautheit. **Weitere Entscheidungen des Nutzers vom 08.12.:** Musik ist gestrichen (Paket P5 entfällt). Die Länge ist keine harte Grenze mehr: Ein Short darf länger sein, auch über eine Minute, wenn er hochwertig und spannend ist; Hindernisse werden nicht nur wegen der Länge gekürzt. Wo dieser Fahrplan unten noch „kürzen“, „kurz“ oder eine Länge bis 42 s nennt, gilt das nicht mehr. Als Nächstes folgt Staffel 1.
 
 **Anlass (Nutzer, 08.12.2026):** Welche Shorts sind noch offen, was ist die professionelle Vorgehensweise, und was
 muss je Short getan werden? Dazu die Beobachtung am letzten Short: fast zu schnell, um die Hindernisse rechtzeitig
@@ -59,14 +59,14 @@ Ein Short geht erst in den Export, wenn alle Punkte erfüllt sind. Die Zahlen si
 | | Das Hindernis ist mindestens 1 s im Bild, bevor die erste Murmel es erreicht. | Messung, Bild |
 | | Höchstens zwei Texte zugleich. Jede Aus-Karte steht 3 s. | Kontrollbild, Programmwert |
 | | Standbild-Probe: Auf dem Bilderbogen erkennt man ohne Erklärung, was jedes Hindernis tut. | Urteil des Nutzers am Bogen |
-| **Länge** | 35 bis 42 s, 9:16, 1080 × 1920, 60 fps. | Export-Protokoll |
+| **Länge** | Keine harte Grenze (Entscheidung 08.12.): so lang, wie der Turm spannend bleibt, auch über eine Minute. Die Länge wird gemessen und berichtet. 9:16, 1080 × 1920, 60 fps. | Export-Protokoll |
 | **Geschichte** | Seed aus dem Casting: Finale knapp (unter 0,8 s), Führung wechselt im Finale. | `knockout-casting.mjs` |
 | | Im Lauf kommen mindestens drei Arten auszuscheiden und ein sichtbares Glück vor. | Casting (neu in P0) |
 | | Kein Anstoß, keine Murmel sitzt fest, keine Etappe läuft in die Zeitgrenze. | Casting |
 | **Neu** | Ein Teil, eine Welt oder eine Rennform, die es in den letzten sechs Shorts nicht gab. | lokale Liste der Shorts |
 | | Nicht derselbe Lauf wie ein erschienener Short. Die Welt ändert nur das Bild: gleicher Turm und gleicher Seed sind dasselbe Rennen. | lokale Liste der Shorts |
 | **Ton** | Jedes Teil des Turms hat einen eigenen Klang. Nichts klirrt. | Hörprobe (P1) |
-| | Lautheit um −16 LUFS, Ausklang statt hartem Ende. | `ffmpeg -af ebur128` |
+| | Lautheit wie gemessen (rund −21 bis −22 LUFS; das Ziel −16 LUFS entfällt ohne Musik), Ausklang statt hartem Ende. | `ffmpeg -af ebur128` |
 | **Technik** | Seed im Test festgehalten (Siegerin und Aus-Folge), `npm run golden` gleich, Seek-Probe, Prüfung des Exports. | Testdatei, Protokoll |
 | **Verpackung** | Titel sagt schlicht, was es ist, und verrät die Siegerin nicht. Beschreibung, Tags, Sprache, verknüpftes langes Video. | Upload-Notiz (lokal) |
 | **Messen** | Eintrag im lokalen Messblatt nach 48 Stunden und nach 7 Tagen. | Messblatt (lokal) |
@@ -109,8 +109,8 @@ Hindernissen, oder zwei Hindernisse und ein längeres Finale.
 Ton ändert nur den Ton-Eintrag und den Export, nie die Simulation. **Stopp P1:** Hörprobe, derselbe Ausschnitt von
 20 s dreimal: wie bisher, mit Klängen, mit Klängen und Grundgeräusch. Das Hörurteil liegt beim Nutzer.
 
-**Musik** (Vorschlag Shorts, Abschnitt 6) ist ein eigenes Paket **P5** und kann danach als Hörprobe folgen. Sie ist
-keine Voraussetzung für die Staffeln.
+**Musik** ist gestrichen (Entscheidung des Nutzers vom 08.12.): Sie war ein Vorschlag des Assistenten aus dem
+Vorschlag Shorts, Abschnitt 6, kein Wunsch des Nutzers. Paket P5 entfällt.
 
 ## 5 · Das Fließband: neun Schritte je Short
 
@@ -156,6 +156,10 @@ dazu.
 
 ### Staffel 2 · etwas Arbeit (Paket P3)
 
+**Entscheidung vom 08.12.:** Die Teile bleiben in Staffel 2 und 3, wie sie gebaut sind. Die Einträge „kürzen“ und
+„(kurz)“ in den Tabellen entfallen; die Shorts werden dadurch länger. Zu tun bleibt je Turm: anmelden, messen, Seed
+suchen, Bilderbogen, Zusatzteil nur dort, wo Glück, Pech oder eine dritte Art auszuscheiden fehlt.
+
 | Nr. | Short | Welt | Teile, dann Finale | Aus | Glück, Pech, Ereignis | Frage | Zu tun | Aufwand |
 |---|---|---|---|---|---|---|---|---|
 | 2.1 | **ICE TOWER** | Winterwunderland | SPEED STRIP, FREEZE RAY, THIN ICE (kurz) | `FROZEN SOLID`, `THE ICE BROKE`, `TOO SLOW` | `SPEED STRIP`, `DETOUR` | `DON'T GET FROZEN!` | THIN ICE von 15,9 s auf rund 10 s kürzen | mittel |
@@ -195,7 +199,7 @@ ein Lückenfüller oder der Abstand wird einmal größer.
 
 | Baustein | Wofür | Wo |
 |---|---|---|
-| **Kurze Fassungen** von Teilen über 11 s | Staffel 2 und 3 | je Teil ein Schalter in der Teile-Galerie; die lange Fassung bleibt für Probe-Türme und lange Strecken |
+| ~~Kurze Fassungen~~ von Teilen über 11 s (entfällt, Entscheidung 08.12.) | – | Die Teile bleiben, wie sie sind |
 | **Zusatzteile** (goldener Zahn, Kaugummi-Klecks, rote Kiste) als Anhang an eine Etappe | Vielfalts-Pflicht in Türmen mit drei Teilen | `sprint.js`, Option je Etappe |
 | **Etappen aus fertigen Türmen** (PENDULUMS, STRIKE TWELVE) als Teile | COUNTDOWN | `sprint.js` |
 | **Eigenes Finale je Welt** (nur Gesicht) | weniger Wiederholung; das geliehene Finale macht das Casting knapp | später, nach Staffel 2; echte Finale-Arten stehen im Bauplan 9.2 |
@@ -243,11 +247,11 @@ rücken die Welten vor. Zeigt sich kein Unterschied, bleibt die Reihenfolge nach
 |---|---|---|
 | **Brücke** (vorbereitet) | CLOCK TOWER im Riff exportieren | Freigabe für Export und Upload |
 | **P0** (fertig, [Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)) | Verstehen, Tempo, Einstieg, Casting (Abschnitt 4) | zwei Proben und Bogen: Tempo und Regelzeile wählen |
-| **P1** | Ton-Grundlage (Abschnitt 4) | Hörprobe |
+| **P1** (fertig, [Bericht](LIGA_SHORTS_TON_2026-12-08.md)) | Ton-Grundlage (Abschnitt 4) | Hörprobe |
 | **P2** | Staffel 1 und die Zusatzteile | Bilderbögen und Proben der Staffel, dann Freigabe der Exporte |
 | **P3** | Staffel 2, kurze Fassungen, COUNTDOWN | wie P2; Vorschaubild Feuerwerk |
 | **P4** | Staffel 3 | wie P2 |
-| **P5** | Musik als Hörprobe (Vorschlag Shorts, Abschnitt 6) | Musik ja oder nein, wie laut |
+| ~~P5~~ | Musik: gestrichen (Entscheidung 08.12.) | – |
 | **P6** | Auswertung nach rund zehn Shorts | Reihenfolge Neubau |
 | **P7 und folgende** | Neubau nach Abschnitt 8 | je Neubau ein Vorschaubild |
 
@@ -262,7 +266,7 @@ unter `docs/`, und zieht ROADMAP, CHANGELOG und die Übersichten nach ([AGENTS.m
 3. **Tempo:** entschieden am 08.12. an der Probe: 1,0 mit neuer Vorlage (Regelzeile groß in der Mitte).
 4. **COUNTDOWN** zum Jahreswechsel: ja?
 5. **UFO TOWER jetzt** in der Spielzeug-Welt, oder die Teile für die Raumstation aufheben?
-6. **Musik** (P5): eigene Musik als Hörprobe bauen, Empfehlung ja.
+6. **Musik** (P5): entschieden am 08.12.: keine Musik.
 7. Die vier Fragen aus dem Vorschlag Shorts, Abschnitt 8, sind damit abgedeckt (Nr. 1, 4 und 6 hier; Lautheit in P1).
 
 ## 12 · Grenzen dieses Fahrplans

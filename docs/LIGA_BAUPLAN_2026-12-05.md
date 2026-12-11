@@ -27,6 +27,7 @@ Dieser Plan ist der **Einstieg für jeden, der an der Liga baut**, auch für ein
 | Was für Shorts schon geht, die nächsten 20 Shorts, Ton und Musik | [Vorschlag Shorts](LIGA_SHORTS_2026-12-07.md) |
 | Shorts: Reihenfolge, Pakete P0 bis P7, Abnahme-Liste, Arbeit je Short | [Fahrplan Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md) |
 | Shorts, Paket P0: neue Vorlage (Regelzeile, Vorschau, Tempo), Messwerte, Grenzen | [Bericht Vorlage](LIGA_SHORTS_VORLAGE_2026-12-08.md) |
+| Shorts, Paket P1: Klänge zu Meldungen, Grundgeräusch je Welt, Lautheit, Grenzen | [Bericht Ton](LIGA_SHORTS_TON_2026-12-08.md) |
 
 Dieser Plan wiederholt das Designbuch nicht. Wo er ihm widerspricht, gilt dieser Plan; die Stellen sind in
 Abschnitt 15 genannt.

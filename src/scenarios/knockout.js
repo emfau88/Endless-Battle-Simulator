@@ -36,29 +36,45 @@ const AUDIO_EVENTS = {
   tramp: { label: 'Trampolin', samples: ['synth:boing'], gain: 0.13, ref: 0.6, detune: 1.2, minGap: 0.12 },
 };
 const AUDIO_ORDER = Object.keys(AUDIO_EVENTS), AUDIO_KEY = 8;     // die ersten acht haben Vorrang
+const AUDIO_CLASSIC = { events: AUDIO_EVENTS, mixProfile: 'marbleworks-soft-v1', fixedGainDb: 1, ceilingDb: -6 };
+// Ton für Shorts (Fahrplan P1, cues.js): Klänge zu Meldungen mit Vorrang vor dem Aufprall, Grundgeräusch je Welt.
+// Nur für Level oder Folgen, die es wählen (tone); sonst bleibt die Tabelle oben unverändert.
+const CUES = EBS.KnockoutCues;
+const AUDIO_CUE_EVENTS = Object.fromEntries([...AUDIO_ORDER.slice(0, AUDIO_KEY).map((k) => [k, AUDIO_EVENTS[k]]),
+  ...Object.entries(CUES.EVENTS), ...AUDIO_ORDER.slice(AUDIO_KEY).map((k) => [k, AUDIO_EVENTS[k]])]);
+const AUDIO_CUE_KEY = AUDIO_KEY + Object.keys(CUES.EVENTS).length;
+function audioFor(params) {
+  const p = params || {}, spec = p.mode === 'level' && p.levelId ? EBS.KnockoutLevels.LEVELS[p.levelId] : null;
+  const tone = p.mode === 'level' ? CUES.toneOf(p, spec) : 'classic';
+  if (tone === 'classic') return AUDIO_CLASSIC;
+  const loud = tone === 'loud' ? CUES.LOUD_DB : 0, bed = tone === 'cues' ? null : CUES.BEDS[CUES.worldOf(p.look || (spec && spec.look))];
+  return { events: AUDIO_CUE_EVENTS, keyCount: AUDIO_CUE_KEY, mixProfile: 'marbleworks-soft-v1', fixedGainDb: 1 + loud, ceilingDb: -6 + loud,
+    ...(bed ? { background: { ...bed, gainDb: bed.gainDb + loud } } : {}) };
+}
 /** Fester Mischplan: höchstens drei Klänge je 0,3 s (wichtige zuerst), Stereo nach Ort im Bild. */
 function createAudioMixPlan(events, { cfg }) {
   const volume = (cfg.video && cfg.video.volume) || {}, decisions = new Map(), cand = [];
+  const table = audioFor(cfg.params), defs = table.events, order = Object.keys(defs), keyN = table.keyCount || AUDIO_KEY;
   const W = cfg.video && cfg.video.aspect === '9:16' ? 1080 : 1920;
   for (const e of events) {
     const d = { seq: e.seq, gain: 0, pan: Math.max(-0.35, Math.min(0.35, ((e.x || 0) / W - 0.5) * 0.7)) }; decisions.set(e.seq, d);
-    const def = AUDIO_EVENTS[e.type];
+    const def = defs[e.type];
     if (!def || volume[e.type] === 0 || volume.master === 0) continue;
     // Gesamtlevel (Ereignisse mit Welt-Lage wx): außerhalb des Bildes leiser, eine halbe Bildbreite daneben 25 %,
     // weiter weg 10 % (Plan Teil 2, Abschnitt 4). Der bisherige Ablauf bleibt unverändert.
     const H = W === 1080 ? 1920 : 1080, ox = Math.max(0, -(e.x || 0), (e.x || 0) - W) / W, oy = Math.max(0, -(e.y || 0), (e.y || 0) - H) / H;
     const far = e.wx === undefined ? 1 : Math.max(ox, oy) === 0 ? 1 : Math.max(ox, oy) <= 0.5 ? 0.25 : 0.1;
-    cand.push({ e, d, far, minGap: def.minGap || 0, rank: AUDIO_ORDER.indexOf(e.type) });
+    cand.push({ e, d, far, minGap: def.minGap || 0, rank: order.indexOf(e.type) });
   }
   cand.sort((a, b) => a.e.step - b.e.step || a.rank - b.rank || a.e.seq - b.e.seq);
   const taken = [], free = (step) => { let n = 0; for (let i = taken.length - 1; i >= 0 && n < 3; i--) if (Math.abs(taken[i] - step) < 0.3 * 60) n++; return n < 3; };
   for (const pass of [0, 1]) {
     const last = new Map();
     for (const { e, d, far, minGap, rank } of cand) {
-      if ((rank < AUDIO_KEY) !== (pass === 0)) continue;
+      if ((rank < keyN) !== (pass === 0)) continue;
       const prev = last.get(e.type);
       if ((prev !== undefined && e.step - prev < minGap * 60) || !free(e.step)) continue;
-      d.gain = (rank < AUDIO_KEY ? 1 : 0.8) * far; last.set(e.type, e.step); taken.push(e.step);
+      d.gain = (rank < keyN ? 1 : 0.8) * far; last.set(e.type, e.step); taken.push(e.step);
     }
   }
   return { version: 1, profile: 'marbleworks-soft-v1', events: events.map((e) => decisions.get(e.seq)) };
@@ -99,6 +115,8 @@ function normalizeParams(input) {
   if (out.mode === 'level' && LOOK_CHOICES.some(([id]) => id === p.look)) out.look = p.look;
   // Frage im ersten Bild (Fahrplan Shorts P0.5): eigener Text für eine Folge, nur Darstellung. Ohne Angabe die des Levels
   if (out.mode === 'level' && typeof p.hook === 'string' && p.hook.trim()) out.hook = p.hook.trim().toUpperCase().slice(0, 40);
+  // Ton (Fahrplan Shorts P1): wie bisher, mit Klängen zu Meldungen, dazu Grundgeräusch, dazu lauter. Ohne Angabe wie das Level
+  if (out.mode === 'level' && EBS.KnockoutCues.TONES.includes(p.tone)) out.tone = p.tone;
   // Zwei Rennen mit Gesamtwertung (G9, nur im Querformat: THE GAUNTLET, mit Rush THE AVALANCHE): Rennen 2 mit eigenem
   // Seed und Drehbuch
   if (out.mode === 'level') {
@@ -227,7 +245,7 @@ EBS.registerScenario({
     { key: 'videoEnd', label: 'Videoende', type: 'select', affectsDuration: true, options: [['finish', 'Mit dem Rennende (Länge automatisch)'], ['free', 'Freie Länge']] },
   ],
   supportsCamera: false, supportsClips: true,                     // Der Renderer hält keinen Zustand zwischen Bildern
-  audio: { events: AUDIO_EVENTS, mixProfile: 'marbleworks-soft-v1', fixedGainDb: 1, ceilingDb: -6 },
+  audio: AUDIO_CLASSIC, audioForParams: audioFor,
   createAudioMixPlan,
   hasNaturalDuration: (cfg) => ['race', 'level'].includes(cfg.params.mode) && cfg.params.videoEnd === 'finish',
   createExportPlan: (cfg, world) => racePlan(cfg, world),
