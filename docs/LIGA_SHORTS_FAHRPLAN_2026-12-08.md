@@ -1,5 +1,7 @@
 # Murmel-Liga · Fahrplan für die Shorts (08.12.2026)
 
+**Neu am 11.12.2026: Kurzformat.** Shorts dauern 20 bis 25 s, zwei Teile und jedes Mal ein anderes Finale. Das ersetzt die Entscheidung „Länge frei“ vom 08.12. sowie die Abschnitte 6 und 7 unten; Plan und neue Belegung: [Kurzformat-Plan](LIGA_SHORTS_KURZFORMAT_2026-12-11.md).
+
 **Status:** Vom Nutzer am 08.12.2026 angenommen. Paket P0 ist gebaut ([Bericht](LIGA_SHORTS_VORLAGE_2026-12-08.md)), Stopp P0 entschieden: Tempo 1,0, Regelzeile groß in der Mitte. Die Brücke ist vorbereitet (Seed, Frage, Bilderbogen) und zum Export freigegeben; der Upload ist eine eigene Freigabe. Paket P1 ist gebaut ([Bericht](LIGA_SHORTS_TON_2026-12-08.md)), Stopp P1 entschieden: Klänge zu den Ereignissen, kein Grundgeräusch, normale Lautheit. **Weitere Entscheidungen des Nutzers vom 08.12.:** Musik ist gestrichen (Paket P5 entfällt). Die Länge ist keine harte Grenze mehr: Ein Short darf länger sein, auch über eine Minute, wenn er hochwertig und spannend ist; Hindernisse werden nicht nur wegen der Länge gekürzt. Wo dieser Fahrplan unten noch „kürzen“, „kurz“ oder eine Länge bis 42 s nennt, gilt das nicht mehr. **Staffel 1 läuft** ([Bericht](LIGA_SHORTS_STAFFEL1_2026-12-08.md)): SMASH TOWER und UFO TOWER sind gebaut und gemessen, Seeds vorgeschlagen; offen sind die Abnahme der Bilderbögen, die Exporte und TOY TOWER im Märchenwald.
 
 **Anlass (Nutzer, 08.12.2026):** Welche Shorts sind noch offen, was ist die professionelle Vorgehensweise, und was
@@ -131,6 +133,8 @@ zwei Exporte hintereinander ketten.
 
 ## 6 · Reihenfolge in Staffeln
 
+> **Ersetzt am 11.12.2026** durch das Kurzformat ([Kurzformat-Plan](LIGA_SHORTS_KURZFORMAT_2026-12-11.md), Abschnitt 5). Die Tabellen unten bleiben als Verlauf stehen.
+
 Aufwand: **klein** = nur Zeile, Messung, Casting. **mittel** = dazu kurze Fassungen oder ein Zusatzteil, rund ein
 halber Tag. Die Teile sind Startwerte; wer baut, darf ein Teil tauschen, wenn die Messung es verlangt, und schreibt
 es in den Bericht.
@@ -196,6 +200,8 @@ Wenn der Bau hinter dem Kalender liegt, wird nicht der Takt gehalten, indem Prü
 ein Lückenfüller oder der Abstand wird einmal größer.
 
 ## 7 · Was die Staffeln am Baukasten brauchen
+
+> **Ersetzt am 11.12.2026** durch das Kurzformat ([Kurzformat-Plan](LIGA_SHORTS_KURZFORMAT_2026-12-11.md), Abschnitte 3 und 4: Finale-Baukasten und kurze Fassungen).
 
 | Baustein | Wofür | Wo |
 |---|---|---|
