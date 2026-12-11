@@ -37,7 +37,8 @@ Test, nicht als Vorgabe:
    Bildbereich.
 2. **Freier Bildbereich:** Oben und vor allem unten sowie am rechten Rand liegt die Bedienung der Plattform über
    dem Video. Wichtiges gehört in die Mitte; Anzeigen am Rand sieht man kaum.
-3. **Länge:** als Startwert 20 bis 35 Sekunden testen. Nicht einfach dieselbe Szene schneller abspielen, wenn
+3. **Länge:** als Startwert 20 bis 35 Sekunden testen. Für die Murmel-Liga gilt seit 11.12.2026 fest 20 bis 25
+   Sekunden ([Kurzformat-Plan](LIGA_SHORTS_KURZFORMAT_2026-12-11.md)). Nicht einfach dieselbe Szene schneller abspielen, wenn
    man dann nichts mehr versteht; lieber weniger zeigen.
 4. **Zwei Formate abwechseln:** eine sichtbare Aufgabe mit Auflösung (Wettkampf, Sieger) und ein ruhiger,
    sauber schließender Loop.

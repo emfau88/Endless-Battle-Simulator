@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 11.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R48, Murmel-Liga, Shorts: **Plan für das Kurzformat.** Vorgabe des Nutzers nach den ersten Shorts der neuen Vorlage: 20 bis 25 s und jedes Mal ein anderes Ende. Gemessen, wo die Sekunden heute hingehen: fast alles in den Teilen (8 bis 17 s je Teil) und im immer gleichen Finale (9,5 s); weniger Murmeln oder schärfere Quoten kürzen kaum. Plan: zwei kurze Teile, Finale-Baukasten mit acht Arten, Siegerkarte 1,2 s, neue Belegung der offenen Shorts, Pakete K0 bis K5; der für 12.12. geplante SNOWBALL TOWER wird ersetzt. | dieser Commit | [Kurzformat-Plan](LIGA_SHORTS_KURZFORMAT_2026-12-11.md) |
+
 ## 08.12.2026
 
 | Was | Commit | Bericht |
