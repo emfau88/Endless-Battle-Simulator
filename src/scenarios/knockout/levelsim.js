@@ -83,7 +83,8 @@
       this.freezers = this.stage.elements.filter((el) => el.type === 'freezer');         // Eisstrahler (Charge D, T6)
       this.chasers = this.stage.elements.filter((el) => el.type === 'chaser');           // Jäger im Finale (F1 SNOWBALL!)
       this.jumpers = this.stage.elements.filter((el) => el.type === 'jumper');           // Drehbuch der Schanze (F3 FINAL JUMP)
-      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.claws = this.stage.elements.filter((el) => el.type === 'claw');               // Greifautomat (F6 THE CLAW)
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -227,6 +228,7 @@
       if (this.freezers.length) this.freezeLogic();
       if (this.chasers.length) this.chaseLogic(h);
       if (this.jumpers.length) this.jumpLogic(h);
+      if (this.claws.length) this.clawLogic(h);
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
       if (this.wheels.length) this.ferrisLogic();
@@ -441,6 +443,7 @@
           for (const u of this.runners) {
             if (left <= 0) break;
             if (u.out || u.finished || !u.pm.active || !inside(u.pm) || this.t - (u.luckT >= 0 ? u.luckT : -9) < g.cool) continue;
+            if (g.up && u.pm.vy > -g.up) continue;
             u.luckT = this.t; this.notes.push({ kind: g.note || 'luck', what: g.label, rid: u.rid, t: this.t, x: u.pm.x, y: u.pm.y }); left--;
           }
           continue;
@@ -656,6 +659,99 @@
         }
       }
     }
+    /** Greifautomat (Finale F6 THE CLAW, finales.js): verdecktes Drehbuch, Schritt für Schritt (ph): 0 warten, 1 über
+     *  die Zielmurmel fahren, 2 senken, 3 schließen und packen, 4 heben, 5 tragen, 6 über dem Schacht loslassen, 7 fertig,
+     *  8 kurz warten nach dem Abrutschen. Die ersten nSlip Griffe rutschen beim Tragen ab (bei sx), früh oder knapp vor
+     *  der Glaswand; der letzte Griff kommt im Schacht an und fällt durch die Ziellinie. Ziel des ersten Griffs ist die
+     *  first-te Murmel im Becken von der Glaswand aus, danach dieselbe noch einmal (same) oder die nächste am Greifer.
+     *  Der Schacht liegt links (xg Glaswand, xh über dem Schacht); getragen wird nach links. Die gepackte
+     *  Murmel stößt nicht (collide aus) und hängt am Griffpunkt (hx, gy). */
+    clawLogic(h) {
+      const r = this.r, d = 2 * r;
+      for (const z of this.claws) {
+        if (z.secNo !== this.secNo || z.ph === 7) continue;
+        const t = this.t, held = z.rid >= 0 ? this.runners.find((u) => u.rid === z.rid) : null;
+        const inBowl = (u) => !u.out && !u.finished && !u.carried && u.pm.active && u.pm.collide && u.pm.x > z.xg && u.pm.y > z.yg - d;
+        const pin = () => { if (held) { const m = held.pm; m.x = z.hx; m.y = z.gy; m.vx = 0; m.vy = 0; held.idle = 0; } };
+        const pick = () => {
+          const bowl = this.runners.filter(inBowl);
+          if (!bowl.length) return null;
+          if (z.n === 0) { bowl.sort((a, b) => a.pm.x - b.pm.x || a.rid - b.rid); return bowl[Math.min(z.first, bowl.length - 1)]; }
+          const same = z['same' + Math.min(1, z.n - 1)] && bowl.find((u) => u.rid === z.last);
+          if (same) return same;
+          const rest = bowl.filter((u) => u.rid !== z.last), list = rest.length ? rest : bowl;
+          list.sort((a, b) => Math.abs(a.pm.x - z.hx) - Math.abs(b.pm.x - z.hx) || a.rid - b.rid);
+          return list[0];
+        };
+        switch (z.ph) {
+          case 0: if (t - this.secT >= z.wait) { z.ph = 1; z.t0 = t; } break;
+          case 1: {
+            let tg = z.tid >= 0 ? this.runners.find((u) => u.rid === z.tid) : null;
+            if (!tg || !inBowl(tg)) { tg = pick(); z.tid = tg ? tg.rid : -1; }
+            if (!tg) break;
+            const tx = Math.max(z.xg + 1.2 * d, Math.min(z.x1 - 0.8 * d, tg.pm.x)), dx = tx - z.hx, st = z.vx * h;
+            z.hx += Math.abs(dx) <= st ? dx : Math.sign(dx) * st;
+            if (Math.abs(tx - z.hx) < 0.5 && t - z.t0 > 0.15) { z.ph = 2; z.t0 = t; }
+            break;
+          }
+          case 2: {
+            // Beim Senken folgt er der Zielmurmel noch (halbes Tempo) und hält auf ihrer Höhe an, sonst am Boden
+            const tg = z.tid >= 0 ? this.runners.find((u) => u.rid === z.tid) : null, ok = tg && inBowl(tg);
+            if (ok) {
+              const tx = Math.max(z.xg + 1.2 * d, Math.min(z.x1 - 0.8 * d, tg.pm.x)), dx = tx - z.hx, st = 0.5 * z.vx * h;
+              z.hx += Math.abs(dx) <= st ? dx : Math.sign(dx) * st;
+            }
+            const floor = z.yb - Math.abs(z.hx - z.xm) * z.k - this.T / 2 - r;
+            const low = ok && Math.abs(tg.pm.x - z.hx) < d ? Math.min(floor, tg.pm.y) : floor;
+            z.gy = Math.min(low, z.gy + z.down * h);
+            if (z.gy >= low - 0.5) { z.ph = 3; z.t0 = t; }
+            break;
+          }
+          case 3: {
+            if (t - z.t0 < z.close) break;
+            // Die Zielmurmel zuerst, wenn sie in Reichweite liegt, sonst die nächste
+            let best = null, bd = z.reach * z.reach;
+            for (const u of this.runners) {
+              if (!inBowl(u)) continue;
+              const m = u.pm, d2 = (m.x - z.hx) * (m.x - z.hx) + (m.y - z.gy) * (m.y - z.gy) - (u.rid === z.tid ? 0.5 * z.reach * z.reach : 0);
+              if (d2 < bd) { bd = d2; best = u; }
+            }
+            if (best) {
+              z.rid = best.rid; best.carried = true; best.idle = 0; best.pm.collide = false;
+              this.emit('bumper', best.pm.x, best.pm.y, 0.6, best.rid);
+            }
+            z.ph = 4; z.t0 = t;
+            break;
+          }
+          case 4: {
+            z.gy = Math.max(z.yUp, z.gy - z.up * h); pin();
+            if (z.gy <= z.yUp) {
+              z.t0 = t;
+              if (!held) { z.ph = 1; z.tid = -1; break; }
+              const late = z['late' + Math.min(1, z.n)], top = z.xg + 0.9 * d;
+              z.sx = late ? top : Math.max(top, z.hx - 0.25 * Math.max(0, z.hx - top));
+              z.ph = 5;
+            }
+            break;
+          }
+          case 5: {
+            const slip = z.n < z.nSlip, goal = slip ? z.sx : z.xh;
+            z.hx = Math.max(goal, z.hx - z.carry * h); pin();
+            if (z.hx > goal) break;
+            const m = held.pm;
+            m.collide = true; held.carried = false; z.rid = -1; z.t0 = t;
+            if (slip) {
+              // Fällt gerade hinab, wenn sie spät oder nahe der Glaswand abrutscht (sonst flöge sie über die Wand in den Schacht)
+              m.vx = z['late' + Math.min(1, z.n)] || z.hx - z.xg < 3.4 * d ? 0 : -0.3 * z.carry; m.vy = 0; z.last = held.rid; z.n++; z.tid = -1; z.ph = 8;
+              this.notes.push({ kind: 'bad', what: z['late' + Math.min(1, z.n - 1)] ? 'SO CLOSE' : 'SLIPPED', rid: held.rid, t, x: m.x, y: m.y });
+            } else { m.vx = 0; m.vy = 0; z.win = held.rid; z.ph = 6; }
+            break;
+          }
+          case 6: if (t - z.t0 >= z.open) z.ph = 7; break;
+          case 8: if (t - z.t0 >= z.pause) { z.ph = 1; z.t0 = t; } break;
+        }
+      }
+    }
     hatch(u, how) {
       const m = u.pm;
       if (u.hatchT >= 0) return;
@@ -679,7 +775,11 @@
       const list = this.runners.filter((u) => !u.out).sort((a, b) =>
         (a.finished !== b.finished ? (a.finished ? -1 : 1) : a.finished ? a.place - b.place : b.prog - a.prog) || a.rid - b.rid);
       list.forEach((u, i) => { u.rank = i + 1; });
-      const lead = list.length ? list[0].rid : -1;
+      let lead = list.length ? list[0].rid : -1;
+      // F6 THE CLAW: Die Krone trägt, wen der Greifer gerade hält, und am Ende die Gewinnerin; sonst niemand (im Becken
+      // gibt es keine Führende). Ränge und Reihenfolge bleiben.
+      const cz = this.claws && this.claws.find((z) => z.secNo === this.secNo);
+      if (cz) lead = cz.rid >= 0 ? cz.rid : cz.win;
       if (lead !== this.leader && this.leader >= 0 && this.phase === 'race') this.leadChanges++;
       if (lead !== this.leader) this.leaderSince = this.t;
       this.leader = lead; this.order = list.map((u) => u.rid);
@@ -924,6 +1024,7 @@
     iceplate: ['stress', 'brokeAt', 'closedAt'], redbox: ['passed', 'npassed', 'openAt', 'closedAt'], ligatrap: ['closedAt'],
     chaser: ['s', 'v', 'startAt', 'endAt', 'n', 'rid0', 'a0', 'ct0', 'rid1', 'a1', 'ct1', 'rid2', 'a2', 'ct2', 'rid3', 'a3', 'ct3'],
     jumper: ['n', 'rid0', 'rid1', 'rid2', 'rid3', 'p0', 'p1', 'p2', 'p3'],
+    claw: ['ph', 't0', 'hx', 'gy', 'n', 'rid', 'tid', 'sx', 'last', 'win'],
     freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
   };
   const stateOf = (el) => {

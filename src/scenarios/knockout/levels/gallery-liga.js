@@ -336,9 +336,11 @@
   /** KICKBACKS (N18): Trichter, dessen untere Stücke Schläger sind. Sie sind am Hals gelagert und schlagen im Takt mit
    *  dem äußeren Ende hoch: Wer darauf liegt und fast durch war, fliegt zurück ins Gewimmel. Wer genau dann von oben
    *  kommt, fällt durch die Lücke darunter und ist schneller unten. Unter den Schlägern ist nichts, also klemmt dort
-   *  niemand. Ein Dach oben teilt den Strom auf beide Seiten. */
-  function kickbacks(b, c, y0) {
-    const d = c.d, Z = CHARGE_A.kick, k = tand(Z.slope), top = y0 + 150, hw = Z.neck / 2 * d, yn = top + (CX - hw - X0) * k;
+   *  niemand. Ein Dach oben teilt den Strom auf beide Seiten. Kurze Fassung (o.short): Werte aus kick.short, dazu eine
+   *  Meldung KICKED BACK!, wenn ein Schläger jemanden hochwirft (erstes Ereignis früh). */
+  function kickbacks(b, c, y0, o) {
+    const sh = !!(o && o.short), Z = sh ? { ...CHARGE_A.kick, ...CHARGE_A.kick.short } : CHARGE_A.kick;
+    const d = c.d, k = tand(Z.slope), top = y0 + (Z.top || 150), hw = Z.neck / 2 * d, yn = top + (CX - hw - X0) * k;
     LV.tent(b, CX, y0 + 20, 1.6 * d, 0.6 * d);
     const L = Z.len * d, a0 = Z.slope * PI / 180, Lx = L * cos(a0), xp = CX - hw - Lx;
     b.track([[X0, top], [xp - 3, top + (xp - 3 - X0) * k]]); b.track([[X1, top], [2 * CX - xp + 3, top + (xp - 3 - X0) * k]]);
@@ -347,6 +349,8 @@
       b.mover({ shapes: [{ ax: 0, ay: 0, bx: L, by: 0, rad: b.rad }], period: P, look: 'piston', phase: sx > 0 ? P / 2 : 0,
         keys: [[0, x, yn, rest], [Z.snap, x, yn, kickA], [Z.snap + 0.1, x, yn, kickA], [Z.snap + 0.1 + Z.back, x, yn, rest]] });
     }
+    // Kurze Fassung: Wer über den Schlägern schnell nach oben fliegt, wurde zurückgeworfen (nur Meldung, kein Körper)
+    if (sh) b.luckSpot({ x0: xp - d, y0: yn - Lx * k - Z.kz * d, x1: 2 * CX - xp + d, y1: yn + 0.5 * d, label: 'KICKED BACK', note: 'bad', cool: 3, max: Z.kmax, up: Z.up });
     b.sign(X0 + 2.6 * d, top - 1.4 * d, 'KICKBACKS', { size: 20, h: 10 });
     const Fy = yn + 2.2 * d;
     return { Fy, path: [[CX, y0 + 10], [CX - 2.5 * d, y0 + 1.2 * d], [X0 + 3 * d, top + 2 * d * k], [CX, yn - 0.7 * d], [CX, Fy - d]] };
@@ -359,7 +363,8 @@
     pusher: { top: 330, slope: 4, edge: 800, reach: 560, period: 3.0, push: 1.1, back: 0.9, gap: 1.6,
       short: { top: 300, edge: 660, reach: 520, period: 1.8, push: 0.7, back: 0.5, slope: 2 } },
     ball: { rows: 6, L: 11.0, up: 0.8, amp: 0.95, period: 3.6, head: 1.15, pit: 2.2 },
-    kick: { slope: 16, neck: 2.2, len: 3.5, swing: 0.6, period: 1.4, snap: 0.12, back: 0.45 },
+    kick: { slope: 16, neck: 2.2, len: 3.5, swing: 0.6, period: 1.4, snap: 0.12, back: 0.45,
+      short: { top: 330, slope: 20, period: 1.1, kz: 1.2, kmax: 2, up: 450 } },
   };
 
   // ----------------------------------------------------------------------------------------------- B15 · Charge E

@@ -319,8 +319,9 @@
     }
     /** Glücks-Stelle (Murmel-Liga): Rechteck, das nur meldet, wer hineinkommt (BOUNCED BACK über einem Trampolin im
      *  Loch). Je Murmel höchstens alle cool Sekunden. Ohne eigenen Zustand. */
-    luckSpot({ x0, y0, x1, y1, label, cool = 2, note, max, glitter }) {
+    luckSpot({ x0, y0, x1, y1, label, cool = 2, note, max, glitter, up }) {
       const el = { type: 'luckspot', x0, y0, x1, y1, label, cool, bodies: [] };
+      if (up) el.up = up;                        // meldet nur, wer schneller als up nach oben fliegt (KICKBACKS kurz)
       if (note) el.note = note;                  // 'bad' (Galerie der Murmel-Liga): meldet Pech statt Glück, zum Beispiel DETOUR
       if (max) el.max = max;                     // höchstens so viele Meldungen je Abschnitt (GOLD RUSH: nur die erste)
       if (glitter) { el.glitter = true; el.box = { x0, y0, x1, y1 }; }   // im Bild funkelt, wer durchrollt (art.js)

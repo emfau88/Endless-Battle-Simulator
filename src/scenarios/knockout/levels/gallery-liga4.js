@@ -30,7 +30,8 @@
   const CHARGE_D = {
     ice: { slope: 8, drop: 2.4, n: 3, w: 2.3, at: [0.2, 0.22], stress: 0.6, fall: 0.16, hold: 0.5, back: 0.3 },
     sort: { slope: 12, gap: 3.0, drop: 3.3, bin: 2.6, floor: 2.1, ramH: 1.1, ramY: 1.25, over: 0.8, period: 1.3, ext: 0.2, hold: 0.12, back: 0.4 },
-    cross: { slope: 8, cw: 1.8, train: 1.7, ledge: 1.95, lslope: 4, l2: 6, n: 3, ww: 1.1, wh: 0.9, wg: 0.25, v: 420, period: 4.2, hole: [0.9, 2.5] },
+    cross: { slope: 8, cw: 1.8, train: 1.7, ledge: 1.95, lslope: 4, l2: 6, n: 3, ww: 1.1, wh: 0.9, wg: 0.25, v: 420, period: 4.2, hole: [0.9, 2.5],
+      short: { feed: 18, slope: 13, l2: 11 } },
     draw: { slope: 11, xm: 4.5, gap: 4.6, ang: 1.4, period: 2.4, rise: 0.15, up: 0.5, low: 0.5, slope2: 0 },   // Nachjustiert: ohne zweite Bahn, Brücke früher und steiler
     ray: { rows: 5, R: 0.42, dy: 2.3, top: 3.4, Ps: 2.6, amp: 0.42, mid: PI, zap: 0.7, zon: 0.25, n: 3, beam: 0.25 },
     drop: { slope: 5, n: 14, delay: 1.2, v: [250, 700], trig: 2.5, slope2: 10 },
@@ -133,8 +134,8 @@
    *  aus drei Klötzen von rechts nach links. Wer beim Fallen getroffen wird, wird auf den Sims links geschoben: die
    *  langsame Spur mit Kaugummi (DERAILED), vor ihrem Ende eine Lücke (HIT BY THE TRAIN), bis nach trapsAt Stürzen ein
    *  Deckel sie schließt. Alle anderen fallen über einen Leitbahn-Knick auf die schnelle Bahn. */
-  function crossing(b, c, y0) {
-    const d = c.d, Z = CHARGE_D.cross, feed = feedLeft(b, d, y0), k1 = tand(Z.slope);
+  function crossing(b, c, y0, o) {
+    const d = c.d, Z = o && o.short ? { ...CHARGE_D.cross, ...CHARGE_D.cross.short } : CHARGE_D.cross, feed = feedLeft(b, d, y0, Z.feed || 12), k1 = tand(Z.slope);
     const top = feed.yEnd + 2.4 * d, R1 = (x) => top + (x - X0) * k1, xc0 = CX - Z.cw / 2 * d, xc1 = CX + Z.cw / 2 * d;
     b.track([[X0, R1(X0)], [xc0, R1(xc0)]]);
     const yT = R1(xc0) + Z.train * d;
