@@ -68,8 +68,12 @@ SUNNY, COBALT, ONYX) sind nicht dabei. Ersatz: Seed 217 (AQUA kommt als Vierte i
 | `npm run golden` | 36 Fälle, identisch mit der Referenz |
 | Galerie FREEZE RAY, BLOWER und Probe-Turm D | Hash gleich wie auf `main` |
 
-Nicht gelaufen: der vollständige `npm test`. Noch kein Export; der Bilderbogen (12 Bilder aus Seed 155) liegt beim
-Nutzer.
+Nicht gelaufen: der vollständige `npm test`.
+
+**Export:** `node export.mjs --config <Eingabe mit levelId ice, Seed 155, 60 fps>`: 23,4 s, 1080×1920, 60 fps, mit
+Ton; Prüfung des Exporters OK (Codec, Auflösung, Bildrate, Frameanzahl, Dauer, Simulationszustand). Zehn Bilder aus dem
+fertigen Video angesehen: Frage, Einfrieren, BLOWER, Finale, beide knappen Entkommen, Siegerkarte. Der Upload wartet auf
+die Freigabe des Nutzers.
 
 ## 5 · Grenzen
 
