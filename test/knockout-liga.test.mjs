@@ -319,6 +319,45 @@ test('Kurzformat (K1): PRIZE TOWER mit kurzen Teilen und Finale THE CLAW; Seed 2
   }
 });
 
+test('Kurzformat (K1): CUPCAKE TOWER mit kurzen Teilen und Finale MUSICAL CUPS; Seed 60 läuft wie gemessen, Laden gleich', () => {
+  const lv = LEVELS.cupcake;
+  assert.deepEqual(Array.from(lv.sections, (s) => s.title), ['ROULETTE', 'TOASTER', 'MUSICAL CUPS']);
+  assert.deepEqual(Array.from(lv.quota), [8, 4, 1]); assert.equal(lv.castN, 16); assert.equal(lv.show.win, 'GOT THE CUP!');
+  assert.equal(lv.sections[2].finale, 'cups'); assert.ok(/in Arbeit/.test(lv.menu));
+  const make = (seed) => makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'cupcake', intro: 'on' } });
+  const a = make(60);
+  for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) a.stepOnce();
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.equal(a.roster[a.winner].name, 'AQUA'); assert.equal(a.stateHash(), '3c03befc');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.deepEqual([...new Set(a.notes.filter((n) => n.kind === 'out').map((n) => n.how))].sort(), ['cup', 'late', 'roulette']);
+  const first = Math.min(...a.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad' || n.kind === 'out').map((n) => n.t));
+  assert.ok(first < 3, `erstes Ereignis ${first}`);
+  assert.equal(a.notes.find((n) => n.t === first).how, 'roulette');
+  assert.ok(a.notes.some((n) => n.kind === 'luck' && n.what === 'GREEN POCKET'), 'Glück sichtbar');
+  // Drehbuch: zweimal MUSIC STOPS!; in Runde 1 bleibt COBALT ohne Becher und fällt in die Teigschüssel, in Runde 2
+  // stoppt die Musik, als AQUA näher am letzten Becher liegt als STEEL; AQUA sitzt darin und gewinnt
+  const z = a.cupsF[0], cup = a.notes.filter((n) => n.kind === 'out' && n.how === 'cup');
+  assert.equal(a.notes.filter((n) => n.kind === 'event' && n.what === 'MUSIC STOPS!').length, 2);
+  assert.deepEqual(Array.from(cup, (n) => a.roster[n.rid].name), ['COBALT']); assert.equal(z.side, 1);
+  assert.equal(z.win, a.winner); assert.equal(z.ph, 7); assert.equal(a.roster[z.r2].name, 'STEEL');
+  assert.ok(z.tS2 - z.tPop < z.max2, 'Runde 2 stoppt im gesuchten Moment, nicht erst am Ende der Wartezeit');
+  assert.ok(a.winnerT - z.tS2 < 2, 'Entscheidung in den letzten 2 s');
+  // Sichern nach dem ersten MUSIC STOPS! und in eine neue Simulation laden: gleiches Rennen, gleiches Drehbuch
+  const b = make(60);
+  while (!(b.final && b.cupsF[0].ph === 2)) b.stepOnce();
+  const c = make(60); c.loadState(b.saveState());
+  for (const s of [b, c]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(c.stateHash(), '3c03befc'); assert.equal(c.cupsF[0].win, a.winner);
+  // Die Galerie behält die langen Fassungen
+  for (const [id, hash] of [['lg-roulette', 'f7417566'], ['lg-toaster', '56d4edcd']]) {
+    const g = makeSim(EBS, { seed: 1, aspect: '9:16', params: { mode: 'level', levelId: id, intro: 'on' } });
+    for (let n = 0; g.phase !== 'end' && n < 60 * 600; n++) g.stepOnce();
+    assert.equal(g.stateHash(), hash, id);
+  }
+});
+
 test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
   const { OUT_KINDS, outKind } = EBS.KnockoutLiga;
   for (const [how, k] of Object.entries(OUT_KINDS)) {

@@ -35,10 +35,12 @@
   const CHARGE_C = {
     bucket: { w: 3.8, h: 1.4, hb: 1.35, hp: 0.85, gap: 0.12, slope: 9, feed: 14, n: 6, wait: 1.3, tip: 0.35, hold: 0.35, back: 0.45, ang: 2.0, over: 0.35, under: 3.1, lip: 0.35 },
     plate: { slope: 10, slope2: 14, slope3: 14, plate: [1.4, 3.6], gap: 6.0, gw: 1.7, open: 1.6, again: 3.4 },
-    toast: { slope: 20, drop: 2.2, w: 1.3, dep: 1.0, tilt: 30, stroke: 1.35, period: 0.8, fast: 0.09, hold: 0.08, back: 0.35, at: [[0.35, 0.7], [0.4, 0.75]] },   // Nachjustiert: steiler und schneller, Etappe um 10 s
+    toast: { slope: 20, drop: 2.2, w: 1.3, dep: 1.0, tilt: 30, stroke: 1.35, period: 0.8, fast: 0.09, hold: 0.08, back: 0.35, at: [[0.35, 0.7], [0.4, 0.75]],   // Nachjustiert: steiler und schneller, Etappe um 10 s
+      short: { slope: 25, period: 0.7 } },   // Kurzformat (CUPCAKE TOWER): steilere Bahnen, schnellerer Takt
     cat: { slope: 12, xp: 7.0, L: 3.0, cw: 2.3, swing: 0.9, period: 2.2, fast: 0.17, hold: 0.3, back: 0.7, m0: 1.0, m1: 5.2, under: 0.8, bslope: 12 },
     glass: { top: 6.6, wR: 1.25, wB: 2.0, H: 3.0, s: 1.4, n: 0.35, period: 3.2, flip: 0.9 },
-    roul: { R: 2.3, hub: 0.45, paddles: 6, rps: 0.55, bw: 1.6, bh: 2.4, below: 3.6, pegs: 2, kinds: ['black', 'red', 'black', 'green', 'black', 'red', 'black'] },
+    roul: { R: 2.3, hub: 0.45, paddles: 6, rps: 0.55, bw: 1.6, bh: 2.4, below: 3.6, pegs: 2, kinds: ['black', 'red', 'black', 'green', 'black', 'red', 'black'],
+      short: { top: 1.0, rps: 0.85, pegs: 1 } },   // Kurzformat (CUPCAKE TOWER): kürzerer Einlauf, schnelleres Rad, eine Reihe Nägel
     cups: { n: 12, nd: 0.4, amp: 0.12, pm: 2.2, xs: 0.5, at: [4.6, 5.3, 6.0], still: 0.6, kt: 0.42, hold: 1.4, et: 1.2 },
     rev: { slope: 7, R: 2.0, hub: 0.5, clear: 0.25, n: 5, rps: 1.2, at: [2.4, 3.0, 3.6], dur: 1.2, slope2: 0 },   // Nachjustiert: ohne zweite Bahn (slope2 0), schnellere Räder
     gold: { slope: 10, slope2: 14, slope3: 14, gap: 4.6, gw: 1.7, at: [3.2, 4.0, 4.8], open: 1.8 },
@@ -127,8 +129,8 @@
 
   /** TOASTER (N33): zwei Bahnen im Zickzack, in jeder zwei Schlitze. Wer hineinfällt, wartet, bis der Toast hochspringt
    *  (je Schlitz im eigenen Takt) und fliegt ein Stück die Bahn hinab. */
-  function toaster(b, c, y0) {
-    const d = c.d, Z = CHARGE_C.toast, w = Z.w * d, dep = Z.dep * d, st = Z.stroke * d, P = Z.period;
+  function toaster(b, c, y0, o) {
+    const d = c.d, Z = o && o.short ? { ...CHARGE_C.toast, ...CHARGE_C.toast.short } : CHARGE_C.toast, w = Z.w * d, dep = Z.dep * d, st = Z.stroke * d, P = Z.period;
     const shot = (u) => (u < Z.fast ? u / Z.fast : u < Z.fast + Z.hold ? 1 : u < Z.fast + Z.hold + Z.back ? 1 - smooth((u - Z.fast - Z.hold) / Z.back) : 0);
     const slots = [];
     let k = 0;
@@ -218,9 +220,9 @@
   /** ROULETTE (N29): Das Feld fällt auf ein drehendes Roulette-Rad und wird in die Fächer darunter geworfen. Rot ist die
    *  Grube (RED POCKET, raus), Grün schießt nach unten (GREEN POCKET), Schwarz ist normal. Nach trapsAt Stürzen legen
    *  sich Deckel über die roten Fächer. */
-  function roulette(b, c, y0) {
-    const d = c.d, Z = CHARGE_C.roul, R = Z.R * d, k = tand(16);
-    const ye = y0 + 2.2 * d, xo = 0.95 * d;
+  function roulette(b, c, y0, o) {
+    const d = c.d, Z = o && o.short ? { ...CHARGE_C.roul, ...CHARGE_C.roul.short } : CHARGE_C.roul, R = Z.R * d, k = tand(16);
+    const ye = y0 + (Z.top || 2.2) * d, xo = 0.95 * d;
     b.track([[X0, ye - (CX - xo - X0) * k], [CX - xo, ye]]); b.track([[X1, ye - (X1 - CX - xo) * k], [CX + xo, ye]]);
     const yw = ye + 1.5 * d + R;
     const wh = b.wheel({ x: CX, y: yw, R, hubR: Z.hub * d, paddles: Z.paddles, rps: Z.rps });
