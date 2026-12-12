@@ -72,8 +72,8 @@ Nicht gelaufen: der vollständige `npm test`.
 
 **Export:** `node export.mjs --config <Eingabe mit levelId ice, Seed 155, 60 fps>`: 23,4 s, 1080×1920, 60 fps, mit
 Ton; Prüfung des Exporters OK (Codec, Auflösung, Bildrate, Frameanzahl, Dauer, Simulationszustand). Zehn Bilder aus dem
-fertigen Video angesehen: Frage, Einfrieren, BLOWER, Finale, beide knappen Entkommen, Siegerkarte. Der Upload wartet auf
-die Freigabe des Nutzers.
+fertigen Video angesehen: Frage, Einfrieren, BLOWER, Finale, beide knappen Entkommen, Siegerkarte. Nach dem Ja des Nutzers
+hochgeladen und für Donnerstag, 17.12.2026, 17:00 geplant.
 
 ## 5 · Grenzen
 
