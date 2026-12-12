@@ -85,6 +85,15 @@
       this.jumpers = this.stage.elements.filter((el) => el.type === 'jumper');           // Drehbuch der Schanze (F3 FINAL JUMP)
       this.claws = this.stage.elements.filter((el) => el.type === 'claw');               // Greifautomat (F6 THE CLAW)
       this.cupsF = this.stage.elements.filter((el) => el.type === 'cupsf');              // Muffinblech (F5 MUSICAL CUPS)
+      // Jagd-Rennen (J1, levels/hunt.js): nur mit rules.hunt und einem Baustein hunter. Verdeckte Werte aus HUNT.hidden;
+      // params.hunter wählt für eine Probe einen anderen Jäger (in J1 ändert das nur den Grund des Aus).
+      const HK = EBS.KnockoutHunt, hunters = this.stage.elements.filter((el) => el.type === 'hunter');
+      this.hunter = this.R.hunt && hunters.length ? hunters[0] : null;
+      this.hunt = this.hunter ? { ...HK.HUNT.hidden, ...this.R.hunt } : null;
+      if (this.hunt && HK.KIND[params.hunter]) this.hunt.kind = params.hunter;
+      if (this.hunter) this.hunter.kind = this.hunt.kind;
+      // Regelzeile im ersten Bild je Jäger, wenn keine Folge eine eigene Frage setzt (nur Darstellung)
+      if (this.hunt && !(typeof params.hook === 'string' && params.hook)) this.hook = HK.KIND[this.hunt.kind].rule;
       this.doors = this.stage.elements.filter((el) => el.type === 'doorf');              // Tür und Truhe (F2 LAST DOOR)
       for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws, ...this.cupsF, ...this.doors]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
@@ -96,6 +105,9 @@
         return { rid, pm, seg: 0, prog: 0, best: 0, idle: 0, finished: false, finishT: 0, place: 0, rank: 0, hatchT: -1, out: false, late: false, fell: false, nudges: 0, nudgeT: -1, nx: 0, ny: 0 };
       });
       this.runners.forEach((u) => { this.progress(u); u.best = u.prog; });
+      if (this.hunt) for (const u of this.runners) u.hb = -1;     // Jagd: seit wann hinter dem Jäger (Sofort-Fang)
+      // Gewitterwolke (J2): Die Unterkante steht von Anfang an edge d über der Höchsten im Startregal
+      if (this.hunt && this.hunt.kind === 'storm') this.hunter.ey = Math.min(...this.runners.map((u) => u.pm.y)) - this.hunt.edge * d;
       this.leader = -1; this.leadChanges = 0; this.order = []; this.cut = Infinity; this.endAt = -1; this.noteLeader = -2; this.leaderSince = 0;
       this.winnerRt = 0; this.finalGap = -1; this.podium = null; this.podiumT = -1; this.podiumOn = false;
       // Einstieg (Langvideo, Plan 3): Die Kamera fliegt vom Ziel über das ganze Level zum Start. Die Welt steht dabei
@@ -205,7 +217,11 @@
         } else if (!u.finished && fin && m.collide) {
           // Ziel im Finale: Kreuzung der Ziellinie (Zeit genau interpoliert)
           const s = fin.sense || fin, f = crossing(m.px, m.py, m.x, m.y, s.ax, s.ay, s.bx, s.by);
-          if (f >= 0) this.arrive(u, rt - h + f * h);
+          if (f >= 0) {
+            // Jagd-Rennen: Sind schon escape Murmeln durch, holt der Jäger jede weitere an der Linie
+            if (this.hunt && this.placeCount >= this.hunt.escape) { this.huntCatch(u); continue; }
+            this.arrive(u, rt - h + f * h);
+          }
         }
         if (!u.finished) {
           this.progress(u);
@@ -229,6 +245,7 @@
       if (this.grabbers.length) this.grabLogic();
       if (this.freezers.length) this.freezeLogic();
       if (this.chasers.length) this.chaseLogic(h);
+      if (this.hunt) this.huntLogic(h);
       if (this.jumpers.length) this.jumpLogic(h);
       if (this.claws.length) this.clawLogic(h);
       if (this.cupsF.length) this.cupsLogic(h);
@@ -632,6 +649,99 @@
           open = false;
         }
       }
+    }
+    /** Jagd-Rennen (J1, Plan docs/LIGA_JAGD_PLAN_2026-12-12.md, Abschnitt 5; Baustein in levels/hunt.js). Ein Jäger holt
+     *  im Takt immer die Letzte (kleinster Fortschritt auf der Ideallinie, Gleichstand: kleinere Kader-Nummer):
+     *   1. Marke: warn Sekunden vor dem Fang bekommt die Letzte die Marke. Liegt eine andere stable Sekunden lang hinten,
+     *      springt die Marke auf sie (so fällt keine Murmel in der Luft über einer Lücke kurz auf).
+     *   2. Fang zum Takt (next). Der erste kommt first Sekunden nach dem Start, danach rechnet das Gummiband den Takt
+     *      aus dem Stand: Reststrecke der Führenden durch ihr mittleres Tempo ist die Restzeit; die noch fälligen Fänge
+     *      verteilen sich gleichmäßig auf fit mal diese Zeit, begrenzt auf das 0,6- bis 1,6-Fache von beat.
+     *   3. Sofort-Fang: Wer behind Sekunden hinter dem Jäger liegt, ist dran, wenn seit dem letzten Fang gapMin vergangen ist.
+     *   4. Die Führende ist nie dran; sind nur noch escape übrig, fängt er nicht mehr.
+     *   5. Ende: Sind escape durch den Ausgang, holt er den Rest im Abstand rest.
+     *  Der Jäger selbst ist eine Stelle s auf der Ideallinie: keep d hinter der Letzten, beim Sprung zum Fang bis zur
+     *  Markierten; er fährt nie zurück. Alles rechnet nur mit dem Zustand (reproduzierbar, sicherbar). */
+    huntLogic(h) {
+      const z = this.hunter, H = this.hunt, t = this.t, d = 2 * this.r, end = this.sec.p1;
+      const live = [];
+      let alive = 0;
+      for (const u of this.runners) { if (u.out) continue; alive++; if (!u.finished && u.pm.active) live.push(u); }
+      live.sort((a, b) => a.prog - b.prog || a.rid - b.rid);                  // die Letzte zuerst
+      const lead = live.length ? live[live.length - 1] : null;
+      if (z.t0 < 0) { z.t0 = t; z.next = t + H.first; z.p0 = lead ? lead.prog : 0; }
+      const ended = this.placeCount >= H.escape, need = alive - H.escape, storm = H.kind === 'storm';
+      const byRid = (rid) => live.find((u) => u.rid === rid) || null;
+      let mk = z.mark >= 0 ? byRid(z.mark) : null;
+      if (z.mark >= 0 && !mk) { z.mark = -1; z.cand = -1; }
+      // Takt: bis zur Marke aus dem Gummiband neu, danach fest
+      if (!ended && z.mark < 0 && z.n > 0 && need > 0 && lead) {
+        const run = t - z.t0, v = run > 1 ? (lead.prog - z.p0) / run : 0;
+        let beat = H.beat;
+        if (v > 1) beat = (t - z.lastT + H.fit * Math.max(0, end - lead.prog) / v) / need;
+        beat = Math.max(0.6 * H.beat, Math.min(1.6 * H.beat, beat));
+        z.beat = beat; z.next = Math.max(z.lastT + beat, z.lastT + H.gapMin, t + H.warn);
+      }
+      // Marke
+      if (!ended && need > 0 && live.length >= 2 && t >= z.next - H.warn - 1e-9) {
+        const last = live[0];
+        if (!mk) {
+          z.mark = last.rid; z.markT = t; z.cand = -1; mk = last;
+          // Ton (J2): weiches Grollen, wenn die Wolke sich eine aussucht (nur Klang, zählt nicht zum Zustand)
+          if (storm && this.tone !== 'classic') this.emit('cue_rumble', last.pm.x, z.ey, 0, last.rid);
+        }
+        else if (last !== mk) {
+          if (z.cand !== last.rid) { z.cand = last.rid; z.candT = t; }
+          else if (t - z.candT >= H.stable - 1e-9) { z.mark = last.rid; z.markT = t; z.cand = -1; z.jumps++; mk = last; }
+        } else z.cand = -1;
+      } else if (z.mark >= 0 && (ended || need <= 0)) { z.mark = -1; z.cand = -1; mk = null; }
+      // Lage des Jägers: hinter der Letzten, beim Sprung zur Markierten
+      const tail = live.length ? live[0] : null, warnK = mk ? Math.max(0, Math.min(1, 1 - (z.next - t) / H.warn)) : 0;
+      const target = mk ? mk.prog - d * (H.keep * (1 - warnK) + 0.8 * warnK) : tail ? tail.prog - H.keep * d : z.s;
+      const vlim = H.vmax * (mk ? H.sprint : target - z.s > 6 * d ? 1.5 : 1);
+      const want = Math.max(0, Math.min(vlim, (target - z.s) * 3));
+      z.v = want > z.v ? Math.min(want, z.v + H.acc * h) : Math.max(want, z.v - 2 * H.acc * h);
+      z.s = Math.min(end, z.s + z.v * h);
+      // Gewitterwolke (J2, Plan 6.1): waagerechte Kante edge d über der Letzten; während der Marke sinkt sie bis edgeHit d
+      // über die Markierte. Sie fährt nur nach unten (steigt nie wieder), mit denselben Grenzen wie der Jäger.
+      if (storm) {
+        // Ist keiner mehr fällig oder die Siegerin durch, bleibt die Kante stehen (sonst sänke sie der Siegerin nach)
+        const ty = ended || need <= 0 ? z.ey : mk ? mk.pm.y - d * (H.edge * (1 - warnK) + H.edgeHit * warnK) : tail ? tail.pm.y - H.edge * d : z.ey;
+        const ew = Math.max(0, Math.min(H.vmax * (mk ? H.sprint : 1), (ty - z.ey) * 3));
+        z.ev = ew > z.ev ? Math.min(ew, z.ev + H.acc * h) : Math.max(ew, z.ev - 2 * H.acc * h);
+        z.ey += z.ev * h;
+      }
+      // Ende: der Rest im Abstand rest
+      if (ended) {
+        if (z.endT < 0) z.endT = t;
+        if (live.length && t - z.lastT >= H.rest - 1e-9) this.huntCatch(live[0]);
+        return;
+      }
+      // Fang zum Takt (frühestens gapMin nach dem letzten)
+      if (mk && t >= z.next - 1e-9) {
+        if (t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(mk); return; }
+        z.next = z.lastT + H.gapMin;
+      }
+      // Sofort-Fang: hinter dem Jäger, nie die Führende
+      if (need <= 0 || live.length < 2) return;
+      for (const u of live) {
+        if (u === lead) continue;
+        // hinter dem Jäger: Wurm und Platzhalter auf der Ideallinie, Wolke über der Kante (Mitte der Murmel darüber)
+        if (storm ? u.pm.y >= z.ey : u.prog >= z.s - 0.5 * d) { u.hb = -1; continue; }
+        if (u.hb < 0) u.hb = t;
+        if (t - u.hb >= H.behind - 1e-9 && t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(u); return; }
+      }
+    }
+    /** Fang: Die Murmel ist raus (Grund je Jäger, liga.js) und verschwindet; Kader-Nummer und Zeit stehen am Jäger. */
+    huntCatch(u) {
+      const z = this.hunter, m = u.pm, i = z.n++;
+      if (i < 24) { z['rid' + i] = u.rid; z['ct' + i] = this.t; }
+      z.lastT = this.t;
+      if (z.mark === u.rid) z.mark = -1;
+      z.cand = -1;
+      u.out = true; this.markOut(u, EBS.KnockoutHunt.KIND[z.kind].how);
+      m.active = false; m.vx = 0; m.vy = 0;
+      this.emit('knockout', m.x, m.y, 2, u.rid);
     }
     /** Schanze (Finale F3 FINAL JUMP, finales.js): verdecktes Drehbuch. Wer das Tor vor dem Bogen (x = gx) passiert,
      *  bekommt in dieser Reihenfolge den nächsten Platz im Plan (p0 bis p3: 0 zu kurz, 1 knapp sicher, 2 weit). Auf dem
@@ -1058,6 +1168,13 @@
         if (z >= cam.o.zmin) return { x: (fr.x0 + fr.x1) / 2, y: (fr.y0 + fr.y1) / 2, z, hold: true, lag: 0.75 };
       }
       const span = this.format === 'long' ? this.W : this.H, look = this.R.look * span;
+      // Gewitterwolke (J2, Plan Abschnitt 5): Die Kante steht von Anfang an fest bei 20 % (Hochformat) bzw. 30 %
+      // (Querformat) der Bildhöhe, das Startregal darunter; die Kamera folgt ihr ohne Ruhezone (hold), damit die Wolke
+      // ruhig steht. Nach dem Sieg zeigt sie wie sonst das Ziel.
+      if (this.hunt && this.hunt.kind === 'storm' && this.winnerT < 0 && this.hunter) {
+        const zw = this.level.cam ? this.level.cam.zmax : 1;
+        return { x: (this.bounds.x0 + this.bounds.x1) / 2, y: this.hunter.ey + (this.portrait ? 0.3 : 0.2) * this.H / zw, z: zw, hold: true };
+      }
       if (this.phase === 'intro' || this.phase === 'ready' || this.phase === 'race' && this.world.t - this.raceStart < 0.8) {
         // Start: Regal und Anfang der Strecke
         // (Querformat: das Regal steht ein Viertel unter dem oberen Rand, frei von der Anzeige oben)
@@ -1084,6 +1201,16 @@
         if (sch) return { x: sch.cx, y: sch.cy, z: 1, hold: false };
         const [ex, ey] = LV.pointAt(path, sec.p1);
         return { x: ex, y: ey, z: 1, hold: false };
+      }
+      if (this.hunt) {
+        // Jagd-Rennen (J1, Plan Abschnitt 5): Jäger und die letzten sechs im Bild, die Spitze darf hinauslaufen. Fest in
+        // der Breite (Querformat wie THE AVALANCHE, Hochformat Zoom 1); der Jäger steht mindestens bei f der Bildhöhe
+        // von oben (Hochformat ein Viertel, Querformat 30 %).
+        const [, hy] = LV.pointAt(path, this.hunter.s), tail = live.slice(-6), zf = this.level.cam ? this.level.cam.zmax : 1;
+        let y0 = hy, y1 = hy;
+        for (const u of tail) { y0 = Math.min(y0, u.pm.y); y1 = Math.max(y1, u.pm.y); }
+        const vh = this.H / zf, f = this.portrait ? 0.25 : 0.3;
+        return { x: (this.bounds.x0 + this.bounds.x1) / 2, y: Math.min((y0 + y1) / 2, hy + (0.5 - f) * vh), z: zf, hold: false };
       }
       if (sec.hold && this.holdT >= 0 && !this.holdOpen) {
         // Starttor: Wartende und die Letzte, die noch kommt, zugleich im Bild
@@ -1247,6 +1374,7 @@
     cupsf: ['ph', 't0', 'tS1', 'tTilt', 'tBack', 'tPop', 'tS2', 'o0', 'o1', 'o2', 'q1', 'side', 'win', 'g0', 'g1', 'g2', 'lz', 'w2', 'r2', 'x2'],
     doorf: ['dt0', 'dg0', 'drate', 'slamAt', 'slamG', 'slamD', 'wAt', 'vic', 'n', 'eat', 'eT', 'eX', 'eY', 'lead'],
     freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
+    hunter: EBS.KnockoutHunt ? EBS.KnockoutHunt.STATE : [],          // Jagd-Rennen (J1, levels/hunt.js)
   };
   const stateOf = (el) => {
     const keys = STATE_KEYS[el.type];

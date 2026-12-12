@@ -3,7 +3,14 @@
 **Status:** Entwurf. Paket J0 (Vorschau der drei Jäger) ist erledigt. Rückmeldung des Nutzers vom 12.12.2026: Die
 Bilder gefallen, nur der Wurmkopf sollte hochwertiger sein; er ist am selben Tag neu gezeichnet (Abschnitt 4.2).
 Ziel-Längen laut Nutzer (12.12.2026): Shorts 20 bis 25 s, WORM VALLEY 5 bis 10 Minuten (Abschnitt 3).
-Offen an **Stopp 0**: Urteil zum neuen Kopf und Wahl des ersten Jägers. Am Simulator ist noch nichts gebaut.
+Offen an **Stopp 0**: Urteil zum neuen Kopf und Wahl des ersten Jägers. **J1 ist gebaut (12.12.2026):** Jagd-Regel,
+Zickzack-Strecke und Probe-Level `jagd-probe` mit einem Platzhalter-Jäger (rote Linie); Abweichungen in Abschnitt 9.
+**J2 ist gebaut (12.12.2026):** Gewitterwolke und der Short STORM TOWER; Messung und Abweichungen in Abschnitt 9. Nach
+der Rückmeldung des Nutzers („optisch eine Nummer hochwertiger“) sind Wolke, Blitz und Marke am selben Tag neu
+gezeichnet (Abschnitt 4.3). Es
+wartet **Stopp 1** (Bilderbogen und Probe von 20 s). **Neue Reihenfolge (Vorgabe des Nutzers vom 12.12.2026: zuerst
+zählt nur das Short-Format):** nach J2 kommen J3 (Wurm) und J6 (Short WORM TOWER), dann J5; die langen Videos (J4,
+J4b, J8) rücken dahinter.
 
 **Anlass (Nutzer, 12.12.2026):** Lange Videos, dazu Shorts, in denen der bekannte Kader **gejagt** wird, etwa von einem
 fressenden Wurm oder einer Wolke, und immer weniger Murmeln übrig bleiben.
@@ -20,15 +27,18 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | Paket | Inhalt | Stand |
 |---|---|---|
 | J0 | Vorschau der drei Jäger, je 16:9 und 9:16 | **Erledigt** (12.12.2026), Abschnitt 4; Wurmkopf nach Rückmeldung neu gezeichnet |
-| J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Offen** |
-| J2 | Gewitterwolke, erster Short STORM TOWER | **Offen** |
-| J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen** |
-| J4 | WORM VALLEY (16:9): Runde 1 mit zwölf Räumen, Messung, Seed-Suche | **Offen** |
-| J4b | WORM VALLEY auf 5 bis 10 min: Runden 2 und 3 mit neuen Räumen, Gesamtwertung, Übergänge | **Offen** (nach Stopp 2) |
-| J5 | Glück, Pech und Gags rund um den Jäger, Ton | **Offen** |
-| J6 | Short WORM TOWER | **Offen** |
+| J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Erledigt** (12.12.2026), Probe-Level `jagd-probe` mit roter Linie; Messung und Abweichungen in Abschnitt 9 |
+| J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
+| J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, als Nächstes |
+| J6 | Short WORM TOWER | **Offen**, nach J3 |
+| J5 | Glück, Pech und Gags rund um den Jäger, Ton | **Offen**, nach J6 |
 | J7 | Schleim-Murmeln (INFECTION) | **Offen** |
-| J8 | Dach „3 HUNTERS, 1 SURVIVOR“ und Serie mit neuer Optik | **Offen** |
+| J4 | WORM VALLEY (16:9): Runde 1 mit zwölf Räumen, Messung, Seed-Suche | **Offen**, nach hinten gerückt |
+| J4b | WORM VALLEY auf 5 bis 10 min: Runden 2 und 3 mit neuen Räumen, Gesamtwertung, Übergänge | **Offen**, nach hinten gerückt (nach Stopp 2) |
+| J8 | Dach „3 HUNTERS, 1 SURVIVOR“ und Serie mit neuer Optik | **Offen**, nach hinten gerückt |
+
+Die Tabelle steht in der Reihenfolge der Arbeit. Vorgabe des Nutzers vom 12.12.2026: Zuerst zählt nur das
+Short-Format; die langen Videos (J4, J4b, J8) kommen danach. J7 (Schleim, zuerst als Short) bleibt nach J5.
 
 ## 1 · Kurzfassung
 
@@ -39,7 +49,8 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
    Querformat nutzen denselben Baustein. Die Länge einer Jagd kommt aus Feld und Takt; das lange Video bekommt
    seine Länge über mehrere Runden (Abschnitt 3).
 3. **Reihenfolge:** Kern und Strecke, dann die Wolke als Short (kleinster Aufwand, prüft alles Gemeinsame), dann der
-   Wurm als erstes langes Video, dann Wurm-Short, Schleim und das Dach mit drei Jägern.
+   Wurm und gleich der Wurm-Short, dann Glück, Pech und Gags, dann der Schleim. Die langen Videos (WORM VALLEY und
+   das Dach mit drei Jägern) rücken dahinter: Vorgabe des Nutzers vom 12.12.2026, zuerst zählt nur das Short-Format.
 4. **Alte Videos bleiben gleich.** Alles Neue hängt an neuen Leveln und neuen Bausteinen. Die Referenz-Hashes ändern
    sich nicht.
 
@@ -163,12 +174,28 @@ Der Körper liegt auf der Bahn (Unterkante bleibt gleich, Beulen heben sich nach
 |---|---|
 | Wolke oben, Mitte, unten, Rand | `#17142b`, `#3d3960`, `#5d5a86`, `#8f8cb8` |
 | Kontur | `#120f24` |
-| Blitz, Kern | `#ffe45c`, `#fffbe0` |
+| Licht auf den Bäuschen, tiefer Schatten | `#c6c3ec`, `#262243` |
+| Blitz, Kern, Kante | `#ffe45c`, `#fffbe0`, `#ff9a2e` |
+| Iris der Augen | `#ffd83d` |
 | Unterkante im Bild | 20 % der Höhe im Hochformat, 30 % im Querformat |
 
-Zwei Reihen runder Bäusche über die ganze Breite, ein großes Gesicht, Regen darunter. Der Blitz ist ein dicker
-Zacken mit hellem Kern und Schein; die Getroffene bekommt Kreuz-Augen und einen hellen Ring. Regelzeile und Zähler
-stehen **in** der Wolke, damit das Rennen frei bleibt.
+Stand nach dem Nachschliff vom 12.12.2026 (Vorher-Nachher-Bogen lokal unter `output/jagd-optik/`):
+
+- **Wolke:** drei Reihen runder Bäusche über die ganze Breite, jeder mit eigenem Licht oben links und dunkler
+  Unterseite; weiche Fetzen an der Kante, Regen und Schatten darunter. Das Gesicht wächst als Wolkenklumpen heraus
+  (Höcker dahinter, zwei Bäusche vor den Wangen), mit gelben Augen, schrägen Lidern, dicken Brauen und Zahnreihe. Beim
+  Blitz lacht es auf.
+- **Aufladung statt Warnschild:** Die Markierte bekommt einen gelben Ring mit springenden Funken und ein
+  Blitz-Zeichen (`stormMark`), sie schaut zur Wolke hinauf. Von der Kante tastet sich ein dünner Vorblitz heran, und
+  die Wolke glimmt hinter dem Gesicht. Die übrigen Jäger behalten die rote Marke (`huntMark`).
+- **Blitz:** kommt aus der Wolke über der Getroffenen, dicke Stücke, die zur Spitze schmaler werden, orange Kante
+  statt dunklem Umriss, Seitenäste, zwei Schläge kurz nacheinander. Am Einschlag Strahlen, Ring und Funken, eine
+  Lichtkante auf den Nachbarn, danach ein Rußfleck auf der Bahn. Der Schein über das ganze Bild ist kleiner als vorher.
+- **Regelzeile:** steht in der Wolke und blendet drei Sekunden nach dem Auftritt des Jägers aus; Zähler und Karten
+  bleiben wie bisher.
+
+Alles ist eine reine Funktion aus Zustand und Zeit (Funken und Vorblitz wechseln ihre Form in festen Zeitschritten aus
+`hash`), also seek-fest.
 
 ### 4.4 Schleim-Murmeln
 
@@ -206,7 +233,7 @@ Runde.
 **Ablauf eines Takts**
 
 1. **Marke.** `warn` Sekunden vor dem Fang bekommt die **Letzte** (kleinster Fortschritt auf der Ideallinie) die
-   Marke: roter Ring, Ausrufezeichen, Angst-Blick. Die Marke wird in jedem Schritt neu vergeben. Überholt die
+   Marke: roter Ring, Ausrufezeichen, Angst-Blick (bei der Wolke stattdessen die Aufladung aus Abschnitt 4.3). Die Marke wird in jedem Schritt neu vergeben. Überholt die
    Markierte in letzter Sekunde, springt die Marke auf die neue Letzte. Das ist der Kern der Spannung.
 2. **Fang.** Zum Takt holt der Jäger die Markierte: Der Wurm schnellt vor, die Wolke blitzt.
 3. **Sofort-Fang.** Wer **hinter dem Jäger** landet (hinter dem Wurmkopf, über der Wolkenkante), ist sofort dran,
@@ -368,7 +395,8 @@ Nicht alles auf einmal: J5 baut zuerst `SPAT OUT!`, `BONK!` und `BURP!`. Der Res
 ## 9 · Pakete
 
 Ein Paket ist ein Commit. Nach jedem Paket: betroffene Testdatei, einmal `npm run golden`, Stand in Abschnitt 0
-nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm zuerst (dann J3 vor J2).
+nachziehen. Reihenfolge seit dem 12.12.2026 (Vorgabe des Nutzers: zuerst nur Shorts): J1, J2, J3, J6, J5, J7, danach
+die langen Videos J4, J4b, J8. Die Pakete stehen hier weiter in ihrer Nummernfolge.
 
 ### J1 · Kern und Probe-Strecke
 
@@ -379,6 +407,32 @@ nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm z
 - **Abnahme:** 50 Läufe je Format ohne Hänger und ohne Anstoß. Am Ausgang sind in 90 % der Läufe genau `escape`
   Murmeln übrig. Kein Fang dichter als `gapMin` auf den vorigen. Referenz-Hashes unverändert. Sichern und Laden
   mitten im Rennen ergibt denselben Endstand. Neuer Test in `test/knockout-liga.test.mjs`.
+- **Ergebnis (12.12.2026):** Je 50 Läufe der Probe-Strecke (Seeds 1 bis 50, sieben Murmeln, vier Räume START,
+  TURNSTILES, BUMPER ALLEY, EXIT):
+
+  | Format | genau `escape` am Ausgang | Länge (Median, Spanne) | Ausgang erreicht (Median) | Fänge vor dem Ausgang | kleinster Abstand | Anstöße, Hänger |
+  |---|---|---|---|---|---|---|
+  | 9:16 (`escape` 1) | 50 von 50 | 12,0 s (11,0 bis 13,1) | 10,8 s | 6 | 1,08 s (`gapMin` 0,9) | 0, 0 |
+  | 16:9 (`escape` 3) | 49 von 50 | 34,1 s (32,9 bis 35,2) | 22,8 s | 4 | 3,3 s (`gapMin` 1,5) | 0, 0 |
+
+  Im Querformat kommt die restliche Zeit vom Podest. Sichern und Laden nach dem ersten Fang ergibt denselben
+  Endstand (Test). Die Siegerin wird nie gefressen. Alte Level haben keinen Jäger (`sim.hunt` ist leer).
+- **Abweichungen vom Plan (Code gewinnt):**
+  1. **Feld auf der Probe-Strecke nur sieben Murmeln.** Vier Räume tragen bei den Startwerten aus Abschnitt 5 (Takt
+     1,8 s bzw. 5,5 s) nur rund sechs Fänge; mit zwölf oder 24 Murmeln kam kein Lauf mit genau `escape` an. Die
+     Regelwerte bleiben wie im Plan. Folge für J2: Ein Short mit zwölf Murmeln braucht rund 22 s Strecke, vier Räume
+     geben rund 10 s; STORM TOWER braucht also etwa neun Räume oder langsamere Räume.
+  2. **Gummiband zielt auf 70 % der Reststrecke** (verdeckter Wert `fit` 0,7 statt Ankunft am Ausgang). So bleibt
+     Puffer, falls die Führende schneller wird. Mit 0,85 lag die Quote im Hochformat gleich, im Querformat schlechter.
+  3. **Prallpilze hängen in der Fallzone unter dem Loch** (2,1 bis 2,9 Murmeldurchmesser über der Bahn), nicht auf
+     der Bahn. Auf der Bahn hielten sie das ganze Feld auf.
+  4. **Startregal:** Die Stifte sitzen eine Klappenbreite plus 1,5 Durchmesser unter dem Regal, sonst klemmen
+     Murmeln zwischen hängender Klappe und Stift.
+  5. **Der Takt zählt ab Rennstart**, nicht ab Bild 0 (`first` 8 s heißt im Querformat erster Fang bei 9,5 s).
+  6. **Ende:** Erreichen `escape` Murmeln den Ausgang, holt der Jäger den Rest im Abstand `rest` (0,35 s); wer danach
+     über die Linie rollt, gilt als gefangen. Diese Aufräum-Fänge zählen nicht zur Abstandsregel.
+  7. **Langes Video:** Die Grenze `stageLimit` (90 s) würde eine Jagd über zwei Minuten abbrechen; für J4 anheben.
+     Zwölf Räume ergeben nach dieser Messung deutlich weniger als die geplanten 118 s.
 
 ### J2 · Gewitterwolke und Short STORM TOWER
 
@@ -387,6 +441,55 @@ nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm z
 - **Abnahme:** 50 Läufe, alle zwischen 20 und 25 s, Median 22 s. Erster Fang vor 4 s. Seek-Probe ohne Abweichung.
   Seed-Suche über 250 Läufe: Die Marke springt mindestens zweimal, und die Siegerin war vorher einmal markiert.
 - **Stopp 1:** Bilderbogen und Probe-Ausschnitt von 20 s an den Nutzer. Urteil zu Tempo, Marke, Ton.
+- **Ergebnis (12.12.2026):** Level `stormtower` (STORM TOWER, 9:16, 12 Murmeln, `escape` 1, Welt Märchenwald mit
+  Regen), in der Oberfläche „Jagd · Storm Tower (Short, in Arbeit)“. Neun Räume: START, SHORTCUT, BUMPER ALLEY, GUM
+  PATCH, SPEED STRIP, TURNSTILES, BOUNCE, BUMPER ALLEY, EXIT; Neigung 11,4°. Takt wie im Plan (`first` 3,5 s,
+  `beat` 1,8 s, `warn` 0,7 s, `gapMin` 0,9 s).
+
+  | Messung | 50 Läufe (Seeds 1 bis 50) | Seed-Suche (Seeds 1 bis 250) |
+  |---|---|---|
+  | Länge | Median 22,5 s (21,7 bis 23,8), 50 von 50 in 20 bis 25 s | Median 22,65 s (20,1 bis 24,4), 250 von 250 in 20 bis 25 s |
+  | Sieg | Median 21,3 s | Median 21,4 s |
+  | erster Fang | immer bei 3,95 s (0,4 s Bereitschaft + 3,5 s) | ebenso |
+  | Fänge vor dem Sieg | 11 (genau eine am Ausgang in 50 von 50) | 11 in 250 von 250 |
+  | Takt (Gummiband) | im Mittel 1,57 s, kleinster Abstand 1,08 s | ebenso |
+  | Anstöße, Hänger | 0, 0 | 0, 0 |
+  | Glück und Pech | SHORTCUT, BOUNCE, SPEED STRIP (Glück), STUCK IN GUM (Pech) in jedem Lauf | in 250 von 250 |
+  | Marke springt mindestens zweimal | | 81 von 250 |
+  | dazu war die Siegerin vorher markiert | | 2 von 250: Seeds 115 und **164** |
+
+  **Empfohlener Seed: 164** (23,0 s). Die Marke springt viermal; COCOA wird bei 19,1 s markiert, rollt in letzter
+  Sekunde vorbei, die Marke springt auf COBALT, der Blitz trifft COBALT bei 19,8 s, COCOA entkommt bei 21,8 s
+  (`COCOA ESCAPED!`). Seed 115: COBALT gewinnt, zwei Sprünge, 23,4 s.
+
+  Seek-Probe (`node scripts/knockout-seek.mjs --levelId stormtower --seed 164`) bei 3,98, 9,62, 16,5, 19,3, 19,85 und
+  22,4 s, also auch mitten im Blitz: Zustand und Bild gleich. Neuer Test in `test/knockout-liga.test.mjs`.
+- **Abweichungen vom Plan (Code gewinnt):**
+  1. **Neun statt sechs Räume, Neigung 11,4° statt 11°.** Wie in J1 gemessen, tragen wenige Räume zu wenig Zeit. Mit
+     11° lag der Median bei 22,9 s und einzelne Läufe über 25 s.
+  2. **SHORTCUT gleich nach dem Start.** An sechster Stelle (wie zuerst gebaut) war die Siegerin in 250 Läufen kein
+     einziges Mal vorher markiert: Wer hinten liegt, holt so spät nichts mehr auf. Früh fallen gerade die Langsamen in
+     die Lücke und kommen nach vorn.
+  3. **BUMPER ALLEY als eigener Raum `alley`:** die drei Pilze 0,55 Durchmesser weiter von der Wand. Im Raum `bumpers`
+     aus J1 bleibt zwischen Wand und erstem Pilz nur gut ein Durchmesser; in einem Versuch klemmte dort eine Murmel und
+     hüpfte ohne Ende. `bumpers` und die Probe-Strecke bleiben unverändert.
+  4. **Das Gummiband drückt den Takt** im Mittel auf 1,57 s statt 1,8 s (Grenze 1,08 s), gegen Ende auch länger (bis
+     2,9 s). So ist am Ausgang in allen Läufen genau eine übrig. Die Regelwerte bleiben wie im Plan.
+  5. **Wolke im Bild, Kamera an der Kante.** Die Kante liegt in der Welt (`ey`, Tempo `ev`), gezeichnet wird die Wolke
+     im Bild über die volle Breite. Die Kamera folgt der Kante ab dem ersten Bild ohne Ruhezone, darum hat der Turm
+     über dem Startregal 560 Einheiten Platz (Weltgrenze oben −560). Ist keiner mehr fällig oder die Siegerin durch,
+     bleibt die Kante stehen; vorher sank sie der Siegerin nach und lag über der Siegerkarte.
+  6. **Eigene Short-Anzeige der Jagd** (`huntShort` im Renderer): Regelzeile in der Wolke, Fang-Karte unter der
+     Getroffenen, höchstens zwei kleine Karten für Glück und Pech, Siegerkarte. Sie gilt auch für `jagd-probe` im
+     Hochformat (vorher die Liga-Anzeige).
+  7. **Angst:** Murmeln bis 4 Durchmesser unter der Kante schauen ängstlich zum Gesicht der Wolke hinauf; dazu ein
+     neuer Blick `zap` (Kreuz-Augen) für Getroffene.
+  8. **Ton:** zwei neue erzeugte Klänge, keine Dateien: `cue_rumble` (weiches, tiefes Grollen, wenn die Marke gesetzt
+     wird) und `cue_zap` (kurzes tiefes Brummen beim Blitz, über den Aus-Grund `zapped`). Dazu das bisherige weiche
+     Plopp beim Aus. Keine Musik, kein Grundgeräusch (`tone: cues`).
+  9. **Optik-Nachschliff (12.12.2026, Rückmeldung des Nutzers):** Wolke, Blitz und Marke neu gezeichnet, siehe
+     Abschnitt 4.3. Nur Darstellung: Ablauf, Messwerte und Ton sind unverändert. Die Wolke nutzt `stormMark` statt
+     `huntMark`; die Regelzeile blendet nach drei Sekunden aus.
 
 ### J3 · Wurm
 
@@ -444,15 +547,16 @@ nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm z
 | Stopp | Wann | Was der Nutzer sieht | Was entschieden wird |
 |---|---|---|---|
 | 0 | jetzt | sechs Vorschaubilder, Bogen zum Wurmkopf | Stil (im Grundsatz angenommen), neuer Wurmkopf, erster Jäger, Reihenfolge |
-| 1 | nach J2 | Bilderbogen, 20-s-Probe STORM TOWER | Tempo, Marke, Ton; Export und Upload |
-| 2 | nach J4 | Bilderbogen, 20-s-Probe WORM VALLEY | Weg zur Ziel-Länge (5 bis 10 min), Hindernisse unter dem Wurm |
+| 1 | nach J2 (erreicht am 12.12.2026) | Bilderbogen, 20-s-Probe STORM TOWER | Tempo, Marke, Ton; Export und Upload |
+| 1b | nach J6 | Bilderbogen, 20-s-Probe WORM TOWER | Wurm im Short: Tempo, Bild, Ton; Export und Upload |
+| 2 | nach J4 (rückt mit den langen Videos nach hinten) | Bilderbogen, 20-s-Probe WORM VALLEY | Weg zur Ziel-Länge (5 bis 10 min), Hindernisse unter dem Wurm |
 | 3 | nach J7 | Probe Schleim | Schleim ja oder nein |
 
 Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit den Startwerten durchgebaut.
 
 ## 11 · Offene Fragen an den Nutzer
 
-1. Welcher Jäger zuerst: Wolke als Short (Empfehlung) oder gleich der Wurm?
+1. ~~Welcher Jäger zuerst?~~ Entschieden am 12.12.2026: zuerst die Shorts, die Wolke zuerst (J2 gebaut).
 2. Passt der neue Wurmkopf (zweiteiliger Kiefer, blaue Augen mit Lid, Zähne mit Zahnfleisch)?
 3. Langes Video (Ziel 5 bis 10 min): mehrere Runden mit Gesamtwertung (Empfehlung) oder eine einzige lange Jagd,
    bei der nur alle 13 s oder seltener eine Murmel gefangen wird?
