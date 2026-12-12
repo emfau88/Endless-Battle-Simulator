@@ -397,6 +397,42 @@ test('Kurzformat (K1): REEF TOWER mit Strudel, kurzen GEYSERS und Finale LAST DO
   }
 });
 
+test('Kurzformat (K1): ICE TOWER mit kurzem FREEZE RAY, BLOWER und Finale THIN ICE; Seed 155 läuft wie gemessen, Laden gleich', () => {
+  const lv = LEVELS.ice;
+  assert.deepEqual(Array.from(lv.sections, (s) => s.title), ['FREEZE RAY', 'BLOWER', 'THIN ICE']);
+  assert.deepEqual(Array.from(lv.quota), [8, 4, 1]); assert.equal(lv.castN, 16); assert.equal(lv.show.win, 'SURVIVED!');
+  assert.equal(lv.sections[2].finale, 'ice'); assert.ok(/in Arbeit/.test(lv.menu));
+  const make = (seed) => makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'ice', intro: 'on' } });
+  const a = make(155);
+  for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) a.stepOnce();
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.equal(a.roster[a.winner].name, 'VIOLET'); assert.equal(a.stateHash(), '9746b4df');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`); assert.ok(a.t - a.winnerT < 1.5, 'Sieg in den letzten 2 s');
+  assert.deepEqual([...new Set(a.notes.filter((n) => n.kind === 'out').map((n) => n.how))].sort(), ['frozen', 'ice', 'late']);
+  const first = Math.min(...a.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad' || n.kind === 'out').map((n) => n.t));
+  assert.ok(first < 3, `erstes Ereignis ${first}`); assert.equal(a.notes.find((n) => n.t === first).how, 'frozen');
+  // Drehbuch: Die Scholle bricht fünfmal; VIOLET entkommt zweimal knapp (CLOSE CALL), COCOA, STEEL und LIME fallen ins
+  // Wasser, die Letzte auf dem Eis gewinnt und bleibt oben
+  const z = a.ices[0], name = (n) => a.roster[n.rid].name;
+  assert.equal(z.seq.slice(0, 5).join(''), 'NVNVV'); assert.equal(z.ev, 5); assert.equal(z.win, a.winner);
+  assert.deepEqual(Array.from(a.notes.filter((n) => n.kind === 'out' && n.how === 'ice'), name), ['COCOA', 'STEEL', 'LIME']);
+  assert.deepEqual(Array.from(a.notes.filter((n) => n.kind === 'luck' && n.what === 'CLOSE CALL'), name), ['VIOLET', 'VIOLET']);
+  assert.ok(!a.runners.find((u) => u.rid === a.winner).out, 'die Siegerin bleibt auf dem Eis');
+  // Sichern nach dem zweiten Bruch und in eine neue Simulation laden: gleiches Rennen, gleiches Drehbuch
+  const b = make(155);
+  while (!(b.secNo === b.ices[0].secNo && b.ices[0].ev === 2)) b.stepOnce();
+  const c = make(155); c.loadState(b.saveState());
+  for (const s of [b, c]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(c.stateHash(), '9746b4df'); assert.equal(c.ices[0].win, a.winner);
+  // Die Galerie behält FREEZE RAY und BLOWER in voller Länge
+  for (const [id, hash] of [['lg-freezeray', '56e3d435'], ['lg-blower', 'f15e60e7']]) {
+    const g = makeSim(EBS, { seed: 1, aspect: '9:16', params: { mode: 'level', levelId: id, intro: 'on' } });
+    for (let n = 0; g.phase !== 'end' && n < 60 * 600; n++) g.stepOnce();
+    assert.equal(g.stateHash(), hash, id);
+  }
+});
+
 test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
   const { OUT_KINDS, outKind } = EBS.KnockoutLiga;
   for (const [how, k] of Object.entries(OUT_KINDS)) {
