@@ -74,7 +74,9 @@ Hash `3c03befc`. Ersatz: Seed 201 (VIOLET vor MINT, 22,6 s, `3796f802`) und Seed
 
 Nicht gelaufen: der vollständige `npm test`.
 
-**Export:** noch nicht; erst nach dem Ok des Nutzers zum Bilderbogen.
+**Export:** `node export.mjs --config <Eingabe mit levelId cupcake, Seed 60, 60 fps>`: 22,8 s, 1080×1920, 60 fps, mit
+Ton; Prüfung des Exporters OK (Codec, Auflösung, Bildrate, Frameanzahl, Dauer, Simulationszustand). Nach dem Ok des
+Nutzers hochgeladen und für Dienstag, 15.12.2026, 17:00 geplant.
 
 ## 5 · Grenzen
 
