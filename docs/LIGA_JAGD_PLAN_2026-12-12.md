@@ -3,7 +3,8 @@
 **Status:** Entwurf. Paket J0 (Vorschau der drei Jäger) ist erledigt. Rückmeldung des Nutzers vom 12.12.2026: Die
 Bilder gefallen, nur der Wurmkopf sollte hochwertiger sein; er ist am selben Tag neu gezeichnet (Abschnitt 4.2).
 Ziel-Längen laut Nutzer (12.12.2026): Shorts 20 bis 25 s, WORM VALLEY 5 bis 10 Minuten (Abschnitt 3).
-Offen an **Stopp 0**: Urteil zum neuen Kopf und Wahl des ersten Jägers. Am Simulator ist noch nichts gebaut.
+Offen an **Stopp 0**: Urteil zum neuen Kopf und Wahl des ersten Jägers. **J1 ist gebaut (12.12.2026):** Jagd-Regel,
+Zickzack-Strecke und Probe-Level `jagd-probe` mit einem Platzhalter-Jäger (rote Linie); Abweichungen in Abschnitt 9.
 
 **Anlass (Nutzer, 12.12.2026):** Lange Videos, dazu Shorts, in denen der bekannte Kader **gejagt** wird, etwa von einem
 fressenden Wurm oder einer Wolke, und immer weniger Murmeln übrig bleiben.
@@ -20,7 +21,7 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | Paket | Inhalt | Stand |
 |---|---|---|
 | J0 | Vorschau der drei Jäger, je 16:9 und 9:16 | **Erledigt** (12.12.2026), Abschnitt 4; Wurmkopf nach Rückmeldung neu gezeichnet |
-| J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Offen** |
+| J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Erledigt** (12.12.2026), Probe-Level `jagd-probe` mit roter Linie; Messung und Abweichungen in Abschnitt 9 |
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Offen** |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen** |
 | J4 | WORM VALLEY (16:9): Runde 1 mit zwölf Räumen, Messung, Seed-Suche | **Offen** |
@@ -379,6 +380,32 @@ nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm z
 - **Abnahme:** 50 Läufe je Format ohne Hänger und ohne Anstoß. Am Ausgang sind in 90 % der Läufe genau `escape`
   Murmeln übrig. Kein Fang dichter als `gapMin` auf den vorigen. Referenz-Hashes unverändert. Sichern und Laden
   mitten im Rennen ergibt denselben Endstand. Neuer Test in `test/knockout-liga.test.mjs`.
+- **Ergebnis (12.12.2026):** Je 50 Läufe der Probe-Strecke (Seeds 1 bis 50, sieben Murmeln, vier Räume START,
+  TURNSTILES, BUMPER ALLEY, EXIT):
+
+  | Format | genau `escape` am Ausgang | Länge (Median, Spanne) | Ausgang erreicht (Median) | Fänge vor dem Ausgang | kleinster Abstand | Anstöße, Hänger |
+  |---|---|---|---|---|---|---|
+  | 9:16 (`escape` 1) | 50 von 50 | 12,0 s (11,0 bis 13,1) | 10,8 s | 6 | 1,08 s (`gapMin` 0,9) | 0, 0 |
+  | 16:9 (`escape` 3) | 49 von 50 | 34,1 s (32,9 bis 35,2) | 22,8 s | 4 | 3,3 s (`gapMin` 1,5) | 0, 0 |
+
+  Im Querformat kommt die restliche Zeit vom Podest. Sichern und Laden nach dem ersten Fang ergibt denselben
+  Endstand (Test). Die Siegerin wird nie gefressen. Alte Level haben keinen Jäger (`sim.hunt` ist leer).
+- **Abweichungen vom Plan (Code gewinnt):**
+  1. **Feld auf der Probe-Strecke nur sieben Murmeln.** Vier Räume tragen bei den Startwerten aus Abschnitt 5 (Takt
+     1,8 s bzw. 5,5 s) nur rund sechs Fänge; mit zwölf oder 24 Murmeln kam kein Lauf mit genau `escape` an. Die
+     Regelwerte bleiben wie im Plan. Folge für J2: Ein Short mit zwölf Murmeln braucht rund 22 s Strecke, vier Räume
+     geben rund 10 s; STORM TOWER braucht also etwa neun Räume oder langsamere Räume.
+  2. **Gummiband zielt auf 70 % der Reststrecke** (verdeckter Wert `fit` 0,7 statt Ankunft am Ausgang). So bleibt
+     Puffer, falls die Führende schneller wird. Mit 0,85 lag die Quote im Hochformat gleich, im Querformat schlechter.
+  3. **Prallpilze hängen in der Fallzone unter dem Loch** (2,1 bis 2,9 Murmeldurchmesser über der Bahn), nicht auf
+     der Bahn. Auf der Bahn hielten sie das ganze Feld auf.
+  4. **Startregal:** Die Stifte sitzen eine Klappenbreite plus 1,5 Durchmesser unter dem Regal, sonst klemmen
+     Murmeln zwischen hängender Klappe und Stift.
+  5. **Der Takt zählt ab Rennstart**, nicht ab Bild 0 (`first` 8 s heißt im Querformat erster Fang bei 9,5 s).
+  6. **Ende:** Erreichen `escape` Murmeln den Ausgang, holt der Jäger den Rest im Abstand `rest` (0,35 s); wer danach
+     über die Linie rollt, gilt als gefangen. Diese Aufräum-Fänge zählen nicht zur Abstandsregel.
+  7. **Langes Video:** Die Grenze `stageLimit` (90 s) würde eine Jagd über zwei Minuten abbrechen; für J4 anheben.
+     Zwölf Räume ergeben nach dieser Messung deutlich weniger als die geplanten 118 s.
 
 ### J2 · Gewitterwolke und Short STORM TOWER
 
