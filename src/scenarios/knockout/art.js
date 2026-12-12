@@ -3182,7 +3182,7 @@
   // ---------------------------------------------------------------- Greifautomat (Finale F6 THE CLAW)
   // Alles aus Bauwerten und dem Zustand des Greifers (ph, t0, hx, gy, rid) und sim.t (Seek-Regel). Der Kasten liegt
   // hinter den Murmeln, die Finger davor (clawFront), damit sie die Gepackte umschließen.
-  const CLAWC = { panel0: '#33246e', panel1: '#4a2f8f', rim: '#ff7ac0', rim2: '#ffd34d', shaft: '#1b1446', glass: 'rgba(190,235,255,0.35)' };
+  const CLAWC = { panel0: '#33246e', panel1: '#4a2f8f', rim: '#ff7ac0', rim2: '#ffd34d', glass: 'rgba(190,235,255,0.35)' };
   /** Wie weit die Finger offen sind (0 zu, 1 ganz offen), und ein kurzes Zittern nach dem Abrutschen. */
   function clawOpen(el, sim) {
     const tt = sim.t - el.t0, s01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -3195,6 +3195,85 @@
       case 8: return 0.12 + 0.6 * s01(tt / 0.1);
       default: return 0.55;
     }
+  }
+  // ---- Preisschacht (F6): wie im Greifautomaten, Wahl des Nutzers vom 12.12. aus drei Vorschauen ----
+  function chuteBox(el, sim) {
+    const d = 2 * sim.r, L = el.x0, R = el.xg, Tp = el.yg - 0.15 * d, Bt = el.yT + 0.5 * d;
+    return { d, r: sim.r, L, R, W: R - L, Tp, Bt, cx: (L + R) / 2, t: sim.t, ht: sim.T / 2 };
+  }
+  function chromeBar(g, xa, xb, y, h) {
+    g.save(); const cg = g.createLinearGradient(0, y - h / 2, 0, y + h / 2);
+    cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.35, '#d5dde3'); cg.addColorStop(0.62, '#7d8893'); cg.addColorStop(1, '#e6ecf1');
+    g.fillStyle = cg; g.beginPath(); g.roundRect(xa, y - h / 2, xb - xa, h, h / 2); g.fill();
+    g.lineWidth = 2; g.strokeStyle = '#2a2f36'; g.stroke(); g.restore();
+  }
+  function bulbRow(g, xa, xb, y, n, t, rad) {
+    const run = Math.floor(t * 8);
+    for (let i = 0; i < n; i++) {
+      const x = xa + (i + 0.5) * (xb - xa) / n, on = (i + run) % 3 === 0;
+      g.save();
+      if (on) { const gl = g.createRadialGradient(x, y, 1, x, y, rad * 3.2); gl.addColorStop(0, 'rgba(255,240,170,0.75)'); gl.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = gl; g.fillRect(x - rad * 3.2, y - rad * 3.2, rad * 6.4, rad * 6.4); }
+      g.fillStyle = on ? '#fffbe0' : '#ffb938'; g.beginPath(); g.arc(x, y, on ? rad * 1.15 : rad, 0, TAU); g.fill();
+      g.lineWidth = 1.5; g.strokeStyle = 'rgba(90,50,0,0.6)'; g.stroke(); g.restore();
+    }
+  }
+  function neonText(g, s, x, y, size, core, glow) {
+    g.save(); g.font = `900 ${size}px ${S.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if ('letterSpacing' in g) g.letterSpacing = (size * 0.12) + 'px';
+    g.lineJoin = 'round'; g.shadowColor = glow; g.shadowBlur = size * 0.7;
+    g.lineWidth = size * 0.2; g.strokeStyle = glow; g.strokeText(s, x, y);
+    g.shadowBlur = size * 0.3; g.lineWidth = size * 0.08; g.strokeStyle = core; g.strokeText(s, x, y);
+    g.restore();
+  }
+  /** Ziel beim Sieg: kurz golden (sim.winnerT nur gelesen). */
+  function winFlash(sim) { return sim.winnerT !== undefined && sim.winnerT !== null && sim.t >= sim.winnerT ? Math.max(0, 1 - (sim.t - sim.winnerT) / 0.8) : 0; }
+  /** Schacht mit Tiefe und Lichtkegel, Chromrand mit Lauflicht, Lichtschranke als Ziel, Pfeile im
+   *  Lauflicht, Neon-Schild, Ausgabeklappe aus Rauchglas und Chromrampe. */
+  function prizeChute(g, el, sim) {
+    const { d, L, R, W, Tp, Bt, cx, t, ht } = chuteBox(el, sim);
+    g.save(); g.beginPath(); g.roundRect(L, Tp, W, Bt - Tp, 16);
+    const wg = g.createLinearGradient(0, Tp, 0, Bt); wg.addColorStop(0, '#2e2372'); wg.addColorStop(0.55, '#19124a'); wg.addColorStop(1, '#0b0824');
+    g.fillStyle = wg; g.fill(); g.clip();
+    g.fillStyle = 'rgba(255,255,255,0.045)'; for (let x = L + 12; x < R - 6; x += 24) g.fillRect(x, Tp, 8, Bt - Tp);
+    const ins = 0.42 * d;
+    g.fillStyle = 'rgba(150,130,255,0.2)'; g.beginPath(); g.moveTo(L, Tp); g.lineTo(L + ins, Tp + ins); g.lineTo(L + ins, Bt); g.lineTo(L, Bt); g.fill();
+    g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.moveTo(R, Tp); g.lineTo(R - ins, Tp + ins); g.lineTo(R - ins, Bt); g.lineTo(R, Bt); g.fill();
+    const lg = g.createRadialGradient(cx, Tp, 6, cx, Tp + 0.6 * d, 0.95 * W); lg.addColorStop(0, 'rgba(255,220,150,0.42)'); lg.addColorStop(1, 'rgba(255,220,150,0)');
+    g.fillStyle = lg; g.fillRect(L, Tp, W, Bt - Tp);
+    const sh = g.createLinearGradient(0, Tp, 0, Tp + 0.7 * d); sh.addColorStop(0, 'rgba(0,0,0,0.55)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(L, Tp, W, 0.7 * d);
+    g.restore();
+    // Pfeile nach unten im Lauflicht
+    for (let i = 0; i < 3; i++) {
+      const y = el.yF + 0.8 * d + i * 0.5 * d, on = (Math.floor(t * 5) + 3 - i) % 3 === 0;
+      stroke(g, [[cx - 0.6 * d, y], [cx, y + 0.36 * d], [cx + 0.6 * d, y]], 10, on ? '#ffe680' : 'rgba(255,211,77,0.28)');
+    }
+    neonText(g, 'PRIZE', cx, el.yg + 4.35 * d, 0.92 * d, '#fff4fa', '#ff4f9a');
+    // Ausgabeklappe aus Rauchglas
+    const dx0 = L + 0.35 * d, dw = W - 0.7 * d, dy0 = el.yT - 1.75 * d, dh = 1.75 * d;
+    g.save(); g.beginPath(); g.roundRect(dx0, dy0, dw, dh, 12);
+    const dg = g.createLinearGradient(0, dy0, 0, dy0 + dh); dg.addColorStop(0, 'rgba(150,140,230,0.32)'); dg.addColorStop(1, 'rgba(60,45,130,0.5)');
+    g.fillStyle = dg; g.fill(); g.lineWidth = 4; g.strokeStyle = '#aab4bd'; g.stroke(); g.clip();
+    g.fillStyle = 'rgba(255,255,255,0.12)';
+    for (const o of [0.4, 1.5]) { g.beginPath(); g.moveTo(dx0 + o * d, dy0 + dh); g.lineTo(dx0 + (o + 0.7) * d, dy0); g.lineTo(dx0 + (o + 1.0) * d, dy0); g.lineTo(dx0 + (o + 0.3) * d, dy0 + dh); g.fill(); }
+    g.restore();
+    chromeBar(g, dx0 - 4, dx0 + dw + 4, dy0, 12);
+    text(g, 'PUSH', dx0 + 0.75 * d, dy0 + 0.62 * d, 0.3 * d, { weight: 900, align: 'center', color: 'rgba(255,255,255,0.6)', spacing: 3 });
+    // Lichtschranke als Ziel: Gehäuse links und rechts, Strahl pulsiert, beim Sieg golden
+    const fy = el.yF, fl = winFlash(sim), pulse = 0.8 + 0.2 * Math.sin(t * 7);
+    for (const [x, s] of [[L + 2, 1], [R - 2, -1]]) {
+      g.save(); g.fillStyle = '#2a2f36'; g.beginPath(); g.roundRect(s > 0 ? x : x - 0.34 * d, fy - 0.32 * d, 0.34 * d, 0.64 * d, 6); g.fill();
+      g.fillStyle = fl > 0 ? '#ffe680' : '#ff4f9a'; g.beginPath(); g.arc(x + s * 0.2 * d, fy, 0.09 * d, 0, TAU); g.fill(); g.restore();
+    }
+    const bc = fl > 0 ? [255, 214, 90] : [255, 80, 150];
+    stroke(g, [[L + 0.36 * d, fy], [R - 0.36 * d, fy]], 18, `rgba(${bc},${(0.22 + 0.4 * fl) * pulse})`);
+    stroke(g, [[L + 0.36 * d, fy], [R - 0.36 * d, fy]], 6, `rgba(${bc},${0.75 * pulse})`);
+    stroke(g, [[L + 0.36 * d, fy], [R - 0.36 * d, fy]], 2, '#fff4fa');
+    // Chromrampe als Boden
+    const a = [L + 2, el.yT], b = [R - 2, el.yT + 0.3 * d];
+    stroke(g, [a, b], 2 * ht + 4, '#2a2f36'); stroke(g, [a, b], 2 * ht - 3, '#b9c3cc'); stroke(g, [[a[0], a[1] - ht * 0.45], [b[0], b[1] - ht * 0.45]], 3, '#ffffff');
+    // Chromrand oben mit Lauflicht
+    chromeBar(g, L - 6, R + 6, Tp, 0.36 * d);
+    bulbRow(g, L + 4, R - 4, Tp, 9, t, 0.075 * d);
   }
   function clawMachine(g, el, sim) {
     const r = sim.r, d = 2 * r, C = CLAWC, x0 = el.x0, x1 = el.x1, top = el.yr - 1.5 * d, bot = el.yT + 1.1 * d, xg = el.xg;
@@ -3226,16 +3305,8 @@
       }
     }
     text(g, 'PRIZE CLAW', mx, my + 0.32 * r * 1.6, 0.95 * r * 1.6, { weight: 900, align: 'center', color: '#fffdf0', spacing: 3 });
-    // Preisschacht links: dunkle Öffnung, Schild PRIZE mit Pfeil
-    g.save(); g.fillStyle = C.shaft; g.beginPath(); g.roundRect(x0, el.yg - 0.15 * d, xg - x0, el.yT - el.yg + 0.5 * d, 14); g.fill();
-    const sg = g.createLinearGradient(0, el.yg, 0, el.yg + 1.4 * d); sg.addColorStop(0, 'rgba(255,211,77,0.35)'); sg.addColorStop(1, 'rgba(255,211,77,0)');
-    g.fillStyle = sg; g.fillRect(x0, el.yg - 0.15 * d, xg - x0, 1.4 * d); g.restore();
-    stroke(g, [[x0 + 4, el.yg - 0.15 * d], [xg - 4, el.yg - 0.15 * d]], 8, C.rim2);
-    const nq = 12, qw = (xg - x0 - 12) / nq;
-    for (let i = 0; i < nq; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#1b1446' : '#ffffff'; g.fillRect(x0 + 6 + i * qw, el.yF - 6 + j * 6, qw, 6); }
-    text(g, 'PRIZE', (x0 + xg) / 2, el.yT - 0.75 * d, 0.62 * d, { weight: 900, align: 'center', color: '#ffd34d', spacing: 4 });
-    // Schachtboden
-    stroke(g, [[x0, el.yT], [xg, el.yT + 0.3 * d]], sim.T + 4, '#d0661c'); stroke(g, [[x0, el.yT], [xg, el.yT + 0.3 * d]], sim.T - 4, '#ff9b3d');
+    // Preisschacht links
+    prizeChute(g, el, sim);
     // Berg aus Spielzeug unter dem Boden der Mulde: Würfel, Bälle und Sterne in gedämpften Farben, ohne Gesicht und
     // nach unten dunkler, damit die Murmeln davor klar herausstechen; oben eine helle Kante als Boden
     g.save(); g.beginPath(); g.roundRect(xg, top, x1 - xg + 8, bot - top, 26); g.clip();

@@ -6,7 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
-| R48, Murmel-Liga, Shorts, Kurzformat: **PRIZE TOWER** mit kurzen Fassungen von KICKBACKS und CROSSING und dem Finale **THE CLAW**: Die letzten Vier fallen in einen Greifautomaten, der Greifer packt eine und trägt sie zum Preisschacht; wen er dort fallen lässt, die gewinnt (GOT PICKED!). Verdecktes Drehbuch: Der erste Griff rutscht immer ab (SLIPPED oder knapp vor der Glaswand SO CLOSE), manchmal auch der zweite. Neue Meldung KICKED BACK in KICKBACKS. Seed 249 (23,0 s, Siegerin SUNNY nach zwei knappen Abrutschern). Galerie und alte Türme bitgleich | (dieser Pull Request) | [Bericht](LIGA_SHORTS_PRIZE_2026-12-12.md) |
+| R48, Murmel-Liga, Shorts, Kurzformat: **PRIZE TOWER** mit kurzen Fassungen von KICKBACKS und CROSSING und dem Finale **THE CLAW**: Die letzten Vier fallen in einen Greifautomaten, der Greifer packt eine und trägt sie zum Preisschacht; wen er dort fallen lässt, die gewinnt (GOT PICKED!). Verdecktes Drehbuch: Der erste Griff rutscht immer ab (SLIPPED oder knapp vor der Glaswand SO CLOSE), manchmal auch der zweite. Preisschacht wie im echten Automaten mit Lichtschranke als Ziel. Neue Meldung KICKED BACK in KICKBACKS. Seed 249 (23,0 s, Siegerin SUNNY nach zwei knappen Abrutschern). Galerie und alte Türme bitgleich | (dieser Pull Request) | [Bericht](LIGA_SHORTS_PRIZE_2026-12-12.md) |
 
 ## 11.12.2026
 
