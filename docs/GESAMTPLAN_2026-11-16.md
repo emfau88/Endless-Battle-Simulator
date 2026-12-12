@@ -21,8 +21,10 @@ die Videos aussehen und ablaufen, steht im [Designbuch](LIGA_DESIGNBUCH_2026-12-
 
 **Neu am 12.12.2026:** Für Jagd-Rennen (der Kader flieht vor Wurm, Gewitterwolke oder Schleim) gibt es einen eigenen
 [Plan](LIGA_JAGD_PLAN_2026-12-12.md) mit sechs Vorschaubildern. Er führt L9 des Masterplans aus; der Stand seiner
-Pakete J0 bis J8 steht dort in Abschnitt 0. Erledigt sind J0 (Vorschau und Plan) und J1 (Jagd-Regel, Zickzack-Strecke,
-Probe-Level mit Platzhalter-Jäger).
+Pakete J0 bis J8 steht dort in Abschnitt 0. Erledigt sind J0 (Vorschau und Plan), J1 (Jagd-Regel, Zickzack-Strecke,
+Probe-Level mit Platzhalter-Jäger) und J2 (Gewitterwolke und Short STORM TOWER, in Arbeit bis Stopp 1). Läuft: Stopp 1,
+das Urteil des Nutzers zu Bilderbogen und Probe. Offen in dieser Reihenfolge (Vorgabe des Nutzers vom 12.12.2026,
+zuerst nur Shorts): J3 Wurm, J6 Short WORM TOWER, J5, J7; danach die langen Videos J4, J4b, J8.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;

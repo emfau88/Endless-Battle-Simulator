@@ -3098,6 +3098,172 @@
     text(g, '!', x, y - R - r * 0.25, r * 1.6, { align: 'center', weight: 900, color: '#ff3b3b', outline: true, alpha: k });
   }
 
+  // ======================================================================= Gewitterwolke (J2, Stilbibel 4.3)
+  /** Farben und Maße der Wolke (Startwerte aus dem Plan, Abschnitt 4.3; Vorlage drawStorm in docs/reference/jagd-vorschau.js). */
+  const STORM = {
+    top: '#17142b', mid: '#3d3960', low: '#5d5a86', rim: '#8f8cb8', line: '#120f24',
+    bolt: '#ffe45c', boltCore: '#fffbe0', glow: 'rgba(255,228,92,0.55)',
+    glowT: 0.25, sootT: 0.6, puffT: 0.35, boltT: 0.32, fear: 4,     // Getroffene: leuchtet, rußig, verpufft; Blitz; Angst (d unter der Kante)
+  };
+  /** Unterkante der Wolke im Bild (Bildpunkte) und Maßstab k (1 bei 1080 Punkten kurzer Seite). */
+  function stormEdge(sim, el) {
+    const cam = sim.cam, k = Math.min(sim.W, sim.H) / 1080;
+    return { ys: sim.H / 2 + (el.ey - cam.y) * cam.z, k, fx: sim.W * (sim.H > sim.W ? 0.5 : 0.4) };
+  }
+  /** Zickzack des Blitzes vom Wolkenrand (sx, sy) zum Ziel (bx, by); Form fest je Fang (id). */
+  function boltPath(sx, sy, bx, by, k, id) {
+    const n = 6, P = [[sx, sy]];
+    for (let i = 1; i < n; i++) {
+      const f = i / n, jx = (hash(id + 71, i) - 0.5) * 120 * k * (1 - f * 0.5);
+      P.push([sx + (bx - sx) * f + jx + (i % 2 ? 26 : -26) * k, sy + (by - sy) * f]);
+    }
+    P.push([bx, by]);
+    return P;
+  }
+  function boltDraw(g, P, k, a) {
+    const C = STORM, path = () => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); };
+    g.save(); g.globalAlpha = a; g.lineJoin = 'miter'; g.lineCap = 'round';
+    g.shadowColor = C.glow; g.shadowBlur = 36 * k; g.strokeStyle = C.glow; g.lineWidth = 26 * k; path(); g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = C.line; g.lineWidth = 19 * k; path(); g.stroke();
+    g.strokeStyle = C.bolt; g.lineWidth = 12 * k; path(); g.stroke();
+    g.strokeStyle = C.boltCore; g.lineWidth = 4.5 * k; path(); g.stroke();
+    g.restore();
+  }
+  /** Gewitterwolke (type 'hunter', kind 'storm'), im Bild gezeichnet (nach den Murmeln, vor der Marke): füllt alles über
+   *  der Kante el.ey mit zwei Reihen runder Bäusche, großes Gesicht, das die nächste Beute ansieht, Regen darunter.
+   *  Zu jedem Fang (rid0…, ct0…) ein dicker Blitz mit hellem Kern; die Getroffene leuchtet, wird rußig mit Kreuz-Augen
+   *  und verpufft. Reine Funktion aus Zustand und Zeit (Seek-Regel): Bäusche und Regen aus hash und sim.t. */
+  function stormArt(g, el, sim) {
+    const C = STORM, t = sim.t, W = sim.W, H = sim.H, cam = sim.cam, r = sim.r * cam.z, seed = 4;
+    const { ys, k, fx } = stormEdge(sim, el), yl = ys - 22 * k;           // yl: Linie der Vorlage; die Bäusche reichen bis ys
+    const scr = (x, y) => [W / 2 + (x - cam.x) * cam.z, H / 2 + (y - cam.y) * cam.z];
+    // Blick: die Markierte, sonst die Letzte im Rennen
+    let prey = null;
+    const live = sim.runners.filter((u) => !u.out && !u.finished && u.pm.active);
+    if (el.mark >= 0) prey = live.find((u) => u.rid === el.mark) || null;
+    if (!prey && live.length) prey = live.reduce((a, b) => (b.prog < a.prog || (b.prog === a.prog && b.rid < a.rid) ? b : a));
+    // Blitz (neuester Fang) und kurzer Schein über dem ganzen Bild
+    let flash = 0;
+    for (let i = 0; i < el.n && i < 24; i++) { const age = t - el['ct' + i]; if (age >= 0 && age < 0.18) flash = Math.max(flash, 1 - age / 0.18); }
+    if (ys > -40) {
+      // Schatten und Regen unter der Wolke (Regen dichter nahe der Wolke)
+      const sh = g.createLinearGradient(0, ys - 60 * k, 0, ys + 300 * k);
+      sh.addColorStop(0, 'rgba(18,14,44,0.5)'); sh.addColorStop(1, 'rgba(18,14,44,0)');
+      g.fillStyle = sh; g.fillRect(0, ys - 60 * k, W, 360 * k);
+    }
+    g.save(); g.lineCap = 'round'; g.lineWidth = 2.5 * k;
+    const span = Math.max(0, H - Math.max(0, yl)), y0 = Math.max(0, yl);
+    for (const [a, from, to] of [[0.34, 0, 0.3], [0.2, 0.3, 1]]) {
+      g.strokeStyle = `rgba(200,220,255,${a})`; g.beginPath();
+      for (let i = 0; i < Math.round(W / (13 * k)); i++) {
+        const x = hash(seed, i) * W, u = (hash(i, seed + 5) + t * 620 / Math.max(1, span) + hash(i, 3)) % 1;
+        if (u < from || u >= to) continue;
+        const y = y0 + u * span, l = (16 + 20 * hash(i, 9)) * k;
+        g.moveTo(x, y); g.lineTo(x - 0.22 * l, y + l);
+      }
+      g.stroke();
+    }
+    g.restore();
+    if (ys > -40) {
+      // Bäusche: hintere Reihe heller, vordere dunkler, jede mit Umriss und Lichtkante
+      const row = (yy, rr, n, shade, off) => {
+        const list = [];
+        for (let i = 0; i <= n; i++) {
+          const h1 = hash(seed + off, i), h2 = hash(i, seed + off + 31);
+          list.push([W * (i / n) + (h1 - 0.5) * W / n * 0.5, yy - rr * (0.25 + 0.35 * h2) + 5 * k * Math.sin(t * 1.3 + i), rr * (0.78 + 0.5 * h2)]);
+        }
+        g.fillStyle = C.line; g.beginPath(); for (const [x, y, q] of list) { g.moveTo(x + q + 6 * k, y); g.arc(x, y, q + 6 * k, 0, TAU); } g.fill();
+        const gr = g.createLinearGradient(0, yy - rr * 2, 0, yy + rr);
+        gr.addColorStop(0, shade[0]); gr.addColorStop(1, shade[1]);
+        g.fillStyle = gr; g.beginPath(); for (const [x, y, q] of list) { g.moveTo(x + q, y); g.arc(x, y, q, 0, TAU); } g.fill();
+        g.save(); g.strokeStyle = 'rgba(190,188,230,0.5)'; g.lineWidth = 5 * k; g.lineCap = 'round';
+        for (const [x, y, q] of list) { g.beginPath(); g.arc(x, y, q * 0.78, Math.PI * 1.1, Math.PI * 1.45); g.stroke(); }
+        g.restore();
+      };
+      const bg = g.createLinearGradient(0, yl - 480 * k, 0, yl - 40 * k);
+      bg.addColorStop(0, C.top); bg.addColorStop(1, C.mid);
+      g.fillStyle = bg; g.fillRect(0, 0, W, Math.max(0, yl - 40 * k));
+      row(yl - 105 * k, 120 * k, Math.round(W / (190 * k)), [C.rim, C.low], 0);
+      row(yl - 40 * k, 100 * k, Math.round(W / (165 * k)), [C.low, C.mid], 11);
+      // Gesicht: großer Bausch in der Mitte; die Augen sehen die Beute an, die Brauen sind böse
+      const fr = (H > W ? 185 : 150) * k, fy = yl - fr * 0.81;
+      g.fillStyle = C.line; g.beginPath(); g.arc(fx, fy, fr + 6 * k, 0, TAU); g.fill();
+      const fg = g.createRadialGradient(fx - fr * 0.3, fy - fr * 0.45, fr * 0.1, fx, fy, fr);
+      fg.addColorStop(0, C.rim); fg.addColorStop(0.6, C.low); fg.addColorStop(1, C.mid);
+      g.fillStyle = fg; g.beginPath(); g.arc(fx, fy, fr, 0, TAU); g.fill();
+      const [px0, py0] = prey ? scr(prey.pm.x, prey.pm.y) : [fx, H];
+      const tx = px0 - fx, ty = py0 - fy, tl = Math.hypot(tx, ty) || 1;
+      const blink = ((t * 0.23 + 0.4) % 1) < 0.025;                           // selten blinzeln, aus der Zeit
+      for (const s of [-1, 1]) {
+        const ex = fx + s * fr * 0.36, ey = fy + fr * 0.05, rx = fr * 0.24, ry = fr * 0.3;
+        g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ex, ey, rx, blink ? ry * 0.12 : ry, 0, 0, TAU); g.fill(); g.lineWidth = 5 * k; g.strokeStyle = C.line; g.stroke();
+        if (!blink) {
+          const px = ex + tx / tl * rx * 0.45, py = ey + ty / tl * ry * 0.45, pr = fr * 0.1;
+          g.fillStyle = C.top; g.beginPath(); g.arc(px, py, pr, 0, TAU); g.fill();
+          g.fillStyle = '#ffffff'; g.beginPath(); g.arc(px - pr * 0.35, py - pr * 0.4, pr * 0.33, 0, TAU); g.fill();
+        }
+        g.lineCap = 'round'; g.lineWidth = fr * 0.1; g.strokeStyle = C.line;
+        g.beginPath(); g.moveTo(ex + s * rx * 1.25, ey - ry * 1.5); g.lineTo(ex - s * rx * 0.85, ey - ry * 0.85); g.stroke();
+      }
+      // Mund: schiefes Grinsen mit Zähnen; beim Blitz kurz weiter offen
+      const op = 1 + 0.5 * flash;
+      g.save(); g.translate(fx, fy + fr * 0.56); g.beginPath(); g.moveTo(-fr * 0.34, -fr * 0.05); g.quadraticCurveTo(0, fr * 0.3 * op, fr * 0.38, -fr * 0.12);
+      g.quadraticCurveTo(0, fr * 0.08, -fr * 0.34, -fr * 0.05); g.closePath();
+      g.fillStyle = '#fffdf2'; g.fill(); g.lineWidth = 5 * k; g.lineJoin = 'round'; g.strokeStyle = C.line; g.stroke();
+      g.lineWidth = 3 * k; for (const u of [-0.16, 0, 0.17]) { g.beginPath(); g.moveTo(fr * u, -fr * 0.02); g.lineTo(fr * u, fr * 0.14 * op); g.stroke(); }
+      g.restore();
+      // Vorzeichen: Knistern am Wolkenrand über der Markierten, je näher der Fang, desto heller (aus der Zeit)
+      if (el.mark >= 0 && prey && sim.hunt) {
+        const w = Math.max(0, Math.min(1, 1 - (el.next - t) / sim.hunt.warn)), on = Math.sin(t * 47) > 0.2 - w;
+        if (w > 0.25 && on) {
+          const P = boltPath(px0, ys - 6 * k, px0 + (fx > px0 ? 30 : -30) * k, ys + 60 * k * w, k * 0.35, Math.floor(t * 20));
+          boltDraw(g, P, k * 0.45, 0.35 + 0.4 * w);
+        }
+      }
+    }
+    // Getroffene (aus den Fängen): Blitz, Leuchten, Ruß mit Kreuz-Augen, Verpuffen
+    for (let i = 0; i < el.n && i < 24; i++) {
+      const age = t - el['ct' + i], rid = el['rid' + i];
+      if (age < 0 || age > C.sootT + C.puffT) continue;
+      const u = sim.runners.find((q) => q.rid === rid), M = sim.roster[rid];
+      if (!u || !M) continue;
+      const [x, y] = scr(u.pm.x, u.pm.y);
+      if (age < C.boltT) {
+        const from = Math.max(r, Math.min(W - r, x + (x > fx ? -1 : 1) * 230 * k));
+        boltDraw(g, boltPath(from, Math.min(ys - 10 * k, y - 120 * k), x, y, k, rid * 7 + i), k, age < 0.2 ? 1 : 1 - (age - 0.2) / (C.boltT - 0.2));
+        const fl = g.createRadialGradient(x, y, 4, x, y, 120 * k);
+        fl.addColorStop(0, 'rgba(255,252,220,0.95)'); fl.addColorStop(0.35, 'rgba(255,228,92,0.55)'); fl.addColorStop(1, 'rgba(255,228,92,0)');
+        g.save(); g.globalAlpha = 1 - age / C.boltT; g.fillStyle = fl; g.beginPath(); g.arc(x, y, 120 * k, 0, TAU); g.fill(); g.restore();
+      }
+      const puff = Math.max(0, (age - C.sootT) / C.puffT), rr = r * (1 - 0.85 * puff);
+      if (puff < 1) {
+        if (age < C.glowT) {                                            // leuchtet: heller Ring mit Schein
+          g.save(); g.shadowColor = C.bolt; g.shadowBlur = 26 * k; g.fillStyle = 'rgba(255,240,160,0.55)';
+          g.beginPath(); g.arc(x, y, r * 1.45, 0, TAU); g.fill(); g.restore();
+        }
+        marble(g, x, y, rr, M.name, M.color, 0, { noShadow: true, cm: M.cm, band: M.band, mood: 'zap', t, id: rid });
+        const soot = Math.min(1, Math.max(0, (age - 0.1) / 0.25));
+        if (soot > 0) {                                                 // Ruß: dunkle Flecken über der Murmel, die Augen bleiben sichtbar
+          g.save(); g.globalAlpha = 0.62 * soot; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.clip();
+          g.fillStyle = '#231d2c'; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); g.restore();
+          if (M.cm) castEyes(g, x, y, rr, { mood: 'zap', t }, '#231d2c');
+        }
+        if (age < C.glowT) { g.save(); g.lineWidth = 5 * k; g.strokeStyle = C.boltCore; g.shadowColor = C.bolt; g.shadowBlur = 22 * k; g.beginPath(); g.arc(x, y, rr + 4 * k, 0, TAU); g.stroke(); g.restore(); }
+        // Rauchfähnchen steigen auf
+        g.save(); g.fillStyle = 'rgba(90,86,104,0.55)';
+        for (let j = 0; j < 3; j++) { const a = Math.max(0, age - 0.15 - j * 0.08); if (a <= 0) continue; g.globalAlpha = Math.max(0, 0.7 - a * 0.9); g.beginPath(); g.arc(x + (j - 1) * r * 0.5, y - r - a * 90 * k, r * (0.2 + 0.5 * a), 0, TAU); g.fill(); }
+        g.restore();
+      }
+      if (puff > 0) {                                                   // Verpuffen: graue Wölkchen weiten sich und verblassen
+        g.save(); g.globalAlpha = Math.max(0, 1 - puff); g.fillStyle = '#c9c4d6'; g.strokeStyle = '#4a4560'; g.lineWidth = 3 * k;
+        for (let j = 0; j < 6; j++) { const a = j * TAU / 6 + hash(rid, j), d = r * (0.3 + 1.1 * puff); g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.45 - 0.2 * puff), 0, TAU); g.fill(); g.stroke(); }
+        g.restore();
+      }
+    }
+    // Schein des Blitzes über dem ganzen Bild (kurz, weich)
+    if (flash > 0) { g.save(); g.fillStyle = `rgba(255,250,225,${(0.16 * flash).toFixed(3)})`; g.fillRect(0, 0, W, H); g.restore(); }
+  }
+
   /** Riesenschneeball (type 'chaser', skin 'snowball', Finale F1): Vor dem Start liegt er hinter einem Holzkeil, der
    *  beim Start wegkippt. Gefangene Murmeln stecken im Ball und drehen mit; der Ball wächst je Fang. Am Ende der Bahn
    *  zerplatzt er an der Wand zu einem Schneehaufen. Liest nur den Zustand (s, n, rid, a, startAt, endAt). */
@@ -3671,7 +3837,7 @@
       case 'redbox': { redBoxArt(g, el, sim.r); return; }
       case 'freezer': { freezerArt(g, el, sim, rt); return; }
       case 'chaser': { snowballArt(g, el, sim); return; }
-      case 'hunter': { hunterArt(g, el, sim); return; }
+      case 'hunter': { if (el.kind !== 'storm') hunterArt(g, el, sim); return; }   // die Wolke zeichnet der Renderer nach den Murmeln (stormArt)
       case 'claw': { clawMachine(g, el, sim); return; }
       case 'cupsf': { cupsFinalArt(g, el, sim, rt); return; }
       case 'calm': return;
@@ -3896,7 +4062,7 @@
     const big = mood === 'fall' ? 1.18 : mood === 'fear' ? 1.1 : 1, tiny = mood === 'fall' || mood === 'fear';
     const ex = r * 0.34, ey = -r * 0.14, rx = r * 0.27 * big, ry = r * 0.33 * big;
     const lwE = Math.max(1, r * 0.06), lwL = Math.max(1.4, r * 0.1), lid = mixA(base, '#ffffff', 0.62);
-    const closed = blink || mood === 'hit' || mood === 'win' || mood === 'out';
+    const closed = blink || mood === 'hit' || mood === 'win' || mood === 'out' || mood === 'zap';
     g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
     for (const s of [-1, 1]) {
       const cx = x + s * ex + lx * r * 0.06, cy = y + ey + ly * r * 0.05;
@@ -3905,6 +4071,9 @@
       g.fillStyle = closed ? lid : '#ffffff'; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill();
       if (blink) { g.beginPath(); g.moveTo(cx - rx * 0.8, cy); g.lineTo(cx + rx * 0.8, cy); line(Math.max(1.2, r * 0.08)); }
       else if (mood === 'hit') { g.beginPath(); g.moveTo(cx + s * rx * 0.55, cy - ry * 0.5); g.lineTo(cx - s * rx * 0.5, cy); g.lineTo(cx + s * rx * 0.55, cy + ry * 0.5); line(lwL); }
+      else if (mood === 'zap') {                                         // vom Blitz getroffen (J2): Kreuz-Augen
+        g.beginPath(); g.moveTo(cx - rx * 0.55, cy - ry * 0.45); g.lineTo(cx + rx * 0.55, cy + ry * 0.45); g.moveTo(cx + rx * 0.55, cy - ry * 0.45); g.lineTo(cx - rx * 0.55, cy + ry * 0.45); line(lwL);
+      }
       else if (mood === 'win') { g.beginPath(); g.arc(cx, cy + ry * 0.38, rx * 0.72, Math.PI * 1.14, Math.PI * 1.86); line(lwL); }
       else if (mood === 'out') { g.beginPath(); g.arc(cx, cy - ry * 0.4, rx * 0.72, Math.PI * 0.16, Math.PI * 0.84); line(lwL); }
       else if (mood === 'dizzy') {
@@ -4171,5 +4340,5 @@
   }
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
-    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, huntMark, huntAt };
+    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, huntMark, huntAt, stormArt, stormEdge, STORM };
 })(typeof window !== 'undefined' ? window : globalThis);

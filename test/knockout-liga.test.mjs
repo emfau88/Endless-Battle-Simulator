@@ -735,7 +735,7 @@ test('Jagd (J1): Probe-Strecke in beiden Formaten, genau escape am Ausgang, Abst
   assert.ok(/in Arbeit/.test(LEVELS['jagd-probe'].menu)); assert.ok(menu().some(([id]) => id === 'jagd-probe'));
   assert.equal(resolve({ levelId: 'jagd-probe' }, true).id, 'jagd-probe-hoch');
   assert.equal(resolve({ levelId: 'jagd-probe-hoch' }, false).id, 'jagd-probe');
-  assert.deepEqual(Array.from(HK.STATE).filter((k) => !/^(rid|ct)\d+$/.test(k)).length, 14);
+  assert.deepEqual(Array.from(HK.STATE).filter((k) => !/^(rid|ct)\d+$/.test(k)).length, 16);
   for (const [aspect, levelId, seed] of [['9:16', 'jagd-probe-hoch', 1], ['16:9', 'jagd-probe', 1]]) {
     const make = () => makeSim(EBS, { seed, aspect, params: { mode: 'level', levelId: 'jagd-probe', intro: 'off' } });
     const a = make(); let left = -1, winT = -1;
@@ -765,4 +765,45 @@ test('Jagd (J1): Probe-Strecke in beiden Formaten, genau escape am Ausgang, Abst
   // Alte Level kennen keinen Jäger
   const old = run(3, { levelId: 'clocktower' }, PORTRAIT);
   assert.equal(old.hunt, null); assert.equal(old.hunter, null);
+});
+
+test('Jagd (J2): Gewitterwolke und STORM TOWER: Länge, erster Fang, Kante steigt nie, Marke springt, Laden gleich', () => {
+  const HK = EBS.KnockoutHunt, L = LEVELS.stormtower;
+  assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'storm'); assert.equal(L.rules.hunt.escape, 1);
+  assert.deepEqual([L.rules.hunt.first, L.rules.hunt.beat], [3.5, 1.8]); assert.equal(L.sound, 'cues'); assert.ok(/in Arbeit/.test(L.menu));
+  for (const room of ['shortcut', 'alley', 'gum', 'bounce', 'speed']) assert.ok(HK.STORM_ROOMS.includes(room), room);
+  assert.equal(EBS.KnockoutCues.cueOf({ kind: 'out', how: 'zapped' }), 'cue_zap');
+  // Seed 164 (Seed-Suche J2): Die Marke springt viermal, die Siegerin COCOA war vorher markiert
+  const make = () => makeSim(EBS, { seed: 164, aspect: '9:16', params: { mode: 'level', levelId: 'stormtower', intro: 'off' } });
+  const a = make(), marked = new Set(), cues = new Set();
+  let ey = a.hunter.ey, rose = 0, seen = 0;
+  for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) {
+    a.stepOnce();
+    if (a.hunter.ey < ey - 1e-9) rose++;
+    ey = a.hunter.ey;
+    if (a.hunter.mark >= 0) marked.add(a.hunter.mark);
+    for (; seen < a.eventSeq; seen++) cues.add(a.events[seen % a.events.length].type);
+  }
+  const z = a.hunter;
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.ok(z.ct0 < 4, `erster Fang ${z.ct0}`);
+  assert.equal(rose, 0, 'die Kante steigt nie');
+  assert.equal(z.n, 11); assert.equal(a.runners.filter((u) => !u.out).length, 1);
+  assert.ok(a.notes.filter((q) => q.kind === 'out').every((q) => q.how === 'zapped'));
+  assert.ok(z.jumps >= 2 && marked.has(a.winner), `Sprünge ${z.jumps}, Siegerin markiert ${marked.has(a.winner)}`);
+  assert.equal(a.roster[a.winner].name, 'COCOA');
+  assert.ok(cues.has('cue_rumble') && cues.has('cue_zap'), 'Grollen und Blitz im Ton');
+  // Sichern nach dem dritten Fang, in eine neue Simulation laden: gleiches Rennen, gleiche Wolke
+  const b = make();
+  while (b.hunter.n < 3) b.stepOnce();
+  const c = make(); c.loadState(b.saveState());
+  for (let n = 0; c.phase !== 'end' && n < 60 * 40; n++) c.stepOnce();
+  assert.equal(c.stateHash(), a.stateHash());
+  for (const k of HK.STATE) assert.equal(c.hunter[k], z[k], `Wolke ${k}`);
+  // Die Probe-Strecke nimmt die Wolke auch quer (Jäger wählbar)
+  const q = makeSim(EBS, { seed: 2, aspect: '16:9', params: { mode: 'level', levelId: 'jagd-probe', intro: 'off', hunter: 'storm' } });
+  for (let n = 0; q.phase !== 'end' && n < 60 * 120; n++) q.stepOnce();
+  assert.ok(q.snapshot().ended && q.hunter.n > 0 && q.notes.filter((x) => x.kind === 'out').every((x) => x.how === 'zapped'));
 });

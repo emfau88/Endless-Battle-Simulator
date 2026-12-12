@@ -296,6 +296,8 @@
       const q = Math.min(1, Math.max(0, hold / 0.3)), crownK = fx ? 0.5 + 0.5 * (1 + 2.70158 * (q - 1) ** 3 + 1.70158 * (q - 1) ** 2) : 1;
       // Gags Stufe 1 (Bauplan B8): alles aus Zustand, Meldungen und Zeit (Seek-Regel)
       const gag = sim.level.gags ? this.gagState(sim) : null;
+      // Gewitterwolke (J2): Wer nahe der Kante ist, schaut ängstlich hinauf zum Gesicht der Wolke
+      const sz = sim.hunter && sim.hunter.kind === 'storm' ? sim.hunter : null, sfx = sz ? cam.x + (A.stormEdge(sim, sz).fx - W / 2) / cam.z : 0;
       for (const u of order) {
         const m = u.pm, M = sim.roster[u.rid];
         if (!m.active || !near(m, 3 * r)) continue;
@@ -308,13 +310,17 @@
         const gagMood = !gm ? '' : (ph >= 0 && ph < 0.5) || gag.hit[u.rid] ? 'hit' : gag.dizzy[u.rid] ? 'dizzy' : '';
         const danger = racing && !u.out && !u.finished && u.rank > sim.cut ? 0.75 + 0.25 * Math.sin(sim.t * TAU * 1.6) : 0;
         const hm = !!sim.hunter && sim.hunter.mark === u.rid && !u.out;   // Jagd-Rennen: die Markierte hat Angst
+        const sf = !!sz && !u.out && !u.finished && racing && m.y - sz.ey < A.STORM.fear * 2 * r;
+        if (sf && !look) { const dx = sfx - m.x, dy = sz.ey - 4 * r - m.y, dd = Math.hypot(dx, dy) || 1; look = [dx / dd, dy / dd]; }
         if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
         A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid,
           // Kader (L2): Augen mit Ausdruck aus dem Zustand des Rennens (Designbuch 6.8)
           cap: !!u.jailed && this.caps,                           // Sträflingsmütze im Uhrgehäuse-Gefängnis (J11)
-          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger || hm ? 'fear' : m.vy > 420 ? 'fall' : '') });
+          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger || hm || sf ? 'fear' : m.vy > 420 ? 'fall' : '') });
         if (ph >= 0 && !u.out) A.phew(g, m.x, m.y, r, ph);
       }
+      // Gewitterwolke (J2): nach den Murmeln, im Bild gezeichnet (Kehrwert der Welt-Verschiebung), vor der Marke
+      if (sz) { g.save(); g.translate(cam.x, cam.y); g.scale(1 / cam.z, 1 / cam.z); g.translate(-W / 2, -H / 2); A.stormArt(g, sz, sim); g.restore(); }
       // Jagd-Rennen (J1): Ziel-Marke auf der Markierten; blendet nach dem Setzen oder Springen in 0,15 s ein
       const hz = sim.hunter;
       if (hz && hz.mark >= 0 && marks) {
@@ -633,6 +639,61 @@
       }
     }
 
+    /** Anzeige der Jagd im Short (J2, Plan 2 und Stilbibel 4.1): kein Rahmen, kein Zähler. Regelzeile in der Wolke (beim
+     *  Wurm oben), Fang-Karte am Ort des Geschehens (dunkel, Schrift in der Farbe des Jägers, nie über dem Jäger: unter
+     *  der Murmel), höchstens zwei kleine Karten für Glück und Pech, Siegerkarte. Alles aus dem Zustand (Seek-Regel). */
+    huntShort(g) {
+      const sim = this.sim, W = sim.W, H = sim.H, cam = sim.cam, now = sim.t, z = sim.hunter, kind = EBS.KnockoutHunt.KIND[sim.hunt.kind];
+      const storm = sim.hunt.kind === 'storm', color = storm ? A.STORM.bolt : '#ffb36b', rule = sim.hook || kind.rule;
+      const edge = storm ? A.stormEdge(sim, z) : { ys: 0, k: 1 }, top = storm ? Math.max(0, edge.ys) + 40 : H * 0.2;
+      const winFade = sim.winnerT >= 0 ? Math.max(0, 1 - (now - sim.winnerT) / 0.3) : 1;
+      // 1 · Regelzeile: in der Wolke; blendet aus, wenn die Wolke aus dem Bild fährt
+      if (sim.winnerT < 0) {
+        const y = storm ? edge.ys - 300 * edge.k : H * 0.07, k = storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1;
+        if (k > 0) A.text(g, rule, W / 2, Math.max(70, y), 54, { align: 'center', weight: 900, spacing: 3, color: '#fff3c4', outline: true, alpha: k, max: W * 0.92 });
+      }
+      const scr = (x, y) => [W / 2 + (x - cam.x) * cam.z, H / 2 + (y - cam.y) * cam.z];
+      const placed = [], free = (b) => !placed.some((p) => b.x0 < p.x0 + p.w && p.x0 < b.x0 + b.w && b.y0 < p.y0 + p.h + 6 && p.y0 < b.y0 + b.h + 6);
+      // 2 · Fang-Karten: NAME ZAPPED! unter der Getroffenen, seitlich zur Bildmitte versetzt
+      for (const q of sim.notes) {
+        if (q.kind !== 'out' || now < q.t || now - q.t >= 2.2) continue;
+        const M = sim.roster[q.rid], age = now - q.t, k = fade(age, 0.1, 1.6, 0.4) * (sim.winnerT >= 0 && q.t < sim.winnerT ? winFade : 1);
+        if (k <= 0) continue;
+        const [x, y] = scr(q.x, q.y), rise = 20 * Math.min(1, age / 0.4);
+        let cx = Math.max(230, Math.min(W - 230, x + (x > W / 2 ? -150 : 150))), cy = Math.max(top + 30, Math.min(H * 0.9, y + 2.4 * sim.r * cam.z + 30 - rise));
+        let b = this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, 0, true);
+        for (let n = 0; n < 6 && !free(b); n++) { cy += b.h + 8; b = this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, 0, true); }
+        placed.push(this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, k));
+      }
+      // 3 · Glück und Pech (SHORTCUT, BOUNCE, SPEED STRIP, STUCK IN GUM): kleine Karte mit Bild der Murmel, die zwei jüngsten
+      const lp = sim.notes.filter((q) => (q.kind === 'luck' || q.kind === 'bad') && !q.back && now >= q.t && now - q.t < 1.8).slice(-2);
+      for (const q of lp) {
+        const age = now - q.t, k = fade(age, 0.12, 1.2, 0.45) * winFade, M = sim.roster[q.rid], [x, y] = scr(q.x, q.y);
+        let sy = Math.max(top + 90, Math.min(H * 0.86, y - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));
+        let b = this.outTag(g, M, `${q.what}!`, x, sy, k, true);
+        for (let n = 0; n < 6 && !free(b); n++) { sy += b.h + 8; b = this.outTag(g, M, `${q.what}!`, x, sy, k, true); }
+        placed.push(this.outTag(g, M, `${q.what}!`, x, sy, k, false, q.kind === 'bad' ? 'bad' : true));
+      }
+      // 4 · Sieg
+      if (sim.winnerT >= 0 && sim.winner >= 0) {
+        const k = fade(now - sim.winnerT, 0.2, 99, 0.3), win = (sim.level.show && sim.level.show.win) || 'ESCAPED!';
+        A.text(g, `${sim.roster[sim.winner].name} ${win}`, W / 2, H * 0.42, 120, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#fff3c4', max: W * 0.9 });
+      }
+    }
+    /** Fang-Karte der Jagd (Stilbibel 4.1): dunkles Schild mit heller Schrift in der Farbe des Jägers, Mitte (x, y).
+     *  dry: nur das Rechteck (zum Stapeln). */
+    huntTag(g, label, x, y, color, k, dry) {
+      const size = 40;
+      g.save(); g.font = `900 ${size}px ${A.S.font}`; if ('letterSpacing' in g) g.letterSpacing = '1px';
+      const w = g.measureText(label).width + size * 1.1, h = size * 1.55, x0 = Math.max(16, Math.min(this.sim.W - 16 - w, x - w / 2)), y0 = y - h / 2;
+      if (dry) { g.restore(); return { x0, y0, w, h }; }
+      g.globalAlpha = k; g.fillStyle = 'rgba(20,16,34,0.88)'; g.beginPath(); g.roundRect(x0, y0, w, h, h * 0.32); g.fill();
+      g.lineWidth = 3; g.strokeStyle = color; g.stroke();
+      g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x0 + w / 2, y + size * 0.04);
+      g.restore();
+      return { x0, y0, w, h };
+    }
+
     levelOverlay(g) {
       const sim = this.sim, W = sim.W, H = sim.H, short = sim.format === 'short', sec = sim.sec, lv = sim.level;
       if (!this.hud || sim.cfg.display === 'off') return;
@@ -653,6 +714,7 @@
       const alive = sim.roster.filter((m) => m.alive).length, since = sim.t - Math.max(sim.secT, (sim.introT || 0) + sim.R.ready);
       // Murmel-Liga (Bauplan B2): eigene Anzeige im Short, gewählt vom Level (hud) oder für eine Vorschau per Parameter
       const hud = sim.cfg.hud || lv.hud;
+      if (short && sim.hunt) { this.huntShort(g); return; }             // Jagd im Short (J2): nur Regelzeile, Marke, Karten
       if (short && hud && hud !== 'classic') { this.ligaOverlay(g, since, alive, hud); return; }
       if (!short && sim.hunt) { this.huntOverlay(g, alive, podium); return; }
       if (short) {

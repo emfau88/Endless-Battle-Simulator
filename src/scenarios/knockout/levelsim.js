@@ -105,6 +105,8 @@
       });
       this.runners.forEach((u) => { this.progress(u); u.best = u.prog; });
       if (this.hunt) for (const u of this.runners) u.hb = -1;     // Jagd: seit wann hinter dem Jäger (Sofort-Fang)
+      // Gewitterwolke (J2): Die Unterkante steht von Anfang an edge d über der Höchsten im Startregal
+      if (this.hunt && this.hunt.kind === 'storm') this.hunter.ey = Math.min(...this.runners.map((u) => u.pm.y)) - this.hunt.edge * d;
       this.leader = -1; this.leadChanges = 0; this.order = []; this.cut = Infinity; this.endAt = -1; this.noteLeader = -2; this.leaderSince = 0;
       this.winnerRt = 0; this.finalGap = -1; this.podium = null; this.podiumT = -1; this.podiumOn = false;
       // Einstieg (Langvideo, Plan 3): Die Kamera fliegt vom Ziel über das ganze Level zum Start. Die Welt steht dabei
@@ -666,7 +668,7 @@
       live.sort((a, b) => a.prog - b.prog || a.rid - b.rid);                  // die Letzte zuerst
       const lead = live.length ? live[live.length - 1] : null;
       if (z.t0 < 0) { z.t0 = t; z.next = t + H.first; z.p0 = lead ? lead.prog : 0; }
-      const ended = this.placeCount >= H.escape, need = alive - H.escape;
+      const ended = this.placeCount >= H.escape, need = alive - H.escape, storm = H.kind === 'storm';
       const byRid = (rid) => live.find((u) => u.rid === rid) || null;
       let mk = z.mark >= 0 ? byRid(z.mark) : null;
       if (z.mark >= 0 && !mk) { z.mark = -1; z.cand = -1; }
@@ -681,7 +683,11 @@
       // Marke
       if (!ended && need > 0 && live.length >= 2 && t >= z.next - H.warn - 1e-9) {
         const last = live[0];
-        if (!mk) { z.mark = last.rid; z.markT = t; z.cand = -1; mk = last; }
+        if (!mk) {
+          z.mark = last.rid; z.markT = t; z.cand = -1; mk = last;
+          // Ton (J2): weiches Grollen, wenn die Wolke sich eine aussucht (nur Klang, zählt nicht zum Zustand)
+          if (storm && this.tone !== 'classic') this.emit('cue_rumble', last.pm.x, z.ey, 0, last.rid);
+        }
         else if (last !== mk) {
           if (z.cand !== last.rid) { z.cand = last.rid; z.candT = t; }
           else if (t - z.candT >= H.stable - 1e-9) { z.mark = last.rid; z.markT = t; z.cand = -1; z.jumps++; mk = last; }
@@ -694,6 +700,15 @@
       const want = Math.max(0, Math.min(vlim, (target - z.s) * 3));
       z.v = want > z.v ? Math.min(want, z.v + H.acc * h) : Math.max(want, z.v - 2 * H.acc * h);
       z.s = Math.min(end, z.s + z.v * h);
+      // Gewitterwolke (J2, Plan 6.1): waagerechte Kante edge d über der Letzten; während der Marke sinkt sie bis edgeHit d
+      // über die Markierte. Sie fährt nur nach unten (steigt nie wieder), mit denselben Grenzen wie der Jäger.
+      if (storm) {
+        // Ist keiner mehr fällig oder die Siegerin durch, bleibt die Kante stehen (sonst sänke sie der Siegerin nach)
+        const ty = ended || need <= 0 ? z.ey : mk ? mk.pm.y - d * (H.edge * (1 - warnK) + H.edgeHit * warnK) : tail ? tail.pm.y - H.edge * d : z.ey;
+        const ew = Math.max(0, Math.min(H.vmax * (mk ? H.sprint : 1), (ty - z.ey) * 3));
+        z.ev = ew > z.ev ? Math.min(ew, z.ev + H.acc * h) : Math.max(ew, z.ev - 2 * H.acc * h);
+        z.ey += z.ev * h;
+      }
       // Ende: der Rest im Abstand rest
       if (ended) {
         if (z.endT < 0) z.endT = t;
@@ -709,7 +724,8 @@
       if (need <= 0 || live.length < 2) return;
       for (const u of live) {
         if (u === lead) continue;
-        if (u.prog >= z.s - 0.5 * d) { u.hb = -1; continue; }
+        // hinter dem Jäger: Wurm und Platzhalter auf der Ideallinie, Wolke über der Kante (Mitte der Murmel darüber)
+        if (storm ? u.pm.y >= z.ey : u.prog >= z.s - 0.5 * d) { u.hb = -1; continue; }
         if (u.hb < 0) u.hb = t;
         if (t - u.hb >= H.behind - 1e-9 && t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(u); return; }
       }
@@ -1069,6 +1085,13 @@
         if (z >= cam.o.zmin) return { x: (fr.x0 + fr.x1) / 2, y: (fr.y0 + fr.y1) / 2, z, hold: true, lag: 0.75 };
       }
       const span = this.format === 'long' ? this.W : this.H, look = this.R.look * span;
+      // Gewitterwolke (J2, Plan Abschnitt 5): Die Kante steht von Anfang an fest bei 20 % (Hochformat) bzw. 30 %
+      // (Querformat) der Bildhöhe, das Startregal darunter; die Kamera folgt ihr ohne Ruhezone (hold), damit die Wolke
+      // ruhig steht. Nach dem Sieg zeigt sie wie sonst das Ziel.
+      if (this.hunt && this.hunt.kind === 'storm' && this.winnerT < 0 && this.hunter) {
+        const zw = this.level.cam ? this.level.cam.zmax : 1;
+        return { x: (this.bounds.x0 + this.bounds.x1) / 2, y: this.hunter.ey + (this.portrait ? 0.3 : 0.2) * this.H / zw, z: zw, hold: true };
+      }
       if (this.phase === 'intro' || this.phase === 'ready' || this.phase === 'race' && this.world.t - this.raceStart < 0.8) {
         // Start: Regal und Anfang der Strecke
         // (Querformat: das Regal steht ein Viertel unter dem oberen Rand, frei von der Anzeige oben)
