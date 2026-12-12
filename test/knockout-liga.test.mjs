@@ -358,6 +358,45 @@ test('Kurzformat (K1): CUPCAKE TOWER mit kurzen Teilen und Finale MUSICAL CUPS; 
   }
 });
 
+test('Kurzformat (K1): REEF TOWER mit Strudel, kurzen GEYSERS und Finale LAST DOOR; Seed 240 läuft wie gemessen, Laden gleich', () => {
+  const lv = LEVELS.reef;
+  assert.deepEqual(Array.from(lv.sections, (s) => s.title), ['WHIRLPOOL', 'GEYSERS', 'LAST DOOR']);
+  assert.deepEqual(Array.from(lv.quota), [8, 4, 1]); assert.equal(lv.castN, 16); assert.equal(lv.show.win, 'MADE IT IN!');
+  assert.equal(lv.sections[2].finale, 'door'); assert.ok(/in Arbeit/.test(lv.menu));
+  const make = (seed) => makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'reef', intro: 'on' } });
+  const a = make(240);
+  for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) a.stepOnce();
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.equal(a.roster[a.winner].name, 'ONYX'); assert.equal(a.stateHash(), '860b318e');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.deepEqual([...new Set(a.notes.filter((n) => n.kind === 'out').map((n) => n.how))].sort(), ['chest', 'drain', 'late']);
+  const first = Math.min(...a.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad' || n.kind === 'out').map((n) => n.t));
+  assert.ok(first < 3, `erstes Ereignis ${first}`);
+  assert.equal(a.notes.find((n) => n.t === first).how, 'drain');
+  assert.ok(a.notes.some((n) => n.kind === 'bad' && n.what === 'SENT FLYING'), 'Geysir-Flug als Pech');
+  // Drehbuch: Die Truhe beißt einmal (LIME, die Führende), knapp vor dem Sieg; ONYX rückt nach; die Tür fällt hinter der Siegerin zu, die Nächste
+  // prallt an der geschlossenen Tür ab und bleibt draußen
+  const z = a.doors[0], eaten = a.notes.filter((n) => n.kind === 'out' && n.how === 'chest');
+  assert.deepEqual(Array.from(eaten, (n) => a.roster[n.rid].name), ['LIME']); assert.equal(z.bite, 0);
+  assert.ok(eaten[0].t < a.winnerT && a.winnerT - eaten[0].t < 2, 'Biss in den letzten 2 s vor dem Sieg');
+  assert.ok(z.slamAt >= 0 && z.slamAt <= a.world.t); assert.equal(z.lead, a.winner);
+  const out = a.runners.filter((u) => !u.out && u.rid !== a.winner && u.pm.active && u.pm.y > z.yT);
+  assert.ok(out.length >= 1 && out.every((u) => u.pm.x > z.xD), 'alle anderen vor der Tür');
+  // Sichern nach dem Biss und in eine neue Simulation laden: gleiches Rennen, gleiches Drehbuch
+  const b = make(240);
+  while (!(b.final && b.doors[0].n === 1)) b.stepOnce();
+  const c = make(240); c.loadState(b.saveState());
+  for (const s of [b, c]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(c.stateHash(), '860b318e'); assert.equal(c.doors[0].lead, a.winner);
+  // Die Galerie behält das schwarze Loch und die langen GEYSERS
+  for (const [id, hash] of [['lg-blackhole', '4a5a2055'], ['lg-geysers', 'b87a8c11']]) {
+    const g = makeSim(EBS, { seed: 1, aspect: '9:16', params: { mode: 'level', levelId: id, intro: 'on' } });
+    for (let n = 0; g.phase !== 'end' && n < 60 * 600; n++) g.stepOnce();
+    assert.equal(g.stateHash(), hash, id);
+  }
+});
+
 test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
   const { OUT_KINDS, outKind } = EBS.KnockoutLiga;
   for (const [how, k] of Object.entries(OUT_KINDS)) {

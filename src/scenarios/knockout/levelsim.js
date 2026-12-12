@@ -94,7 +94,8 @@
       if (this.hunter) this.hunter.kind = this.hunt.kind;
       // Regelzeile im ersten Bild je Jäger, wenn keine Folge eine eigene Frage setzt (nur Darstellung)
       if (this.hunt && !(typeof params.hook === 'string' && params.hook)) this.hook = HK.KIND[this.hunt.kind].rule;
-      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws, ...this.cupsF]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.doors = this.stage.elements.filter((el) => el.type === 'doorf');              // Tür und Truhe (F2 LAST DOOR)
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws, ...this.cupsF, ...this.doors]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -248,6 +249,7 @@
       if (this.jumpers.length) this.jumpLogic(h);
       if (this.claws.length) this.clawLogic(h);
       if (this.cupsF.length) this.cupsLogic(h);
+      if (this.doors.length) this.doorLogic(h);
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
       if (this.wheels.length) this.ferrisLogic();
@@ -987,6 +989,84 @@
       }
     }
     /** MUSIC STOPS! als Band (wie ein Ereignis), mit Klang. */
+    /** Tür und Truhe (Finale F2 LAST DOOR, finales.js): verdecktes Drehbuch. Reihenfolge nach dem Weg (obere Bahn, dann
+     *  lange Bahn). Die Tür schließt ab wait langsam; ist die Erste auf der langen Bahn, so schnell, dass bei ihrer
+     *  Ankunft noch low offen bleibt. Ist die Erste ganz durch und steht keine andere in der Tür, fällt sie zu, und zwar
+     *  so, dass sie zu ist, kurz bevor die Nächste ankommt (zwischen slam und shut s). Die Truhe schnappt einmal vor dem
+     *  Sieg nach der Murmel auf Rang bite: Ansage, sobald diese warn s vor der Stelle über ihr ist, dann packt sie die
+     *  Geplante (oder die nächste in Reichweite) und zieht sie hinein (EATEN BY THE CHEST). Auf der langen Bahn hält jede
+     *  Verfolgerin mindestens keep Abstand zur Murmel vor ihr (nur Tempo); liegt sie mehr als pack zurück, rollt sie
+     *  mit bis zu acc etwas schneller (höchstens boost mal deren Tempo). Hängt die Gruppe dahinter (vor dem Biss die
+     *  Dritte, danach die Zweite) weiter zurück, wird die Erste mit hold gebremst (nicht unter vmin). */
+    doorLogic(h) {
+      const r = this.r, d = 2 * r, rt = this.world.t;
+      for (const z of this.doors) {
+        if (z.secNo !== this.secNo) continue;
+        // Wird gerade gefressen: zur Truhe ziehen, dann weg
+        if (z.eat >= 0) {
+          const m = this.runners.find((q) => q.rid === z.eat).pm, k = Math.min(1, (rt - z.eT) / z.dur), e = k * k * (3 - 2 * k);
+          m.x = z.eX + (z.mx - z.eX) * e; m.y = z.eY + (z.my - z.eY) * e; m.vx = 0; m.vy = 0;
+          if (k >= 1) { m.active = false; z.eat = -1; }
+        }
+        const onB = (m) => m.y > z.yT, sOf = (m) => (onB(m) ? z.LA + (z.X1 - m.x) : m.x - z.xa0);
+        const live = this.runners.filter((u) => !u.out && !u.finished && u.pm.active).sort((a, b) => sOf(b.pm) - sOf(a.pm) || a.rid - b.rid);
+        z.lead = this.winner >= 0 ? this.winner : live.length ? live[0].rid : -1;
+        // Biss vor dem Sieg
+        if (this.winner < 0 && z.n < 1 && z.eat < 0 && live.length >= 2) {
+          if (z.wAt < 0) {
+            const tg = live[Math.min(z.bite, live.length - 1)], m = tg.pm;
+            if (onB(m) && m.x > z.sx && (m.x - z.sx) / Math.max(80, -m.vx) <= z.warn) { z.wAt = rt; z.vic = tg.rid; }
+          } else if (rt - z.wAt >= z.warn) {
+            let best = null, bd = z.reach * z.reach;
+            for (const u of live) {
+              const m = u.pm, d2 = (m.x - z.sx) * (m.x - z.sx) + (m.y - z.sy) * (m.y - z.sy) - (u.rid === z.vic ? 0.5 * z.reach * z.reach : 0);
+              if (d2 < bd) { bd = d2; best = u; }
+            }
+            z.n = 1;
+            if (best) this.chestEat(z, best, rt);
+          }
+        }
+        if (z.slamAt >= 0) continue;
+        // Tür
+        const ld = live[0], gap = z.gap(rt);
+        if (ld && this.t - this.secT >= z.wait) {
+          const m = ld.pm;
+          let rate = z.base;
+          if (onB(m) && m.x > z.xD) { const tt = (m.x - z.xD) / Math.max(120, -m.vx); if (tt > 0.04) rate = Math.max(0, (gap - z.low) / tt); }
+          z.dt0 = rt; z.dg0 = gap; z.drate = rate;
+        }
+        const past = this.runners.some((u) => !u.out && u.pm.active && onB(u.pm) && u.pm.x < z.xD - r - z.hr - 2);
+        const inDoor = live.some((u) => onB(u.pm) && Math.abs(u.pm.x - z.xD) < r + z.hr + 0.5 * d);
+        if (past && !inDoor) {
+          const nx = live.find((u) => onB(u.pm) && u.pm.x > z.xD);
+          let T = z.shut;
+          if (nx) T = Math.min(z.shut, Math.max(z.slam, (nx.pm.x - z.xD - r - z.hr - z.margin) / Math.max(120, -nx.pm.vx)));
+          z.slamAt = rt; z.slamG = gap; z.slamD = T;
+          this.emit('gate', z.xD, z.yb0, 0, -1);
+          continue;
+        }
+        // Gruppe auf der langen Bahn vor der Tür (nur Tempo längs der Bahn)
+        const slow = (q, vx) => { if (vx !== q.vx) { q.vy *= q.vx !== 0 ? vx / q.vx : 1; q.vx = vx; } };
+        for (let i = 1; i < live.length; i++) {
+          const L = live[i - 1].pm, m = live[i].pm;
+          if (!onB(m) || !onB(L) || L.x < z.xD - r) continue;
+          const dx = m.x - L.x;
+          if (dx < z.keep && m.vx < L.vx) slow(m, L.vx + (m.vx - L.vx) * (1 - Math.min(1, 14 * h)));
+          else if (dx > z.pack && -m.vx < z.boost * -L.vx) slow(m, m.vx - z.acc * h);
+        }
+        const nt = z.n < 1 ? 2 : 1, tl = live[Math.min(nt, live.length - 1)];
+        if (ld && tl !== ld && onB(ld.pm) && ld.pm.x > z.xD && (!onB(tl.pm) || tl.pm.x - ld.pm.x > nt * z.pack) && -ld.pm.vx > z.vmin)
+          slow(ld.pm, Math.min(-z.vmin, ld.pm.vx + z.hold * h));
+      }
+    }
+    /** Die Truhe packt u: raus (EATEN BY THE CHEST), stößt nicht mehr und wird in dur s in die Truhe gezogen. */
+    chestEat(z, u, rt) {
+      const m = u.pm;
+      u.out = true; u.grabbed = true; m.collide = false;
+      z.eat = u.rid; z.eT = rt; z.eX = m.x; z.eY = m.y;
+      this.markOut(u, 'chest');
+      this.emit('knockout', m.x, m.y, 2, u.rid);
+    }
     musicStops(z) {
       this.notes.push({ kind: 'event', what: 'MUSIC STOPS!', title: '', id: 'music', rid: -1, t: this.t, x: z.cx, y: z.cy });
       this.emit('gate', z.cx, z.cy, 1, -1);
@@ -1026,6 +1106,9 @@
       // F5 MUSICAL CUPS: Die Krone bekommt erst, wer den letzten Becher hat
       const mz = this.cupsF && this.cupsF.find((z) => z.secNo === this.secNo);
       if (mz) lead = mz.win;
+      // F2 LAST DOOR: Rang nach dem Weg über beide Bahnen (der Weg der Kamera ist nur ein Punkt)
+      const dz = this.doors && this.doors.find((z) => z.secNo === this.secNo);
+      if (dz) lead = dz.lead;
       if (lead !== this.leader && this.leader >= 0 && this.phase === 'race') this.leadChanges++;
       if (lead !== this.leader) this.leaderSince = this.t;
       this.leader = lead; this.order = list.map((u) => u.rid);
@@ -1289,6 +1372,7 @@
     jumper: ['n', 'rid0', 'rid1', 'rid2', 'rid3', 'p0', 'p1', 'p2', 'p3'],
     claw: ['ph', 't0', 'hx', 'gy', 'n', 'rid', 'tid', 'sx', 'last', 'win'],
     cupsf: ['ph', 't0', 'tS1', 'tTilt', 'tBack', 'tPop', 'tS2', 'o0', 'o1', 'o2', 'q1', 'side', 'win', 'g0', 'g1', 'g2', 'lz', 'w2', 'r2', 'x2'],
+    doorf: ['dt0', 'dg0', 'drate', 'slamAt', 'slamG', 'slamD', 'wAt', 'vic', 'n', 'eat', 'eT', 'eX', 'eY', 'lead'],
     freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
     hunter: EBS.KnockoutHunt ? EBS.KnockoutHunt.STATE : [],          // Jagd-Rennen (J1, levels/hunt.js)
   };
