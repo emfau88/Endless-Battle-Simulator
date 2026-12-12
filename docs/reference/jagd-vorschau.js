@@ -23,8 +23,9 @@
   const STYLE = {
     worm: {
       body: '#ff7a2f', belly: '#ffd36b', ring: '#c2481a', line: '#43190a', mouth: '#5a0f1e', tongue: '#ff6f91', tooth: '#fffdf2',
+      iris0: '#a8f6ff', iris1: '#1fb2d6', irisRim: '#0c5870', lipU: '#ffb27a', lipL: '#fff4c9', gum: '#c4405e',
       R: 1.05,        // Körperradius in Murmel-Durchmessern d
-      head: 1.38,     // Kopfradius als Vielfaches des Körperradius
+      head: 1.5,      // Kopfradius als Vielfaches des Körperradius
       len0: 11,       // Länge ohne Beute in d
       grow: 2.5,      // Zuwachs je gefressener Murmel in Körperradien
       bulge: 0.30,    // Beule über einer Gefressenen (Anteil am Radius)
@@ -141,7 +142,7 @@
     const circles = (grow, ox = 0, oy = 0, kk = 1) => { g.beginPath(); for (const q of S) { const rr = Math.max(0.5, q.r * kk + grow); g.moveTo(q.x + ox * q.r + rr, q.y + oy * q.r); g.arc(q.x + ox * q.r, q.y + oy * q.r, rr, 0, TAU); } };
     // Schatten auf der Bahn
     g.save(); g.fillStyle = 'rgba(30,45,20,0.22)'; circles(2, 0.16, 0.3); g.fill();
-    g.beginPath(); g.arc(hx + 0.16 * Rh, hy + 0.3 * Rh, Rh + 2, 0, TAU); g.fill(); g.restore();
+    g.restore(); drawWormHead(g, hx + 0.16 * Rh, hy + 0.3 * Rh, Rh, ux, uy, { open: o.open, shadow: 'rgba(30,45,20,0.22)' });
     // Umriss und Körper
     g.fillStyle = C.line; circles(5); g.fill();
     g.save(); circles(0); g.fillStyle = C.body; g.fill(); g.clip();
@@ -166,51 +167,139 @@
       g.lineWidth = 4; g.strokeStyle = C.line; g.beginPath(); g.arc(bx, by, br, 0, TAU); g.stroke();
       g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.arc(bx, by, br - 6, Math.PI * 1.15, Math.PI * 1.55); g.stroke();
     });
-    // Kopf
-    const ang = Math.atan2(uy, ux), open = 0.34 + 0.5 * (o.open === undefined ? 1 : o.open);
-    g.fillStyle = C.line; g.beginPath(); g.arc(hx, hy, Rh + 5, 0, TAU); g.fill();
-    const hg = g.createRadialGradient(hx - 0.3 * Rh, hy - 0.4 * Rh, Rh * 0.1, hx, hy, Rh);
-    hg.addColorStop(0, '#ffb070'); hg.addColorStop(0.55, C.body); hg.addColorStop(1, '#d9571a');
-    g.fillStyle = hg; g.beginPath(); g.arc(hx, hy, Rh, 0, TAU); g.fill();
-    // Maul: Keil nach vorn, innen dunkel, Zunge, Zähne an beiden Kiefern
-    g.save(); g.translate(hx, hy); g.rotate(ang);
-    const mr = Rh * 1.02, ix = -Rh * 0.18;
-    g.beginPath(); g.moveTo(ix, 0); g.arc(0, 0, mr, -open, open); g.closePath();
-    g.fillStyle = C.mouth; g.fill(); g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = C.line; g.stroke();
-    g.save(); g.clip();
-    g.fillStyle = C.tongue; g.beginPath(); g.ellipse(Rh * 0.42, Rh * 0.3 * Math.sin(open), Rh * 0.42, Rh * 0.2, 0.25, 0, TAU); g.fill();
-    g.restore();
-    g.fillStyle = C.tooth; g.strokeStyle = C.line; g.lineWidth = 2.5;
-    for (const s of [-1, 1]) {
-      const a = s * open, ex = mr * Math.cos(a) - ix, ey = mr * Math.sin(a), el = Math.hypot(ex, ey), nx = s * ey / el, ny = -s * ex / el;
-      for (let i = 0; i < 4; i++) {
-        const f0 = 0.3 + i * 0.18, f1 = f0 + 0.15, tl = Rh * 0.2;
-        const p0 = [ix + ex * f0, ey * f0], p1 = [ix + ex * f1, ey * f1], mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
-        g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(mx + nx * tl, my + ny * tl); g.closePath(); g.fill(); g.stroke();
-      }
-    }
-    g.restore();
-    // Augen oben auf dem Kopf (stehen aufrecht wie bei den Murmeln), Blick zur Beute, böse Brauen
-    const look = o.look ? [o.look[0] - hx, o.look[1] - hy] : [ux, uy], ll = Math.hypot(look[0], look[1]) || 1;
-    const lx = look[0] / ll, ly = look[1] / ll, fx = ux >= 0 ? 1 : -1;
-    for (const s of [-1, 1]) {
-      const ex = hx + fx * Rh * 0.02 + s * Rh * 0.36 - fx * Rh * 0.12, ey = hy - Rh * 0.6, rx = Rh * 0.27, ry = Rh * 0.33;
-      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, TAU); g.fill();
-      g.lineWidth = 4; g.strokeStyle = C.line; g.stroke();
-      const px = ex + lx * rx * 0.42, py = ey + ly * ry * 0.4, pr = Rh * 0.12;
-      g.fillStyle = '#1a1014'; g.beginPath(); g.arc(px, py, pr, 0, TAU); g.fill();
-      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(px - pr * 0.35, py - pr * 0.4, pr * 0.34, 0, TAU); g.fill();
-      g.lineCap = 'round'; g.lineWidth = Rh * 0.11; g.strokeStyle = C.line;
-      g.beginPath(); g.moveTo(ex + s * rx * 1.2, ey - ry * 1.55); g.lineTo(ex - s * rx * 0.85, ey - ry * 0.9); g.stroke();
-    }
-    // Fühler
-    for (const s of [-1, 1]) {
-      const bx = hx - fx * Rh * 0.3 + s * Rh * 0.18, by = hy - Rh * 0.95, tx = bx - fx * Rh * 0.35 + s * Rh * 0.2, ty = by - Rh * 0.55 + 4 * Math.sin(t * 9 + s);
-      g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = C.line; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx, ty, tx, ty); g.stroke();
-      g.lineWidth = 4; g.strokeStyle = C.body; g.stroke();
-      g.fillStyle = C.belly; g.beginPath(); g.arc(tx, ty, Rh * 0.11, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = C.line; g.stroke();
-    }
+    // Kopf: eigene Funktion
+    drawWormHead(g, hx, hy, Rh, ux, uy, { open: o.open, look: o.look, t });
     return { hx, hy, Rh, ux, uy };
+  }
+  /** Kopf des Wurms. Eigenes Achsenkreuz: x nach vorn, y nach unten, Einheit ist der Kopfradius Rh; nach links wird
+   *  gespiegelt, damit die Augen oben bleiben. Der Schädel klappt um das Kiefergelenk H nach hinten, der Unterkiefer
+   *  bleibt fast auf der Bahn liegen. open 0 (Grinsen) bis 1 (Biss).
+   *  Schichten: Fühler, Umriss, Rachen, Zunge, Zähne, Unterkiefer, Schädel, Augen mit Lid. */
+  function drawWormHead(g, hx, hy, Rh, ux, uy, o = {}) {
+    const C = STYLE.worm, t = o.t || 0, open = Math.max(0, Math.min(1, o.open === undefined ? 1 : o.open));
+    const fx = ux >= 0 ? 1 : -1, tilt = Math.max(-1.2, Math.min(1.2, Math.atan2(uy, Math.abs(ux)))), D = Math.PI / 180;
+    const aU = -(0.10 + 0.52 * open), aL = 0.03 + 0.10 * open, lw = Math.max(0.04, 5 / Rh);
+    const H = [-0.35, 0.38], BU = [H, [0.30, 0.50], [0.917, 0.40]], BL = [H, [0.20, 0.50], [0.70, 0.44]];   // Bisslinien
+    const qp = (B, u) => { const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u; return [a * B[0][0] + b * B[1][0] + c * B[2][0], a * B[0][1] + b * B[1][1] + c * B[2][1]]; };
+    const qn = (B, u) => { const dx = (1 - u) * (B[1][0] - B[0][0]) + u * (B[2][0] - B[1][0]), dy = (1 - u) * (B[1][1] - B[0][1]) + u * (B[2][1] - B[1][1]), l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
+    const rot = (q, a) => { const x = q[0] - H[0], y = q[1] - H[1], c = Math.cos(a), s = Math.sin(a); return [H[0] + x * c - y * s, H[1] + x * s + y * c]; };
+    const frame = (a, fn) => { g.save(); g.translate(H[0], H[1]); g.rotate(a); g.translate(-H[0], -H[1]); fn(); g.restore(); };
+    const bite = (B, u0 = 0, u1 = 1) => { g.beginPath(); for (let i = 0; i <= 14; i++) { const q = qp(B, u0 + (u1 - u0) * i / 14); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } };
+    // Schädel und Unterkiefer als Teilpfade mit gleichem Drehsinn (so wird der Schatten ein Stück)
+    const subU = () => { g.moveTo(H[0], H[1]); g.lineTo(Math.cos(140 * D), Math.sin(140 * D)); g.arc(0, 0, 1, 140 * D, 360 * D + Math.asin(0.40), false); g.quadraticCurveTo(BU[1][0], BU[1][1], H[0], H[1]); g.closePath(); };
+    const subL = () => { g.moveTo(H[0], H[1]); g.quadraticCurveTo(BL[1][0], BL[1][1], BL[2][0], BL[2][1]); g.quadraticCurveTo(0.86, 0.56, 0.62, 0.785); g.arc(0, 0, 1, Math.atan2(0.785, 0.62), 140 * D, false); g.closePath(); };
+    const pathU = () => { g.beginPath(); subU(); }, pathL = () => { g.beginPath(); subL(); };
+    const EYES = [{ x: 0.62, y: -0.64, s: 0.30 }, { x: 0.14, y: -0.76, s: 0.38 }];          // das hintere, kleinere zuerst
+    // Blick im Achsenkreuz des Schädels
+    let look = o.look ? [(o.look[0] - hx) * fx, o.look[1] - hy] : [1, 0.3];
+    { const a = -(tilt + aU), c = Math.cos(a), s = Math.sin(a), l = Math.hypot(look[0], look[1]) || 1; look = [(look[0] * c - look[1] * s) / l, (look[0] * s + look[1] * c) / l]; }
+
+    g.save(); g.translate(hx, hy); g.scale(fx * Rh, Rh); g.rotate(tilt); g.lineJoin = 'round'; g.lineCap = 'round';
+    if (o.shadow) {                                                                            // nur der Schatten: Umriss in einem Stück
+      g.fillStyle = o.shadow; g.beginPath(); frame(aL, subL);
+      frame(aU, () => { subU(); for (const e of EYES) { g.moveTo(e.x + e.s, e.y); g.arc(e.x, e.y, e.s, 0, TAU); } });
+      g.fill(); g.restore(); return;
+    }
+    // Fühler (hinter dem Schädel)
+    frame(aU, () => {
+      for (const [bx, by, tx, ty, ph] of [[-0.58, -0.80, -1.06, -1.36, 1.7], [-0.30, -0.93, -0.60, -1.62, 0]]) {
+        const w = 0.05 * Math.sin(t * 9 + ph), ex = tx + w, ey = ty + 0.4 * w;
+        g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + 0.02, ey + 0.1, ex, ey);
+        g.strokeStyle = C.line; g.lineWidth = 0.11 + 2 * lw; g.stroke(); g.strokeStyle = '#e8621f'; g.lineWidth = 0.11; g.stroke();
+        g.fillStyle = C.line; g.beginPath(); g.arc(ex, ey, 0.14 + lw, 0, TAU); g.fill();
+        const bg = g.createRadialGradient(ex - 0.05, ey - 0.05, 0.01, ex, ey, 0.14); bg.addColorStop(0, '#fff6cf'); bg.addColorStop(1, C.belly);
+        g.fillStyle = bg; g.beginPath(); g.arc(ex, ey, 0.14, 0, TAU); g.fill();
+      }
+    });
+    // Umriss: beide Kiefer und die Augenhöhlen, um die Strichstärke größer
+    g.fillStyle = C.line; g.strokeStyle = C.line; g.lineWidth = 2 * lw;
+    frame(aL, () => { pathL(); g.fill(); g.stroke(); });
+    frame(aU, () => { pathU(); g.fill(); g.stroke(); for (const e of EYES) { g.beginPath(); g.arc(e.x, e.y, e.s + lw, 0, TAU); g.fill(); } });
+    // Rachen zwischen den Bisslinien
+    const pU = rot(BU[2], aU), cU = rot(BU[1], aU), pL = rot(BL[2], aL), cL = rot(BL[1], aL), fm = [(pU[0] + pL[0]) / 2 - 0.2, (pU[1] + pL[1]) / 2];
+    const wedge = () => { g.beginPath(); g.moveTo(H[0], H[1]); g.quadraticCurveTo(cU[0], cU[1], pU[0], pU[1]); g.quadraticCurveTo(fm[0], fm[1], pL[0], pL[1]); g.quadraticCurveTo(cL[0], cL[1], H[0], H[1]); g.closePath(); };
+    const mg = g.createRadialGradient(H[0], H[1], 0.05, H[0], H[1], 1.35); mg.addColorStop(0, '#1f040b'); mg.addColorStop(0.5, C.mouth); mg.addColorStop(1, '#8a1f36');
+    wedge(); g.fillStyle = mg; g.fill();
+    const teeth = (B, dir, list) => {
+      bite(B, 0.1, 1); g.strokeStyle = C.gum; g.lineWidth = 0.10; g.stroke();                 // Zahnfleisch
+      for (const [u, w, len] of list) {
+        const a = qp(B, u - w), b = qp(B, u + w), m = qp(B, u), n = qn(B, u), tx = m[0] + dir * n[0] * len, ty = m[1] + dir * n[1] * len;
+        const side = (q) => [(q[0] + tx) / 2 + (q[0] - m[0]) * 0.45, (q[1] + ty) / 2 + (q[1] - m[1]) * 0.45];   // leicht bauchige Flanken
+        const ca = side(a), cb = side(b);
+        g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(ca[0], ca[1], tx, ty); g.quadraticCurveTo(cb[0], cb[1], b[0], b[1]); g.closePath();
+        const zg = g.createLinearGradient(m[0], m[1], tx, ty); zg.addColorStop(0, '#e6d9bd'); zg.addColorStop(0.45, C.tooth); zg.addColorStop(1, '#ffffff');
+        g.fillStyle = zg; g.fill(); g.strokeStyle = C.line; g.lineWidth = lw * 0.55; g.stroke();
+      }
+    };
+    g.save(); wedge(); g.clip();
+    frame(aL - 0.12 * open, () => {                                                            // Zunge
+      g.beginPath(); g.moveTo(-0.30, 0.46); g.bezierCurveTo(-0.10, 0.26, 0.30, 0.16, 0.56, 0.26); g.bezierCurveTo(0.70, 0.33, 0.66, 0.46, 0.50, 0.47); g.quadraticCurveTo(0.1, 0.52, -0.30, 0.46); g.closePath();
+      const tg = g.createLinearGradient(0, 0.16, 0, 0.5); tg.addColorStop(0, '#ff9db5'); tg.addColorStop(1, '#e5557b');
+      g.fillStyle = tg; g.fill(); g.strokeStyle = '#7d1b30'; g.lineWidth = lw * 0.7; g.stroke();
+      g.strokeStyle = 'rgba(160,30,70,0.5)'; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(0.0, 0.36); g.quadraticCurveTo(0.28, 0.28, 0.54, 0.35); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(0.26, 0.25, 0.12, 0.032, -0.1, 0, TAU); g.fill();
+    });
+    frame(aL, () => teeth(BL, -1, [[0.86, 0.085, 0.20], [0.64, 0.080, 0.18], [0.43, 0.075, 0.15], [0.24, 0.065, 0.11]]));
+    frame(aU, () => teeth(BU, 1, [[0.92, 0.060, 0.30], [0.78, 0.058, 0.24], [0.64, 0.055, 0.20], [0.50, 0.052, 0.17], [0.37, 0.048, 0.14], [0.25, 0.044, 0.11]]));
+    if (open > 0.5) {                                                                          // ein Speichelfaden
+      const a = rot(qp(BU, 0.36), aU), b = rot(qp(BL, 0.45), aL);
+      g.strokeStyle = 'rgba(225,246,255,0.7)'; g.lineWidth = 0.03; g.beginPath(); g.moveTo(a[0], a[1] + 0.1); g.quadraticCurveTo((a[0] + b[0]) / 2 - 0.07, (a[1] + b[1]) / 2 + 0.06, b[0], b[1] - 0.08); g.stroke();
+    }
+    g.restore();
+    g.strokeStyle = C.line; g.lineWidth = lw; g.beginPath(); g.moveTo(pU[0], pU[1]); g.quadraticCurveTo(fm[0], fm[1], pL[0], pL[1]); g.stroke();
+    // Unterkiefer: hell wie der Bauch, mit Ringen und Lippe
+    frame(aL, () => {
+      g.save(); pathL(); g.clip();
+      const lg = g.createLinearGradient(0, 0.36, 0, 1); lg.addColorStop(0, '#ffe9a6'); lg.addColorStop(0.5, C.belly); lg.addColorStop(1, '#e8963a');
+      g.fillStyle = lg; g.fillRect(-1.3, 0.1, 2.6, 1.2);
+      g.strokeStyle = C.ring; g.globalAlpha = 0.3; g.lineWidth = 0.045;
+      for (const x of [-0.32, 0.0, 0.32]) { g.beginPath(); g.moveTo(x, 0.5); g.quadraticCurveTo(x + 0.12, 0.78, x - 0.04, 1.02); g.stroke(); }
+      g.globalAlpha = 1; bite(BL); g.strokeStyle = C.lipL; g.lineWidth = 0.13; g.stroke();
+      g.restore();
+      bite(BL); g.quadraticCurveTo(0.86, 0.56, 0.62, 0.785); g.strokeStyle = C.line; g.lineWidth = lw; g.stroke();
+    });
+    // Schädel: Verlauf, Schatten zum Nacken, Sommersprossen, helle Schnauze, Lippe, Nasenloch, Glanz
+    frame(aU, () => {
+      g.save(); pathU(); g.clip();
+      const hg = g.createRadialGradient(0.2, -0.5, 0.08, 0.05, -0.15, 1.3); hg.addColorStop(0, '#ffc188'); hg.addColorStop(0.42, C.body); hg.addColorStop(1, '#cf4d14');
+      g.fillStyle = hg; g.fillRect(-1.3, -1.3, 2.6, 2.6);
+      const ng = g.createLinearGradient(-1.0, 0, -0.25, 0); ng.addColorStop(0, 'rgba(140,45,8,0.5)'); ng.addColorStop(1, 'rgba(140,45,8,0)');
+      g.fillStyle = ng; g.fillRect(-1.3, -1.3, 1.2, 2.6);
+      g.fillStyle = C.ring; g.globalAlpha = 0.42;
+      for (const [x, y, r] of [[-0.50, -0.30, 0.085], [-0.70, 0.02, 0.06], [-0.30, -0.02, 0.07], [-0.62, 0.34, 0.05]]) { g.beginPath(); g.ellipse(x, y, r * 1.15, r, -0.4, 0, TAU); g.fill(); }
+      g.globalAlpha = 1;
+      { const sn = g.createRadialGradient(0.55, 0.26, 0.02, 0.55, 0.26, 0.5); sn.addColorStop(0, 'rgba(255,220,160,0.6)'); sn.addColorStop(1, 'rgba(255,220,160,0)'); g.fillStyle = sn; g.fillRect(0, -0.3, 1.1, 0.9); }   // helle Schnauze
+      bite(BU); g.strokeStyle = C.lipU; g.lineWidth = 0.13; g.stroke();
+      g.fillStyle = '#8a2f0e'; g.beginPath(); g.ellipse(0.80, -0.03, 0.05, 0.03, -0.9, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.ellipse(-0.42, -0.66, 0.24, 0.1, -0.62, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.28)'; g.lineWidth = 0.05; g.beginPath(); g.arc(0, 0, 0.9, -172 * D, -138 * D); g.stroke();
+      g.restore();
+      g.strokeStyle = C.line; g.lineWidth = lw; bite(BU); g.stroke();
+      g.lineWidth = lw * 0.8; g.beginPath(); g.arc(H[0] + 0.05, H[1] - 0.06, 0.13, 120 * D, 235 * D); g.stroke();   // Wangenfalte am Mundwinkel
+      // Augen: Höhle, Augapfel, Iris mit zwei Glanzpunkten, schräges Lid (vorn tiefer)
+      const la = -0.40 - 0.50 * open, lb = 0.02 - 0.56 * open;
+      for (const e of EYES) {
+        const r = e.s - 0.05, lid = (dy) => { g.beginPath(); g.moveTo(e.x - e.s * 1.2, e.y + e.s * la + dy); g.lineTo(e.x + e.s * 1.2, e.y + e.s * lb + dy); g.lineTo(e.x + e.s * 1.2, e.y - e.s * 1.4); g.lineTo(e.x - e.s * 1.2, e.y - e.s * 1.4); g.closePath(); };
+        const og = g.createRadialGradient(e.x - 0.1, e.y - 0.12, 0.02, e.x, e.y, e.s); og.addColorStop(0, '#ffb070'); og.addColorStop(1, '#e8621f');
+        g.fillStyle = og; g.beginPath(); g.arc(e.x, e.y, e.s, 0, TAU); g.fill(); g.strokeStyle = C.line; g.lineWidth = lw * 0.8; g.stroke();
+        const wg = g.createRadialGradient(e.x - 0.3 * r, e.y - 0.3 * r, 0.02, e.x, e.y, r); wg.addColorStop(0, '#ffffff'); wg.addColorStop(1, '#dbe4ec');
+        g.fillStyle = wg; g.beginPath(); g.arc(e.x, e.y, r, 0, TAU); g.fill(); g.lineWidth = lw * 0.6; g.stroke();
+        g.save(); g.beginPath(); g.arc(e.x, e.y, r - lw * 0.3, 0, TAU); g.clip();
+        const ix = e.x + look[0] * r * 0.34, iy = e.y + look[1] * r * 0.34, ir = r * 0.62;
+        const ig = g.createRadialGradient(ix, iy, ir * 0.2, ix, iy, ir); ig.addColorStop(0, C.iris0); ig.addColorStop(1, C.iris1);
+        g.fillStyle = ig; g.beginPath(); g.arc(ix, iy, ir, 0, TAU); g.fill(); g.strokeStyle = C.irisRim; g.lineWidth = lw * 0.5; g.stroke();
+        g.fillStyle = '#150d10'; g.beginPath(); g.arc(ix + look[0] * ir * 0.12, iy + look[1] * ir * 0.12, ir * 0.58, 0, TAU); g.fill();
+        g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ix - ir * 0.34, iy - ir * 0.4, ir * 0.24, 0, TAU); g.fill();
+        g.globalAlpha = 0.8; g.beginPath(); g.arc(ix + ir * 0.3, iy + ir * 0.34, ir * 0.1, 0, TAU); g.fill(); g.globalAlpha = 1;
+        lid(0.07); g.fillStyle = 'rgba(50,20,60,0.18)'; g.fill();                               // Schatten unter dem Lid
+        g.restore();
+        g.save(); g.beginPath(); g.arc(e.x, e.y, e.s - lw * 0.3, 0, TAU); g.clip();
+        lid(0); g.fillStyle = '#f26d24'; g.fill();
+        g.strokeStyle = C.line; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(e.x - e.s * 1.2, e.y + e.s * la); g.lineTo(e.x + e.s * 1.2, e.y + e.s * lb); g.stroke();
+        g.restore();
+      }
+    });
+    g.restore();
   }
   /** Bissspuren: kurze helle Striche vor dem Maul und Krümel dahinter. */
   function chompMarks(g, H, id) {
@@ -428,6 +517,7 @@
       const left = live(sim).length;
       return paint(sim, '16x9', (g, W) => {
         chompMarks(g, { ...H, hx: screen(sim, H.hx, H.hy)[0], hy: screen(sim, H.hx, H.hy)[1], Rh: H.Rh * sim.cam.z }, 5);
+        JV.last = { head: [...screen(sim, H.hx, H.hy), H.Rh * sim.cam.z] };
         const [tx, ty] = screen(sim, H.hx, H.hy - H.Rh * 2.3);
         tag(g, tx - 40, ty, `${eaten[0].M.name} GOT EATEN!`, '#ffb36b', 32);
         A.text(g, 'ESCAPE THE HUNGRY WORM', W / 2, 86, 50, { align: 'center', weight: 900, spacing: 3, color: '#fff3c4' });
@@ -531,5 +621,5 @@
     const sim = makeSim(format, params, seed, time);
     return { t: sim.t, phase: sim.phase, sec: sim.secNo, live: live(sim).length, ys: live(sim).map((u) => Math.round(u.pm.y)).sort((a, b) => a - b), cam: [Math.round(sim.cam.x), Math.round(sim.cam.y), sim.cam.z] };
   }
-  global.JagdVorschau = { STYLE, ESC, SCENES, render, probe, drawWorm, drawStorm, slimeOver, slimeGlow, rail };
+  global.JagdVorschau = { STYLE, ESC, SCENES, render, probe, drawWorm, drawWormHead, drawStorm, slimeOver, slimeGlow, rail, get last() { return JV.last; } };
 })(typeof window !== 'undefined' ? window : globalThis);

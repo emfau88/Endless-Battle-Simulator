@@ -1,7 +1,8 @@
 # Murmel-Liga · Jagd-Rennen: Wurm, Gewitterwolke, Schleim (Plan, 12.12.2026)
 
-**Status:** Entwurf. Paket J0 (Vorschau der drei Jäger) ist erledigt, die Bilder liegen beim Nutzer. Es wartet auf
-**Stopp 0**: Urteil zu den Bildern und Wahl des ersten Jägers. Am Simulator ist noch nichts gebaut.
+**Status:** Entwurf. Paket J0 (Vorschau der drei Jäger) ist erledigt. Rückmeldung des Nutzers vom 12.12.2026: Die
+Bilder gefallen, nur der Wurmkopf sollte hochwertiger sein; er ist am selben Tag neu gezeichnet (Abschnitt 4.2).
+Offen an **Stopp 0**: Urteil zum neuen Kopf und Wahl des ersten Jägers. Am Simulator ist noch nichts gebaut.
 
 **Anlass (Nutzer, 12.12.2026):** Lange Videos, dazu Shorts, in denen der bekannte Kader **gejagt** wird, etwa von einem
 fressenden Wurm oder einer Wolke, und immer weniger Murmeln übrig bleiben.
@@ -17,7 +18,7 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 
 | Paket | Inhalt | Stand |
 |---|---|---|
-| J0 | Vorschau der drei Jäger, je 16:9 und 9:16 | **Erledigt** (12.12.2026), Abschnitt 4 |
+| J0 | Vorschau der drei Jäger, je 16:9 und 9:16 | **Erledigt** (12.12.2026), Abschnitt 4; Wurmkopf nach Rückmeldung neu gezeichnet |
 | J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Offen** |
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Offen** |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen** |
@@ -84,13 +85,17 @@ Es gilt [AGENTS.md](../AGENTS.md). Für dieses Vorhaben heißt das im Einzelnen:
 ## 4 · Stilbibel
 
 Vorlage ist die Datei [`docs/reference/jagd-vorschau.js`](reference/jagd-vorschau.js) (`STYLE`, `drawWorm`,
-`drawStorm`, `slimeOver`, `slimeGlow`). Sie ist nur Vorschau und wird vom Simulator nie geladen. Beim Bauen wandern
+`drawWormHead`, `drawStorm`, `slimeOver`, `slimeGlow`). Sie ist nur Vorschau und wird vom Simulator nie geladen. Beim Bauen wandern
 die Zeichnungen nach `src/scenarios/knockout/art.js`; die Zahlen unten sind die Startwerte.
 
 Neu rendern (Ausgabe nach `output/jagd-vorschau/`, bleibt lokal):
 
 ```bash
 node scripts/jagd-vorschau.mjs
+```
+
+```bash
+node scripts/jagd-vorschau.mjs --kopf
 ```
 
 **Was die Bilder zeigen und was nicht:** Bahn, Welt und Murmeln stammen aus echten Läufen mit dem echten Painter.
@@ -121,13 +126,30 @@ Die Jäger sind fürs Bild gestellt. Ausnahme: Der Wurm im Hochformat liest den 
 | Körper, Bauch, Ringe | `#ff7a2f`, `#ffd36b`, `#c2481a` |
 | Kontur, Maul, Zunge, Zähne | `#43190a`, `#5a0f1e`, `#ff6f91`, `#fffdf2` |
 | Körperradius | 1,05 Murmel-Durchmesser |
-| Kopfradius | 1,38 Körperradien |
+| Kopfradius | 1,5 Körperradien |
+| Iris innen, außen, Rand | `#a8f6ff`, `#1fb2d6`, `#0c5870` |
+| Lippe oben, Lippe unten, Zahnfleisch | `#ffb27a`, `#fff4c9`, `#c4405e` |
 | Länge ohne Beute | 11 Durchmesser |
 | Zuwachs je Fang | 2,5 Körperradien, höchstens 26 Durchmesser Gesamtlänge |
 | Beule über einer Gefressenen | 30 % des Radius; die Murmel ist halb sichtbar, Blick genervt |
 
-Der Körper liegt auf der Bahn (Unterkante bleibt gleich, Beulen heben sich nach oben), wird zum Schwanz dünn, und
-das Maul öffnet sich, je näher die Beute ist. Fühler und Brauen geben die Laune.
+Der Körper liegt auf der Bahn (Unterkante bleibt gleich, Beulen heben sich nach oben) und wird zum Schwanz dünn.
+
+**Der Kopf** (`drawWormHead`), nach der Rückmeldung vom 12.12. neu gezeichnet:
+
+![Wurmkopf: in der Szene und drei Posen](reference/jagd-wurmkopf.jpg)
+
+- **Zwei Teile mit Gelenk:** Der Schädel klappt um das Kiefergelenk nach hinten, der helle Unterkiefer bleibt fast
+  auf der Bahn liegen. So schaufelt das Maul die Murmel vom Boden. Ein Wert `open` von 0 bis 1 steuert alles:
+  0 Grinsen (Fahrt ohne Ziel), rund 0,45 Jagd (Marke gesetzt), 1 Biss.
+- **Maul:** dunkler Rachen mit Verlauf, Zunge mit Rille und Glanz, oben sechs und unten vier Zähne mit Zahnfleisch;
+  die vorderen sind größer. Helle Lippe an beiden Kiefern.
+- **Augen:** zwei große Augen in eigenen Höhlen, die über den Schädel hinausragen; das hintere ist kleiner. Blaue
+  Iris als Gegenfarbe zum Orange, zwei Glanzpunkte, Blick zur Beute. Das schräge Lid gibt die Laune: tief beim
+  Grinsen, weit offen beim Biss.
+- **Fläche:** Verlauf von hell (oben vorn) nach dunkel (Nacken), helle Schnauze, Sommersprossen, Nasenloch, Glanz.
+- **Gespiegelt statt gedreht:** Läuft der Wurm nach links, wird der Kopf gespiegelt, damit die Augen oben bleiben.
+- **Schatten** in der Form des Kopfes, nicht als Kreis; sonst scheint er durch das offene Maul.
 
 ### 4.3 Gewitterwolke
 
@@ -343,7 +365,7 @@ nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm z
 ### J3 · Wurm
 
 - **Umsetzung:** `kind: 'worm'` (Lauf auf der Ideallinie, Grundtempo, Sprung, Schlucken); Zeichnung `wormArt`
-  nach `drawWorm`; Beulen aus `rid` und `ct`; Abspann.
+  nach `drawWorm` und `drawWormHead` (Kopf mit `open` aus dem Abstand zur Markierten); Beulen aus `rid` und `ct`; Abspann.
 - **Abnahme:** Wie J1, dazu: Der Kopf ist in 95 % der Zeit im Bild. Beim Fang liegt das Maul höchstens einen
   Murmel-Radius neben der Murmel. Seek-Probe ohne Abweichung, auch mitten im Sprung.
 
@@ -387,7 +409,7 @@ nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm z
 
 | Stopp | Wann | Was der Nutzer sieht | Was entschieden wird |
 |---|---|---|---|
-| 0 | jetzt | sechs Vorschaubilder | Stil, erster Jäger, Reihenfolge |
+| 0 | jetzt | sechs Vorschaubilder, Bogen zum Wurmkopf | Stil (im Grundsatz angenommen), neuer Wurmkopf, erster Jäger, Reihenfolge |
 | 1 | nach J2 | Bilderbogen, 20-s-Probe STORM TOWER | Tempo, Marke, Ton; Export und Upload |
 | 2 | nach J4 | Bilderbogen, 20-s-Probe WORM VALLEY | Länge, Hindernisse unter dem Wurm; ganzer Export |
 | 3 | nach J7 | Probe Schleim | Schleim ja oder nein |
@@ -397,7 +419,7 @@ Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit d
 ## 11 · Offene Fragen an den Nutzer
 
 1. Welcher Jäger zuerst: Wolke als Short (Empfehlung) oder gleich der Wurm?
-2. Passt der Wurm so (Farbe, Gesicht, Gefressene im Bauch sichtbar)?
+2. Passt der neue Wurmkopf (zweiteiliger Kiefer, blaue Augen mit Lid, Zähne mit Zahnfleisch)?
 3. Langes Video: eine lange Strecke oder mehrere Runden mit Gesamtwertung?
 4. Sollen am Ende drei durchkommen (Podest) oder nur eine?
 5. Hat das Vorziehen vor CLOCKWORK Bestand, oder läuft die Jagd daneben in kleinen Paketen?
