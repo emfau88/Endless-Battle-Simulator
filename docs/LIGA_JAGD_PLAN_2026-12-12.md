@@ -2,6 +2,7 @@
 
 **Status:** Entwurf. Paket J0 (Vorschau der drei Jäger) ist erledigt. Rückmeldung des Nutzers vom 12.12.2026: Die
 Bilder gefallen, nur der Wurmkopf sollte hochwertiger sein; er ist am selben Tag neu gezeichnet (Abschnitt 4.2).
+Ziel-Längen laut Nutzer (12.12.2026): Shorts 20 bis 25 s, WORM VALLEY 5 bis 10 Minuten (Abschnitt 3).
 Offen an **Stopp 0**: Urteil zum neuen Kopf und Wahl des ersten Jägers. Am Simulator ist noch nichts gebaut.
 
 **Anlass (Nutzer, 12.12.2026):** Lange Videos, dazu Shorts, in denen der bekannte Kader **gejagt** wird, etwa von einem
@@ -22,7 +23,8 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Offen** |
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Offen** |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen** |
-| J4 | Lange Strecke WORM VALLEY (16:9), Messung, Seed-Suche | **Offen** |
+| J4 | WORM VALLEY (16:9): Runde 1 mit zwölf Räumen, Messung, Seed-Suche | **Offen** |
+| J4b | WORM VALLEY auf 5 bis 10 min: Runden 2 und 3 mit neuen Räumen, Gesamtwertung, Übergänge | **Offen** (nach Stopp 2) |
 | J5 | Glück, Pech und Gags rund um den Jäger, Ton | **Offen** |
 | J6 | Short WORM TOWER | **Offen** |
 | J7 | Schleim-Murmeln (INFECTION) | **Offen** |
@@ -34,7 +36,8 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
    man sieht vorher, **wen** er sich holt, dann kommt der **Fang**. Nur das Bild und die Art des Fangs sind je Jäger
    anders.
 2. **Eine Strecke für alle.** Ein Zickzack-Hang ohne Schleusen, gebaut aus einer Liste von Räumen. Hochformat und
-   Querformat nutzen denselben Baustein; die Länge ist nur die Zahl der Räume.
+   Querformat nutzen denselben Baustein. Die Länge einer Jagd kommt aus Feld und Takt; das lange Video bekommt
+   seine Länge über mehrere Runden (Abschnitt 3).
 3. **Reihenfolge:** Kern und Strecke, dann die Wolke als Short (kleinster Aufwand, prüft alles Gemeinsame), dann der
    Wurm als erstes langes Video, dann Wurm-Short, Schleim und das Dach mit drei Jägern.
 4. **Alte Videos bleiben gleich.** Alles Neue hängt an neuen Leveln und neuen Bausteinen. Die Referenz-Hashes ändern
@@ -72,9 +75,12 @@ Es gilt [AGENTS.md](../AGENTS.md). Für dieses Vorhaben heißt das im Einzelnen:
   meistgesehenen Videos. Namenlose Kopien kleiner Kanäle bleiben aber klein. Unser Vorteil ist der bekannte Kader
   mit Gesichtern und ein Jäger mit Charakter; beides muss in jedem Bild zu sehen sein. Die Zahlen dazu liegen lokal
   in der privaten Marktrecherche, nicht im Repository.
-- **Die Länge.** Die Vorbilder dauern 8 bis 10 Minuten. Unsere Murmeln sind schnell: Zwölf Räume ergeben geschätzt
-  zwei Minuten. Mehr Länge kommt nur über mehr Räume oder mehrere Runden, nicht über Warten. Empfehlung: erst zwölf
-  Räume messen, dann an Stopp 2 über die Länge entscheiden.
+- **Die Länge.** Ziel des Nutzers (12.12.2026): Shorts 20 bis 25 s, WORM VALLEY 5 bis 10 Minuten. Die Länge einer
+  Jagd hängt am Feld, nicht an der Strecke: 24 Murmeln sind höchstens 23 Fänge, und mit dem Takt von 5,5 s dauert
+  eine Jagd rund 2 Minuten. Eine einzige Jagd über 5 Minuten hieße ein Fang nur alle 13 s, über 10 Minuten alle
+  26 s. Das ist zu ruhig für ein Format, das vom Schrumpfen lebt. Empfehlung: **mehrere Runden mit Gesamtwertung**,
+  jede Runde eine eigene Strecke mit allen 24 am Start (Abschnitt 7). Drei Runden ergeben rund 6 Minuten, fünf rund
+  10. Start mit drei Runden; erst eine Runde messen, dann an Stopp 2 entscheiden.
 - **CLOCKWORK wartet.** Das erste lange Liga-Video ist noch nicht fertig. Das Vorziehen ist vertretbar, weil eine
   Strecke ohne Schleusen einfacher ist; es bleibt aber eine Verschiebung.
 - **Der Schleim ist das größte Risiko.** Ansteckung durch Berührung läuft in einem dichten Feld in wenigen Sekunden
@@ -192,6 +198,11 @@ rules: { hunt: { kind: 'storm' | 'worm' | 'slime', first: 3.5, beat: 1.8, warn: 
 | `escape` | so viele kommen durch | 3 (das Podest) | 1 |
 | Feld | Murmeln am Start | 24 | 12 |
 
+**Rechnung zur Länge.** Short: 11 Fänge, der letzte bei 3,5 + 10 × 1,8 = 21,5 s; mit Start und Siegerkarte rund
+24 s. Das liegt knapp unter der Obergrenze von 25 s. Wird es länger, startet der Short mit 10 Murmeln; der Takt
+bleibt, damit jeder Fang lesbar ist. Lang: 21 Fänge, der letzte bei 8 + 20 × 5,5 = 118 s, also rund 2 Minuten je
+Runde.
+
 **Ablauf eines Takts**
 
 1. **Marke.** `warn` Sekunden vor dem Fang bekommt die **Letzte** (kleinster Fortschritt auf der Ideallinie) die
@@ -285,7 +296,8 @@ der Wurm. Vorbild für die Maße ist die Probe-Strecke in der Vorschau (`ESC` un
 | Neigung | 8° | 11° |
 | Abstand der Rampen | 6,4 Durchmesser | 5,5 Durchmesser |
 | Lücke am Ende | 3,6 Durchmesser | 3,2 Durchmesser |
-| Räume | 12 (erste Messung) | 6 |
+| Räume | 12 je Runde | 6 |
+| Ziel-Länge | 5 bis 10 min (drei bis fünf Runden) | 20 bis 25 s |
 
 **Raum-Katalog** (alles aus vorhandenen Bausteinen in `elements.js`; je Raum genau ein Hindernis):
 
@@ -310,8 +322,22 @@ der Wurm. Vorbild für die Maße ist die Probe-Strecke in der Vorschau (`ESC` un
 |---|---|---|---|---|
 | `jagd-probe` | beide | START, TURNSTILES, BUMPER ALLEY, EXIT | wählbar | Märchenwald |
 | STORM TOWER | 9:16 | START, BUMPER ALLEY, GUM PATCH, SHORTCUT, BOUNCE, EXIT | Wolke | Märchenwald mit Regen |
-| WORM VALLEY | 16:9 | alle zwölf | Wurm | Märchenwald |
+| WORM VALLEY | 16:9 | Runde 1: alle zwölf; Runden 2 und 3: je zwölf, mindestens sechs davon neu | Wurm | Märchenwald |
 | WORM TOWER | 9:16 | START, TURNSTILES, SPEED STRIP, RED LIGHT, BOUNCE, EXIT | Wurm | Winterwunderland |
+
+**Runden für das lange Video (Ziel 5 bis 10 Minuten)**
+
+- **Jede Runde** ist eine eigene Strecke mit allen 24 am Start. Punkte nach Platz, Gesamtwertung wie bei den zwei
+  Rennen von THE AVALANCHE.
+- **Übergang:** Der Wurm rülpst und spuckt alle wieder aus (bisher nur als Abspann geplant), dann der Zwischenstand
+  und die nächste Strecke. Startwert 8 s je Übergang.
+- **Steigerung:** Der Wurm wird je Runde hungriger. Takt 5,5 s, dann 5,0 s, dann 4,5 s. In der letzten Runde kommt
+  nur eine durch (`escape: 1`), davor drei.
+- **Rechnung:** 118 s + 108 s + 107 s, dazu Startkarte, zwei Übergänge und Siegerkarte: rund 6 Minuten. Zwei
+  weitere Runden bringen es auf rund 10.
+- **Neue Räume für Runde 2 und 3** aus vorhandenen Bausteinen in `elements.js`; die Wirkung wird beim Bau gemessen:
+  `wheel`, `ferris`, `drum`, `flippers`, `tilt`, `bridge`, `piston`, `maze`, `rings`, `mover`. Kein Raum kommt im
+  selben Video dreimal vor.
 
 ## 8 · Vielfalt: Pflicht je Video
 
@@ -373,10 +399,18 @@ nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm z
 
 - **Umsetzung:** zwölf Räume, Zähler, Jäger auf der Streckenleiste, Startkarte `PICK YOUR MARBLE`, nach Fang 1, 8
   und 16 die Zeile `YOUR MARBLE GOT EATEN? PICK A NEW ONE`. Messung und Seed-Suche.
-- **Abnahme:** 50 Läufe: Länge je Rennen gemessen (Erwartung rund 2 min), 21 Fänge, 3 kommen durch, kein Raum
+- **Abnahme:** 50 Läufe: Länge je Runde gemessen (Erwartung rund 2 min), 21 Fänge, 3 kommen durch, kein Raum
   länger als 15 s im Median, höchstens 5 von 50 Läufen mit Anstoß, ruhige Zeit unter 10 s.
-- **Stopp 2:** Bilderbogen und Probe-Ausschnitt. Entscheidungen: Länge (mehr Räume, zwei Rennen oder gleich das
-  Dach J8), Deckkraft der Hindernisse unter dem Wurm, ganzer Export.
+- **Stopp 2:** Bilderbogen und Probe-Ausschnitt. Entscheidungen: Weg zur Ziel-Länge von 5 bis 10 min (Empfehlung:
+  Runden, Paket J4b), Deckkraft der Hindernisse unter dem Wurm.
+
+### J4b · WORM VALLEY auf Ziel-Länge (5 bis 10 min)
+
+- **Umsetzung:** Runden 2 und 3 als eigene Raumlisten, Gesamtwertung, Übergang mit Rülpser und Zwischenstand,
+  Steigerung des Takts, letzte Runde mit `escape: 1` (Abschnitt 7). Messung und Seed-Suche je Runde.
+- **Abnahme:** 50 Läufe je Runde wie J4. Gesamtlänge bei drei Runden 5 bis 7 min. Ruhige Zeit unter 10 s, auch im
+  Übergang. Seek-Probe über einen Rundenwechsel ohne Abweichung.
+- **Danach:** ganzer Export nur auf ausdrücklichen Auftrag.
 
 ### J5 · Glück, Pech, Gags und Ton
 
@@ -411,7 +445,7 @@ nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm z
 |---|---|---|---|
 | 0 | jetzt | sechs Vorschaubilder, Bogen zum Wurmkopf | Stil (im Grundsatz angenommen), neuer Wurmkopf, erster Jäger, Reihenfolge |
 | 1 | nach J2 | Bilderbogen, 20-s-Probe STORM TOWER | Tempo, Marke, Ton; Export und Upload |
-| 2 | nach J4 | Bilderbogen, 20-s-Probe WORM VALLEY | Länge, Hindernisse unter dem Wurm; ganzer Export |
+| 2 | nach J4 | Bilderbogen, 20-s-Probe WORM VALLEY | Weg zur Ziel-Länge (5 bis 10 min), Hindernisse unter dem Wurm |
 | 3 | nach J7 | Probe Schleim | Schleim ja oder nein |
 
 Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit den Startwerten durchgebaut.
@@ -420,7 +454,8 @@ Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit d
 
 1. Welcher Jäger zuerst: Wolke als Short (Empfehlung) oder gleich der Wurm?
 2. Passt der neue Wurmkopf (zweiteiliger Kiefer, blaue Augen mit Lid, Zähne mit Zahnfleisch)?
-3. Langes Video: eine lange Strecke oder mehrere Runden mit Gesamtwertung?
+3. Langes Video (Ziel 5 bis 10 min): mehrere Runden mit Gesamtwertung (Empfehlung) oder eine einzige lange Jagd,
+   bei der nur alle 13 s oder seltener eine Murmel gefangen wird?
 4. Sollen am Ende drei durchkommen (Podest) oder nur eine?
 5. Hat das Vorziehen vor CLOCKWORK Bestand, oder läuft die Jagd daneben in kleinen Paketen?
 
