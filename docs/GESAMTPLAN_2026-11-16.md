@@ -19,6 +19,10 @@ diesem Plan. Die Blöcke 2 bis 9 ruhen nach seiner Empfehlung bis zur ersten Aus
 dazu steht noch aus. Der Stand der Liga-Pakete (L0 bis L9) wird im Masterplan geführt, nicht hier. Wie
 die Videos aussehen und ablaufen, steht im [Designbuch](LIGA_DESIGNBUCH_2026-12-04.md).
 
+**Neu am 12.12.2026:** Für Jagd-Rennen (der Kader flieht vor Wurm, Gewitterwolke oder Schleim) gibt es einen eigenen
+[Plan](LIGA_JAGD_PLAN_2026-12-12.md) mit sechs Vorschaubildern. Er führt L9 des Masterplans aus; der Stand seiner
+Pakete J0 bis J8 steht dort in Abschnitt 0. Erledigt ist J0 (Vorschau und Plan), gebaut ist noch nichts.
+
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
 keine neue Arbeitsanweisung, kein Kanal-Audit und keine Änderung an Produktionsplänen oder offenen Aufgaben.
