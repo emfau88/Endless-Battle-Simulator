@@ -15,7 +15,7 @@
     late: K('TOO SLOW', 'gate'), last: K('LAST PLACE', 'gate'), cup: K('NO CUP', 'gate'),
     // Sturz
     fell: K('FELL', 'fall'), jail: K('LOCKED UP', 'fall'), moat: K('INTO THE MOAT', 'fall'), drain: K('DOWN THE DRAIN', 'fall'),
-    lava: K('INTO THE LAVA', 'fall'), space: K('LOST IN SPACE', 'fall'), binned: K('BINNED', 'fall'), ice: K('THE ICE BROKE', 'fall'),
+    lava: K('INTO THE LAVA', 'fall'), space: K('LOST IN SPACE', 'fall'), drain: K('DOWN THE DRAIN', 'fall'), binned: K('BINNED', 'fall'), ice: K('THE ICE BROKE', 'fall'),
     rejected: K('REJECTED', 'fall'), hit: K('HIT BY THE TRAIN', 'fall'), knocked: K('KNOCKED OUT', 'fall'), blown: K('BLOWN AWAY', 'fall'), spun: K('SPUN OUT', 'fall'),
     pushed: K('PUSHED OFF', 'fall'), choco: K('INTO THE CHOCOLATE', 'fall'),
     // Greifer

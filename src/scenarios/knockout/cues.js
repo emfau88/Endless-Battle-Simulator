@@ -30,7 +30,7 @@
     cue_void: { label: 'Ins Schwarze gezogen', samples: ['synth:liga-void'], gain: 0.16, semis: 0, detune: 0.3, minGap: 0.4 },
   };
   /** Aus-Grund → eigener Klang (zusätzlich zum weichen Plopp). Was hier fehlt, hat nur das Plopp. */
-  const OUT = { frozen: 'cue_freeze', ufo: 'cue_beam', knocked: 'cue_smash', hit: 'cue_smash', ice: 'cue_crack', space: 'cue_void', vacuum: 'cue_void' };
+  const OUT = { frozen: 'cue_freeze', ufo: 'cue_beam', knocked: 'cue_smash', hit: 'cue_smash', ice: 'cue_crack', space: 'cue_void', drain: 'cue_void', vacuum: 'cue_void' };
 
   /** Klang zu einer Meldung der Simulation, oder ''. */
   function cueOf(note) {

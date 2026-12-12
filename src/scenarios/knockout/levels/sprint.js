@@ -21,7 +21,7 @@
     reverse: 'GEARS MAY TURN BACK', hourglass: 'WAIT FOR THE TURN',
     snakes: 'LADDERS GOOD, SNAKES BAD', frog: 'WATCH THE TONGUE', drawbridge: 'CROSS BEFORE IT FLIPS',
     catapult: 'CLEAR THE MOAT', halfpipe: 'SPEED GETS YOU OVER', suddendrop: "DON'T FALL BEHIND",
-    icebowl: 'WAIT FOR THE DOOR', kickbacks: "DON'T GET KICKED BACK", crossing: 'MIND THE TRAIN',
+    icebowl: 'WAIT FOR THE DOOR', kickbacks: "DON'T GET KICKED BACK", crossing: 'MIND THE TRAIN', geysers: 'DODGE THE GEYSERS',
   };
   /** Neue Vorlage (o.v = 2, Fahrplan Shorts P0): Die Kamera schaut nach dem Schließen der Schleuse schon auf das
    *  nächste Hindernis (peek) und die Freigabe kommt später (release); dazu Regelzeile, längere Aus-Karten und
@@ -37,7 +37,7 @@
    *  Bild, o.menu Eintrag in der Auswahl, o.h Höhe des Turms (Rahmen fürs Aus), o.v 2 für die neue Vorlage,
    *  o.rule eigene Regelzeilen je Teil ({ id: 'TEXT' }), o.extra Zusatzteile am Trichter je Teil
    *  ({ id: { tooth: 'left' | 'right', gum: 'left' | 'right', moat: 'water' | 'icewater' } }, siehe gallery-liga.js;
-   *  moat ändert nur das Bild des Grabens). */
+   *  moat ändert nur das Bild des Grabens), o.title eigener Titel je Teil ({ id: 'TITEL' }, nur Bild). */
   function sprint(id, title, ids, o = {}) {
     const BASE = LEVELS.clocktower, parts = ids.map((p) => G.PARTS.find((q) => q.id === p)), v3 = o.v === 3, v2 = o.v === 2 || v3;
     const ruleOf = (P) => (v2 ? (o.rule && o.rule[P.id]) || RULE[P.id] || '' : '');
@@ -54,7 +54,7 @@
       look: o.look || BASE.look, words: o.words || BASE.words,
       bounds: { x0: 0, y0: 0, x1: 1080, y1: o.h || 9000 }, quota: v3 ? V3.quota : [14, 10, 7, 1],
       sections: [
-        ...parts.map((P, i) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, hurry: P.hurry,
+        ...parts.map((P, i) => ({ id: P.id, title: (o.title && o.title[P.id]) || P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.trapsAt, hurry: P.hurry,
           build: G.stage(P, v3 ? { ...(o.extra && o.extra[P.id]), short: true, ...(i ? {} : { pad: V3.pad }) } : o.extra && o.extra[P.id]), tags: P.tags,
           ...(ruleOf(P) ? { rule: ruleOf(P) } : {}) })),
         finalSec,
@@ -123,6 +123,13 @@
   sprint('cupcake', 'CUPCAKE TOWER', ['roulette', 'toaster'],
     { v: 3, final: 'cups', look: 'bakeryHoch', words: ['YUM', 'POP', 'CRUNCH', 'BONK'], hook: 'WHEN THE MUSIC STOPS …',
       menu: 'Sprint · Cupcake Tower kurz (in Arbeit)', h: 9000 });
+
+  // REEF TOWER im Kurzformat (Plan Kurzformat, Short Nr. 5, 12.12.2026): BLACK HOLE als Strudel (WHIRLPOOL, DOWN THE
+  // DRAIN) und GEYSERS in kurzer Fassung, dann F2 LAST DOOR: Die Tür zur Schatzkammer geht langsam zu, davor lauert die
+  // Truhe. Strudel zuerst: Das erste Aus kommt nach rund 2,5 s (mit GEYSERS zuerst erst nach 7 s). In Arbeit.
+  sprint('reef', 'REEF TOWER', ['blackhole', 'geysers'],
+    { v: 3, final: 'door', look: 'reefHoch', words: ['BLUB', 'SPLASH', 'WHOOSH', 'BONK'], hook: "DON'T FEED THE CHEST!",
+      menu: 'Sprint · Reef Tower kurz (in Arbeit)', h: 9000, title: { blackhole: 'WHIRLPOOL' }, extra: { blackhole: { whirl: true } } });
 
   G.sprint = sprint; G.SPRINT_RULE = RULE;
 })(typeof window !== 'undefined' ? window : globalThis);

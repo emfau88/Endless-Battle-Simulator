@@ -2582,6 +2582,7 @@
         return;
       }
       case 'blackhole': {
+        if (el.whirl) { whirlArt(g, el, r, rt); return; }   // Riff-Fassung (REEF TOWER): Strudel mit Abfluss
         // All im Ring: dunkles Violett mit Sternen, Spiralarme drehen mit dem Strudel (gegen den Uhrzeigersinn), in der Mitte das Loch mit glühendem Rand
         const cx = el.cx, cy = el.cy, R = el.R;
         g.save(); g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip();
@@ -3597,6 +3598,415 @@
       confettiBurst(g, el.cx + q * c + el.P * s, el.py + q * s - el.P * c - rad, sim.t - sim.winnerT, 7 + sim.winner);
     }
   }
+  // ---------------------------------------------------------------- Strudel (BLACK HOLE in der Riff-Fassung)
+  /** Wasserwirbel im Ring: türkiser Trichter, Wellenringe, Schaumarme und Blasen drehen mit dem Strudel (gegen den
+   *  Uhrzeigersinn) nach innen, in der Mitte der Abfluss mit Messingring. Alles aus der Zeit (Seek-Regel). */
+  function whirlArt(g, el, r, rt) {
+    const cx = el.cx, cy = el.cy, R = el.R, sp = -rt * 1.4;
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip();
+    const bg = g.createRadialGradient(cx, cy, r * 0.5, cx, cy, R);
+    bg.addColorStop(0, 'rgba(3,26,46,0.97)'); bg.addColorStop(0.35, 'rgba(10,78,112,0.92)'); bg.addColorStop(0.75, 'rgba(30,148,182,0.78)'); bg.addColorStop(1, 'rgba(120,220,236,0.62)');
+    g.fillStyle = bg; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    // Wellenringe ziehen nach innen
+    g.lineWidth = 3;
+    for (let k = 0; k < 5; k++) {
+      const q = (rt * 0.45 + k / 5) % 1;
+      g.strokeStyle = `rgba(200,245,255,${(0.24 * Math.sin(Math.PI * q)).toFixed(3)})`;
+      g.beginPath(); g.arc(cx, cy, R * (1 - 0.82 * q), 0, TAU); g.stroke();
+    }
+    // Schaumarme: breiter blauer Schleier, darauf eine helle Linie
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let k = 0; k < 5; k++) {
+      for (const [lw, col] of [[13, 'rgba(120,220,240,0.22)'], [4.5, 'rgba(235,252,255,0.78)']]) {
+        g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
+        for (let j = 0; j <= 28; j++) {
+          const u = j / 28, rr = R * (0.97 - 0.8 * u), a = sp + k * TAU / 5 - u * 3.6, x = cx + rr * Math.cos(a), y = cy + rr * Math.sin(a);
+          if (j) g.lineTo(x, y); else g.moveTo(x, y);
+        }
+        g.stroke();
+      }
+    }
+    // Blasen kreisen nach innen
+    g.lineWidth = 1.6;
+    for (let i = 0; i < 26; i++) {
+      const q = (rt * 0.5 + hash(i, 31)) % 1, rr = R * (0.95 - 0.8 * q), a = hash(i, 32) * TAU + sp * 1.2 - q * 4, br = (2.5 + 4 * hash(i, 33)) * (1 - 0.5 * q);
+      g.fillStyle = 'rgba(220,250,255,0.18)'; g.strokeStyle = `rgba(240,253,255,${(0.8 * (1 - q)).toFixed(3)})`;
+      g.beginPath(); g.arc(cx + rr * Math.cos(a), cy + rr * Math.sin(a), br, 0, TAU); g.fill(); g.stroke();
+    }
+    g.restore();
+    // Rand: Schaumkranz, läuft mit
+    g.save(); g.lineWidth = 6; g.strokeStyle = 'rgba(235,252,255,0.55)'; g.setLineDash([18, 12]); g.lineDashOffset = rt * 60;
+    g.beginPath(); g.arc(cx, cy, R - 3, 0, TAU); g.stroke(); g.restore();
+    // Abfluss: dunkles Loch mit Messingring
+    const dr = r * 1.15, hole = g.createRadialGradient(cx, cy, 2, cx, cy, dr);
+    hole.addColorStop(0, '#000a12'); hole.addColorStop(0.7, '#021a2a'); hole.addColorStop(1, '#0a3a52');
+    g.fillStyle = hole; g.beginPath(); g.arc(cx, cy, dr, 0, TAU); g.fill();
+    g.lineWidth = 8; g.strokeStyle = '#15324d'; g.stroke();
+    g.lineWidth = 5; g.strokeStyle = '#d9b25a'; g.stroke();
+    g.lineWidth = 2; g.strokeStyle = '#fff1b8'; g.beginPath(); g.arc(cx, cy, dr, -2.5, -1.3); g.stroke();
+  }
+
+  // ---------------------------------------------------------------- Schatzkammer, Tür und Truhe (F2 LAST DOOR)
+  // Riff-Fassung: Torhaus aus Stein mit Korallen und goldener Muschel, schwere Holztür mit Eisenbändern und Zacken,
+  // dahinter die Kammer mit Goldhaufen. Unter der Bahn lauert die Truhe (Mimic): Holz mit Goldbeschlägen, glühende
+  // Augen, Zähne, Zunge. Alles aus dem Zustand der Tür, den Lagen der Murmeln und der Zeit (Seek-Regel).
+  const VLT = { st0: '#7d9bb2', st1: '#56748c', st2: '#34506a', line: '#15324d', wood0: '#b06a30', wood1: '#7a421b', wood2: '#3d1f0a',
+    iron0: '#9aa7b2', iron1: '#3a4651', gold0: '#fff2a8', gold1: '#f2c440', gold2: '#a8740e', mouth0: '#6a1024', mouth1: '#1e0208',
+    tongue: '#ff6f91', tongueD: '#a8203f', tooth: '#fff8e6', coral: ['#ff7a8a', '#ffb347', '#c89bff', '#ff9ec7'] };
+  const s01v = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  const vaultB = (el, x) => el.yB + (el.X1 - x) * el.kB;
+  function goldGrad(g, x0, y0, x1, y1) {
+    const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, VLT.gold0); gr.addColorStop(0.45, VLT.gold1); gr.addColorStop(1, VLT.gold2); return gr;
+  }
+  function rivet(g, x, y, s) {
+    g.fillStyle = VLT.gold2; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill();
+    g.fillStyle = VLT.gold0; g.beginPath(); g.arc(x - s * 0.3, y - s * 0.3, s * 0.45, 0, TAU); g.fill();
+  }
+  /** Wie weit die Truhe offen ist (0,02 zu, 0,12 lauert, 0,5 Ansage, 1 Biss), Wackeln, Stauchen, Zeit seit dem Fressen. */
+  function chestPose(el, rt) {
+    let open = 0.12, shake = 0, squash = 0.012 * Math.sin(rt * 2.3), fed = -1, mood = 'lurk';
+    if (el.wAt >= 0 && rt >= el.wAt) {
+      const tb = el.wAt + el.warn, te = el.eT >= 0 ? el.eT + el.dur : tb + 0.15;
+      if (rt < tb) { open = 0.12 + 0.38 * s01v((rt - el.wAt) / (0.4 * el.warn)); shake = 2.5 * Math.sin(rt * 70); mood = 'hungry'; }
+      else if (rt < te) { open = 0.5 + 0.5 * s01v((rt - tb) / 0.06); mood = 'hungry'; }
+      else {
+        const q = rt - te;
+        open = q < 0.1 ? 1 - 0.98 * s01v(q / 0.1) : q < 1.6 ? 0.02 : 0.02 + 0.1 * s01v((q - 1.6) / 0.4);
+        squash = q < 0.45 ? Math.sin(q / 0.45 * TAU) * (1 - q / 0.45) * 0.08 : squash;
+        if (el.eT >= 0) { fed = q; mood = q < 1.8 ? 'fed' : 'lurk'; }
+      }
+    }
+    return { open, shake, squash, fed, mood };
+  }
+  /** Rahmen der Truhe: Ursprung Mitte unten, gestaucht von unten. */
+  function chestFrame(g, el, P, d) {
+    const cw = 2.5 * d, ch = 1.15 * d;
+    g.translate(el.xC + P.shake, el.ct + ch); g.scale(1 + 0.5 * P.squash, 1 - P.squash);
+    return { cw, ch };
+  }
+  /** Hinter den Murmeln: Fels, Maul, Deckel, Zunge (Rückseite der Truhe). */
+  function chestBack(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, P = chestPose(el, rt);
+    const base = el.ct + 1.15 * d, bx = el.xC;
+    // Fels mit Korallen und Seegras (fest bis auf das Wiegen)
+    g.save();
+    for (const [s, k] of [[-1, 0], [1, 1]]) {
+      const sx = bx + s * 1.55 * d, sw = Math.sin(rt * 1.6 + k * 2) * 0.25 * d;
+      g.strokeStyle = k ? '#2f9a5a' : '#3fbf6a'; g.lineWidth = 7; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(sx, base + 1.5 * d); g.bezierCurveTo(sx + sw, base + 0.6 * d, sx - sw, base - 0.2 * d, sx + 1.4 * sw, base - 0.9 * d); g.stroke();
+    }
+    // Felssäulen vom Meeresgrund (reichen unter den Bildrand), mit Rissen, Glanz, Moos und Seepocken
+    const rocks = [[-1.25, 1.05, 1.25, 1.0], [1.2, 1.1, 1.3, 0.95], [0, 0.72, 1.6, 0.8]], low = base + 14 * d;
+    for (const [ox, oy, rx, ry] of rocks) {
+      const x = bx + ox * d, y = base + oy * d;
+      const rk = g.createLinearGradient(x - rx * d, y - ry * d, x + 0.6 * rx * d, y + 5 * d); rk.addColorStop(0, '#8ea6b8'); rk.addColorStop(0.25, '#5d778c'); rk.addColorStop(1, '#22384a');
+      g.fillStyle = rk; g.beginPath(); g.ellipse(x, y, rx * d, ry * d, 0, Math.PI, TAU); g.lineTo(x + rx * d, low); g.lineTo(x - rx * d, low); g.closePath(); g.fill();
+      g.lineWidth = 3.5; g.strokeStyle = VLT.line; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.16)'; g.beginPath(); g.ellipse(x - 0.35 * rx * d, y - 0.55 * ry * d, 0.35 * rx * d, 0.1 * d, -0.25, 0, TAU); g.fill();
+      stroke(g, [[x + 0.2 * rx * d, y - 0.75 * ry * d], [x + 0.32 * rx * d, y - 0.45 * ry * d], [x + 0.22 * rx * d, y - 0.2 * ry * d]], 2, 'rgba(21,50,77,0.55)');
+    }
+    g.fillStyle = '#3fae8a';
+    for (let i = 0; i < 9; i++) { const x = bx + (i - 4) * 0.36 * d, y = base + 0.06 * d + Math.abs(i - 4) * 0.07 * d; g.beginPath(); g.arc(x, y, 6 + 4 * hash(i, 75), Math.PI, TAU); g.fill(); }
+    for (let i = 0; i < 6; i++) {
+      const x = bx + (hash(i, 76) - 0.5) * 3.6 * d, y = base + 0.9 * d + hash(i, 77) * 0.7 * d;
+      g.fillStyle = '#e8e2d0'; g.beginPath(); g.arc(x, y, 3.5 + 2.5 * hash(i, 78), 0, TAU); g.fill(); g.strokeStyle = '#8a8270'; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = '#5e5848'; g.beginPath(); g.arc(x, y, 1.4, 0, TAU); g.fill();
+    }
+    // Fächerkoralle links, Seestern rechts
+    coralFan(g, bx - 1.95 * d, base + 1.2 * d, 0.75 * d, VLT.coral[0], rt);
+    starfish(g, bx + 1.55 * d, base + 1.05 * d, 0.32 * d, '#ff9a3c');
+    g.fillStyle = 'rgba(10,40,70,0.35)'; g.beginPath(); g.ellipse(bx, base + 2, 1.45 * d, 0.14 * d, 0, 0, TAU); g.fill();
+    g.restore();
+    // Truhe: Maul und Deckel
+    g.save();
+    const { cw, ch } = chestFrame(g, el, P, d), th = P.open * 1.35, D = 0.95 * d, lidH = 0.58 * d;
+    const yE = -ch - D * Math.sin(th), fh = lidH * Math.cos(th);
+    if (P.open > 0.04) {
+      // Maul: dunkelrot, unten ein paar Goldmünzen
+      const mg = g.createLinearGradient(0, yE, 0, -ch + 4); mg.addColorStop(0, VLT.mouth0); mg.addColorStop(1, VLT.mouth1);
+      const mh = -ch - yE + 8;
+      g.fillStyle = mg; g.beginPath(); g.roundRect(-cw / 2 + 8, yE - 2, cw - 16, mh, Math.min(26, mh / 2)); g.fill();
+      // Rachen und Zunge (liegt im Maul, solange sie niemanden packt)
+      g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(0, yE + mh * 0.45, cw * 0.22, mh * 0.3, 0, 0, TAU); g.fill();
+      if (el.eat < 0 && P.open > 0.3) { g.fillStyle = VLT.tongue; g.beginPath(); g.ellipse(0.12 * d, -ch - 0.02 * d, 0.42 * d, 0.13 * d, -0.05, Math.PI, TAU); g.fill(); g.lineWidth = 2; g.strokeStyle = VLT.tongueD; g.stroke(); }
+      if (P.open > 0.3) for (let i = 0; i < 4; i++) {
+        const cx = (i - 1.5) * 0.4 * d, cy = -ch - 0.06 * d - (i % 2) * 0.08 * d;
+        g.fillStyle = goldGrad(g, cx - 8, cy - 5, cx + 8, cy + 5); g.beginPath(); g.ellipse(cx, cy, 0.17 * d, 0.07 * d, 0, 0, TAU); g.fill();
+      }
+      // Obere Zähne an der Deckelkante
+      const tl = 0.24 * d * Math.min(1, P.open * 2.5);
+      g.fillStyle = VLT.tooth; g.strokeStyle = 'rgba(60,20,10,0.6)'; g.lineWidth = 1.5;
+      for (let k = 0; k < 6; k++) {
+        const tx = -cw / 2 + 0.2 * d + k * (cw - 0.4 * d) / 5.5, tw = (cw - 0.4 * d) / 6.4;
+        g.beginPath(); g.moveTo(tx, yE); g.lineTo(tx + tw, yE); g.quadraticCurveTo(tx + tw * 0.62, yE + tl * 0.6, tx + tw * 0.45, yE + tl); g.closePath(); g.fill(); g.stroke();
+      }
+    }
+    // Deckel: gewölbte Vorderseite aus Holz mit Goldbändern
+    if (fh > 2) {
+      const top = yE - fh;
+      const lw = g.createLinearGradient(0, top, 0, yE); lw.addColorStop(0, '#c98042'); lw.addColorStop(1, VLT.wood1);
+      g.fillStyle = lw; g.beginPath(); g.moveTo(-cw / 2 - 4, yE); g.lineTo(-cw / 2 - 4, top + fh * 0.45);
+      g.bezierCurveTo(-cw / 2 - 2, top - fh * 0.05, cw / 2 + 2, top - fh * 0.05, cw / 2 + 4, top + fh * 0.45); g.lineTo(cw / 2 + 4, yE); g.closePath(); g.fill();
+      g.lineWidth = 3.5; g.strokeStyle = VLT.wood2; g.stroke();
+      g.save(); g.clip();
+      g.strokeStyle = 'rgba(61,31,10,0.35)'; g.lineWidth = 1.5;
+      for (let k = 1; k < 3; k++) { g.beginPath(); g.moveTo(-cw / 2, top + fh * k / 3 + 2); g.quadraticCurveTo(0, top + fh * k / 3 - fh * 0.12, cw / 2, top + fh * k / 3 + 2); g.stroke(); }
+      for (const s of [-1, 1]) { g.fillStyle = goldGrad(g, s * 0.34 * cw - 6, 0, s * 0.34 * cw + 6, 0); g.fillRect(s * 0.34 * cw - 0.065 * d, top - 4, 0.13 * d, fh + 6); }
+      g.restore();
+      g.fillStyle = goldGrad(g, 0, yE - 7, 0, yE); g.fillRect(-cw / 2 - 4, yE - 7, cw + 8, 7);
+      for (const s of [-1, 1]) rivet(g, s * 0.34 * cw, yE - fh * 0.5, 3.5);
+    }
+    g.restore();
+    // Zunge zur gefressenen Murmel
+    if (el.eat >= 0 && rt >= el.eT) {
+      const u = sim.runners.find((q) => q.rid === el.eat), m = u && u.pm;
+      if (m && m.active) {
+        const x0 = el.xC + P.shake, y0 = el.ct - 0.15 * d, cx = (x0 + m.x) / 2 + 0.35 * d, cy = (y0 + m.y) / 2;
+        for (const [w, c] of [[22, VLT.tongueD], [15, VLT.tongue]]) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, m.x, m.y + 0.6 * r); g.stroke(); }
+        g.strokeStyle = 'rgba(168,32,63,0.7)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, m.x, m.y + 0.6 * r); g.stroke();
+        // Spitze legt sich um die Murmel
+        g.lineWidth = 11; g.strokeStyle = VLT.tongueD; g.beginPath(); g.arc(m.x, m.y, r + 4, 0.15 * Math.PI, 1.2 * Math.PI); g.stroke();
+        g.lineWidth = 6; g.strokeStyle = VLT.tongue; g.stroke();
+      }
+    }
+  }
+  /** Vor den Murmeln: Kasten der Truhe mit unteren Zähnen, Beschlägen, Schloss und Augen; Blasen nach dem Fressen. */
+  function chestFront(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, P = chestPose(el, rt);
+    g.save();
+    const { cw, ch } = chestFrame(g, el, P, d);
+    // Untere Zähne an der Kastenkante (hinter dem Kasten, damit die Gefressene dazwischen verschwindet)
+    if (P.open > 0.04) {
+      const tl = 0.22 * d * Math.min(1, P.open * 2.5);
+      g.fillStyle = VLT.tooth; g.strokeStyle = 'rgba(60,20,10,0.6)'; g.lineWidth = 1.5;
+      for (let k = 0; k < 5; k++) {
+        const tw = (cw - 0.5 * d) / 5.6, tx = -cw / 2 + 0.3 * d + k * (cw - 0.6 * d) / 5;
+        g.beginPath(); g.moveTo(tx, -ch + 3); g.lineTo(tx + tw, -ch + 3); g.quadraticCurveTo(tx + tw * 0.62, -ch - tl * 0.6, tx + tw * 0.45, -ch - tl); g.closePath(); g.fill(); g.stroke();
+      }
+    }
+    // Kasten: drei Planken mit Maserung
+    const wg = g.createLinearGradient(0, -ch, 0, 0); wg.addColorStop(0, VLT.wood0); wg.addColorStop(1, VLT.wood1);
+    g.fillStyle = wg; g.beginPath(); g.roundRect(-cw / 2, -ch, cw, ch, 9); g.fill();
+    g.save(); g.clip();
+    for (let k = 1; k < 3; k++) { const y = -ch + ch * k / 3; stroke(g, [[-cw / 2, y], [cw / 2, y]], 2.5, 'rgba(61,31,10,0.75)'); stroke(g, [[-cw / 2, y + 2.5], [cw / 2, y + 2.5]], 1.2, 'rgba(255,214,160,0.35)'); }
+    g.strokeStyle = 'rgba(61,31,10,0.28)'; g.lineWidth = 1.3;
+    for (let i = 0; i < 9; i++) {
+      const y = -ch + ch * (i % 3) / 3 + ch / 6 + (hash(i, 61) - 0.5) * 8, x = -cw / 2 + cw * hash(i, 62), L = 0.5 * d + 0.5 * d * hash(i, 63);
+      g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + L * 0.3, y - 3, x + L * 0.6, y + 3, x + L, y); g.stroke();
+    }
+    g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(-cw / 2, -ch * 0.25, cw, ch * 0.25);
+    g.restore();
+    g.lineWidth = 3.5; g.strokeStyle = VLT.wood2; g.beginPath(); g.roundRect(-cw / 2, -ch, cw, ch, 9); g.stroke();
+    // Goldbänder, Kante und Eckbeschläge
+    for (const s of [-1, 1]) {
+      const x = s * 0.34 * cw;
+      g.fillStyle = goldGrad(g, x - 6, 0, x + 6, 0); g.fillRect(x - 0.065 * d, -ch, 0.13 * d, ch);
+      g.lineWidth = 1.5; g.strokeStyle = VLT.gold2; g.strokeRect(x - 0.065 * d, -ch, 0.13 * d, ch);
+      for (const y of [-0.78, -0.45, -0.14]) rivet(g, x, y * ch, 3.2);
+      // Eckwinkel
+      const ex = s * (cw / 2 - 2);
+      g.fillStyle = goldGrad(g, ex - 10, -ch, ex + 10, 0);
+      for (const [ey, sy] of [[-ch + 2, 1], [-2, -1]]) {
+        g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - s * 0.36 * d, ey); g.lineTo(ex - s * 0.36 * d, ey + sy * 0.09 * d); g.lineTo(ex - s * 0.09 * d, ey + sy * 0.09 * d);
+        g.lineTo(ex - s * 0.09 * d, ey + sy * 0.36 * d); g.lineTo(ex, ey + sy * 0.36 * d); g.closePath(); g.fill();
+        g.lineWidth = 1.5; g.strokeStyle = VLT.gold2; g.stroke();
+      }
+    }
+    g.fillStyle = goldGrad(g, 0, -ch, 0, -ch + 8); g.fillRect(-cw / 2 + 2, -ch, cw - 4, 7);
+    // Schloss (Schild mit Schlüsselloch)
+    const ly = -0.3 * ch;
+    g.fillStyle = goldGrad(g, -14, ly - 16, 14, ly + 16); g.beginPath();
+    g.moveTo(-0.2 * d, ly - 0.2 * d); g.lineTo(0.2 * d, ly - 0.2 * d); g.lineTo(0.2 * d, ly + 0.05 * d); g.quadraticCurveTo(0.18 * d, ly + 0.2 * d, 0, ly + 0.28 * d);
+    g.quadraticCurveTo(-0.18 * d, ly + 0.2 * d, -0.2 * d, ly + 0.05 * d); g.closePath(); g.fill(); g.lineWidth = 2; g.strokeStyle = VLT.gold2; g.stroke();
+    g.fillStyle = '#2a1405'; g.beginPath(); g.arc(0, ly - 0.03 * d, 0.055 * d, 0, TAU); g.fill(); g.fillRect(-0.025 * d, ly - 0.03 * d, 0.05 * d, 0.13 * d);
+    // Augen: glühend mit Schlitzpupille, schauen zur nächsten Murmel; satt: zufriedene Bögen
+    const ey = -0.66 * ch, ex = 0.17 * cw;
+    let look = null, best = Infinity;
+    for (const u of sim.runners) {
+      const m = u.pm;
+      if (!m.active || (u.out && u.rid !== el.eat)) continue;
+      const dd = Math.hypot(m.x - el.xC, m.y - el.ct);
+      if (u.rid === el.vic && P.mood === 'hungry') { look = m; break; }
+      if (dd < best) { best = dd; look = m; }
+    }
+    for (const s of [-1, 1]) {
+      const x = s * ex;
+      g.fillStyle = '#1a0a03'; g.beginPath(); g.ellipse(x, ey, 0.2 * d, 0.15 * d, 0, 0, TAU); g.fill();
+      if (P.mood === 'fed') {
+        g.strokeStyle = '#ffe14a'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(x, ey + 0.06 * d, 0.11 * d, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+        continue;
+      }
+      const hungry = P.mood === 'hungry', ir = 0.13 * d;
+      g.save(); g.shadowColor = '#ffd21a'; g.shadowBlur = hungry ? 22 : 10;
+      const ig = g.createRadialGradient(x, ey, 1, x, ey, ir); ig.addColorStop(0, '#fffbd0'); ig.addColorStop(0.55, '#ffe14a'); ig.addColorStop(1, '#f08a12');
+      g.fillStyle = ig; g.beginPath(); g.ellipse(x, ey, ir * 1.15, ir, 0, 0, TAU); g.fill(); g.restore();
+      let px = 0, py = 0;
+      if (look) { const dx = look.x - (el.xC + x), dy = look.y - (el.ct + ch + ey), dd = Math.hypot(dx, dy) || 1; px = dx / dd * 0.06 * d; py = dy / dd * 0.04 * d; }
+      g.fillStyle = '#120600'; g.beginPath(); g.ellipse(x + px, ey + py, 0.03 * d, (hungry ? 0.1 : 0.085) * d, 0, 0, TAU); g.fill();
+      // Lid von oben (lauernd halb zu) und böse Braue
+      if (!hungry) { g.fillStyle = VLT.wood1; g.beginPath(); g.ellipse(x, ey - 0.02 * d, 0.21 * d, 0.16 * d, 0, Math.PI, TAU); g.fill(); }
+      stroke(g, [[x - s * 0.24 * d, ey - (hungry ? 0.24 : 0.2) * d], [x + s * 0.18 * d, ey - (hungry ? 0.12 : 0.16) * d]], 6, VLT.wood2);
+    }
+    g.restore();
+    // Nach dem Fressen: Blasen steigen aus der Deckelfuge
+    if (P.fed >= 0.05 && P.fed < 1.8) {
+      for (let i = 0; i < 6; i++) {
+        const q = (P.fed - 0.05 - i * 0.12) / 1.1;
+        if (q < 0 || q > 1) continue;
+        const bx = el.xC + (hash(i, 71) - 0.5) * 1.6 * d + Math.sin(q * 7 + i) * 6, by = el.ct - 0.1 * d - q * 2.6 * d, br = (4 + 6 * hash(i, 72)) * (0.6 + 0.6 * q);
+        g.fillStyle = `rgba(220,250,255,${(0.25 * (1 - q)).toFixed(3)})`; g.strokeStyle = `rgba(240,253,255,${(0.9 * (1 - q)).toFixed(3)})`; g.lineWidth = 2;
+        g.beginPath(); g.arc(bx, by, br, 0, TAU); g.fill(); g.stroke();
+      }
+    }
+  }
+  function coralFan(g, x, y, s, col, rt) {
+    g.save(); g.translate(x, y); g.rotate(0.05 * Math.sin(rt * 1.3)); g.strokeStyle = col; g.lineCap = 'round';
+    const br = (x0, y0, a, L, w, n) => {
+      const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L;
+      g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      if (n > 0) { br(x1, y1, a - 0.45, L * 0.72, w * 0.72, n - 1); br(x1, y1, a + 0.45, L * 0.72, w * 0.72, n - 1); }
+    };
+    br(0, 0, -Math.PI / 2, s * 0.45, 8, 3);
+    g.restore();
+  }
+  function starfish(g, x, y, s, col) {
+    g.save(); g.translate(x, y); g.rotate(0.3);
+    g.fillStyle = col; g.strokeStyle = '#a8501a'; g.lineWidth = 2.5; g.beginPath();
+    for (let k = 0; k < 10; k++) { const a = -PI_2 + k * Math.PI / 5, rr = k % 2 ? s * 0.42 : s; k ? g.lineTo(rr * Math.cos(a), rr * Math.sin(a)) : g.moveTo(rr * Math.cos(a), rr * Math.sin(a)); }
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#ffd9a8'; for (let k = 0; k < 5; k++) { const a = -PI_2 + k * TAU / 5; g.beginPath(); g.arc(0.5 * s * Math.cos(a), 0.5 * s * Math.sin(a), 2, 0, TAU); g.fill(); }
+    g.restore();
+  }
+  /** Goldene Kammmuschel (Wappen über der Tür). */
+  function scallop(g, x, y, s) {
+    g.save(); g.translate(x, y);
+    g.fillStyle = goldGrad(g, -s, -s, s, s); g.beginPath(); g.moveTo(0, s * 0.55);
+    for (let k = 0; k <= 7; k++) { const a = Math.PI + k * Math.PI / 7; g.quadraticCurveTo(Math.cos(a - Math.PI / 14) * s * 1.08, Math.sin(a - Math.PI / 14) * s * 1.08 - s * 0.05, Math.cos(a) * s, Math.sin(a) * s - s * 0.05); }
+    g.closePath(); g.fill(); g.lineWidth = 2.5; g.strokeStyle = VLT.gold2; g.stroke();
+    g.lineWidth = 1.6; for (let k = 1; k < 7; k++) { const a = Math.PI + k * Math.PI / 7; g.beginPath(); g.moveTo(0, s * 0.5); g.lineTo(Math.cos(a) * s * 0.9, Math.sin(a) * s * 0.9 - s * 0.05); g.stroke(); }
+    g.fillStyle = VLT.gold1; g.beginPath(); g.roundRect(-s * 0.3, s * 0.42, s * 0.6, s * 0.25, 3); g.fill(); g.stroke();
+    g.restore();
+  }
+  /** Hinter den Murmeln: Kammer mit Goldhaufen, Boden, Ziellinie, Decke, Tür, Torhaus mit Lampe, Truhe (Rückseite),
+   *  Goldregen beim Sieg. */
+  function doorFinalArt(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, X0 = el.X0, xD = el.xD, hr = el.hr, rad = el.rad;
+    const gBot = el.yb0 - el.gap0 - 0.2 * hr, gTop = el.yb0 - el.gap0 - el.Hd - hr - 0.7 * d, gw = 1.0 * d;
+    const fl = (x) => vaultB(el, x) - rad;
+    // Kammer: Steinwand, warmes Licht
+    g.save();
+    g.beginPath(); g.moveTo(X0, gBot); g.lineTo(xD - hr, gBot); g.lineTo(xD - hr, fl(xD - hr) + 2 * rad); g.lineTo(X0, fl(X0) + 2 * rad); g.closePath();
+    const wall = g.createLinearGradient(0, gBot, 0, fl(X0)); wall.addColorStop(0, '#24384a'); wall.addColorStop(1, '#3a5266');
+    g.fillStyle = wall; g.fill(); g.clip();
+    g.strokeStyle = 'rgba(10,30,50,0.55)'; g.lineWidth = 2;
+    for (let row = 0, y = gBot + 0.5 * d; y < fl(X0) + d; row++, y += 0.5 * d) {
+      g.beginPath(); g.moveTo(X0, y); g.lineTo(xD, y); g.stroke();
+      for (let x = X0 + (row % 2 ? 0.45 * d : 0); x < xD; x += 0.9 * d) { g.beginPath(); g.moveTo(x, y - 0.5 * d); g.lineTo(x, y); g.stroke(); }
+    }
+    const hx = X0 + 1.2 * d, hy = fl(X0 + 1.2 * d) - 0.5 * d, pulse = 0.85 + 0.15 * Math.sin(rt * 2.4);
+    const glow = g.createRadialGradient(hx, hy, 4, hx, hy, 4.2 * d);
+    glow.addColorStop(0, `rgba(255,226,130,${(0.75 * pulse).toFixed(3)})`); glow.addColorStop(0.45, `rgba(255,190,80,${(0.35 * pulse).toFixed(3)})`); glow.addColorStop(1, 'rgba(255,170,60,0)');
+    g.fillStyle = glow; g.fillRect(X0, gBot, xD - X0, fl(X0) - gBot + 2 * rad);
+    // Goldhaufen links an der Wand: Münzen, Edelsteine, Pokal, Funkeln
+    const hb = (x) => fl(x) + 2, hp = X0 + 0.9 * d, H = 1.35 * d, hx1 = X0 + 3.3 * d;
+    const mound = (x) => hb(x) - H * Math.max(0, 1 - ((x - hp) / (x < hp ? hp - X0 + 0.4 * d : hx1 - hp)) ** 2);
+    g.beginPath(); g.moveTo(X0, hb(X0)); for (let x = X0; x <= hx1; x += 6) g.lineTo(x, mound(x)); g.lineTo(hx1, hb(hx1)); g.closePath();
+    g.fillStyle = goldGrad(g, 0, hb(hp) - H, 0, hb(hp)); g.fill(); g.lineWidth = 3; g.strokeStyle = VLT.gold2; g.stroke();
+    for (let i = 0; i < 34; i++) {
+      const x = X0 + 0.15 * d + (hx1 - X0 - 0.3 * d) * hash(i, 81), top = mound(x), y = top + 4 + (hb(x) - top - 8) * hash(i, 82) ** 1.6, cr = 0.11 * d + 0.05 * d * hash(i, 83);
+      if (hb(x) - top < 10) continue;
+      g.fillStyle = VLT.gold2; g.beginPath(); g.ellipse(x, y + 1.5, cr, cr * 0.55, 0, 0, TAU); g.fill();
+      g.fillStyle = hash(i, 84) > 0.5 ? VLT.gold1 : '#ffd75e'; g.beginPath(); g.ellipse(x, y, cr, cr * 0.55, 0, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(255,248,200,0.8)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, y, cr * 0.65, cr * 0.33, 0, 0, TAU); g.stroke();
+    }
+    const gems = [['#ff4d6d', 0.35], ['#4dc3ff', 0.62], ['#5be38a', 0.25], ['#c77dff', 0.5]];
+    gems.forEach(([c, u], i) => {
+      const x = X0 + 0.4 * d + u * 2.4 * d, y = mound(x) + 0.12 * d, s = 0.13 * d;
+      g.fillStyle = c; g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s * 0.8, y); g.lineTo(x, y + s); g.lineTo(x - s * 0.8, y); g.closePath(); g.fill();
+      g.lineWidth = 1.5; g.strokeStyle = 'rgba(20,20,40,0.6)'; g.stroke(); g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s * 0.35, y - s * 0.1); g.lineTo(x, y - s * 0.2); g.closePath(); g.fill();
+    });
+    // Pokal auf der Spitze
+    const px = hp + 0.15 * d, py = mound(px) + 0.05 * d;
+    g.fillStyle = goldGrad(g, px - 14, py - 40, px + 14, py); g.beginPath();
+    g.moveTo(px - 0.22 * d, py - 0.62 * d); g.quadraticCurveTo(px - 0.2 * d, py - 0.3 * d, px - 0.04 * d, py - 0.25 * d); g.lineTo(px - 0.04 * d, py - 0.08 * d);
+    g.lineTo(px - 0.14 * d, py); g.lineTo(px + 0.14 * d, py); g.lineTo(px + 0.04 * d, py - 0.08 * d); g.lineTo(px + 0.04 * d, py - 0.25 * d);
+    g.quadraticCurveTo(px + 0.2 * d, py - 0.3 * d, px + 0.22 * d, py - 0.62 * d); g.closePath(); g.fill(); g.lineWidth = 2; g.strokeStyle = VLT.gold2; g.stroke();
+    g.fillStyle = '#ff4d6d'; g.beginPath(); g.arc(px, py - 0.42 * d, 0.045 * d, 0, TAU); g.fill();
+    for (let i = 0; i < 7; i++) {
+      const q = (rt * 0.8 + hash(i, 91)) % 1, sz = 8 * Math.sin(Math.PI * q), x = X0 + 0.3 * d + 2.8 * d * hash(i, 92), y = mound(x) + 6 + 0.3 * d * hash(i, 93);
+      if (sz < 1) continue;
+      g.strokeStyle = 'rgba(255,255,240,0.95)'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x - sz, y); g.lineTo(x + sz, y); g.moveTo(x, y - sz); g.lineTo(x, y + sz); g.stroke();
+    }
+    g.restore();
+    // Boden der Kammer: polierter Goldstreifen über der Bahn, dann die Ziellinie wieder obenauf
+    stroke(g, [[X0, vaultB(el, X0)], [xD, vaultB(el, xD)]], 2 * rad + 4, VLT.line, 0, 0, 'butt');
+    stroke(g, [[X0, vaultB(el, X0)], [xD, vaultB(el, xD)]], 2 * rad - 1, VLT.gold1, 0, 0, 'butt');
+    stroke(g, [[X0, vaultB(el, X0) - rad * 0.45], [xD, vaultB(el, xD) - rad * 0.45]], 3, VLT.gold0, 0, 0, 'butt');
+    if (sim.stage.finish) finishLine(g, sim.stage.finish, sim.T);
+    // Decke der Kammer mit Moos und Seegras
+    const cg = g.createLinearGradient(0, gBot - 0.6 * d, 0, gBot); cg.addColorStop(0, VLT.st0); cg.addColorStop(1, VLT.st2);
+    g.fillStyle = cg; g.beginPath(); g.roundRect(X0 - 4, gBot - 0.6 * d, xD - gw - X0 + 8, 0.6 * d, 6); g.fill(); g.lineWidth = 3; g.strokeStyle = VLT.line; g.stroke();
+    g.fillStyle = '#3fae8a'; for (let x = X0 + 6; x < xD - gw - 6; x += 15) { g.beginPath(); g.arc(x, gBot - 0.6 * d, 7 + 3 * hash(x, 5), Math.PI, TAU); g.fill(); }
+    for (let i = 0; i < 4; i++) {
+      const x = X0 + 0.5 * d + i * 0.95 * d, L = (0.5 + 0.4 * hash(i, 95)) * d, sw = Math.sin(rt * 1.8 + i) * 6;
+      g.strokeStyle = '#2f9a5a'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, gBot); g.quadraticCurveTo(x + sw, gBot + L * 0.5, x - sw * 0.5, gBot + L); g.stroke();
+    }
+    // Tür: Holzplatte mit Eisenbändern, unten ein Eisenschuh mit Zacken (alles in der Stoßform)
+    const yb = el.yb0 - el.gap(rt), top = yb - el.Hd - hr, bot = yb + hr;
+    const dg = g.createLinearGradient(xD - hr, 0, xD + hr, 0); dg.addColorStop(0, VLT.wood1); dg.addColorStop(0.45, '#c98042'); dg.addColorStop(1, VLT.wood1);
+    g.fillStyle = dg; g.fillRect(xD - hr, top, 2 * hr, bot - top - 0.5 * hr);
+    stroke(g, [[xD, top], [xD, bot - 0.5 * hr]], 2, 'rgba(61,31,10,0.6)', 0, 0, 'butt');
+    for (let y = yb - 0.35 * d; y > top + 10; y -= 0.75 * d) {
+      g.fillStyle = VLT.iron1; g.fillRect(xD - hr - 3, y - 5, 2 * hr + 6, 10);
+      g.fillStyle = VLT.iron0; g.fillRect(xD - hr - 3, y - 5, 2 * hr + 6, 3);
+      for (const s of [-1, 1]) { g.fillStyle = '#cfd8df'; g.beginPath(); g.arc(xD + s * hr * 0.55, y, 2.4, 0, TAU); g.fill(); }
+    }
+    g.fillStyle = VLT.iron1; g.beginPath(); g.moveTo(xD - hr - 3, bot - 0.75 * hr); g.lineTo(xD + hr + 3, bot - 0.75 * hr);
+    for (let k = 2; k >= 0; k--) { const xa = xD - hr + (k + 1) * (2 * hr / 3), xb = xD - hr + k * (2 * hr / 3); g.lineTo(xa, bot - 0.75 * hr); g.lineTo((xa + xb) / 2, bot); g.lineTo(xb, bot - 0.75 * hr); }
+    g.closePath(); g.fill(); g.lineWidth = 2; g.strokeStyle = '#1c242b'; g.stroke();
+    g.lineWidth = 3; g.strokeStyle = VLT.wood2; g.strokeRect(xD - hr, top, 2 * hr, bot - top - 0.75 * hr);
+    // Torhaus: Steinquader, Schlitz für die Tür, Schlussstein, goldene Muschel, Korallen, Lampe
+    g.save();
+    const sg = g.createLinearGradient(xD - gw, 0, xD + gw, 0); sg.addColorStop(0, VLT.st1); sg.addColorStop(0.35, VLT.st0); sg.addColorStop(1, VLT.st2);
+    g.fillStyle = sg; g.beginPath(); g.moveTo(xD - gw, gBot); g.lineTo(xD - gw, gTop + 0.5 * d); g.quadraticCurveTo(xD - gw, gTop, xD - gw + 0.5 * d, gTop);
+    g.lineTo(xD + gw - 0.5 * d, gTop); g.quadraticCurveTo(xD + gw, gTop, xD + gw, gTop + 0.5 * d); g.lineTo(xD + gw, gBot); g.closePath(); g.fill();
+    g.lineWidth = 3.5; g.strokeStyle = VLT.line; g.stroke(); g.clip();
+    g.strokeStyle = 'rgba(21,50,77,0.55)'; g.lineWidth = 2;
+    for (let row = 0, y = gBot - 0.55 * d; y > gTop; row++, y -= 0.55 * d) {
+      g.beginPath(); g.moveTo(xD - gw, y); g.lineTo(xD + gw, y); g.stroke();
+      for (let x = xD - gw + (row % 2 ? 0.5 * d : 1.0 * d); x < xD + gw; x += 1.0 * d) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 0.55 * d); g.stroke(); }
+    }
+    g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(xD - gw + 4, gTop + 4, 0.25 * d, gBot - gTop - 8);
+    g.restore();
+    g.fillStyle = '#0b1a26'; g.fillRect(xD - hr - 4, gBot - 0.22 * d, 2 * hr + 8, 0.22 * d);
+    g.fillStyle = goldGrad(g, xD - 16, gBot - 0.75 * d, xD + 16, gBot - 0.22 * d); g.beginPath();
+    g.moveTo(xD - 0.3 * d, gBot - 0.75 * d); g.lineTo(xD + 0.3 * d, gBot - 0.75 * d); g.lineTo(xD + 0.2 * d, gBot - 0.25 * d); g.lineTo(xD - 0.2 * d, gBot - 0.25 * d); g.closePath(); g.fill();
+    g.lineWidth = 2; g.strokeStyle = VLT.gold2; g.stroke();
+    scallop(g, xD, gTop + 1.0 * d, 0.55 * d);
+    g.fillStyle = '#3fae8a'; for (let x = xD - gw + 8; x < xD + gw - 6; x += 14) { g.beginPath(); g.arc(x, gTop + 2, 6 + 3 * hash(x, 7), Math.PI, TAU); g.fill(); }
+    coralFan(g, xD + gw - 0.15 * d, gTop + 0.2 * d, 0.9 * d, VLT.coral[3], rt);
+    coralFan(g, xD - gw + 0.2 * d, gTop + 0.25 * d, 0.6 * d, VLT.coral[1], rt + 1);
+    for (let i = 0; i < 5; i++) { const bx = xD + gw - 0.2 * d - 0.15 * d * (i % 2), by = gBot - 0.4 * d - i * 0.35 * d; g.fillStyle = '#e8e2d0'; g.beginPath(); g.arc(bx, by, 4 + 2 * hash(i, 9), 0, TAU); g.fill(); g.strokeStyle = '#8a8270'; g.lineWidth = 1.5; g.stroke(); }
+    const closing = el.dt0 >= 0 && el.slamAt < 0, shut = el.slamAt >= 0 && rt >= el.slamAt;
+    lamp(g, xD + gw + 16, gBot - 0.9 * d, 8, shut ? 'red' : closing ? (Math.floor(rt * 6) % 2 ? 'amber' : 'red') : 'green');
+    chestBack(g, el, sim, rt);
+    // Goldregen aus dem Haufen beim Sieg
+    if (sim.winnerT >= 0) {
+      const age = sim.t - sim.winnerT;
+      if (age >= 0 && age < 1.6) {
+        for (let i = 0; i < 22; i++) {
+          const h1 = hash(i, 101), h2 = hash(i, 102), vx = 120 + 260 * h1, vy = -(520 + 380 * h2), x = hx + vx * age, y = hy - 0.3 * d + vy * age + 700 * age * age;
+          const sp = Math.cos(age * (8 + 6 * h1) + i), cr = 0.12 * d;
+          g.save(); g.globalAlpha = age < 1.2 ? 1 : 1 - (age - 1.2) / 0.4;
+          g.fillStyle = VLT.gold2; g.beginPath(); g.ellipse(x, y + 1.5, Math.abs(sp) * cr + 1.5, cr, 0, 0, TAU); g.fill();
+          g.fillStyle = VLT.gold1; g.beginPath(); g.ellipse(x, y, Math.abs(sp) * cr + 1.5, cr, 0, 0, TAU); g.fill();
+          g.restore();
+        }
+      }
+    }
+  }
+  /** Vor den Murmeln (LAST DOOR): Kasten der Truhe. */
+  function doorFront(g, el, sim) { chestFront(g, el, sim, sim.world.t); }
   function drawElement(g, el, sim, rt, t) {
     switch (el.type) {
       case 'gate': {
@@ -3624,6 +4034,7 @@
       case 'chaser': { snowballArt(g, el, sim); return; }
       case 'claw': { clawMachine(g, el, sim); return; }
       case 'cupsf': { cupsFinalArt(g, el, sim, rt); return; }
+      case 'doorf': { doorFinalArt(g, el, sim, rt); return; }
       case 'calm': return;
       case 'sticky': { stickyGum(g, el, sim); return; }
       case 'area': { areaZone(g, el, sim, rt); return; }
@@ -4121,5 +4532,5 @@
   }
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
-    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront };
+    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront };
 })(typeof window !== 'undefined' ? window : globalThis);
