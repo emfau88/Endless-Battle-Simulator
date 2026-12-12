@@ -2,11 +2,17 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 12.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R48, Murmel-Liga, Shorts, Kurzformat: **PRIZE TOWER** mit kurzen Fassungen von KICKBACKS und CROSSING und dem Finale **THE CLAW**: Die letzten Vier fallen in einen Greifautomaten, der Greifer packt eine und trägt sie zum Preisschacht; wen er dort fallen lässt, die gewinnt (GOT PICKED!). Verdecktes Drehbuch: Der erste Griff rutscht immer ab (SLIPPED oder knapp vor der Glaswand SO CLOSE), manchmal auch der zweite. Preisschacht wie im echten Automaten mit Lichtschranke als Ziel. Neue Meldung KICKED BACK in KICKBACKS. Seed 249 (23,0 s, Siegerin SUNNY nach zwei knappen Abrutschern). Galerie und alte Türme bitgleich | (dieser Pull Request) | [Bericht](LIGA_SHORTS_PRIZE_2026-12-12.md) |
+
 ## 11.12.2026
 
 | Was | Commit | Bericht |
 |---|---|---|
-| R48, Murmel-Liga, Shorts, Kurzformat: **CANDY TOWER** mit kurzen Fassungen von COIN PUSHER und MOGULS und dem Finale **FINAL JUMP**: Sprung über einen Schokoladensee, zu kurz ist raus (INTO THE CHOCOLATE), wer zuerst sicher landet, gewinnt (LANDED IT!). Verdecktes Drehbuch: vor dem Sieg fallen eine oder zwei, die Entscheidung kommt in der letzten Sekunde. Der See ist eine Bonbon-Schüssel voller Schokolade mit Spritzer; Aus-Karten stehen darunter. Seed 184 (MINT, Zielfoto, 22,5 s). Alte Türme und Galerie-Teile bitgleich | (dieser Pull Request) | [Bericht](LIGA_SHORTS_CANDY_2026-12-11.md) |
+| R48, Murmel-Liga, Shorts, Kurzformat: **CANDY TOWER** mit kurzen Fassungen von COIN PUSHER und MOGULS und dem Finale **FINAL JUMP**: Sprung über einen Schokoladensee, zu kurz ist raus (INTO THE CHOCOLATE), wer zuerst sicher landet, gewinnt (LANDED IT!). Verdecktes Drehbuch: vor dem Sieg fallen eine oder zwei, die Entscheidung kommt in der letzten Sekunde. Der See ist eine Bonbon-Schüssel voller Schokolade mit Spritzer; Aus-Karten stehen darunter. Seed 184 (MINT, Zielfoto, 22,5 s). Alte Türme und Galerie-Teile bitgleich | 8c70d76 | [Bericht](LIGA_SHORTS_CANDY_2026-12-11.md) |
 | R48, Murmel-Liga, Shorts, Kurzformat **K0: neuer SNOWBALL TOWER** mit zwei Teilen (SPEED STRIP, ICE BOWL) und dem ersten Finale aus dem Baukasten, **SNOWBALL!**: Ein Riesenschneeball jagt die letzten Vier, wen er berührt, die ist raus (SNOWBALLED). Vorlage v3 in `sprint.js` (16 Murmeln, Pause 0,5 s, Siegerkarte 1,2 s mit `NAME ESCAPED!`), Jäger-Baustein `chaser` mit verdecktem Drehbuch, neue Aus-Art. 250 Läufe: alle unter 25 s, Median 19,8 s, ohne Schubs; Seed 78 (GOLDIE, Zielfoto, 20,1 s). Alte Türme bitgleich (Referenz-Hashes) | bf54caa | [Bericht K0](LIGA_SHORTS_K0_SNOWBALL_2026-12-11.md) |
 | R48, Murmel-Liga, Shorts: **Plan für das Kurzformat.** Vorgabe des Nutzers nach den ersten Shorts der neuen Vorlage: 20 bis 25 s und jedes Mal ein anderes Ende. Gemessen, wo die Sekunden heute hingehen: fast alles in den Teilen (8 bis 17 s je Teil) und im immer gleichen Finale (9,5 s); weniger Murmeln oder schärfere Quoten kürzen kaum. Plan: zwei kurze Teile, Finale-Baukasten mit acht Arten, Siegerkarte 1,2 s, neue Belegung der offenen Shorts, Pakete K0 bis K5; der für 12.12. geplante SNOWBALL TOWER wird ersetzt. | dieser Commit | [Kurzformat-Plan](LIGA_SHORTS_KURZFORMAT_2026-12-11.md) |
 

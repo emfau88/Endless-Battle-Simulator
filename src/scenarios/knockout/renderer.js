@@ -323,6 +323,7 @@
         if (st.finish && sim.winnerT >= 0) A.confettiBurst(g, st.finish.ax, Math.max(st.finish.ay, st.finish.by), sim.t - sim.winnerT, 7 + sim.winner);
       }
       for (const h of this.holes) if (hit(h.b, v)) A.hole(g, h, true);
+      for (const el of st.elements) if (el.type === 'claw' && seen(el, v)) A.clawFront(g, el, sim);   // Finger vor der Gepackten (F6)
       for (const { j, b, cache } of this.jails) if (hit(b, v)) A.jailFront(g, j, cache);
       for (const { tr, b } of this.tracks) if (tr.front && hit(b, v)) A.drawTrack(g, tr);
       g.restore();

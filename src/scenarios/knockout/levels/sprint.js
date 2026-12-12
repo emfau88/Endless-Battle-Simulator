@@ -21,7 +21,7 @@
     reverse: 'GEARS MAY TURN BACK', hourglass: 'WAIT FOR THE TURN',
     snakes: 'LADDERS GOOD, SNAKES BAD', frog: 'WATCH THE TONGUE', drawbridge: 'CROSS BEFORE IT FLIPS',
     catapult: 'CLEAR THE MOAT', halfpipe: 'SPEED GETS YOU OVER', suddendrop: "DON'T FALL BEHIND",
-    icebowl: 'WAIT FOR THE DOOR',
+    icebowl: 'WAIT FOR THE DOOR', kickbacks: "DON'T GET KICKED BACK", crossing: 'MIND THE TRAIN',
   };
   /** Neue Vorlage (o.v = 2, Fahrplan Shorts P0): Die Kamera schaut nach dem Schließen der Schleuse schon auf das
    *  nächste Hindernis (peek) und die Freigabe kommt später (release); dazu Regelzeile, längere Aus-Karten und
@@ -109,6 +109,13 @@
   sprint('candy', 'CANDY TOWER', ['coinpusher', 'moguls'],
     { v: 3, final: 'jump', look: 'candyHoch', words: ['YUM', 'BOING', 'SPLASH', 'BONK'], hook: 'WHO STICKS THE LANDING?',
       menu: 'Sprint · Candy Tower kurz (in Arbeit)', h: 9000 });
+
+  // PRIZE TOWER im Kurzformat (Plan Kurzformat, Short Nr. 3, 12.12.2026): KICKBACKS und CROSSING in kurzer Fassung,
+  // dann F6 THE CLAW im Greifautomaten. KICKBACKS zuerst: Die Schläger schlagen ab gut 2 s sichtbar und werfen
+  // die Ersten zurück (KICKED BACK, im Median nach 2,8 s); mit CROSSING zuerst käme das erste Ereignis erst nach 6 s. In Arbeit.
+  sprint('prize', 'PRIZE TOWER', ['kickbacks', 'crossing'],
+    { v: 3, final: 'claw', look: 'toyHoch', words: ['BOING', 'CLANK', 'WHOOSH', 'BONK'], hook: 'WHO WILL THE CLAW PICK?',
+      menu: 'Sprint · Prize Tower kurz (in Arbeit)', h: 9000 });
 
   G.sprint = sprint; G.SPRINT_RULE = RULE;
 })(typeof window !== 'undefined' ? window : globalThis);

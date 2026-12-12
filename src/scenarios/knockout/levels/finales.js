@@ -17,6 +17,12 @@
  * Drehbuch (verdeckt, per Seed reproduzierbar): Der Plan steht beim Bau fest. Die Ersten am Tor vor dem Bogen springen
  * zu kurz (eine oder zwei), die Nächste knapp über die Kante, die danach oft weit; so fällt die Entscheidung erst in
  * der letzten Sekunde, manchmal mit Überholen in der Luft. Auf dem Bogen geht das Tempo leise zum Ziel des Plans.
+ *
+ * F6 THE CLAW: Die Vier fallen in einen Greifautomaten auf einen Berg aus Plüschspielzeug. Der Greifer fährt über
+ * eine von ihnen, senkt sich, packt zu und trägt sie zum Preisschacht links hinter der Glaswand. Wen er dort
+ * fallen lässt, die gewinnt (GOT PICKED!). Drehbuch (verdeckt, per Seed reproduzierbar): Der erste Griff rutscht
+ * immer ab, früh (SLIPPED!) oder knapp vor der Glaswand (SO CLOSE!), manchmal auch der zweite; danach greift er die
+ * Abgerutschte noch einmal oder die Nächste. Die Logik steht in levelsim.js (clawLogic), das Bild in art.js.
  */
 (function (global) {
   'use strict';
@@ -115,6 +121,45 @@
     return { path, fin: b.finish, entry: c.prev.exit, exit: null };
   }
 
+  /** Startwerte F6 (Längen in Murmeln d, Tempo in E/s, Zeiten in s): Fallhöhe aus der Schleuse fall, Boden als flache
+   *  Mulde mit slope Grad, Glaswand guard hoch, Preisschacht chute breit, sein Boden tray unter der Mulde, Ziellinie finY
+   *  unter der Glaswand-Oberkante; Schiene rail über der Glaswand, Traghöhe lift (Murmelmitte über der Glaswand).
+   *  Greifer: wartet wait, fährt mit vx, senkt sich mit down, schließt in close, hebt mit up, trägt mit carry, öffnet in
+   *  open, nach dem Abrutschen pause. reach: so weit um den Griffpunkt packt er zu. Drehbuch: two Anteil mit zwei
+   *  Abrutschern, late Anteil knapp vor der Glaswand, same Anteil, bei dem er danach dieselbe noch einmal greift. */
+  const CLAW = { fall: 8.5, slope: 8, guard: 3.0, chute: 6.0, tray: 3.2, finY: 1.2, rail: 3.0, lift: 1.6,
+    wait: 0.5, vx: 950, down: 1300, close: 0.2, up: 1100, carry: 760, open: 0.12, pause: 0.2, reach: 1.6,
+    two: 0.3, late: 0.5, same: 0.3 };
+
+  function clawFinal(b, c) {
+    const d = c.d, Z = CLAW, [x0, y0] = c.prev.exit, { X0, X1 } = G;
+    // Preisschacht links (die Schleuse liegt rechts der Mitte), Becken rechts davon bis an die Wand
+    const xg = X0 + Z.chute * d, k = tand(Z.slope), xm = (xg + X1) / 2, yb = y0 + Z.fall * d;
+    if (x0 < xg + 3 * d) throw new Error('THE CLAW: Schleuse zu weit links');
+    const F = (x) => yb - Math.abs(x - xm) * k, yg = F(xg) - Z.guard * d, yT = yb + Z.tray * d;
+    // Mulde (der Berg aus Plüschspielzeug zeichnet art.js), Glaswand bis hinab zum Schacht, Schachtboden
+    b.track([[xg, F(xg)], [xm, yb], [X1, F(X1)]], { hidden: true });
+    b.wall([[xg, yg], [xg, yT]]);
+    b.track([[X0, yT], [xg, yT + 0.3 * d]]);
+    const yF = yg + Z.finY * d;
+    b.finishLine({ ax: X0 + 6, ay: yF, bx: xg - 6, by: yF });
+    // Drehbuch: wie oft er abrutscht, wo und wen er danach greift (je Abrutscher)
+    const rn = b.rng, slips = rn.next() < Z.two ? 2 : 1;
+    const yr = yg - Z.rail * d, yUp = yg - Z.lift * d, xh = (X0 + xg) / 2;
+    const el = { type: 'claw', xg, xm, yb, k, x0: X0, x1: X1, xh, yr, yUp, yg, yT, yF, wait: Z.wait, vx: Z.vx, down: Z.down, close: Z.close, up: Z.up,
+      carry: Z.carry, open: Z.open, pause: Z.pause, reach: Z.reach * d, nSlip: slips,
+      ph: 0, t0: 0, hx: xh, gy: yUp, n: 0, rid: -1, tid: -1, sx: 0, last: -1, win: -1, bodies: [],
+      box: { x0: 0, y0: yr - 2 * d, x1: 1080, y1: yT + 2 * d }, calm: { x0: xg, y0: yg - 2 * d, x1: X1, y1: yb + d } };
+    for (let i = 0; i < 2; i++) { el['late' + i] = rn.next() < Z.late ? 1 : 0; el['same' + i] = rn.next() < Z.same ? 1 : 0; }
+    el.first = Math.floor(rn.next() * 4);
+    el.state = () => [el.ph, el.t0, el.hx, el.gy, el.n, el.rid, el.tid, el.sx, el.last, el.win];
+    b._add(el);
+    // Kurzer Weg an der Schleuse: Die Kamera (Vorausblick über das Wegende hinaus) steht so das ganze Finale still, die
+    // Schiene knapp unter der Bildmitte, frei von der Regelzeile. Rang und Krone regelt der Greifer (levelsim.js).
+    const path = [[x0, y0 + 10], [x0, y0 + 12]];
+    return { path, fin: b.finish, entry: c.prev.exit, exit: null };
+  }
+
   function snowballFinal(b, c) {
     const d = c.d, Z = SNOW, [x0, y0] = c.prev.exit, rad = b.rad, R0 = Z.r0 * d, gw = 2 * R0 + 0.6 * d;
     const kA = tand(Z.kA), kB = tand(Z.kB), kC = tand(Z.kC);
@@ -153,7 +198,8 @@
   const FINALES = {
     snowball: { id: 'snowball', title: 'SNOWBALL!', build: snowballFinal, tags: G.T([], ['snowball'], ['snowball']), rule: 'OUTRUN THE SNOWBALL', win: 'ESCAPED!' },
     jump: { id: 'jump', title: 'FINAL JUMP', build: jumpFinal, tags: G.T([], [], ['choco']), rule: 'STICK THE LANDING', win: 'LANDED IT!' },
+    claw: { id: 'claw', title: 'THE CLAW', build: clawFinal, tags: G.T([], [], []), rule: 'GET PICKED TO WIN', win: 'GOT PICKED!' },
   };
 
-  G.FINALES = FINALES; G.SNOW = SNOW; G.JUMPF = JUMP;
+  G.FINALES = FINALES; G.SNOW = SNOW; G.JUMPF = JUMP; G.CLAWF = CLAW;
 })(typeof window !== 'undefined' ? window : globalThis);

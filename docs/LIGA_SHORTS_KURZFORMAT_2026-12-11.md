@@ -2,7 +2,7 @@
 
 **Status:** Start von K0 am 11.12.2026 vom Nutzer freigegeben; K0 gebaut, Bilderbogen beim Nutzer
 ([Bericht K0](LIGA_SHORTS_K0_SNOWBALL_2026-12-11.md)). Short Nr. 2 CANDY TOWER mit Finale F3 FINAL JUMP gebaut und für den 13.12. geplant
-([Bericht CANDY](LIGA_SHORTS_CANDY_2026-12-11.md)). Die Vorschläge in Abschnitt 8 sind noch offen. Ersetzt im [Fahrplan für die Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md)
+([Bericht CANDY](LIGA_SHORTS_CANDY_2026-12-11.md)). Short Nr. 3 PRIZE TOWER mit Finale F6 THE CLAW gebaut und für den 14.12. geplant (12.12.), Fassung „die Gegriffene gewinnt“, Frage `WHO WILL THE CLAW PICK?` ([Bericht PRIZE](LIGA_SHORTS_PRIZE_2026-12-12.md)). Die Vorschläge in Abschnitt 8 sind noch offen. Ersetzt im [Fahrplan für die Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md)
 die Entscheidung „Länge frei“ vom 08.12., die Belegung der Staffeln (Abschnitt 6) und den Baukasten (Abschnitt 7).
 Abnahme-Liste, Fließband und Messen (Abschnitte 3, 5 und 9) gelten weiter, mit den Änderungen in Abschnitt 6 hier.
 

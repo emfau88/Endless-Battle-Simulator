@@ -283,6 +283,42 @@ test('Kurzformat (K1): CANDY TOWER mit kurzen Teilen und Finale FINAL JUMP; Seed
   }
 });
 
+test('Kurzformat (K1): PRIZE TOWER mit kurzen Teilen und Finale THE CLAW; Seed 249 läuft wie gemessen, Laden gleich', () => {
+  const lv = LEVELS.prize;
+  assert.deepEqual(Array.from(lv.sections, (s) => s.title), ['KICKBACKS', 'CROSSING', 'THE CLAW']);
+  assert.deepEqual(Array.from(lv.quota), [8, 4, 1]); assert.equal(lv.castN, 16); assert.equal(lv.show.win, 'GOT PICKED!');
+  assert.equal(lv.sections[2].finale, 'claw'); assert.ok(/in Arbeit/.test(lv.menu));
+  const make = (seed) => makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'prize', intro: 'on' } });
+  const a = make(249);
+  for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) a.stepOnce();
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.equal(a.roster[a.winner].name, 'SUNNY'); assert.equal(a.stateHash(), '67e62a3b');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.deepEqual([...new Set(a.notes.filter((n) => n.kind === 'out').map((n) => n.how))].sort(), ['hit', 'late']);
+  const first = Math.min(...a.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad' || n.kind === 'out').map((n) => n.t));
+  assert.ok(first < 3, `erstes Ereignis ${first}`);
+  assert.equal(a.notes.find((n) => n.t === first).what, 'KICKED BACK');
+  // Drehbuch: zweimal knapp vor der Glaswand abgerutscht (VIOLET, dann SUNNY), dann greift er SUNNY noch einmal; sie
+  // gewinnt, weil der Greifer sie in den Schacht fallen lässt (nicht durch einen Zufallssprung)
+  const z = a.claws[0], slips = a.notes.filter((n) => n.what === 'SLIPPED' || n.what === 'SO CLOSE');
+  assert.deepEqual(Array.from(slips, (n) => `${n.what}:${a.roster[n.rid].name}`), ['SO CLOSE:VIOLET', 'SO CLOSE:SUNNY']);
+  assert.equal(z.nSlip, 2); assert.equal(z.win, a.winner); assert.equal(z.ph, 7);
+  assert.ok(a.winnerT - slips[1].t < 2, 'Entscheidung in den letzten 2 s');
+  // Sichern nach dem ersten Abrutscher und in eine neue Simulation laden: gleiches Rennen, gleiches Drehbuch
+  const b = make(249);
+  while (!(b.final && b.claws[0].n === 1)) b.stepOnce();
+  const c = make(249); c.loadState(b.saveState());
+  for (const s of [b, c]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(c.stateHash(), '67e62a3b'); assert.equal(c.claws[0].win, a.winner);
+  // Die Galerie behält die langen Fassungen
+  for (const [id, hash] of [['lg-kickbacks', '1c92a195'], ['lg-crossing', '83a3c5a8']]) {
+    const g = makeSim(EBS, { seed: 1, aspect: '9:16', params: { mode: 'level', levelId: id, intro: 'on' } });
+    for (let n = 0; g.phase !== 'end' && n < 60 * 600; n++) g.stepOnce();
+    assert.equal(g.stateHash(), hash, id);
+  }
+});
+
 test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
   const { OUT_KINDS, outKind } = EBS.KnockoutLiga;
   for (const [how, k] of Object.entries(OUT_KINDS)) {
