@@ -78,8 +78,8 @@ Seed 164 (COCOA, die Truhe frisst RUBY, 22,4 s, `d611c6c5`).
 Nicht gelaufen: der vollständige `npm test`.
 
 **Export:** `node export.mjs --config <Eingabe mit levelId reef, Seed 240, 60 fps>`: 23,0 s, 1080×1920, 60 fps, mit
-Ton; Prüfung des Exporters OK (Codec, Auflösung, Bildrate, Frameanzahl, Dauer, Simulationszustand). Exportiert nach
-dem Ok des Nutzers zum Bilderbogen; der Upload für Mittwoch, 16.12.2026, 17:00 wartet auf seine Freigabe.
+Ton; Prüfung des Exporters OK (Codec, Auflösung, Bildrate, Frameanzahl, Dauer, Simulationszustand). Nach dem Ok des Nutzers
+hochgeladen und für Mittwoch, 16.12.2026, 17:00 geplant.
 
 ## 5 · Grenzen
 
