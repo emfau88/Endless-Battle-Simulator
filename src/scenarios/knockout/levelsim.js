@@ -84,7 +84,8 @@
       this.chasers = this.stage.elements.filter((el) => el.type === 'chaser');           // Jäger im Finale (F1 SNOWBALL!)
       this.jumpers = this.stage.elements.filter((el) => el.type === 'jumper');           // Drehbuch der Schanze (F3 FINAL JUMP)
       this.claws = this.stage.elements.filter((el) => el.type === 'claw');               // Greifautomat (F6 THE CLAW)
-      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.cupsF = this.stage.elements.filter((el) => el.type === 'cupsf');              // Muffinblech (F5 MUSICAL CUPS)
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws, ...this.cupsF]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -229,6 +230,7 @@
       if (this.chasers.length) this.chaseLogic(h);
       if (this.jumpers.length) this.jumpLogic(h);
       if (this.claws.length) this.clawLogic(h);
+      if (this.cupsF.length) this.cupsLogic(h);
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
       if (this.wheels.length) this.ferrisLogic();
@@ -752,6 +754,137 @@
         }
       }
     }
+    /** Muffinblech (Finale F5 MUSICAL CUPS, finales.js): verdecktes Drehbuch in Schritten (ph): 1 Tanz, 2 zu den
+     *  Bechern, 3 Kippen, 4 zurück, 5 Tanz um den letzten Becher, 6 Duell, 7 fertig. Solange die Musik spielt, rollt
+     *  das Feld als Reihe hin und her. MUSIC STOPS! (Runde 1 nach S1 s): Jede bekommt in ihrer Reihenfolge einen Becher;
+     *  bei mehr Murmeln als Bechern bleibt eine Randmurmel übrig (die, bei der die Wege der anderen kürzer sind) und
+     *  rollt ans nähere Ende. Ein Becher öffnet sich erst, wenn seine Murmel genau darüber steht; dann kippt das Blech
+     *  zum Ende der Übrigen und sie fällt in die Schüssel. Runde 2: nur der mittlere Becher. Die Musik stoppt, sobald
+     *  die Murmel pick3 (Seed, in der Reihe von links) 0,85 bis 1,6 Murmeln neben dem Becher liegt, ihre Nachbarin auf
+     *  der anderen Seite etwas weiter weg (frühestens min2 nach dem Wiederanlauf). Beide stürzen hin, die Nähere bekommt
+     *  ihn, die andere kommt knapp daneben zum Stehen. Kommt der Moment bis max2 nicht, stoppt sie trotzdem, und die
+     *  Nähere links oder rechts gewinnt (bei gleichem Weg pick). Gelenkt wird nur das Tempo längs des Blechs. Es gewinnt,
+     *  wer im letzten Becher am tiefsten sitzt. */
+    cupsLogic(h) {
+      const r = this.r, d = 2 * r, rt = this.world.t;
+      for (const z of this.cupsF) {
+        if (z.secNo !== this.secNo || z.ph >= 7) continue;
+        if (z.t0 < 0) { z.t0 = rt; z.ph = 1; }
+        const a = z.ang(rt), ca = Math.cos(a), sa = Math.sin(a), top = -(z.rad + r);
+        const loc = (m) => { const dx = m.x - z.cx, dy = m.y - z.py; return [dx * ca + dy * sa, -dx * sa + dy * ca + z.P]; };   // Blech-Koordinaten (finales.js)
+        const lx = (u) => loc(u.pm)[0], vl = (u) => u.pm.vx * ca + u.pm.vy * sa;
+        const live = this.runners.filter((u) => !u.out && u.pm.active && u.pm.collide).sort((p, q) => lx(p) - lx(q) || p.rid - q.rid);
+        const onTray = (u) => { const [x, y] = loc(u.pm); return Math.abs(x) < z.Lh && y > top - 0.5 * d && y < top + 0.5 * d; };
+        const inCup = (u, j) => { const [x, y] = loc(u.pm); return Math.abs(x - z.cxs[j]) < z.hw && y > top + 0.5 * d; };
+        // Lenken längs des Blechs: Feder zum Ziel tx (k), Dämpfung (c), Grenze der Beschleunigung (cap)
+        const drive = (u, tx, k, c, cap) => {
+          let acc = k * (tx - lx(u)) - c * vl(u);
+          acc = acc > cap ? cap : acc < -cap ? -cap : acc;
+          u.pm.vx += acc * h * ca; u.pm.vy += acc * h * sa; u.idle = 0;
+        };
+        const row = (tm, sp) => {
+          const on = live.filter(onTray), n = on.length, c0 = z.amp * Math.min(1, (rt - tm) / 0.3) * Math.sin(2 * Math.PI * (rt - tm) / z.beat);
+          on.forEach((u, i) => drive(u, c0 + (i - (n - 1) / 2) * sp, 40, 10, 1100));
+          return on;
+        };
+        const byRid = (rid) => (rid >= 0 ? this.runners.find((u) => u.rid === rid && !u.out && u.pm.active) : null) || null;
+        const ready = (u, x) => Math.abs(lx(u) - x) < 0.18 * d && Math.abs(vl(u)) < 220 && Math.abs(a) < 0.05;
+        switch (z.ph) {
+          case 1: {
+            if (rt - z.t0 < z.S1) { row(z.t0, z.sp); break; }
+            z.tS1 = rt; z.ph = 2; this.musicStops(z);
+            // Zuteilung in der Reihenfolge; übrig bleiben Randmurmeln (links l, rechts der Rest)
+            const C = z.cxs, n = live.length, X = live.map(lx), k = Math.min(n, C.length);
+            let best = null;
+            if (n > C.length) {
+              for (let l = 0; l <= n - C.length; l++) {
+                let cost = 0; for (let j = 0; j < C.length; j++) cost += Math.abs(X[l + j] - C[j]);
+                if (!best || cost < best.cost) best = { cost, l, cups: C.map((_, j) => j) };
+              }
+            } else {
+              const sets = k === 3 ? [[0, 1, 2]] : k === 2 ? [[0, 1], [0, 2], [1, 2]] : k === 1 ? [[0], [1], [2]] : [[]];
+              for (const s of sets) { let cost = 0; s.forEach((j, i) => { cost += Math.abs(X[i] - C[j]); }); if (!best || cost < best.cost) best = { cost, l: 0, cups: s }; }
+            }
+            best.cups.forEach((j, i) => { z['g' + j] = live[best.l + i].rid; });
+            const lost = [...live.slice(0, best.l), ...live.slice(best.l + best.cups.length)];
+            z.lz = lost.length ? lost[0].rid : -1; z.side = lost.length ? (best.l > 0 ? -1 : 1) : 0;
+            break;
+          }
+          case 2: {
+            let all = true;
+            for (let j = 0; j < z.cxs.length; j++) {
+              const u = byRid(z['g' + j]);
+              if (!u) continue;
+              if (z['o' + j] < 0) { all = false; drive(u, z.cxs[j], 70, 14, 2200); if (ready(u, z.cxs[j])) z['o' + j] = rt; }
+              else if (!inCup(u, j)) { all = false; drive(u, z.cxs[j], 40, 10, 1500); }
+            }
+            const lu = byRid(z.lz);
+            if (lu) drive(lu, z.side * (z.Lh - 0.9 * d), 40, 10, 1500);
+            if ((all && rt - z.tS1 >= 0.55) || rt - z.tS1 >= 1.2) { z.tTilt = rt; z.ph = z.side ? 3 : 4; if (!z.side) z.tBack = rt; }
+            break;
+          }
+          case 3: {
+            const lu = byRid(z.lz);
+            if (rt - z.tTilt >= 0.45 && (!lu || rt - z.tTilt >= 1.3)) { z.tBack = rt; z.ph = 4; }
+            break;
+          }
+          case 4: {
+            if (rt - z.tBack < 0.3) break;
+            z.tPop = rt; z.ph = 5;
+            if (live.length === 1) this.cupsWin(z, live[0]);
+            break;
+          }
+          case 5: {
+            const on = row(z.tPop, z.sp2), u2 = rt - z.tPop, cw = z.cxs[1];
+            if (u2 < z.min2) break;
+            const pi = Math.min(z.pick3, on.length - 1), P = on[pi];
+            let w = null, ru = null;
+            if (P) {
+              const dP = Math.abs(lx(P) - cw);
+              for (const q of [on[pi - 1], on[pi + 1]]) {
+                if (!q || (lx(P) - cw) * (lx(q) - cw) >= 0) continue;
+                const dQ = Math.abs(lx(q) - cw);
+                if (dP >= 0.85 * d && dP <= 1.6 * d && dQ >= dP + 0.15 * d && dQ <= 2.4 * d) { w = P; ru = q; }
+              }
+            }
+            if (!w && u2 < z.max2) break;
+            z.tS2 = rt; z.ph = 6; this.musicStops(z);
+            // Ohne den Moment: die Nächste links und rechts vom Becher; liegen alle auf einer Seite, gewinnt die vordere
+            const left = live.filter((u) => lx(u) < cw), right = live.filter((u) => lx(u) >= cw), lc = left[left.length - 1], rc = right[0];
+            if (w) { /* Drehbuch */ } else if (lc && rc) {
+              const dl = cw - lx(lc), dr = lx(rc) - cw;
+              w = Math.abs(dl - dr) < 0.05 * d ? (z.pick ? rc : lc) : dl < dr ? lc : rc; ru = w === lc ? rc : lc;
+            } else if (lc) { w = lc; ru = left[left.length - 2]; } else if (rc) { w = rc; ru = right[1]; }
+            z.w2 = w ? w.rid : -1; z.r2 = ru ? ru.rid : -1;
+            z.x2 = ru ? (lx(ru) < cw ? -1 : 1) : 0;
+            break;
+          }
+          case 6: {
+            const w = byRid(z.w2), cw = z.cxs[1];
+            for (const u of live) {
+              if (u === w) { if (z.q1 < 0) { drive(u, cw, 70, 14, 2200); if (ready(u, cw)) z.q1 = rt; } else drive(u, cw, 40, 10, 1500); }
+              else if (u.rid === z.r2) drive(u, cw + z.x2 * (z.q1 < 0 ? 0.95 : 1.25) * d, 70, 14, 2200);   // knapp daneben, nach dem Öffnen ein Stück zurück
+              else drive(u, lx(u), 0, 8, 900);
+            }
+            if (z.q1 < 0 && rt - z.tS2 > 1.6) z.q1 = rt;          // Notfall: Becher auf, wer hineinfällt, gewinnt
+            if (z.q1 >= 0) {
+              let u = null; for (const q of live) if (inCup(q, 1) && (!u || loc(q.pm)[1] > loc(u.pm)[1])) u = q;
+              if (u) this.cupsWin(z, u);
+            }
+            break;
+          }
+        }
+      }
+    }
+    /** MUSIC STOPS! als Band (wie ein Ereignis), mit Klang. */
+    musicStops(z) {
+      this.notes.push({ kind: 'event', what: 'MUSIC STOPS!', title: '', id: 'music', rid: -1, t: this.t, x: z.cx, y: z.cy });
+      this.emit('gate', z.cx, z.cy, 1, -1);
+    }
+    cupsWin(z, u) {
+      z.win = u.rid; z.ph = 7;
+      this.arrive(u, this.world.t);
+    }
     hatch(u, how) {
       const m = u.pm;
       if (u.hatchT >= 0) return;
@@ -780,6 +913,9 @@
       // gibt es keine Führende). Ränge und Reihenfolge bleiben.
       const cz = this.claws && this.claws.find((z) => z.secNo === this.secNo);
       if (cz) lead = cz.rid >= 0 ? cz.rid : cz.win;
+      // F5 MUSICAL CUPS: Die Krone bekommt erst, wer den letzten Becher hat
+      const mz = this.cupsF && this.cupsF.find((z) => z.secNo === this.secNo);
+      if (mz) lead = mz.win;
       if (lead !== this.leader && this.leader >= 0 && this.phase === 'race') this.leadChanges++;
       if (lead !== this.leader) this.leaderSince = this.t;
       this.leader = lead; this.order = list.map((u) => u.rid);
@@ -1025,6 +1161,7 @@
     chaser: ['s', 'v', 'startAt', 'endAt', 'n', 'rid0', 'a0', 'ct0', 'rid1', 'a1', 'ct1', 'rid2', 'a2', 'ct2', 'rid3', 'a3', 'ct3'],
     jumper: ['n', 'rid0', 'rid1', 'rid2', 'rid3', 'p0', 'p1', 'p2', 'p3'],
     claw: ['ph', 't0', 'hx', 'gy', 'n', 'rid', 'tid', 'sx', 'last', 'win'],
+    cupsf: ['ph', 't0', 'tS1', 'tTilt', 'tBack', 'tPop', 'tS2', 'o0', 'o1', 'o2', 'q1', 'side', 'win', 'g0', 'g1', 'g2', 'lz', 'w2', 'r2', 'x2'],
     freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
   };
   const stateOf = (el) => {

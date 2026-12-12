@@ -23,6 +23,14 @@
  * fallen lässt, die gewinnt (GOT PICKED!). Drehbuch (verdeckt, per Seed reproduzierbar): Der erste Griff rutscht
  * immer ab, früh (SLIPPED!) oder knapp vor der Glaswand (SO CLOSE!), manchmal auch der zweite; danach greift er die
  * Abgerutschte noch einmal oder die Nächste. Die Logik steht in levelsim.js (clawLogic), das Bild in art.js.
+ *
+ * F5 MUSICAL CUPS: Die Vier fallen auf ein Muffinblech mit drei Bechern, das auf einem Tortenständer schaukelt. Solange
+ * die Musik spielt (Grammophon), rollen sie als Reihe hin und her; die Becher sind zu. MUSIC STOPS!: Alle stürzen zu den
+ * Bechern, ein Becher öffnet sich erst unter seiner Murmel. Wer übrig ist, rollt ans Ende, das Blech kippt, das Tor
+ * klappt auf, sie fällt in die Teigschüssel (NO CUP). Runde 2: Die Becher werfen die Drei wieder hoch, nur der mittlere
+ * bleibt; die Musik stoppt, sobald er zwischen zwei Murmeln liegt. Beide stürzen hin, wer zuerst drinsitzt, gewinnt
+ * (GOT THE CUP!). Drehbuch (verdeckt, per Seed reproduzierbar): wann die Musik in Runde 1 stoppt und wer das Duell
+ * gewinnt. Die Logik steht in levelsim.js (cupsLogic), das Bild in art.js.
  */
 (function (global) {
   'use strict';
@@ -160,6 +168,82 @@
     return { path, fin: b.finish, entry: c.prev.exit, exit: null };
   }
 
+  /** Startwerte F5 (Längen in Murmeln d, Winkel in rad, Zeiten in s): Fallhöhe aus der Schleuse fall, Blech bis edge
+   *  vor den Wänden, Kamera cam unter der Schleuse, Lager des Tortenständers pivot unter der Oberfläche, Becher bei cups (Mitte des Blechs 0), Öffnung
+   *  w, Tiefe deep, Tore an den Enden gate hoch, Teigschüsseln unter den Enden (Rand bowl unter dem Blech, raus ab kill
+   *  tiefer). Tanz: Reihe mit Abstand sp schwingt
+   *  mit amp um die Mitte im Takt beat, das Blech neigt sich dazu mit rock; in Runde 2 mit Abstand sp2, damit die beiden
+   *  am Becher je gut eine Murmel weit laufen. Runde 1 stoppt nach einer der Zeiten stop (Seed), das Blech kippt um
+   *  tilt; Runde 2 stoppt frühestens min2, spätestens max2 nach dem Wiederanlauf. Drehbuch: pick3 (Seed) ist die
+   *  Murmel in der Reihe (von links), die in Runde 2 den Becher bekommt. */
+  const CUPS = { fall: 5.0, cam: 4.5, edge: 2.7, pivot: 1.8, cups: [-2.5, 0, 2.5], w: 1.55, deep: 1.0, gate: 1.3, bowl: 3.4, kill: 0.9,
+    sp: 1.25, sp2: 2.2, amp: 2.0, beat: 1.5, rock: 0.09, stop: [1.9, 2.1, 2.3], tilt: 0.4, min2: 0.8, max2: 1.8 };
+
+  function cupsFinal(b, c) {
+    const d = c.d, Z = CUPS, [x0, y0] = c.prev.exit, { X0, X1, CX } = G, rad = b.rad;
+    const cx = CX, cy = y0 + Z.fall * d, P = Z.pivot * d, py = cy + P, Lh = CX - X0 - Z.edge * d, hw = Z.w * d / 2, D = Z.deep * d, cxs = Z.cups.map((q) => q * d);
+    if (Math.abs(x0 - cx) > Lh - 2 * d) throw new Error('MUSICAL CUPS: Schleuse zu weit außen');
+    const rn = b.rng, s01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), TW = 2 * Math.PI;
+    const el = { type: 'cupsf', cx, cy, P, py, Lh, hw, D, cxs, rad, gateH: Z.gate * d, K: Z.tilt, rock: Z.rock, beat: Z.beat, amp: Z.amp * d, sp: Z.sp * d, sp2: Z.sp2 * d,
+      S1: Z.stop[Math.floor(rn.next() * Z.stop.length)], pick: rn.next() < 0.5 ? 0 : 1, pick3: Math.floor(rn.next() * 3), min2: Z.min2, max2: Z.max2, yb: cy + Z.bowl * d,
+      xl: cx - Lh + 0.8 * d, xr: cx + Lh - 0.8 * d, X0, X1, gx: X0 + 2.0 * d, gy: cy - 5.2 * d,
+      ph: 0, t0: -1, tS1: -1, tTilt: -1, tBack: -1, tPop: -1, tS2: -1, o0: -1, o1: -1, o2: -1, q1: -1, side: 0, win: -1,
+      g0: -1, g1: -1, g2: -1, lz: -1, w2: -1, r2: -1, x2: 0, bodies: [],
+      box: { x0: 0, y0: y0 - 2 * d, x1: 1080, y1: cy + 9 * d }, calm: { x0: cx - Lh - d, y0: cy - 3 * d, x1: cx + Lh + d, y1: cy + D + 2 * d } };
+    // Neigung des Blechs: Tanz (schwingt gegen die Reihe, so scheint sie zu rollen), Halt, Kippen zur Übrigen, zurück,
+    // Tanz in Runde 2, Halt. Jede Stufe beginnt mit dem Wert, bei dem die vorige stand (keine Sprünge).
+    const dance = (t, tm) => -el.rock * Math.sin(TW * (t - tm) / el.beat) * s01((t - tm) / 0.3);
+    el.ang = (t) => {
+      if (el.t0 < 0 || t < el.t0) return 0;
+      if (el.tS1 < 0 || t < el.tS1) return dance(t, el.t0);
+      if (el.tTilt < 0 || t < el.tTilt) return dance(el.tS1, el.t0) * (1 - s01((t - el.tS1) / 0.2));
+      if (el.tBack < 0 || t < el.tBack) return el.side * el.K * s01((t - el.tTilt) / 0.3);
+      if (el.tPop < 0 || t < el.tPop) return el.side * el.K * s01((el.tBack - el.tTilt) / 0.3) * (1 - s01((t - el.tBack) / 0.3));
+      if (el.tS2 < 0 || t < el.tS2) return dance(t, el.tPop);
+      return dance(el.tS2, el.tPop) * (1 - s01((t - el.tS2) / 0.2));
+    };
+    // Boden eines Bechers: bündig (zu), öffnet in 0,12 s unter seiner Murmel, wirft sie in 0,2 s wieder hoch (tPop);
+    // der mittlere öffnet in Runde 2 noch einmal (q1)
+    el.floor = (j, t) => {
+      let f = 0;
+      const o = el['o' + j];
+      if (o >= 0 && t >= o) f = s01((t - o) / 0.12);
+      if (el.tPop >= 0 && t >= el.tPop) f *= 1 - s01((t - el.tPop) / 0.2);
+      if (j === 1 && el.q1 >= 0 && t >= el.q1) f = Math.max(f, s01((t - el.q1) / 0.12));
+      return f * D;
+    };
+    // Tor am Ende der Übrigen: klappt beim Kippen nach außen, beim Zurückkippen wieder hoch
+    el.gate = (s, t) => {
+      if (el.side !== s || el.tTilt < 0 || t < el.tTilt) return 0;
+      const u = s01((t - el.tTilt) / 0.2);
+      return el.tBack >= 0 && t >= el.tBack ? u * (1 - s01((t - el.tBack) / 0.2)) : u;
+    };
+    // Blech-Koordinaten (lx längs, ly nach unten, 0 = Mitte der Oberfläche) in die Welt; gedreht wird um das Lager
+    const at = (lx, ly, t) => { const a = el.ang(t), ca = Math.cos(a), sa = Math.sin(a); return { x: cx + lx * ca - (ly - P) * sa, y: py + lx * sa + (ly - P) * ca, a }; };
+    // Blech: Oberfläche mit drei Öffnungen, darunter die Becherwände
+    const sh = [], edges = [-Lh];
+    for (const q of cxs) edges.push(q - hw, q + hw);
+    edges.push(Lh);
+    for (let i = 0; i < edges.length; i += 2) sh.push({ ax: edges[i], ay: 0, bx: edges[i + 1], by: 0, rad });
+    for (const q of cxs) for (const s of [-1, 1]) sh.push({ ax: q + s * hw, ay: 0, bx: q + s * hw, by: D + rad, rad });
+    el.bodies.push(b._body(sh, (t) => at(0, 0, t), { look: 'tin', tag: 'platform' }));
+    cxs.forEach((q, j) => el.bodies.push(b._body([{ ax: -(hw - rad), ay: 0, bx: hw - rad, by: 0, rad }], (t) => at(q, el.floor(j, t), t), { look: 'tin', tag: 'platform' })));
+    for (const s of [-1, 1]) {
+      el.bodies.push(b._body([{ ax: 0, ay: 0, bx: 0, by: -el.gateH, rad: 0.8 * rad }], (t) => { const p = at(s * Lh, 0, t); p.a += s * (Math.PI / 2) * el.gate(s, t); return p; },
+        { look: 'tin', tag: 'platform' }));
+    }
+    // Teigschüsseln unter beiden Enden: wer hineinfällt, ist raus (NO CUP); ohne Wände, das Bild zeichnet art.js
+    el.bowls = [[X0 + 0.3 * d, el.xl + 4], [el.xr - 4, X1 - 0.3 * d]];
+    for (const [xa, xb] of el.bowls) b.pit(xa, xb, el.yb, el.yb + 3 * d, { kill: true, depth: Z.kill * d, how: 'cup', stripes: false, look: 'batter' });
+    el.state = () => [el.ph, el.t0, el.tS1, el.tTilt, el.tBack, el.tPop, el.tS2, el.o0, el.o1, el.o2, el.q1, el.side, el.win, el.g0, el.g1, el.g2, el.lz, el.w2, el.r2, el.x2];
+    b._add(el);
+    // Ziel: Es gewinnt, wer im letzten Becher sitzt (levelsim.js). Die Linie liegt nur pro forma weit unter dem Ständer,
+    // dort kommt niemand hin. Kurzer Weg unter der Schleuse: Die Kamera steht das ganze Finale still (wie THE CLAW), so
+    // tief, dass Blech und Schüsseln über dem unteren Fünftel liegen (dort blendet YouTube Titel und Knöpfe ein).
+    const fin = { ax: cx - 1, ay: cy + 12 * d, bx: cx + 1, by: cy + 12 * d }, yc = y0 + Z.cam * d;
+    return { path: [[x0, yc], [x0, yc + 2]], fin, entry: c.prev.exit, exit: null };
+  }
+
   function snowballFinal(b, c) {
     const d = c.d, Z = SNOW, [x0, y0] = c.prev.exit, rad = b.rad, R0 = Z.r0 * d, gw = 2 * R0 + 0.6 * d;
     const kA = tand(Z.kA), kB = tand(Z.kB), kC = tand(Z.kC);
@@ -199,7 +283,8 @@
     snowball: { id: 'snowball', title: 'SNOWBALL!', build: snowballFinal, tags: G.T([], ['snowball'], ['snowball']), rule: 'OUTRUN THE SNOWBALL', win: 'ESCAPED!' },
     jump: { id: 'jump', title: 'FINAL JUMP', build: jumpFinal, tags: G.T([], [], ['choco']), rule: 'STICK THE LANDING', win: 'LANDED IT!' },
     claw: { id: 'claw', title: 'THE CLAW', build: clawFinal, tags: G.T([], [], []), rule: 'GET PICKED TO WIN', win: 'GOT PICKED!' },
+    cups: { id: 'cups', title: 'MUSICAL CUPS', build: cupsFinal, tags: G.T([], [], ['cup']), rule: 'NO CUP = OUT', win: 'GOT THE CUP!' },
   };
 
-  G.FINALES = FINALES; G.SNOW = SNOW; G.JUMPF = JUMP; G.CLAWF = CLAW;
+  G.FINALES = FINALES; G.SNOW = SNOW; G.JUMPF = JUMP; G.CLAWF = CLAW; G.CUPSF = CUPS;
 })(typeof window !== 'undefined' ? window : globalThis);
