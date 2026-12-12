@@ -1,0 +1,416 @@
+# Murmel-Liga · Jagd-Rennen: Wurm, Gewitterwolke, Schleim (Plan, 12.12.2026)
+
+**Status:** Entwurf. Paket J0 (Vorschau der drei Jäger) ist erledigt, die Bilder liegen beim Nutzer. Es wartet auf
+**Stopp 0**: Urteil zu den Bildern und Wahl des ersten Jägers. Am Simulator ist noch nichts gebaut.
+
+**Anlass (Nutzer, 12.12.2026):** Lange Videos, dazu Shorts, in denen der bekannte Kader **gejagt** wird, etwa von einem
+fressenden Wurm oder einer Wolke, und immer weniger Murmeln übrig bleiben.
+
+**Einordnung:** Kein neues Szenario. Das ist die Rennform **ESCAPE** der Murmel-Liga (F3 im
+[Bauplan](LIGA_BAUPLAN_2026-12-05.md), Paket B29; L9 im [Masterplan](MASTERPLAN_2026-12-04.md)). Dieser Plan führt
+B29 und L9 aus; dort steht nur noch der Verweis hierher. Es laufen dieselben 24 Murmeln mit Augen (`league24`), mit
+derselben Physik, demselben Bild und demselben Export.
+
+## 0 · Stand der Pakete
+
+Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request wie das Paket nachgezogen.
+
+| Paket | Inhalt | Stand |
+|---|---|---|
+| J0 | Vorschau der drei Jäger, je 16:9 und 9:16 | **Erledigt** (12.12.2026), Abschnitt 4 |
+| J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Offen** |
+| J2 | Gewitterwolke, erster Short STORM TOWER | **Offen** |
+| J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen** |
+| J4 | Lange Strecke WORM VALLEY (16:9), Messung, Seed-Suche | **Offen** |
+| J5 | Glück, Pech und Gags rund um den Jäger, Ton | **Offen** |
+| J6 | Short WORM TOWER | **Offen** |
+| J7 | Schleim-Murmeln (INFECTION) | **Offen** |
+| J8 | Dach „3 HUNTERS, 1 SURVIVOR“ und Serie mit neuer Optik | **Offen** |
+
+## 1 · Kurzfassung
+
+1. **Drei Jäger, ein Kern.** Wurm, Gewitterwolke und Schleim teilen sich eine Regel: Der Jäger hat einen **Takt**,
+   man sieht vorher, **wen** er sich holt, dann kommt der **Fang**. Nur das Bild und die Art des Fangs sind je Jäger
+   anders.
+2. **Eine Strecke für alle.** Ein Zickzack-Hang ohne Schleusen, gebaut aus einer Liste von Räumen. Hochformat und
+   Querformat nutzen denselben Baustein; die Länge ist nur die Zahl der Räume.
+3. **Reihenfolge:** Kern und Strecke, dann die Wolke als Short (kleinster Aufwand, prüft alles Gemeinsame), dann der
+   Wurm als erstes langes Video, dann Wurm-Short, Schleim und das Dach mit drei Jägern.
+4. **Alte Videos bleiben gleich.** Alles Neue hängt an neuen Leveln und neuen Bausteinen. Die Referenz-Hashes ändern
+   sich nicht.
+
+## 2 · Leitplanken
+
+Es gilt [AGENTS.md](../AGENTS.md). Für dieses Vorhaben heißt das im Einzelnen:
+
+- **Nichts Altes anfassen.** `chaseLogic` und das Finale SNOWBALL! bleiben, wie sie sind. Der neue Jäger ist ein
+  eigener Baustein mit eigener Logik. Nach jedem Paket, das die Simulation berührt: `npm run golden`, unverändert.
+- **Nur Seed-Zufall.** Der Jäger rechnet nur mit dem Zustand der Simulation. Gleichstand entscheidet die
+  Kader-Nummer (`rid`), nie die Reihenfolge im Speicher.
+- **Zustand nur als einfache Felder** (Zahl, Wahrheitswert, Text) direkt am Baustein, also `rid0` bis `rid23`,
+  `ct0` bis `ct23`. Sichern und Laden nimmt nur einfache Werte mit (`prim()` in `levelsim.js`); eine Liste ginge
+  beim Sprung verloren.
+- **Seek-Regel.** Körper des Wurms, Blitz, Schleim und Marke sind reine Funktionen aus Zustand und Zeit. Kein
+  Zähler im Painter. Nach jedem Darstellungs-Paket: `node scripts/knockout-seek.mjs` auf dem Probe-Level.
+- **Sichtbare Regel statt verdeckter Regie.** Takt und Ziel-Marke stehen im Bild; der Zuschauer sieht, warum es
+  diese Murmel trifft. Verdeckt bleibt nur das Tempo des Jägers (er hält Abstand zum Feldende); das steht in
+  Abschnitt 5.
+- **Der Jäger ist immer im Bild.** Erster Fang spätestens nach 10 s (lang) und nach 4 s (Short).
+- **Die Kamera zeigt das Feldende,** nicht die Spitze. Dort liegt die Spannung.
+- **Kindgerecht.** Niemand geht kaputt: Gefressene sitzen sichtbar und genervt im Bauch, Getroffene werden
+  rußig und verpuffen, Angesteckte grinsen schief. Nach dem Sieg spuckt der Wurm alle wieder aus.
+- **Alle Texte im Video englisch.** Bedienung und Dokumente deutsch.
+- **Shorts:** 20 bis 25 s, 60 fps, kein Rahmen aus Anzeigen, keine Musik, Klänge nur zu Ereignissen (`tone: cues`).
+- **Exporte** über 20 s nur auf ausdrücklichen Auftrag, nie zwei zugleich. Proben als Ausschnitt
+  (`--clip-start`, `--clip-duration`).
+- **Messen:** rund 50 Läufe je Messung, 250 bis 300 für die Seed-Suche. Kein voller `npm test`.
+
+## 3 · Ehrliche Einwände
+
+- **Das Format allein trägt nicht.** Überlebensrennen mit Jäger gehören bei den großen Kanälen der Nische zu den
+  meistgesehenen Videos. Namenlose Kopien kleiner Kanäle bleiben aber klein. Unser Vorteil ist der bekannte Kader
+  mit Gesichtern und ein Jäger mit Charakter; beides muss in jedem Bild zu sehen sein. Die Zahlen dazu liegen lokal
+  in der privaten Marktrecherche, nicht im Repository.
+- **Die Länge.** Die Vorbilder dauern 8 bis 10 Minuten. Unsere Murmeln sind schnell: Zwölf Räume ergeben geschätzt
+  zwei Minuten. Mehr Länge kommt nur über mehr Räume oder mehrere Runden, nicht über Warten. Empfehlung: erst zwölf
+  Räume messen, dann an Stopp 2 über die Länge entscheiden.
+- **CLOCKWORK wartet.** Das erste lange Liga-Video ist noch nicht fertig. Das Vorziehen ist vertretbar, weil eine
+  Strecke ohne Schleusen einfacher ist; es bleibt aber eine Verschiebung.
+- **Der Schleim ist das größte Risiko.** Ansteckung durch Berührung läuft in einem dichten Feld in wenigen Sekunden
+  durch. Deshalb kommt er zuletzt und nur mit Bremse (Abschnitt 6.3).
+- **Der Wurm hat keinen Körper in der Physik.** Er schiebt nichts und bleibt nirgends hängen. Das ist sicher und
+  einfach, aber er gleitet über Hindernisse hinweg. Ob das stört, zeigt Stopp 2.
+
+## 4 · Stilbibel
+
+Vorlage ist die Datei [`docs/reference/jagd-vorschau.js`](reference/jagd-vorschau.js) (`STYLE`, `drawWorm`,
+`drawStorm`, `slimeOver`, `slimeGlow`). Sie ist nur Vorschau und wird vom Simulator nie geladen. Beim Bauen wandern
+die Zeichnungen nach `src/scenarios/knockout/art.js`; die Zahlen unten sind die Startwerte.
+
+Neu rendern (Ausgabe nach `output/jagd-vorschau/`, bleibt lokal):
+
+```bash
+node scripts/jagd-vorschau.mjs
+```
+
+**Was die Bilder zeigen und was nicht:** Bahn, Welt und Murmeln stammen aus echten Läufen mit dem echten Painter.
+Die Jäger sind fürs Bild gestellt. Ausnahme: Der Wurm im Hochformat liest den echten Jäger aus dem Finale SNOWBALL!.
+
+| Wurm 16:9 | Wolke 16:9 | Schleim 16:9 |
+|---|---|---|
+| ![Wurm quer](reference/jagd-wurm-16x9.jpg) | ![Wolke quer](reference/jagd-sturm-16x9.jpg) | ![Schleim quer](reference/jagd-infektion-16x9.jpg) |
+
+| Wurm 9:16 | Wolke 9:16 | Schleim 9:16 |
+|---|---|---|
+| ![Wurm hoch](reference/jagd-wurm-9x16.jpg) | ![Wolke hoch](reference/jagd-sturm-9x16.jpg) | ![Schleim hoch](reference/jagd-infektion-9x16.jpg) |
+
+### 4.1 Gemeinsam
+
+- Toon-Stil der Liga: satte Fläche, dunkle Kontur in der Farbe der Figur (nie reines Schwarz), ein Glanzlicht.
+- Jeder Jäger hat **Augen, die die nächste Beute ansehen**, und ein Gesicht mit einer klaren Laune.
+- Murmeln in der Nähe des Jägers schauen ängstlich zu ihm (`mood: 'fear'`).
+- Meldung beim Fang: dunkle Karte mit heller Schrift in der Farbe des Jägers, am Ort des Geschehens, nie über dem
+  Jäger: `MINT GOT EATEN!`, `ZEBRA ZAPPED!`, `BEE IS NEXT!`.
+- Regelzeile am Anfang groß: `ESCAPE THE HUNGRY WORM`, `STAY AHEAD OF THE STORM`, `DON'T GET SLIMED`.
+- Zähler nur im langen Video: `18 LEFT | 6 EATEN`.
+
+### 4.2 Wurm
+
+| Wert | Start |
+|---|---|
+| Körper, Bauch, Ringe | `#ff7a2f`, `#ffd36b`, `#c2481a` |
+| Kontur, Maul, Zunge, Zähne | `#43190a`, `#5a0f1e`, `#ff6f91`, `#fffdf2` |
+| Körperradius | 1,05 Murmel-Durchmesser |
+| Kopfradius | 1,38 Körperradien |
+| Länge ohne Beute | 11 Durchmesser |
+| Zuwachs je Fang | 2,5 Körperradien, höchstens 26 Durchmesser Gesamtlänge |
+| Beule über einer Gefressenen | 30 % des Radius; die Murmel ist halb sichtbar, Blick genervt |
+
+Der Körper liegt auf der Bahn (Unterkante bleibt gleich, Beulen heben sich nach oben), wird zum Schwanz dünn, und
+das Maul öffnet sich, je näher die Beute ist. Fühler und Brauen geben die Laune.
+
+### 4.3 Gewitterwolke
+
+| Wert | Start |
+|---|---|
+| Wolke oben, Mitte, unten, Rand | `#17142b`, `#3d3960`, `#5d5a86`, `#8f8cb8` |
+| Kontur | `#120f24` |
+| Blitz, Kern | `#ffe45c`, `#fffbe0` |
+| Unterkante im Bild | 20 % der Höhe im Hochformat, 30 % im Querformat |
+
+Zwei Reihen runder Bäusche über die ganze Breite, ein großes Gesicht, Regen darunter. Der Blitz ist ein dicker
+Zacken mit hellem Kern und Schein; die Getroffene bekommt Kreuz-Augen und einen hellen Ring. Regelzeile und Zähler
+stehen **in** der Wolke, damit das Rennen frei bleibt.
+
+### 4.4 Schleim-Murmeln
+
+| Wert | Start |
+|---|---|
+| Schleim, dunkel, hell | `#7fdc3c`, `#3f8f1e`, `#d6ff9a` |
+| Augen, Kontur | `#f7ff9e`, `#1f4a12` |
+
+Eine Schleim-Kappe mit Tropfen liegt über der oberen Hälfte; **Farbe und Muster der Murmel bleiben unten
+sichtbar**, damit man sie wiedererkennt. Ein großes und ein kleines Auge, gezackter Mund, grüner Schein, kleine
+Blasen steigen auf.
+
+## 5 · Der gemeinsame Kern: die Jagd-Regel
+
+Ein Level bekommt die Regel über `rules.hunt`. Ohne sie ändert sich nichts.
+
+```js
+rules: { hunt: { kind: 'storm' | 'worm' | 'slime', first: 3.5, beat: 1.8, warn: 0.7, gapMin: 0.9, escape: 1 } }
+```
+
+| Begriff | Bedeutung | Start lang (16:9) | Start Short (9:16) |
+|---|---|---|---|
+| `first` | Zeit bis zum ersten Fang | 8 s | 3,5 s |
+| `beat` | Takt zwischen zwei Fängen | 5,5 s | 1,8 s |
+| `warn` | so lange vorher erscheint die Ziel-Marke | 1,2 s | 0,7 s |
+| `gapMin` | kleinster Abstand zweier Fänge | 1,5 s | 0,9 s |
+| `escape` | so viele kommen durch | 3 (das Podest) | 1 |
+| Feld | Murmeln am Start | 24 | 12 |
+
+**Ablauf eines Takts**
+
+1. **Marke.** `warn` Sekunden vor dem Fang bekommt die **Letzte** (kleinster Fortschritt auf der Ideallinie) die
+   Marke: roter Ring, Ausrufezeichen, Angst-Blick. Die Marke wird in jedem Schritt neu vergeben. Überholt die
+   Markierte in letzter Sekunde, springt die Marke auf die neue Letzte. Das ist der Kern der Spannung.
+2. **Fang.** Zum Takt holt der Jäger die Markierte: Der Wurm schnellt vor, die Wolke blitzt.
+3. **Sofort-Fang.** Wer **hinter dem Jäger** landet (hinter dem Wurmkopf, über der Wolkenkante), ist sofort dran,
+   auch außerhalb des Takts. Danach gilt `gapMin`, damit jeder Fang lesbar bleibt.
+4. **Die Führende ist nie Ziel,** weil immer nur die Letzte dran ist.
+5. **Ende.** Wer als Erste durch den Ausgang rollt, gewinnt (`NAME ESCAPED!`). Im langen Video zählen die nächsten
+   bis `escape` als Platz 2 und 3. Danach holt der Jäger den Rest im Abstand von 0,35 s, wie beim Schneeball.
+
+**Der Takt passt sich an (das Gummiband, verdeckt):** Damit am Ausgang die richtige Zahl übrig ist, wird der Takt
+aus dem Stand des Rennens neu berechnet: Reststrecke der Führenden geteilt durch ihr mittleres Tempo ergibt die
+Restzeit; Restzeit geteilt durch die noch fälligen Fänge ergibt den Takt, begrenzt auf das 0,6- bis 1,6-Fache des
+Startwerts. Das ist eine reine Rechnung aus dem Zustand und damit reproduzierbar.
+
+**Ort im Code**
+
+| Was | Wo |
+|---|---|
+| Logik `huntLogic(h)` (Takt, Marke, Fang, Ende) | `src/scenarios/knockout/levelsim.js`, neben `chaseLogic`; aufgerufen nur, wenn das Level `rules.hunt` hat |
+| Baustein `hunter` (Zustand als einfache Felder) und Strecken-Bauer `zigzag()` | neue Datei `src/scenarios/knockout/levels/hunt.js`, angemeldet wie `finales.js` (auch in `FILES` in `scripts/knockout-lab.mjs` und in der Ladeliste des Szenarios) |
+| Aus-Arten `eaten: 'GOT EATEN'`, `zapped: 'ZAPPED'`, `slimed: 'SLIMED'` (Familie `hunt`) | `src/scenarios/knockout/liga.js`, `OUT_KINDS` |
+| Kamera aufs Feldende | `focus()` in `levelsim.js`: neuer Zweig nur für Level mit `rules.hunt` |
+| Bild von Jäger, Marke, Zähler | `src/scenarios/knockout/art.js` (Zeichnung), `renderer.js` (Aufruf in `paintLevel`, Zähler in `levelOverlay`) |
+| Klänge | `src/scenarios/knockout/cues.js` |
+
+**Kamera:** Im Bild sind immer der Jäger und die letzten sechs Murmeln. Querformat: feste Breite wie THE AVALANCHE
+(`zmin = zmax = 0,78`, `lockX`), die Kamera fährt nur in der Höhe. Hochformat: Zoom 1,0, der Wurmkopf sitzt im
+oberen Drittel, die Wolkenkante bei 20 % der Höhe. Die Spitze darf aus dem Bild laufen; die Streckenleiste zeigt,
+wo sie ist.
+
+**Anzeige:** Im langen Video der Zähler oben und der **Jäger als Zeichen auf der Streckenleiste**, hinter den
+Punkten der Murmeln. In Shorts nur Regelzeile am Anfang, Marke und Fang-Karten.
+
+## 6 · Die drei Jäger
+
+### 6.1 Gewitterwolke (`kind: 'storm'`)
+
+- Die Wolke ist eine **waagerechte Linie**, die mit dem Feld sinkt: Ihre Unterkante liegt 3,2 Durchmesser über der
+  Letzten und steigt nie wieder.
+- Zum Takt trifft der Blitz die Markierte. Wer länger als 0,3 s über der Kante ist, wird sofort getroffen.
+- Die Getroffene leuchtet 0,25 s, wird rußig mit Kreuz-Augen und verpufft nach 0,6 s (`ZAPPED`).
+- Passt zu jeder Welt mit eigenem Kleid: Regen im Märchenwald, Schneesturm im Winterwunderland (dort gibt es schon
+  `FROZEN SOLID`), Zuckerwatte-Wolke in der Lebkuchen-Bäckerei. Das ist später die billigste Art, die Serie zu
+  variieren.
+
+### 6.2 Wurm (`kind: 'worm'`)
+
+- Der Wurm läuft **auf der Ideallinie** der Strecke (`setPath` beim Bau, `LV.pointAt` beim Lesen). Sein Zustand ist
+  die Stelle `s` seines Kopfes und sein Tempo `v`.
+- **Grundtempo:** 92 % des mittleren Tempos der letzten vier Murmeln, geglättet; er hält 6 Durchmesser Abstand zur
+  Letzten. Obergrenzen zum Start wie beim Schneeball (`SNOW` in `finales.js`: `vmax` 900, `acc` 1500).
+- **Sprung zum Fang:** Während `warn` beschleunigt er auf das bis zu 1,8-Fache und erreicht die Markierte genau zum
+  Takt. Danach bremst er 0,4 s (Schlucken).
+- **Körper:** Punkte entlang der Ideallinie hinter dem Kopf. Jede Gefressene sitzt als Beule an fester Stelle im
+  Körper (Abstand 2,5 Körperradien); die älteste rutscht zum Schwanz. Über 26 Durchmesser Länge wächst er nicht
+  mehr.
+- **Kein Körper in der Physik** (wie der Schneeball: nur Abstandsprüfung). Hindernisse, über denen er liegt, werden
+  blasser gezeichnet. Startwert 35 % Deckkraft; an Stopp 2 entscheiden.
+- **Abspann:** Nach der Siegerkarte rülpst der Wurm, und alle Gefressenen fliegen im Bogen heraus. Nur Bild, die
+  Wertung steht schon.
+
+### 6.3 Schleim-Murmeln (`kind: 'slime'`)
+
+- Zwei Murmeln aus der letzten Startreihe sind von Anfang an angesteckt und starten 2 s nach dem Feld.
+- Angesteckte **bleiben im Spiel** und rollen weiter, zählen aber als ausgeschieden (`SLIMED`). Sie bekommen einen
+  kleinen Schub entlang der Ideallinie (Startwert 6 % der Schwerkraft), damit sie aufholen.
+- **Ansteckung:** Berührung mit einer Angesteckten, deren Schleim „geladen“ ist. Das sieht man am Schein.
+- **Bremse gegen das Durchlaufen:** Nach einer Ansteckung ist die Angesteckte 2,0 s leer; eine frisch Angesteckte
+  kann erst nach 1,2 s anstecken; im ganzen Feld höchstens eine Ansteckung je `gapMin`.
+- Der Takt dient hier als Rettung: Vergeht mehr als das Doppelte des Takts ohne Ansteckung, springt die vorderste
+  Angesteckte die Letzte an (`BEE IS NEXT!`).
+- **Ende:** Die erste Saubere im Ausgang gewinnt (`STAYED CLEAN!`). Ist nur noch eine sauber, leuchtet sie
+  (`LAST ONE CLEAN`), ist nicht mehr ansteckbar, und das Rennen endet am Ausgang oder nach 3 s.
+- **Falle:** Ausgeschiedene, die weiterrollen, dürfen die Ziellinie nicht auslösen. Das Problem gab es schon einmal
+  („Geister“ vor der Siegerin im TRAP TOWER); die Ziellinie muss Angesteckte ausdrücklich übergehen.
+
+## 7 · Die Strecke: ein Zickzack-Hang aus Räumen
+
+Ein Baustein für beide Formate: `zigzag({ rooms, slope, gap, hole })` in `levels/hunt.js`. Jeder Raum ist eine Rampe
+mit einem Hindernis; am Ende jeder Rampe ist eine Lücke zur nächsten. Die Ideallinie folgt den Rampen, auf ihr läuft
+der Wurm. Vorbild für die Maße ist die Probe-Strecke in der Vorschau (`ESC` und `escapeBuild` in
+`jagd-vorschau.js`).
+
+| Wert | Querformat | Hochformat |
+|---|---|---|
+| Breite der Welt | 2460 | 1080 |
+| Murmel-Radius | 24 | wie die Sprint-Türme |
+| Neigung | 8° | 11° |
+| Abstand der Rampen | 6,4 Durchmesser | 5,5 Durchmesser |
+| Lücke am Ende | 3,6 Durchmesser | 3,2 Durchmesser |
+| Räume | 12 (erste Messung) | 6 |
+
+**Raum-Katalog** (alles aus vorhandenen Bausteinen in `elements.js`; je Raum genau ein Hindernis):
+
+| Raum | Baustein | Wirkung | Art |
+|---|---|---|---|
+| START | `dropShelf`, `pegField` | Feld verteilt sich | Auftakt |
+| TURNSTILES | zwei `turnstile` | staut, wirft zurück | Hindernis |
+| BUMPER ALLEY | drei `bumper` | Stöße, Plätze wechseln | Hindernis |
+| GUM PATCH | `sticky` | klebt kurz, der Jäger kommt näher | Pech |
+| SPEED STRIP | `conveyor` vorwärts | Vorsprung | Glück |
+| WRONG WAY | `conveyor` rückwärts | wirft zurück | Pech |
+| SHORTCUT | schmale Lücke in der Rampe (zwei `track`-Stücke) | wer hineinfällt, landet eine Rampe tiefer und spart den Weg um die Kehre | Glück |
+| BOUNCE | `trampoline` | Sprung über eine Lücke | Glück |
+| HAMMER GATE | `hammer` | schlägt zurück | Hindernis |
+| THE WAVE | `wave` | hebt und senkt | Hindernis |
+| RED LIGHT | `gate` mit festem Takt | wer bei Rot ankommt, wartet, und der Jäger kommt näher | Pech |
+| EXIT | `finishLine`, Tor | Ausgang, schließt nach `escape` Murmeln | Ende |
+
+**Erste Strecken**
+
+| Level | Format | Räume | Jäger | Welt |
+|---|---|---|---|---|
+| `jagd-probe` | beide | START, TURNSTILES, BUMPER ALLEY, EXIT | wählbar | Märchenwald |
+| STORM TOWER | 9:16 | START, BUMPER ALLEY, GUM PATCH, SHORTCUT, BOUNCE, EXIT | Wolke | Märchenwald mit Regen |
+| WORM VALLEY | 16:9 | alle zwölf | Wurm | Märchenwald |
+| WORM TOWER | 9:16 | START, TURNSTILES, SPEED STRIP, RED LIGHT, BOUNCE, EXIT | Wurm | Winterwunderland |
+
+## 8 · Vielfalt: Pflicht je Video
+
+Die Vielfalts-Pflicht der Liga gilt auch hier (`node scripts/knockout-variety.mjs --level <id>`).
+
+| | Langes Video | Short |
+|---|---|---|
+| Glück | mindestens 3 Arten | mindestens 1 |
+| Pech | mindestens 3 Arten | mindestens 1 |
+| Arten auszuscheiden | mindestens 2 (Fang im Takt, Sofort-Fang) | mindestens 1 |
+| Gags mit dem Jäger | mindestens 3 | mindestens 1 |
+
+**Glück, Pech und Gags mit dem Jäger (Paket J5):**
+
+| Name | Was passiert | Art |
+|---|---|---|
+| `SPAT OUT!` | Einmal je Rennen spuckt der Wurm die zuletzt Gefressene wieder aus; sie landet vor seinem Maul und ist zurück im Rennen. | Glück |
+| `BONK!` | Eine Murmel löst einen Apfel aus, der dem Wurm auf den Kopf fällt: 2 s benommen, Sterne über dem Kopf. | Glück fürs Feld |
+| `SURPRISE!` | Einmal je Rennen taucht der Wurm ab und kommt eine Rampe tiefer wieder heraus. 1 s vorher wandert ein Hügel durch den Boden. | Pech fürs Feld |
+| `BURP!` | Nach jedem fünften Fang, 0,4 s Pause. | Gag |
+| `SO CLOSE!` | Die Marke springt in den letzten 0,2 s auf eine andere. | Gag |
+| `ACHOO!` | Die Wolke niest und bläst die Letzten ein Stück nach vorn. | Glück |
+| Regenbogen | Nach dem Sieg reißt die Wolke auf. | Gag |
+| Schleimspur | Angesteckte hinterlassen eine kurze Spur, die verblasst. | Gag |
+
+Nicht alles auf einmal: J5 baut zuerst `SPAT OUT!`, `BONK!` und `BURP!`. Der Rest kommt mit dem zweiten Video.
+
+## 9 · Pakete
+
+Ein Paket ist ein Commit. Nach jedem Paket: betroffene Testdatei, einmal `npm run golden`, Stand in Abschnitt 0
+nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm zuerst (dann J3 vor J2).
+
+### J1 · Kern und Probe-Strecke
+
+- **Ist:** Der Jäger `chaser` gilt nur im Finale, fängt höchstens vier und folgt einem festen Zeitplan.
+- **Umsetzung:** `levels/hunt.js` mit `zigzag()` und dem Baustein `hunter`; `huntLogic` mit Takt, Marke,
+  Sofort-Fang, Ende und Gummiband; Aus-Arten; Kamera-Zweig; Level `jagd-probe` in beiden Formaten mit einem
+  Platzhalter-Jäger (eine rote Linie). In der Oberfläche als „Jagd (in Arbeit)“.
+- **Abnahme:** 50 Läufe je Format ohne Hänger und ohne Anstoß. Am Ausgang sind in 90 % der Läufe genau `escape`
+  Murmeln übrig. Kein Fang dichter als `gapMin` auf den vorigen. Referenz-Hashes unverändert. Sichern und Laden
+  mitten im Rennen ergibt denselben Endstand. Neuer Test in `test/knockout-liga.test.mjs`.
+
+### J2 · Gewitterwolke und Short STORM TOWER
+
+- **Umsetzung:** `kind: 'storm'` (Linie, Blitz, Sofort-Fang über der Kante); Zeichnung `stormArt` nach `drawStorm`;
+  Marke; Fang-Karte; Klänge (weiches Grollen, kurzes tiefes Brummen beim Blitz, nichts Helles); Level STORM TOWER.
+- **Abnahme:** 50 Läufe, alle zwischen 20 und 25 s, Median 22 s. Erster Fang vor 4 s. Seek-Probe ohne Abweichung.
+  Seed-Suche über 250 Läufe: Die Marke springt mindestens zweimal, und die Siegerin war vorher einmal markiert.
+- **Stopp 1:** Bilderbogen und Probe-Ausschnitt von 20 s an den Nutzer. Urteil zu Tempo, Marke, Ton.
+
+### J3 · Wurm
+
+- **Umsetzung:** `kind: 'worm'` (Lauf auf der Ideallinie, Grundtempo, Sprung, Schlucken); Zeichnung `wormArt`
+  nach `drawWorm`; Beulen aus `rid` und `ct`; Abspann.
+- **Abnahme:** Wie J1, dazu: Der Kopf ist in 95 % der Zeit im Bild. Beim Fang liegt das Maul höchstens einen
+  Murmel-Radius neben der Murmel. Seek-Probe ohne Abweichung, auch mitten im Sprung.
+
+### J4 · WORM VALLEY (lang, 16:9)
+
+- **Umsetzung:** zwölf Räume, Zähler, Jäger auf der Streckenleiste, Startkarte `PICK YOUR MARBLE`, nach Fang 1, 8
+  und 16 die Zeile `YOUR MARBLE GOT EATEN? PICK A NEW ONE`. Messung und Seed-Suche.
+- **Abnahme:** 50 Läufe: Länge je Rennen gemessen (Erwartung rund 2 min), 21 Fänge, 3 kommen durch, kein Raum
+  länger als 15 s im Median, höchstens 5 von 50 Läufen mit Anstoß, ruhige Zeit unter 10 s.
+- **Stopp 2:** Bilderbogen und Probe-Ausschnitt. Entscheidungen: Länge (mehr Räume, zwei Rennen oder gleich das
+  Dach J8), Deckkraft der Hindernisse unter dem Wurm, ganzer Export.
+
+### J5 · Glück, Pech, Gags und Ton
+
+- **Umsetzung:** `SPAT OUT!`, `BONK!`, `BURP!` (Abschnitt 8); Klänge für Schlucken, Rülpsen, Apfel aus den lokalen
+  CC0-Klängen, mit Nachweis in `assets/audio/README.md`. Weich und leise, das Hörurteil hat der Nutzer.
+- **Abnahme:** Vielfalts-Prüfung für WORM VALLEY erfüllt. `SPAT OUT!` in mindestens 80 % der Läufe, nie für die
+  spätere Siegerin in den letzten 10 s.
+
+### J6 · Short WORM TOWER
+
+- **Umsetzung:** sechs Räume im Hochformat, 12 Murmeln, eine kommt durch.
+- **Abnahme:** wie J2. Zusätzlich: Der Wurm ist ab Sekunde 2 im Bild.
+
+### J7 · Schleim-Murmeln
+
+- **Umsetzung:** `kind: 'slime'` nach Abschnitt 6.3, zuerst als Short auf `jagd-probe`, dann eigener Turm.
+- **Abnahme:** 50 Läufe: In 90 % der Läufe nie mehr als drei Ansteckungen in zwei Sekunden. Keine Angesteckte löst
+  die Ziellinie aus. Wird das nicht erreicht, bleibt der Schleim liegen, und das wird hier vermerkt.
+- **Stopp 3:** Probe an den Nutzer. Entscheidung, ob der Schleim ins Dach kommt.
+
+### J8 · Dach und Serie
+
+- **„3 HUNTERS, 1 SURVIVOR“:** ein langes Video aus drei Runden (Wolke, Wurm, Schleim) mit Gesamtwertung wie bei den
+  zwei Rennen von THE AVALANCHE. Erwartung rund 6 min.
+- **Serie:** derselbe Kern mit neuer Optik je Folge (`ESCAPE THE … #n`): Schneesturm, Felskugel, Staubsauger. Im
+  Querformat dazu die Welle von links mit fester Übersicht.
+- Erst nach der Auswertung der ersten beiden Videos planen.
+
+## 10 · Stopps
+
+| Stopp | Wann | Was der Nutzer sieht | Was entschieden wird |
+|---|---|---|---|
+| 0 | jetzt | sechs Vorschaubilder | Stil, erster Jäger, Reihenfolge |
+| 1 | nach J2 | Bilderbogen, 20-s-Probe STORM TOWER | Tempo, Marke, Ton; Export und Upload |
+| 2 | nach J4 | Bilderbogen, 20-s-Probe WORM VALLEY | Länge, Hindernisse unter dem Wurm; ganzer Export |
+| 3 | nach J7 | Probe Schleim | Schleim ja oder nein |
+
+Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit den Startwerten durchgebaut.
+
+## 11 · Offene Fragen an den Nutzer
+
+1. Welcher Jäger zuerst: Wolke als Short (Empfehlung) oder gleich der Wurm?
+2. Passt der Wurm so (Farbe, Gesicht, Gefressene im Bauch sichtbar)?
+3. Langes Video: eine lange Strecke oder mehrere Runden mit Gesamtwertung?
+4. Sollen am Ende drei durchkommen (Podest) oder nur eine?
+5. Hat das Vorziehen vor CLOCKWORK Bestand, oder läuft die Jagd daneben in kleinen Paketen?
+
+## 12 · Fallstricke
+
+- Der Fortschritt einer Murmel (`prog`) wird nur in der Nähe ihres letzten Stücks der Ideallinie gesucht
+  (`progress()` in `simulation.js`). Nach einem Sturz durch SHORTCUT muss die Suche weiter greifen, sonst gilt die
+  Murmel fälschlich als Letzte.
+- Beim Fang wird eine Murmel sonst stillgelegt (`m.active = false`). Beim Schleim rollt sie weiter und zählt
+  trotzdem als ausgeschieden; jede Stelle, die `u.out` und `m.active` gleichsetzt, muss geprüft werden.
+- Ein Level mit nur einem Abschnitt und ohne Schleuse lief in der Vorschau (Probe-Strecke `jagd-escape`). Das
+  Ende über `finishLine` mit mehr als einer Siegerin ist dort aber noch nicht geprüft.
+- Die Marke darf nie auf eine Murmel fallen, die gerade in der Luft über einer Lücke ist und dadurch kurz „hinten“
+  liegt; Startwert: Wechsel erst nach 0,15 s stabiler Reihenfolge.
+- Heredocs mit Rückstrichen gehen in der Git-Bash unter Windows kaputt. Hilfsskripte als Datei schreiben.

@@ -28,6 +28,7 @@ Dieser Plan ist der **Einstieg für jeden, der an der Liga baut**, auch für ein
 | Shorts: Reihenfolge, Pakete P0 bis P7, Abnahme-Liste, Arbeit je Short | [Fahrplan Shorts](LIGA_SHORTS_FAHRPLAN_2026-12-08.md) |
 | Shorts, Paket P0: neue Vorlage (Regelzeile, Vorschau, Tempo), Messwerte, Grenzen | [Bericht Vorlage](LIGA_SHORTS_VORLAGE_2026-12-08.md) |
 | Shorts, Paket P1: Klänge zu Meldungen, Grundgeräusch je Welt, Lautheit, Grenzen | [Bericht Ton](LIGA_SHORTS_TON_2026-12-08.md) |
+| Jagd-Rennen (Rennform ESCAPE, Paket B29): drei Jäger, Jagd-Regel, Strecke, Pakete J0 bis J8 | [Jagd-Plan](LIGA_JAGD_PLAN_2026-12-12.md) |
 
 Dieser Plan wiederholt das Designbuch nicht. Wo er ihm widerspricht, gilt dieser Plan; die Stellen sind in
 Abschnitt 15 genannt.
@@ -41,7 +42,7 @@ Abschnitt 15 genannt.
 | 2 · Baukasten verbreitern | B10 bis B16 | **Läuft**: Bündel 1 gebaut und gemessen (05.12.2026): B10 Zonen mit sechs Teilen, B11 Charge A mit sieben Teilen, B15 Charge E mit acht Teilen (Riesenrad mit Gondel-Arten, GOLDEN TOOTH als Rest aus Welle 1), je Charge ein Probe-Turm; am 06.12. nach `main` zusammengeführt. Bündel 2 gebaut und gemessen (07.12.2026): B12 Charge B mit neun Greifer-Teilen, B13 Charge C mit neun Ereignis-Teilen, B14 Charge D mit sieben neuen Sieben, je Charge ein Probe-Turm; nach den Geschmacksfragen nachjustiert und am 07.12. nach `main` zusammengeführt. B16 nur nach Bedarf. [Bericht Welle 2](LIGA_WELLE2_2026-12-05.md) |
 | 3 · Anzeige und Fließband | B17 bis B20 | Offen |
 | 4 · Strecken und Welten | B21 bis B27 | Offen |
-| 5 · Rennformen | B28 bis B32 | Offen |
+| 5 · Rennformen | B28 bis B32 | Offen; B29 läuft seit 12.12.2026 im [Jagd-Plan](LIGA_JAGD_PLAN_2026-12-12.md) (J0 Vorschau erledigt) |
 
 ## 1 · Das Ziel in einem Bild
 
@@ -451,7 +452,7 @@ Abschnitt 2:
 | Paket | Rennform | Erstes Video |
 |---|---|---|
 | **B28** | **ONE BY ONE** (F2): Ein-Bild-Etappen aus der Galerie von Welle 2, Karte beim Aus. Kleinster Aufwand, deshalb zuerst. | lang, 14 Murmeln, 13 Etappen; Short mit 8 und 5 |
-| **B29** | **ESCAPE** (F3, Masterplan L9): T7 Jäger, zuerst drei Vorschaubilder (Lava, Walze, Dominos). | Short VOLCANO ESCAPE |
+| **B29** | **ESCAPE** (F3, Masterplan L9): seit 12.12.2026 im eigenen [Jagd-Plan](LIGA_JAGD_PLAN_2026-12-12.md) ausgeführt (Pakete J0 bis J8). Die drei Vorschaubilder sind da, auf Wunsch des Nutzers mit Wurm, Gewitterwolke und Schleim-Murmeln statt Lava, Walze und Dominos. | Short STORM TOWER, dann WORM VALLEY (lang) |
 | **B30** | **LAST MARBLE STANDING** (F4): Wertung Überleben, drei Arenen. | Short mit einer Arena |
 | **B31** | **THE CLIMB** (F8): Grundriss Aufstieg. | Short |
 | **B32** | **DUEL CUP, TEAMS, GRAND PRIX** (F5 bis F7): erst nach der Auswertung von Spieltag 4. | offen |
