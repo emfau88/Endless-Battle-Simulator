@@ -423,15 +423,16 @@
   /** GEYSERS (N39): lange Bahn nach rechts mit drei Düsen im Boden, darüber eine obere Bahn mit Lücken über den Düsen.
    *  Die Düsen stoßen im Takt hoch (Zone wie das Gebläse, nur kurz und stark): Wer gerade darüber rollt, fliegt durch
    *  die Lücke auf die obere Bahn und fällt rechts direkt in den Trichter. Die anderen rollen unten weiter und nehmen den
-   *  Rückweg nach links. Vor dem Ausbruch blubbert es. */
-  function geysers(b, c, y0) {
-    const d = c.d, Z = CHARGE_E.geyser, feed = feedLeft(b, d, y0, Z.f1 || 12);
+   *  Rückweg nach links. Vor dem Ausbruch blubbert es. Kurze Fassung (o.short): Werte aus geyser.short; wer hochfliegt,
+   *  hüpft dort meist von Düse zu Düse und verliert Zeit, darum meldet sie Pech (SENT FLYING) statt Glück. */
+  function geysers(b, c, y0, o) {
+    const d = c.d, Z = o && o.short ? { ...CHARGE_E.geyser, ...CHARGE_E.geyser.short } : CHARGE_E.geyser, feed = feedLeft(b, d, y0, Z.f1 || 12);
     const L = (x) => y0 + Z.yl + (x - X0) * tand(Z.slope), U = (x) => L(x) - Z.up * d, xe = X1 - Z.xe * d, hg = Z.gap / 2 * d, hw = Z.w / 2 * d;
     b.track([[X0, L(X0)], [xe, L(xe)]]);
     Z.at.forEach((x, i) => {
       const xa = x + hg, xb = i + 1 < Z.at.length ? Z.at[i + 1] - hg : X1 - 1.6 * d;
       b.track([[xa, U(xa)], [xb, U(xb)]]);
-      b.luckSpot({ x0: xa + 0.4 * d, y0: U(xa) - 1.3 * d, x1: xb, y1: U(xb) - 0.3 * d, label: 'GEYSER RIDE', cool: 6 });
+      b.luckSpot({ x0: xa + 0.4 * d, y0: U(xa) - 1.3 * d, x1: xb, y1: U(xb) - 0.3 * d, label: Z.ride || 'GEYSER RIDE', cool: 6, ...(Z.bad ? { note: 'bad' } : {}) });
       b.area({ kind: 'geyser', x0: x - hw, x1: x + hw, y0: U(x) - 0.6 * d, y1: L(x), fy: Z.fy, vcap: Z.vcap, period: Z.period, duty: Z.duty,
         phase: i * Z.period / 3, warn: Z.warn });
     });
@@ -448,8 +449,10 @@
   /** BLACK HOLE (N41): Ein Ring im All (keine Schwerkraft), oben ein Einlass. Ein Strudel treibt das Feld gegen den
    *  Uhrzeigersinn, ein Sog zieht zur Mitte. Wer schnell ist, fährt außen am Ring entlang und fliegt unten links durch
    *  den Ausgang; wer zu langsam wird oder angerempelt nach innen gerät, verschwindet in der Mitte (LOST IN SPACE),
-   *  bis die Fallen zu sind. Danach legt sich ein Deckel über das Loch. */
-  function blackHole(b, c, y0) {
+   *  bis die Fallen zu sind. Danach legt sich ein Deckel über das Loch. Als Strudel (o.whirl, Riff): gleiche Physik,
+   *  gezeichnet als Wasserwirbel, Aus DOWN THE DRAIN, Schild WHIRLPOOL. */
+  function blackHole(b, c, y0, o) {
+    const whirl = !!(o && o.whirl);
     const d = c.d, Z = CHARGE_E.hole, Rw = Z.R * d, cx = CX, deg = PI / 180, g0 = Z.gate, gw = Rw * sin(g0 * deg), ka = tand(Z.funnel);
     const ytop = y0 + 30 + (cx - gw - X0) * ka, cy = ytop + Rw * cos(g0 * deg);
     b.track([[X0, y0 + 30], [cx - gw, ytop]]); b.track([[X1, y0 + 30], [cx + gw, ytop]]);
@@ -458,12 +461,13 @@
     // Spiralarm hinter dem Ausgang: Wer ihn verpasst, wird nach innen gelenkt, zum Loch oder (wenn es zu ist) eine
     // Bahn enger um den Deckel herum; ohne ihn kreisten Einzelne lange am Rand
     if (Z.guide) { const [r0, a0, r1, a1] = Z.guide, pts = []; for (let i = 0; i <= 6; i++) { const q = i / 6, rr = (r0 + (r1 - r0) * q) * Rw, a = (a0 + (a1 - a0) * q) * deg; pts.push([cx + rr * cos(a), cy + rr * sin(a)]); } b.track(pts); }
-    b.area({ kind: 'blackhole', cx, cy, R: Rw - 0.1 * d, g: Z.g, pull: { x: cx, y: cy, a: Z.pull }, swirl: { x: cx, y: cy, a: Z.swirl } });
+    const hole = b.area({ kind: 'blackhole', cx, cy, R: Rw - 0.1 * d, g: Z.g, pull: { x: cx, y: cy, a: Z.pull }, swirl: { x: cx, y: cy, a: Z.swirl } });
+    if (whirl) hole.whirl = true;
     const k = Z.kill * d;
-    b.pit(cx - k, cx + k, cy - k, cy + k, { kill: true, depth: 0.001, how: 'space', stripes: false });
+    b.pit(cx - k, cx + k, cy - k, cy + k, { kill: true, depth: 0.001, how: whirl ? 'drain' : 'space', stripes: false });
     b.lid({ x0: cx - 0.75 * d, y0: cy, x1: cx + 0.75 * d, y1: cy, drop: 0.9 * d });
     const Fy = cy + Rw + Z.floor * d;
-    b.sign(X0 + 2.6 * d, y0 + 30 + 1.2 * d * ka - 1.0 * d, 'BLACK HOLE', { size: 18, h: 8 });
+    b.sign(X0 + 2.6 * d, y0 + 30 + 1.2 * d * ka - 1.0 * d, whirl ? 'WHIRLPOOL' : 'BLACK HOLE', { size: 18, h: 8 });
     const path = [[CX, y0 + 10], [cx, ytop - 0.5 * d]];
     for (const a of [-60, -20, 20, 60, 100]) path.push([cx + (Rw - d) * cos(a * deg), cy + (Rw - d) * sin(a * deg)]);
     path.push([cx + (Rw + d) * cos(125 * deg), cy + (Rw + d) * sin(125 * deg)], [X0 + 2 * d, Fy - d]);
@@ -612,7 +616,8 @@
   const CHARGE_E = {
     ferris: { cx: 535, R: 5.0, n: 6, cw: 3.2, rps: -0.18, tilt: 6, top: 470, floor: 9.5, fy0: 70, feed: 13, kick: 520,
       kinds: ['normal', 'trap', 'tramp', 'normal', 'gold', 'tramp'], trapAt: [-50, -30], dumpAt: [-80, -60] },
-    geyser: { yl: 400, slope: 12, f1: 20, xe: 4.4, rs: 14, ret: -2.5, up: 3.6, at: [330, 560, 790], gap: 2.6, w: 1.8, fy: -5200, vcap: 650, period: 1.4, duty: 0.45, warn: 0.45 },
+    geyser: { yl: 400, slope: 12, f1: 20, xe: 4.4, rs: 14, ret: -2.5, up: 3.6, at: [330, 560, 790], gap: 2.6, w: 1.8, fy: -5200, vcap: 650, period: 1.4, duty: 0.45, warn: 0.45,
+      short: { slope: 15, rs: 18, ret: -5.0, ride: 'SENT FLYING', bad: true } },
     hole: { R: 4.6, gate: 14, funnel: 18, g: 0, pull: 650, swirl: 900, kill: 0.45, exitA: [100, 140], guide: [0.6, 50, 0.93, 98], floor: 2.2 },
     half: { cx: 590, R: 5.0, below: 3.2, edge: 25, hole: 15, rim: 25, period: 1.5, open: 0.5 },
     cannon: { bx: 4.0, top: 7.0, f1: 16, feed: 18, aim: 40, hw: 0.85, L: 3.4, op: 1.9, stroke: 2.1, period: 0.8, fast: 0.07, slow: 0.13, hold: 0.05, back: 0.18, under: 1.0, short: [3.5, 6.5] },

@@ -31,6 +31,13 @@
  * bleibt; die Musik stoppt, sobald er zwischen zwei Murmeln liegt. Beide stürzen hin, wer zuerst drinsitzt, gewinnt
  * (GOT THE CUP!). Drehbuch (verdeckt, per Seed reproduzierbar): wann die Musik in Runde 1 stoppt und wer das Duell
  * gewinnt. Die Logik steht in levelsim.js (cupsLogic), das Bild in art.js.
+ *
+ * F2 LAST DOOR (Riff, als Truhe): Die Vier rollen eine kurze Bahn nach rechts, fallen an der Wand auf die lange Bahn
+ * nach links. Dort geht die Tür zur Schatzkammer langsam zu, und kurz davor lauert unter der Bahn eine Truhe mit
+ * Zähnen. Sie schnappt einmal nach einer von ihnen (EATEN BY THE CHEST). Wer zuerst unter der Tür durch ist, gewinnt
+ * (MADE IT IN!); gleich danach fällt die Tür zu, knapp vor der Nächsten, die abprallt.
+ * Drehbuch (verdeckt, per Seed reproduzierbar): nach wem die Truhe schnappt, wie schnell die Tür schließt und dass die
+ * Verfolgerinnen vor der Tür etwas Abstand halten. Die Logik steht in levelsim.js (doorLogic), das Bild in art.js.
  */
 (function (global) {
   'use strict';
@@ -278,13 +285,60 @@
     return { path, fin: b.finish, entry: c.prev.exit, exit: null };
   }
 
+  /** Startwerte F2 (Längen in Murmeln d, Winkel in Grad, Zeiten in s): Fallhöhe aus der Schleuse fall, obere Bahn mit
+   *  kA nach rechts bis edge vor der Wand (links ein Anschlag stop neben der Schleuse), darunter (step) die lange Bahn mit kB nach links bis an
+   *  die Wand. Die Tür steht xd vom linken Rand, die Ziellinie fin dahinter in der Schatzkammer; die Kamera steht cam
+   *  unter der Schleuse. Tür: Platte hd hoch, anfangs gap0 über der Bahn offen; ab wait schließt sie langsam (base je s),
+   *  sobald die Erste auf der langen Bahn ist so, dass bei ihrer Ankunft noch low offen bleibt; ist die Erste durch,
+   *  fällt sie zu und ist margin vor der Nächsten zu (dauert zwischen slam und shut). Truhe: chest vor der Tür unter der
+   *  Bahn, schnappt in reach um die Stelle über ihr, Ansage warn vorher, zieht in dur hinein. Drehbuch (verdeckt, per
+   *  Seed): Sie schnappt einmal vor der Tür, nach der Führenden oder der Zweiten (Anteile odds). Auf der langen Bahn
+   *  halten Verfolgerinnen keep Abstand zur Murmel vor ihnen; liegt eine mehr als pack zurück, holt sie mit acc auf
+   *  (höchstens boost mal deren Tempo), und hängt die Gruppe, rollt die Erste mit hold gebremst (nicht unter vmin
+   *  px/s). So bleiben die Vier beisammen, und die Tür fällt knapp vor der Nächsten zu. */
+  const DOOR = { fall: 4.1, stop: 1.3, kA: 9, edge: 2.3, step: 2.6, kB: 6, xd: 5.0, fin: 1.4, cam: 5.5, hd: 4.2, hr: 0.32, gap0: 2.8, low: 1.2,
+    wait: 0.4, base: 0.35, slam: 0.1, shut: 0.7, margin: 0.3, chest: 5.5, reach: 1.5, warn: 0.45, dur: 0.3, odds: [0.45, 0.55],
+    keep: 3.2, pack: 4.2, acc: 700, boost: 1.5, hold: 260, vmin: 300 };
+
+  function doorFinal(b, c) {
+    const d = c.d, Z = DOOR, [x0, y0] = c.prev.exit, { X0, X1 } = G, rad = b.rad, r = d / 2;
+    const kA = tand(Z.kA), kB = tand(Z.kB);
+    // Obere Bahn nach rechts mit Anschlag links; an ihrem Ende fällt das Feld an der Wand hinab
+    const xa0 = x0 - Z.stop * d, xa1 = X1 - Z.edge * d, A = (x) => y0 + Z.fall * d + (x - x0) * kA;
+    b.track([[xa0, A(xa0)], [xa1, A(xa1)]]); b.wall([[xa0, A(xa0) - 1.6 * d], [xa0, A(xa0)]]);
+    // Lange Bahn nach links bis an die Wand: Tür bei xD, dahinter die Schatzkammer mit der Ziellinie
+    const yB = A(xa1) + Z.step * d, B = (x) => yB + (X1 - x) * kB, xD = X0 + Z.xd * d, xF = xD - Z.fin * d;
+    b.track([[X1, B(X1)], [X0, B(X0)]]);
+    b.finishLine({ ax: xF, ay: B(xF) - rad - 3 * d, bx: xF, by: B(xF) - rad });
+    // Tür: senkrechte Platte; ihr Spalt über der Bahn (gap) hängt nur am Zustand und an der Zeit (Seek-Regel)
+    const hr = Z.hr * d, yb0 = B(xD) - rad - hr, xC = xD + Z.chest * d;
+    const rn = b.rng, bite = rn.next() < Z.odds[0] ? 0 : 1;
+    const el = { type: 'doorf', xD, yb0, hr, Hd: Z.hd * d, gap0: Z.gap0 * d, low: Z.low * d, base: Z.base * d, slam: Z.slam, wait: Z.wait,
+      shut: Z.shut, margin: Z.margin * d, rad, xC, ct: B(xC) + rad + 0.55 * d, sx: xC, sy: B(xC) - rad - r, mx: xC, my: B(xC) + 1.25 * d, reach: Z.reach * d, warn: Z.warn, dur: Z.dur, bite,
+      keep: Z.keep * d, pack: Z.pack * d, acc: Z.acc, boost: Z.boost, hold: Z.hold, vmin: Z.vmin, xa0, xa1, yA0: A(xa0), yA1: A(xa1), yB, kB, X0, X1, xF, yT: A(xa1) + 0.8 * d, LA: xa1 - xa0 + 2 * d,
+      dt0: -1, dg0: 0, drate: 0, slamAt: -1, slamG: 0, slamD: 0.12, wAt: -1, vic: -1, n: 0, eat: -1, eT: -1, eX: 0, eY: 0, lead: -1, bodies: [],
+      box: { x0: 0, y0: y0 - 2 * d, x1: 1080, y1: B(X0) + 4 * d }, calm: { x0: xD - 1.5 * d, y0: B(xD) - 3 * d, x1: xD + 5 * d, y1: B(xD) + d } };
+    el.gap = (t) => {
+      if (el.slamAt >= 0 && t >= el.slamAt) { const u = Math.min(1, (t - el.slamAt) / el.slamD); return el.slamG * (1 - u * u); }   // fällt immer schneller
+      if (el.dt0 < 0 || t < el.dt0) return el.gap0;
+      return Math.max(el.low, el.dg0 - el.drate * (t - el.dt0));
+    };
+    el.bodies.push(b._body([{ ax: 0, ay: 0, bx: 0, by: -el.Hd, rad: hr }], (t) => ({ x: xD, y: yb0 - el.gap(t), a: 0 }), { look: 'door', tag: 'platform' }));
+    el.state = () => [el.dt0, el.dg0, el.drate, el.slamAt, el.slamG, el.slamD, el.wAt, el.vic, el.n, el.eat, el.eT, el.eX, el.eY, el.lead];
+    b._add(el);
+    // Kurzer Weg unter der Schleuse: Die Kamera steht das ganze Finale still (wie THE CLAW); Rang und Krone regelt die Tür
+    const yc = y0 + Z.cam * d;
+    return { path: [[x0, yc], [x0, yc + 2]], fin: b.finish, entry: c.prev.exit, exit: null };
+  }
+
   /** Finale-Baukasten: build, Kennzeichen, Regelzeile (höchstens vier Wörter), Siegerkarte (`NAME win`). */
   const FINALES = {
     snowball: { id: 'snowball', title: 'SNOWBALL!', build: snowballFinal, tags: G.T([], ['snowball'], ['snowball']), rule: 'OUTRUN THE SNOWBALL', win: 'ESCAPED!' },
     jump: { id: 'jump', title: 'FINAL JUMP', build: jumpFinal, tags: G.T([], [], ['choco']), rule: 'STICK THE LANDING', win: 'LANDED IT!' },
     claw: { id: 'claw', title: 'THE CLAW', build: clawFinal, tags: G.T([], [], []), rule: 'GET PICKED TO WIN', win: 'GOT PICKED!' },
     cups: { id: 'cups', title: 'MUSICAL CUPS', build: cupsFinal, tags: G.T([], [], ['cup']), rule: 'NO CUP = OUT', win: 'GOT THE CUP!' },
+    door: { id: 'door', title: 'LAST DOOR', build: doorFinal, tags: G.T([], [], ['chest']), rule: 'BEAT THE CLOSING DOOR', win: 'MADE IT IN!' },
   };
 
-  G.FINALES = FINALES; G.SNOW = SNOW; G.JUMPF = JUMP; G.CLAWF = CLAW; G.CUPSF = CUPS;
+  G.FINALES = FINALES; G.SNOW = SNOW; G.JUMPF = JUMP; G.CLAWF = CLAW; G.CUPSF = CUPS; G.DOORF = DOOR;
 })(typeof window !== 'undefined' ? window : globalThis);
