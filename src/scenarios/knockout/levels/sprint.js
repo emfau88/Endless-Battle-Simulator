@@ -22,6 +22,7 @@
     snakes: 'LADDERS GOOD, SNAKES BAD', frog: 'WATCH THE TONGUE', drawbridge: 'CROSS BEFORE IT FLIPS',
     catapult: 'CLEAR THE MOAT', halfpipe: 'SPEED GETS YOU OVER', suddendrop: "DON'T FALL BEHIND",
     icebowl: 'WAIT FOR THE DOOR', kickbacks: "DON'T GET KICKED BACK", crossing: 'MIND THE TRAIN', geysers: 'DODGE THE GEYSERS',
+    blower: 'CROSS WHILE IT BLOWS',
   };
   /** Neue Vorlage (o.v = 2, Fahrplan Shorts P0): Die Kamera schaut nach dem Schließen der Schleuse schon auf das
    *  nächste Hindernis (peek) und die Freigabe kommt später (release); dazu Regelzeile, längere Aus-Karten und
@@ -130,6 +131,13 @@
   sprint('reef', 'REEF TOWER', ['blackhole', 'geysers'],
     { v: 3, final: 'door', look: 'reefHoch', words: ['BLUB', 'SPLASH', 'WHOOSH', 'BONK'], hook: "DON'T FEED THE CHEST!",
       menu: 'Sprint · Reef Tower kurz (in Arbeit)', h: 9000, title: { blackhole: 'WHIRLPOOL' }, extra: { blackhole: { whirl: true } } });
+
+  // ICE TOWER im Kurzformat (Plan Kurzformat, Short Nr. 6, 12.12.2026): FREEZE RAY (Strahl blitzt in kurzer Fassung
+  // öfter) und BLOWER, dann F7 THIN ICE: Die Eisscholle bricht Stück für Stück, die Letzte auf dem Eis gewinnt.
+  // FREEZE RAY zuerst: Das erste Einfrieren kommt im Median nach gut 3 s (BLOWER zuerst: 3,5 s). In Arbeit.
+  sprint('ice', 'ICE TOWER', ['freezeray', 'blower'],
+    { v: 3, final: 'ice', look: 'snowdayHoch', words: ['BRRR', 'CRACK', 'WHOOSH', 'BONK'], hook: 'WHO FALLS THROUGH THE ICE?',
+      menu: 'Sprint · Ice Tower kurz (in Arbeit)', h: 9000 });
 
   G.sprint = sprint; G.SPRINT_RULE = RULE;
 })(typeof window !== 'undefined' ? window : globalThis);

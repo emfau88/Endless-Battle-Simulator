@@ -1717,6 +1717,7 @@
    *  durchsichtig und nach unten dichter; wer hineinfällt, taucht sichtbar ein. Das Becken mit Wellen zeichnet die
    *  Deko 'water' dahinter. Fest, ohne Zeit (Seek-Regel). */
   function waterFront(g, p) {
+    if (p.look === 'lake') return;                                     // See der Eisscholle: Wasser zeichnet iceFront (F7)
     if (p.look === 'choc' || p.look === 'batter') { const d = p.depth / 0.9; chocFront(g, chocBowl(p.x0 - 4, p.x1 + 4, p.y0 + 0.4 * d, d), p.look === 'batter' ? BATTER : CHOC); return; }
     const y = p.y0 + 0.5 * p.depth, ice = p.look === 'icewater', gr = g.createLinearGradient(0, y, 0, p.y1);
     gr.addColorStop(0, ice ? 'rgba(150,215,245,0.3)' : 'rgba(84,152,166,0.3)');
@@ -4007,6 +4008,198 @@
   }
   /** Vor den Murmeln (LAST DOOR): Kasten der Truhe. */
   function doorFront(g, el, sim) { chestFront(g, el, sim, sim.world.t); }
+  // ---------------------------------------------------------------- Eisscholle (F7 THIN ICE)
+  // Zugefrorener See im Schnitt. Hinten (hinter den Murmeln): tiefes Wasser mit Lichtstrahlen und aufsteigenden
+  // Bläschen, Grund mit Steinen, verschneite Ufer mit Tannen und Warnschild, dazu die dicken Eisplatten der Scholle
+  // (Schnee oben, Luftblasen, Glanz; beim Warnen zittert die Platte und reißt sichtbar). Vorn (vor den Murmeln):
+  // Wasser mit Wellen über allem, was eintaucht, Splitter und Spritzer beim Bruch, Ringe, wo eine hineinfällt.
+  // Alles aus Zeit, Zustand der Scholle und Meldungen (Seek-Regel).
+  const LAKE = { top: '#6fb6dc', mid: '#24628f', deep: '#0c2743', edge: 'rgba(30,78,120,0.95)', crack: 'rgba(22,64,104,0.95)' };
+  /** Höhen: ys Wasserspiegel (die Platten tauchen gut ein Drittel ein), yf Grund, yb Unterkante der Zeichnung. */
+  function iceLake(el, d) { return { ys: el.cy + 0.44 * d, yf: el.cy + 5.6 * d, yb: el.cy + 16 * d }; }
+  const iceS01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  /** Eine Platte: im eigenen Rahmen, x von der inneren Kante (Scharnier) nach außen, y nach unten ab der Achse. */
+  function iceSlab(g, el, j, rt, d) {
+    const p = el.plate(j, rt), s = el.sideOf[j], L = el.w - 2 * el.gp, top = -el.rad, T = 1.0 * d, id = 31 + j * 7;
+    const wt = el['wt' + j], bt = el['bt' + j], warn = wt >= 0 && (bt < 0 || rt < bt);
+    const sx = warn ? Math.sin(rt * 75 + j) * 1.8 * iceS01((rt - wt) / 0.25) : 0;
+    g.save(); g.translate(p.x + sx, p.y); g.rotate(p.a); g.scale(s, 1);
+    // Umriss: oben gerade (darauf rollen die Murmeln), unten unregelmäßig, Ecken leicht gerundet
+    const bot = [];
+    for (let k = 0; k <= 6; k++) bot.push([L * (1 - k / 6), top + T * (0.86 + 0.14 * hash(id, k)) - (k === 0 || k === 6 ? 0.1 * T : 0)]);
+    const body = () => {
+      g.beginPath(); g.moveTo(2, top); g.lineTo(L - 6, top); g.quadraticCurveTo(L, top, L, top + 6);
+      for (const [x, y] of bot) g.lineTo(x, y);
+      g.lineTo(0, top + 6); g.quadraticCurveTo(0, top, 2, top); g.closePath();
+    };
+    body();
+    const fill = g.createLinearGradient(0, top, 0, top + T);
+    fill.addColorStop(0, '#effaff'); fill.addColorStop(0.22, '#c4e9fa'); fill.addColorStop(0.7, 'rgba(120,192,232,0.95)'); fill.addColorStop(1, 'rgba(78,156,206,0.95)');
+    g.fillStyle = fill; g.fill();
+    g.save(); body(); g.clip();
+    // Schnee obenauf mit weichen Tropfen nach unten
+    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(0, top - 2);
+    for (let k = 0; k <= 8; k++) { const x = (L * k) / 8; g.lineTo(x, top + 0.15 * d + 0.05 * d * Math.sin(k * 1.9 + j) + (k % 3 === 1 ? 0.05 * d : 0)); }
+    g.lineTo(L, top - 2); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(150,200,230,0.7)'; g.lineWidth = 1.5; g.stroke();
+    // Glanz: zwei schräge Streifen; Luftblasen
+    g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineCap = 'round';
+    for (let k = 0; k < 2; k++) { const x = L * (0.2 + 0.42 * k + 0.1 * hash(id, k + 9)); g.lineWidth = k ? 3 : 5; g.beginPath(); g.moveTo(x, top + 0.3 * T); g.lineTo(x + 0.2 * T, top + 0.72 * T); g.stroke(); }
+    g.lineWidth = 1.3; g.strokeStyle = 'rgba(255,255,255,0.7)';
+    for (let k = 0; k < 4; k++) { const bx = L * (0.12 + 0.76 * hash(id, k + 20)), by = top + T * (0.4 + 0.4 * hash(id, k + 30)), br = 1.6 + 2.6 * hash(id, k + 40); g.beginPath(); g.arc(bx, by, br, 0, TAU); g.stroke(); }
+    // Tiefe unten: dunklerer Saum
+    g.strokeStyle = 'rgba(40,110,160,0.45)'; g.lineWidth = 4; g.beginPath(); bot.forEach(([x, y], k) => (k ? g.lineTo(x, y - 3) : g.moveTo(x, y - 3))); g.stroke();
+    // Riss an der inneren Kante: wächst während der Warnung von oben nach unten, mit zwei Ästen
+    if (wt >= 0) {
+      const c = bt >= 0 && rt >= bt ? 1 : iceS01((rt - wt) / el.warn), pts = [];
+      for (let k = 0; k <= 5; k++) pts.push([0.07 * L + (k % 2 ? 0.05 : -0.02) * L * (0.6 + hash(id, k + 50)), top + (T * k) / 5]);
+      const n = c * 5, draw = (w, col, off) => {
+        g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath(); g.moveTo(pts[0][0] + off, pts[0][1]);
+        for (let k = 1; k <= 5 && k - 1 < n; k++) { const f = Math.min(1, n - (k - 1)); g.lineTo(pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * f + off, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * f); }
+        g.stroke();
+      };
+      draw(1.6, 'rgba(255,255,255,0.9)', 1.6); draw(2.4, LAKE.crack, 0);
+      if (c > 0.4) for (let k = 0; k < 2; k++) {
+        const [ax, ay] = pts[1 + 2 * k], f = iceS01((c - 0.4) / 0.6), ex = ax + (0.22 + 0.1 * k) * L * f, ey = ay + (k ? 0.12 : -0.05) * T * f;
+        g.strokeStyle = LAKE.crack; g.lineWidth = 1.4; g.beginPath(); g.moveTo(ax, ay); g.lineTo((ax + ex) / 2, (ay + ey) / 2 + 3); g.lineTo(ex, ey); g.stroke();
+      }
+    }
+    g.restore();
+    body(); g.lineWidth = 2.6; g.strokeStyle = LAKE.edge; g.stroke();
+    g.restore();
+  }
+  function iceFinalArt(g, el, sim, rt) {
+    const d = 2 * sim.r, { ys, yf, yb } = iceLake(el, d), W = 1080, X0 = el.X0, X1 = el.X1;
+    // Wasser im Schnitt: hell unter dem Spiegel, unten tief dunkel
+    const gr = g.createLinearGradient(0, ys, 0, yf);
+    gr.addColorStop(0, LAKE.top); gr.addColorStop(0.45, LAKE.mid); gr.addColorStop(1, LAKE.deep);
+    g.fillStyle = gr; g.fillRect(0, ys, W, yb - ys);
+    // Lichtstrahlen von oben, wiegen sich langsam
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) {
+      const x = 120 + i * 210 + 40 * Math.sin(rt * 0.5 + i * 1.7), w = 46 + 30 * hash(i, 61), lean = 0.9 * d;
+      const ray = g.createLinearGradient(0, ys, 0, ys + 4.6 * d);
+      ray.addColorStop(0, 'rgba(190,235,255,0.16)'); ray.addColorStop(1, 'rgba(190,235,255,0)');
+      g.fillStyle = ray; g.beginPath(); g.moveTo(x, ys); g.lineTo(x + w, ys); g.lineTo(x + w * 1.8 + lean, ys + 4.6 * d); g.lineTo(x + lean, ys + 4.6 * d); g.closePath(); g.fill();
+    }
+    g.restore();
+    // Grund: Kies und runde Steine, gefrorene Halme
+    const fl = (x) => yf + 0.25 * d * Math.sin(x * 0.011) + 0.12 * d * Math.sin(x * 0.037 + 1);
+    g.beginPath(); g.moveTo(0, yb); for (let x = 0; x <= W; x += 20) g.lineTo(x, fl(x)); g.lineTo(W, yb); g.closePath();
+    const gf = g.createLinearGradient(0, yf - 0.4 * d, 0, yf + 2 * d); gf.addColorStop(0, '#2e4a5e'); gf.addColorStop(1, '#14222e'); g.fillStyle = gf; g.fill();
+    g.strokeStyle = 'rgba(120,170,200,0.35)'; g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= W; x += 20) (x ? g.lineTo(x, fl(x)) : g.moveTo(x, fl(x))); g.stroke();
+    for (let i = 0; i < 9; i++) {
+      const x = 40 + (W - 80) * hash(i, 71), rr = (0.22 + 0.25 * hash(i, 72)) * d, y = fl(x) + rr * 0.35;
+      g.fillStyle = i % 3 ? '#3a5568' : '#456275'; g.beginPath(); g.ellipse(x, y, rr * 1.3, rr, 0, Math.PI, TAU); g.fill();
+      g.fillStyle = 'rgba(170,215,240,0.25)'; g.beginPath(); g.ellipse(x - rr * 0.3, y - rr * 0.55, rr * 0.5, rr * 0.18, -0.2, 0, TAU); g.fill();
+    }
+    g.strokeStyle = 'rgba(110,170,160,0.55)'; g.lineCap = 'round'; g.lineWidth = 3;
+    for (let i = 0; i < 7; i++) {
+      const x = 80 + (W - 160) * hash(i, 75), h = (0.8 + 0.9 * hash(i, 76)) * d, sway = 0.25 * d * Math.sin(rt * 1.1 + i);
+      g.beginPath(); g.moveTo(x, fl(x)); g.quadraticCurveTo(x + sway * 0.4, fl(x) - h * 0.55, x + sway, fl(x) - h); g.stroke();
+    }
+    // Bläschen steigen vom Grund auf (Lage nur aus der Zeit)
+    g.fillStyle = 'rgba(220,245,255,0.5)';
+    for (let i = 0; i < 12; i++) {
+      const sp = 0.25 + 0.2 * hash(i, 81), u = (rt * sp + hash(i, 82)) % 1, x = 60 + (W - 120) * hash(i, 83) + 6 * Math.sin(rt * 3 + i);
+      const y = yf - u * (yf - ys - 0.3 * d); g.beginPath(); g.arc(x, y, 2 + 2.5 * hash(i, 84), 0, TAU); g.fill();
+    }
+    // Ufer links und rechts: Fels, Schnee, je eine Tanne; rechts ein Warnschild
+    for (const side of [-1, 1]) {
+      const xe = side < 0 ? 0 : W, xi = side < 0 ? X0 + 0.7 * d : X1 - 0.7 * d, yt = el.cy - 0.55 * d;
+      const bank = (x) => yt + (ys + 0.3 * d - yt) * iceS01(Math.abs(x - xe) / Math.abs(xi - xe)) ** 1.4;
+      g.beginPath(); g.moveTo(xe, yb);
+      for (let k = 0; k <= 12; k++) { const x = xe + ((xi - xe) * k) / 12; g.lineTo(x, bank(x)); }
+      g.lineTo(xi + side * -0.6 * d, ys + 1.4 * d); g.lineTo(xi + side * -1.4 * d, yf); g.lineTo(xe, yf); g.closePath();
+      const rk = g.createLinearGradient(0, yt, 0, yf); rk.addColorStop(0, '#5d6d7a'); rk.addColorStop(1, '#2a3844'); g.fillStyle = rk; g.fill();
+      g.lineWidth = 2.5; g.strokeStyle = 'rgba(25,40,55,0.8)'; g.stroke();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(xe, yt - 0.18 * d);
+      for (let k = 0; k <= 10; k++) { const x = xe + ((xi - xe) * k) / 10; g.lineTo(x, bank(x) - 0.16 * d * (1 - k / 10) - 3); }
+      for (let k = 10; k >= 0; k--) { const x = xe + ((xi - xe) * k) / 10; g.lineTo(x, bank(x) + (k < 9 ? 0.1 * d : 0)); }
+      g.closePath(); g.fill(); g.strokeStyle = 'rgba(140,190,220,0.8)'; g.lineWidth = 1.5; g.stroke();
+      snowFir(g, xe + side * -0.32 * d, yt + 2, 2.7 * d);
+    }
+    const sx = X0 + 0.62 * d, sy = el.cy - 1.85 * d, bw = 1.75 * d, bh = 0.66 * d;
+    stroke(g, [[sx, sy + bh * 0.5], [sx, el.cy - 0.62 * d]], 9, '#4a3020'); stroke(g, [[sx, sy + bh * 0.5], [sx, el.cy - 0.62 * d]], 6, '#8a5a34');
+    g.save(); g.translate(sx, sy); g.rotate(0.05);
+    g.fillStyle = '#6e4522'; g.beginPath(); g.roundRect(-bw / 2 - 3, -bh / 2 - 3, bw + 6, bh + 6, 7); g.fill();
+    g.fillStyle = '#e8c58c'; g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, 5); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(-bw * 0.15, -bh / 2 - 1, bw * 0.42, 4.5, 0, 0, TAU); g.fill();
+    text(g, 'THIN ICE!', 0, 1, 0.4 * d, { align: 'center', baseline: 'middle', color: '#c8242c', weight: 900, max: bw - 8 });
+    g.restore();
+    // Die Platten der Scholle (gebrochene zuerst, sie liegen hinter den heilen)
+    for (let j = 0; j < el.K; j++) if (el['bt' + j] >= 0) iceSlab(g, el, j, rt, d);
+    for (let j = 0; j < el.K; j++) if (el['bt' + j] < 0) iceSlab(g, el, j, rt, d);
+  }
+  /** Vor den Murmeln (THIN ICE): Wasser mit Wellen, Splitter, Spritzer und Ringe. */
+  function iceFront(g, el, sim) {
+    const rt = sim.world.t, d = 2 * sim.r, { ys, yb } = iceLake(el, d), W = 1080, wave = (x, t) => ys + 2.2 * Math.sin(x * 0.045 + t * 2.2) + 1.3 * Math.sin(x * 0.11 - t * 3.1);
+    // Wasser über allem, was eintaucht: oben durchsichtig, nach unten dichter
+    const gr = g.createLinearGradient(0, ys, 0, ys + 1.6 * d);
+    gr.addColorStop(0, 'rgba(70,150,200,0.28)'); gr.addColorStop(1, 'rgba(18,60,100,0.8)');
+    g.beginPath(); g.moveTo(0, yb); for (let x = 0; x <= W; x += 12) g.lineTo(x, wave(x, rt)); g.lineTo(W, yb); g.closePath();
+    g.fillStyle = gr; g.fill();
+    g.save(); g.lineCap = 'round';
+    g.strokeStyle = 'rgba(240,252,255,0.85)'; g.lineWidth = 2.6; g.beginPath(); for (let x = 0; x <= W; x += 12) (x ? g.lineTo(x, wave(x, rt)) : g.moveTo(x, wave(x, rt))); g.stroke();
+    g.strokeStyle = 'rgba(240,252,255,0.35)'; g.lineWidth = 2; g.setLineDash([18, 26]); g.lineDashOffset = -rt * 30;
+    g.beginPath(); for (let x = 0; x <= W; x += 12) { const y = wave(x, rt + 0.7) + 9; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+    g.setLineDash([]); g.restore();
+    const ring = (x, age, k) => {                                      // Ringe auf dem Wasser, flach (Seitenansicht)
+      for (let i = 0; i < 2; i++) {
+        const a = age - i * 0.18; if (a <= 0 || a > 1.1) continue;
+        const rr = (0.3 + 2.2 * iceS01(a / 1.1)) * d * k, al = 0.8 * (1 - a / 1.1);
+        g.strokeStyle = `rgba(240,252,255,${al.toFixed(3)})`; g.lineWidth = 2.2; g.beginPath(); g.ellipse(x, ys + 2, rr, rr * 0.16, 0, 0, TAU); g.stroke();
+      }
+    };
+    const splash = (x, age, n, k, seed) => {                         // Tropfen im Bogen hoch und zurück
+      if (age < 0 || age > 0.9) return;
+      const al = 1 - age / 0.9;
+      if (age < 0.32) {                                               // Krone aus Wasser am Aufschlag
+        const f = iceS01(age / 0.12) * (1 - iceS01((age - 0.16) / 0.16)), hw = 0.75 * d * k * (0.6 + 0.6 * age / 0.32), hh = 0.95 * d * k * f;
+        g.beginPath(); g.moveTo(x - hw, ys + 3);
+        for (let i = 0; i <= 6; i++) { const u = i / 6, px = x - hw + 2 * hw * u, tip = i % 2 ? 0.55 : 1; g.lineTo(px, ys - hh * tip * Math.sin(Math.PI * (0.15 + 0.7 * u))); }
+        g.lineTo(x + hw, ys + 3); g.closePath();
+        g.fillStyle = 'rgba(232,248,255,0.9)'; g.fill(); g.strokeStyle = 'rgba(70,150,200,0.85)'; g.lineWidth = 2; g.stroke();
+      }
+      g.fillStyle = `rgba(232,248,255,${(0.98 * al).toFixed(3)})`; g.strokeStyle = `rgba(60,140,195,${(0.85 * al).toFixed(3)})`; g.lineWidth = 1.5;
+      for (let i = 0; i < n; i++) {
+        const h1 = hash(seed, i), h2 = hash(i, seed + 3), vx = (h1 - 0.5) * 460 * k, vy = -(320 + 520 * h2) * k;
+        const x1 = x + vx * age, y1 = ys + vy * age + 1500 * age * age; if (y1 > ys + 4) continue;
+        g.beginPath(); g.ellipse(x1, y1, 4 + 4 * h2 * k, 5 + 5 * h2 * k, Math.atan2(vy + 3000 * age, vx), 0, TAU); g.fill(); g.stroke();
+      }
+    };
+    // Bruch: Splitter fliegen am Riss, die Platte schlägt außen aufs Wasser
+    for (let j = 0; j < el.K; j++) {
+      const bt = el['bt' + j]; if (bt < 0 || rt < bt) continue;
+      const age = rt - bt, s = el.sideOf[j], L = el.w - 2 * el.gp;
+      if (age < 0.8) {
+        const c = el.at(el.lx(j) - s * (el.w / 2), -el.rad, bt);
+        for (let i = 0; i < 9; i++) {
+          const h1 = hash(j * 13 + i, 91), h2 = hash(i, j + 93), vx = (h1 - 0.5) * 380, vy = -(220 + 330 * h2), x = c.x + vx * age, y = c.y + vy * age + 1300 * age * age, sz = 6 + 6 * h2;
+          g.save(); g.translate(x, y); g.rotate(age * (6 + 8 * h1)); g.globalAlpha = Math.max(0, 1 - age / 0.8);
+          g.fillStyle = 'rgba(214,242,255,0.97)'; g.strokeStyle = LAKE.edge; g.lineWidth = 1.6;
+          g.beginPath(); g.moveTo(-sz, sz * 0.4); g.lineTo(0, -sz); g.lineTo(sz * 0.8, sz * 0.6); g.closePath(); g.fill(); g.stroke(); g.restore();
+        }
+      }
+      const tHit = bt + el.tipT * 0.7, pe = el.plate(j, tHit), xe = pe.x + Math.cos(pe.a) * s * L * 0.85;
+      splash(xe, rt - tHit, 22, 1, 40 + j); ring(xe, rt - tHit, 1.2);
+      // Bläschen von der sinkenden Platte
+      if (age > 0.4 && age < 2.4) {
+        const pc = el.plate(j, rt), cx = pc.x + Math.cos(pc.a) * s * L * 0.5, cy = pc.y + Math.sin(pc.a) * s * L * 0.5;
+        g.strokeStyle = 'rgba(235,250,255,0.75)'; g.lineWidth = 1.5;
+        for (let i = 0; i < 6; i++) {
+          const u = (age - 0.4 + hash(i, j + 97) * 0.9) % 0.9, bx = cx + (hash(i, j + 99) - 0.5) * L * 0.8 + 5 * Math.sin(age * 7 + i), by = cy - u * Math.max(0, cy - ys);
+          if (by > ys + 3) { g.beginPath(); g.arc(bx, by, 2 + 2 * hash(i, j + 98), 0, TAU); g.stroke(); }
+        }
+      }
+    }
+    // Wer ins Wasser fällt: Spritzer und Ringe (Meldung beim Aus, kurz nach dem Eintauchen)
+    for (const n of sim.notes) {
+      if (n.kind !== 'out' || n.how !== 'ice') continue;
+      const age = sim.t - n.t + 0.14; if (age < 0 || age > 1.3) continue;
+      splash(n.x, age, 14, 0.85, 7 + (n.rid || 0)); ring(n.x, age, 0.9);
+    }
+  }
   function drawElement(g, el, sim, rt, t) {
     switch (el.type) {
       case 'gate': {
@@ -4035,6 +4228,7 @@
       case 'claw': { clawMachine(g, el, sim); return; }
       case 'cupsf': { cupsFinalArt(g, el, sim, rt); return; }
       case 'doorf': { doorFinalArt(g, el, sim, rt); return; }
+      case 'icef': { iceFinalArt(g, el, sim, rt); return; }
       case 'calm': return;
       case 'sticky': { stickyGum(g, el, sim); return; }
       case 'area': { areaZone(g, el, sim, rt); return; }
@@ -4532,5 +4726,5 @@
   }
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
-    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront };
+    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, iceFront };
 })(typeof window !== 'undefined' ? window : globalThis);
