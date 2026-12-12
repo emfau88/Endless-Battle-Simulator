@@ -78,6 +78,10 @@ ab, dann GOLDIE, dann gewinnt FERN; 23,3 s, `16280c49`).
 
 Nicht gelaufen: der vollständige `npm test`.
 
+**Export:** `node export.mjs --config <Eingabe mit levelId prize, Seed 249, 60 fps>`: 23,5 s, 1080×1920, 60 fps, mit
+Ton; Prüfung des Exporters OK (Codec, Auflösung, Bildrate, Frameanzahl, Dauer, Simulationszustand). Nach dem Ok des
+Nutzers hochgeladen und für Montag, 14.12.2026, 17:00 geplant.
+
 ## 5 · Grenzen
 
 - Wer gewinnt, legt das Drehbuch des Greifers fest, nicht die Physik. Das Rennen davor entscheidet nur, wer unter den
