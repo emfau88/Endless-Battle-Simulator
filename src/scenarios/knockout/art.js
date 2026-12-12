@@ -1717,7 +1717,7 @@
    *  durchsichtig und nach unten dichter; wer hineinfällt, taucht sichtbar ein. Das Becken mit Wellen zeichnet die
    *  Deko 'water' dahinter. Fest, ohne Zeit (Seek-Regel). */
   function waterFront(g, p) {
-    if (p.look === 'choc') { const d = p.depth / 0.9; chocFront(g, chocBowl(p.x0 - 4, p.x1 + 4, p.y0 + 0.4 * d, d)); return; }
+    if (p.look === 'choc' || p.look === 'batter') { const d = p.depth / 0.9; chocFront(g, chocBowl(p.x0 - 4, p.x1 + 4, p.y0 + 0.4 * d, d), p.look === 'batter' ? BATTER : CHOC); return; }
     const y = p.y0 + 0.5 * p.depth, ice = p.look === 'icewater', gr = g.createLinearGradient(0, y, 0, p.y1);
     gr.addColorStop(0, ice ? 'rgba(150,215,245,0.3)' : 'rgba(84,152,166,0.3)');
     gr.addColorStop(1, ice ? 'rgba(18,48,90,0.85)' : 'rgba(14,40,46,0.85)');
@@ -2854,19 +2854,21 @@
     const xa = x0 - 0.3 * d, xb = x1 + 0.3 * d, W = xb - xa;
     return { xa, xb, W, cx: (xa + xb) / 2, ys, d, ry: 0.3 * d, H: 2.0 * d };
   }
-  const CHOC = { rim: '#fff6f9', line: '#a8456f', stripe: '#f8afcc', base: '#fff1f6', foot: '#ee8fb7', dark: '#52260f', mid: '#7c4220', milk: '#b0713f' };
-  function chocBack(g, el, sim, rt) {
+  const CHOC = { rim: '#fff6f9', line: '#a8456f', stripe: '#f8afcc', base: '#fff1f6', foot: '#ee8fb7', dark: '#52260f', mid: '#7c4220', milk: '#b0713f',
+    swirl: 'rgba(176,113,63,0.85)', shade: '140,40,85', how: 'choco' };
+  /** P: Farbsatz (Schokolade; die Teigschüssel im Muffin-Finale nutzt BATTER). */
+  function chocBack(g, el, sim, rt, P = CHOC) {
     const B = chocBowl(el.x0, el.x1, el.y, 2 * sim.r), { xa, xb, W, cx, ys, ry, d } = B;
     g.save();
     // Rand hinten, dann die Oberfläche darin
     g.beginPath(); g.ellipse(cx, ys, W / 2, ry, 0, 0, 2 * Math.PI);
-    g.lineWidth = 11; g.strokeStyle = CHOC.line; g.stroke(); g.lineWidth = 6; g.strokeStyle = CHOC.rim; g.stroke();
+    g.lineWidth = 11; g.strokeStyle = P.line; g.stroke(); g.lineWidth = 6; g.strokeStyle = P.rim; g.stroke();
     g.beginPath(); g.ellipse(cx, ys, W / 2 - 4, ry - 2.5, 0, 0, 2 * Math.PI);
     const gr = g.createLinearGradient(0, ys - ry, 0, ys + ry);
-    gr.addColorStop(0, CHOC.mid); gr.addColorStop(1, CHOC.dark);
+    gr.addColorStop(0, P.mid); gr.addColorStop(1, P.dark);
     g.fillStyle = gr; g.fill(); g.clip();
     // Wirbel aus Milchschokolade, dreht sich langsam
-    g.lineCap = 'round'; g.lineWidth = 3.2; g.strokeStyle = 'rgba(176,113,63,0.85)';
+    g.lineCap = 'round'; g.lineWidth = 3.2; g.strokeStyle = P.swirl;
     for (let s = 0; s < 2; s++) {
       g.beginPath();
       for (let k = 0; k <= 40; k++) {
@@ -2883,7 +2885,7 @@
     g.beginPath(); g.ellipse(cx + 0.22 * W, ys - 0.35 * ry, 9, 3, 0, 0, 2 * Math.PI); g.fill();
     g.beginPath(); g.ellipse(cx + 0.29 * W, ys - 0.3 * ry, 4, 1.6, 0, 0, 2 * Math.PI); g.fill();
     // Ringe, wo eine hineingefallen ist
-    const now = sim.t, hits = sim.notes.filter((n) => n.kind === 'out' && n.how === 'choco' && now - n.t >= 0 && now - n.t < 0.9);
+    const now = sim.t, hits = sim.notes.filter((n) => n.kind === 'out' && n.how === P.how && now - n.t >= 0 && now - n.t < 0.9 && n.x >= xa - d && n.x <= xb + d);
     for (const n of hits) {
       const age = now - n.t, xs = Math.max(xa + 0.15 * W, Math.min(xb - 0.15 * W, n.x)), rx = 16 + 130 * age;
       g.lineWidth = 3; g.strokeStyle = `rgba(255,226,196,${(0.75 * (1 - age / 0.9)).toFixed(3)})`;
@@ -2895,7 +2897,7 @@
       const age = now - n.t, xs = Math.max(xa + 0.15 * W, Math.min(xb - 0.15 * W, n.x));
       if (age < 0.4) {
         const k = Math.sin(Math.PI * age / 0.4), spread = 0.35 * d + 0.5 * d * age / 0.4;
-        g.fillStyle = CHOC.mid;
+        g.fillStyle = P.mid;
         g.beginPath(); g.ellipse(xs, ys + 1, spread + 6, 5 + 3 * k, 0, 0, 2 * Math.PI); g.fill();
         for (let i = 0; i < 7; i++) {
           const f = (i - 3) / 3, ang = f * 0.95, L = (0.55 + 0.35 * (1 - Math.abs(f))) * d * k, bx = xs + f * spread, w = 7 * (1 - 0.3 * Math.abs(f));
@@ -2910,17 +2912,17 @@
         const x = xs + vx * age, y = ys - vy * age + 750 * age * age;
         if (y > ys + 2) continue;
         const rr = (3.5 + 4.5 * c) * (1 - 0.3 * age / 0.9);
-        g.fillStyle = CHOC.mid; g.beginPath(); g.arc(x, y, rr, 0, 2 * Math.PI); g.fill();
+        g.fillStyle = P.mid; g.beginPath(); g.arc(x, y, rr, 0, 2 * Math.PI); g.fill();
         g.fillStyle = 'rgba(255,224,196,0.65)'; g.beginPath(); g.arc(x - rr * 0.35, y - rr * 0.35, rr * 0.3, 0, 2 * Math.PI); g.fill();
       }
     }
   }
-  function chocFront(g, B) {
+  function chocFront(g, B, P = CHOC) {
     const { xa, xb, W, cx, ys, ry, H, d } = B, yb = ys + H;
     g.save();
     // Fuß
     g.beginPath(); g.roundRect(cx - 0.2 * W, yb - 6, 0.4 * W, 0.26 * d + 6, 8);
-    g.fillStyle = CHOC.foot; g.fill(); g.lineWidth = 3; g.strokeStyle = CHOC.line; g.stroke();
+    g.fillStyle = P.foot; g.fill(); g.lineWidth = 3; g.strokeStyle = P.line; g.stroke();
     // Körper: Oberkante ist der vordere Bogen der Oberfläche
     const body = () => {
       g.beginPath(); g.moveTo(xb, ys);
@@ -2930,34 +2932,34 @@
       g.bezierCurveTo(xb - 0.16 * W, yb, xb, ys + 0.8 * H, xb, ys);
       g.closePath();
     };
-    body(); g.fillStyle = CHOC.base; g.fill();
+    body(); g.fillStyle = P.base; g.fill();
     g.save(); body(); g.clip();
     // Bonbon-Streifen, unten zur Mitte hin enger (Rundung der Schüssel)
     const sw = W / 9;
-    g.fillStyle = CHOC.stripe;
+    g.fillStyle = P.stripe;
     for (let k = -5; k <= 5; k++) {
       const xt = cx + k * sw, xbm = cx + k * sw * 0.6, w1 = sw * 0.27, w2 = w1 * 0.6;
       g.beginPath(); g.moveTo(xt - w1, ys - ry); g.lineTo(xt + w1, ys - ry); g.lineTo(xbm + w2, yb + 4); g.lineTo(xbm - w2, yb + 4); g.closePath(); g.fill();
     }
     // Schatten an den Seiten und unten, Glanzstreif links
     const sh = g.createLinearGradient(xa, 0, xb, 0);
-    sh.addColorStop(0, 'rgba(140,40,85,0.34)'); sh.addColorStop(0.24, 'rgba(140,40,85,0)'); sh.addColorStop(0.74, 'rgba(140,40,85,0)'); sh.addColorStop(1, 'rgba(140,40,85,0.4)');
+    sh.addColorStop(0, `rgba(${P.shade},0.34)`); sh.addColorStop(0.24, `rgba(${P.shade},0)`); sh.addColorStop(0.74, `rgba(${P.shade},0)`); sh.addColorStop(1, `rgba(${P.shade},0.4)`);
     g.fillStyle = sh; g.fillRect(xa, ys - ry, W, H + ry + 4);
     const sv = g.createLinearGradient(0, ys + 0.45 * H, 0, yb);
-    sv.addColorStop(0, 'rgba(140,40,85,0)'); sv.addColorStop(1, 'rgba(140,40,85,0.28)');
+    sv.addColorStop(0, `rgba(${P.shade},0)`); sv.addColorStop(1, `rgba(${P.shade},0.28)`);
     g.fillStyle = sv; g.fillRect(xa, ys + 0.45 * H, W, 0.55 * H + 4);
     g.lineCap = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(255,255,255,0.75)';
     g.beginPath(); g.moveTo(xa + 0.12 * W, ys + 0.32 * H); g.quadraticCurveTo(xa + 0.13 * W, ys + 0.62 * H, xa + 0.22 * W, ys + 0.8 * H); g.stroke();
     g.restore();
-    body(); g.lineWidth = 3; g.strokeStyle = CHOC.line; g.stroke();
+    body(); g.lineWidth = 3; g.strokeStyle = P.line; g.stroke();
     // Rand vorn
     g.beginPath(); g.ellipse(cx, ys, W / 2, ry, 0, 0, Math.PI);
-    g.lineWidth = 11; g.strokeStyle = CHOC.line; g.stroke(); g.lineWidth = 6; g.strokeStyle = CHOC.rim; g.stroke();
+    g.lineWidth = 11; g.strokeStyle = P.line; g.stroke(); g.lineWidth = 6; g.strokeStyle = P.rim; g.stroke();
     // Nasen: Schokolade läuft über den Rand
     const drips = [[0.1, 0.5, 0.22], [0.26, 0.28, 0.18], [0.44, 0.72, 0.26], [0.6, 0.36, 0.2], [0.78, 0.56, 0.24], [0.91, 0.26, 0.17]];
     for (const [u, l, wd] of drips) {
       const x = xa + u * W, ph = Math.acos(Math.max(-1, Math.min(1, (x - cx) / (W / 2)))), y = ys + Math.sin(ph) * ry, L = l * d, w = wd * d;
-      g.fillStyle = CHOC.dark;
+      g.fillStyle = P.dark;
       g.beginPath(); g.moveTo(x - w / 2 - 3, y - 5); g.lineTo(x + w / 2 + 3, y - 5);
       g.lineTo(x + w / 2, y + 2); g.lineTo(x + w / 2, y + L - w / 2); g.arc(x, y + L - w / 2, w / 2, 0, Math.PI); g.lineTo(x - w / 2, y + 2); g.closePath(); g.fill();
       g.beginPath(); g.arc(x, y + L - w * 0.35, w * 0.6, 0, 2 * Math.PI); g.fill();
@@ -2966,7 +2968,7 @@
     }
     // Schokoladenkante am Rand entlang (die Oberfläche reicht bis an den Rand)
     g.beginPath(); g.ellipse(cx, ys, W / 2 - 4, ry - 2.5, 0, 0.04 * Math.PI, 0.96 * Math.PI);
-    g.lineWidth = 3; g.strokeStyle = CHOC.dark; g.stroke();
+    g.lineWidth = 3; g.strokeStyle = P.dark; g.stroke();
     g.restore();
   }
   /** Kiste REJECTED unter dem Bahnende (ligadeco 'rejectbin'). */
@@ -3383,6 +3385,218 @@
     g.fillStyle = '#ff4f9a'; g.beginPath(); g.arc(0, -0.45 * r, 0.3 * r, 0, TAU); g.fill();
     g.restore();
   }
+  // ---------------------------------------------------------------- Muffinblech (F5 MUSICAL CUPS)
+  // Silbernes Muffinblech auf einem Tortenständer, drei Becher mit Papierförmchen, Zuckerstangen als Tore,
+  // Teigschüsseln unter den Enden, Grammophon mit Noten, solange die Musik spielt. Alles aus der Lage, dem Zustand des
+  // Blechs und der Zeit (Seek-Regel).
+  const CUPC = { tin0: '#f6f8fa', tin1: '#c9d1d8', tin2: '#8d97a1', line: '#3b4047', well0: '#7d8791', well1: '#4d555e',
+    liner: ['#ffb6cb', '#ffe08a', '#a9e6cf'], pleat: ['#e57f9f', '#e2ad3a', '#6cc4a2'], stand: ['#fff6f9', '#f6a8bf', '#cf6d8e'], gold: '#e8b84a' };
+  const BATTER = { rim: '#ffffff', line: '#3f7896', stripe: '#bfe6f5', base: '#f3fbff', foot: '#8ccfe8', dark: '#dcae58', mid: '#f4d592',
+    swirl: 'rgba(242,143,176,0.85)', shade: '40,95,125', how: 'cup' };
+  const s01c = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  /** Musik an (Runde 1 bis MUSIC STOPS!, Runde 2 ab dem Hochwerfen bis zum zweiten Stopp) und wie weit die Platte
+   *  sich bis t gedreht hat (nur in diesen Zeiten). */
+  function cupsMusic(el, t) {
+    const span = (a, b) => (a < 0 || t < a ? 0 : (b < 0 || t < b ? t : b) - a);
+    const on = (el.t0 >= 0 && t >= el.t0 && (el.tS1 < 0 || t < el.tS1)) || (el.tPop >= 0 && t >= el.tPop && (el.tS2 < 0 || t < el.tS2));
+    return { on, turn: span(el.t0, el.tS1) + span(el.tPop, el.tS2) };
+  }
+  /** Note (♪ oder ♫) mit Kopf, Hals und Fähnchen. */
+  function musicNote(g, x, y, s, two, color) {
+    g.save(); g.translate(x, y); g.fillStyle = color; g.strokeStyle = color; g.lineCap = 'round';
+    const heads = two ? [[-0.45, 0.1], [0.45, -0.05]] : [[0, 0]];
+    for (const [hx, hy] of heads) { g.beginPath(); g.ellipse(hx * s, hy * s, 0.3 * s, 0.22 * s, -0.4, 0, TAU); g.fill(); }
+    g.lineWidth = 0.1 * s;
+    for (const [hx, hy] of heads) { g.beginPath(); g.moveTo(hx * s + 0.26 * s, hy * s - 0.05 * s); g.lineTo(hx * s + 0.26 * s, hy * s - 1.0 * s); g.stroke(); }
+    g.lineWidth = 0.2 * s; g.beginPath();
+    if (two) { g.moveTo(-0.19 * s, -0.9 * s); g.lineTo(0.71 * s, -1.05 * s); }
+    else { g.moveTo(0.26 * s, -1.0 * s); g.quadraticCurveTo(0.7 * s, -0.75 * s, 0.6 * s, -0.4 * s); }
+    g.stroke(); g.restore();
+  }
+  /** Grammophon links oben: Holzschrank mit Kurbel, Plattenteller, Tonarm (hebt sich, wenn die Musik stoppt) und ein
+   *  rosa Trichter mit Goldrand; aus ihm steigen Noten, solange die Musik spielt. */
+  function gramophone(g, el, rt, d) {
+    const x = el.gx, y = el.gy, w = 2.3 * d, h = 1.05 * d, M = cupsMusic(el, rt);
+    g.save();
+    // Füßchen und Schrank
+    g.fillStyle = '#3a1e0e';
+    for (const s of [-1, 1]) { g.beginPath(); g.roundRect(x + s * 0.8 * w / 2 - 7, y + h - 4, 14, 14, 4); g.fill(); }
+    const wg = g.createLinearGradient(0, y, 0, y + h); wg.addColorStop(0, '#b8743f'); wg.addColorStop(1, '#7a421f');
+    g.fillStyle = wg; g.beginPath(); g.roundRect(x - w / 2, y, w, h, 9); g.fill();
+    g.lineWidth = 3.5; g.strokeStyle = '#3a1e0e'; g.stroke();
+    g.lineWidth = 2; g.strokeStyle = 'rgba(255,214,160,0.55)'; g.beginPath(); g.roundRect(x - w / 2 + 8, y + 9, w - 16, h - 18, 5); g.stroke();
+    g.fillStyle = 'rgba(255,230,190,0.35)'; g.fillRect(x - w / 2 + 6, y + 3, w - 12, 3);
+    // Kurbel rechts, dreht mit der Platte
+    const ca = M.turn * 7, kx = x + w / 2 + 5, ky = y + 0.5 * h;
+    stroke(g, [[x + w / 2 - 2, ky], [kx, ky]], 6, '#3a3f45');
+    const ex = kx + Math.cos(ca) * 0.32 * d, ey = ky + Math.sin(ca) * 0.32 * d;
+    stroke(g, [[kx, ky], [ex, ey]], 5, '#c9d1d8'); g.fillStyle = '#d0202a'; g.beginPath(); g.arc(ex, ey, 5.5, 0, TAU); g.fill();
+    // Plattenteller mit Platte: Rillen, rotes Etikett, Glanz wandert mit der Drehung
+    const ry = y - 5, rx = 0.98 * d, rr = 0.24 * d;
+    g.fillStyle = '#3a1e0e'; g.beginPath(); g.ellipse(x, ry + 5, rx + 4, rr + 3, 0, 0, TAU); g.fill();
+    g.fillStyle = '#1d1d22'; g.beginPath(); g.ellipse(x, ry, rx, rr, 0, 0, TAU); g.fill();
+    g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,0.12)';
+    for (const k of [0.45, 0.62, 0.8]) { g.beginPath(); g.ellipse(x, ry, rx * k, rr * k, 0, 0, TAU); g.stroke(); }
+    const sp = M.turn * 9;
+    g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.ellipse(x, ry, rx * 0.72, rr * 0.72, 0, sp, sp + 0.9); g.stroke();
+    g.fillStyle = '#e8455a'; g.beginPath(); g.ellipse(x, ry, rx * 0.3, rr * 0.3, 0, 0, TAU); g.fill();
+    g.fillStyle = '#fff1a8'; g.beginPath(); g.ellipse(x, ry, 3, 1.5, 0, 0, TAU); g.fill();
+    // Trichter: Hals aus dem Schrank, Blüte nach oben rechts (fest)
+    const nx0 = x + 0.62 * w / 2, ny0 = y - 2, bx = x + 0.95 * d, by = y - 2.35 * d, ang = -0.75, BR = 0.95 * d;
+    stroke(g, [[nx0, ny0], [nx0 + 0.05 * d, y - 0.7 * d], [bx - 0.45 * d, by + 0.55 * d]], 16, '#3a1e0e');
+    stroke(g, [[nx0, ny0], [nx0 + 0.05 * d, y - 0.7 * d], [bx - 0.45 * d, by + 0.55 * d]], 10, CUPC.gold);
+    g.save(); g.translate(bx, by); g.rotate(ang);
+    const hg = g.createLinearGradient(-BR, 0, BR, 0); hg.addColorStop(0, '#f6a8bf'); hg.addColorStop(0.5, '#ffd3e0'); hg.addColorStop(1, '#e07a9c');
+    g.fillStyle = hg; g.beginPath(); g.moveTo(-0.12 * d, 1.25 * d);
+    g.quadraticCurveTo(-0.2 * d, 0.45 * d, -BR, 0); g.lineTo(BR, 0); g.quadraticCurveTo(0.2 * d, 0.45 * d, 0.12 * d, 1.25 * d); g.closePath(); g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#7a2a48'; g.stroke();
+    g.lineWidth = 1.6; g.strokeStyle = 'rgba(122,42,72,0.45)';
+    for (const k of [-0.55, 0, 0.55]) { g.beginPath(); g.moveTo(k * BR, 0); g.quadraticCurveTo(k * 0.25 * d, 0.5 * d, 0, 1.2 * d); g.stroke(); }
+    g.fillStyle = '#5a1f36'; g.beginPath(); g.ellipse(0, 0, BR, 0.26 * d, 0, 0, TAU); g.fill();
+    g.lineWidth = 5; g.strokeStyle = CUPC.gold; g.stroke();
+    g.restore();
+    // Tonarm: liegt auf der Platte, solange die Musik spielt
+    const up = M.on ? 0 : 7, tx = x + 0.8 * d, ty = y - 0.28 * d;
+    g.fillStyle = '#3a3f45'; g.beginPath(); g.arc(tx, ty, 6, 0, TAU); g.fill();
+    stroke(g, [[tx, ty], [x + 0.25 * d, ry - 4 - up]], 5, '#c9d1d8'); g.fillStyle = '#3a3f45'; g.beginPath(); g.arc(x + 0.25 * d, ry - 3 - up, 4.5, 0, TAU); g.fill();
+    g.restore();
+    // Noten aus dem Trichter: alle 0,3 s eine, solange die Musik spielt; jede lebt 1,8 s und steigt nach rechts oben
+    const mx = bx + Math.cos(ang) * 0.1 * d, my = by + Math.sin(ang) * 0.1 * d;
+    for (let k = Math.floor((rt - 1.8) / 0.3); k <= Math.floor(rt / 0.3); k++) {
+      const ts = k * 0.3, age = rt - ts;
+      if (age < 0 || age > 1.8 || !cupsMusic(el, ts).on) continue;
+      const h1 = hash(k, 41), h2 = hash(k + 7, 43), h3 = hash(k + 3, 47);
+      const nx = mx + (80 + 70 * h1) * age + Math.sin(age * 5 + 6 * h2) * 12, ny = my - (120 + 50 * h2) * age;
+      const al = Math.min(1, age / 0.15) * Math.min(1, (1.8 - age) / 0.5);
+      g.save(); g.globalAlpha = al;
+      musicNote(g, nx, ny, 0.62 * d * (0.8 + 0.3 * h3), h3 > 0.6, ['#e8455a', '#5aa0f0', '#3fbf6a', '#ff7ac0', '#8a6cf0'][Math.floor(h1 * 5)]);
+      g.restore();
+    }
+  }
+  /** Tortenständer (fest): Fuß mit Goldrand, Schaft mit Wulst bis zum Lager. */
+  function cakeStand(g, el, d) {
+    const x = el.cx, y0 = el.py, y1 = el.py + 2.95 * d, C = CUPC.stand;
+    g.save();
+    const sg = g.createLinearGradient(x - 0.4 * d, 0, x + 0.4 * d, 0); sg.addColorStop(0, C[1]); sg.addColorStop(0.35, C[0]); sg.addColorStop(1, C[2]);
+    g.fillStyle = sg; g.beginPath();
+    g.moveTo(x - 0.16 * d, y0); g.bezierCurveTo(x - 0.18 * d, y0 + 0.6 * d, x - 0.42 * d, y0 + 1.1 * d, x - 0.2 * d, y0 + 1.6 * d);
+    g.lineTo(x - 0.17 * d, y1 - 0.3 * d); g.lineTo(x + 0.17 * d, y1 - 0.3 * d); g.lineTo(x + 0.2 * d, y0 + 1.6 * d);
+    g.bezierCurveTo(x + 0.42 * d, y0 + 1.1 * d, x + 0.18 * d, y0 + 0.6 * d, x + 0.16 * d, y0); g.closePath(); g.fill();
+    g.lineWidth = 3; g.strokeStyle = GB_OUT; g.stroke();
+    g.fillStyle = CUPC.gold; g.beginPath(); g.ellipse(x, y0 + 1.62 * d, 0.27 * d, 0.08 * d, 0, 0, TAU); g.fill(); g.lineWidth = 2; g.stroke();
+    // Fuß
+    const fg = g.createLinearGradient(0, y1 - 0.35 * d, 0, y1 + 0.3 * d); fg.addColorStop(0, C[0]); fg.addColorStop(1, C[2]);
+    g.fillStyle = fg; g.beginPath(); g.moveTo(x - 0.2 * d, y1 - 0.32 * d); g.quadraticCurveTo(x - 0.35 * d, y1 - 0.05 * d, x - 1.3 * d, y1 + 0.12 * d);
+    g.lineTo(x + 1.3 * d, y1 + 0.12 * d); g.quadraticCurveTo(x + 0.35 * d, y1 - 0.05 * d, x + 0.2 * d, y1 - 0.32 * d); g.closePath(); g.fill();
+    g.lineWidth = 3; g.strokeStyle = GB_OUT; g.stroke();
+    g.fillStyle = C[1]; g.beginPath(); g.roundRect(x - 1.38 * d, y1 + 0.08 * d, 2.76 * d, 0.2 * d, 0.1 * d); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,0.8)'; for (let i = -4; i <= 4; i++) { g.beginPath(); g.arc(x + i * 0.3 * d, y1 + 0.18 * d, 2.4, 0, TAU); g.fill(); }
+    stroke(g, [[x - 0.08 * d, y0 + 0.3 * d], [x - 0.1 * d, y0 + 1.3 * d]], 3, 'rgba(255,255,255,0.75)');
+    g.restore();
+  }
+  /** Muffinblech (cupsf, hinter den Murmeln): Teigschüsseln hinten, Grammophon, Ständer, dann das Blech mit Bügel,
+   *  Wannen, Förmchen und Böden (in Blech-Koordinaten), die Tore und das Lager. */
+  function cupsFinalArt(g, el, sim, rt) {
+    const r = sim.r, d = 2 * r, rad = el.rad, hw = el.hw, D = el.D, Lh = el.Lh, P = el.P, a = el.ang(rt);
+    for (const [xa, xb] of el.bowls) chocBack(g, { x0: xa - 4, x1: xb + 4, y: el.yb + 0.4 * d }, sim, rt, BATTER);
+    gramophone(g, el, rt, d);
+    cakeStand(g, el, d);
+    g.save(); g.translate(el.cx, el.py); g.rotate(a); g.translate(0, -P);
+    // Bügel vom Lager zur Unterseite des Blechs
+    for (const s of [-1, 1]) {
+      stroke(g, [[0, P], [s * 1.25 * d, rad + 10]], 15, CUPC.line); stroke(g, [[0, P], [s * 1.25 * d, rad + 10]], 9, CUPC.tin1);
+      stroke(g, [[0, P], [s * 1.25 * d, rad + 10]], 2.5, 'rgba(255,255,255,0.7)', -2, -2);
+    }
+    // Wannen unter den Öffnungen (dunkles Blech, nach unten schmaler)
+    const wb = D + rad + 8;
+    for (const q of el.cxs) {
+      g.beginPath(); g.moveTo(q - hw - 7, 0); g.lineTo(q - hw + 3, wb - 12); g.quadraticCurveTo(q - hw + 5, wb, q - hw + 17, wb);
+      g.lineTo(q + hw - 17, wb); g.quadraticCurveTo(q + hw - 5, wb, q + hw - 3, wb - 12); g.lineTo(q + hw + 7, 0); g.closePath();
+      const wg = g.createLinearGradient(q - hw, 0, q + hw, 0); wg.addColorStop(0, CUPC.tin1); wg.addColorStop(0.3, CUPC.tin0); wg.addColorStop(1, CUPC.tin2);
+      g.fillStyle = wg; g.fill(); g.lineWidth = 3; g.strokeStyle = CUPC.line; g.stroke();
+    }
+    // Blech: Platte mit gerolltem Rand
+    const top = -rad - 3, bot = rad + 12;
+    const tg = g.createLinearGradient(0, top, 0, bot); tg.addColorStop(0, CUPC.tin0); tg.addColorStop(0.45, CUPC.tin1); tg.addColorStop(1, CUPC.tin2);
+    g.fillStyle = tg; g.beginPath(); g.roundRect(-Lh - 9, top, 2 * Lh + 18, bot - top, 11); g.fill();
+    g.lineWidth = 3.5; g.strokeStyle = CUPC.line; g.stroke();
+    stroke(g, [[-Lh - 2, top + 3.5], [Lh + 2, top + 3.5]], 3, 'rgba(255,255,255,0.95)');
+    for (let i = -6; i <= 6; i++) { const x = i * (Lh / 6.5); if (el.cxs.some((q) => Math.abs(x - q) < hw + 12)) continue; g.fillStyle = 'rgba(59,64,71,0.35)'; g.beginPath(); g.arc(x, bot - 7, 2.6, 0, TAU); g.fill(); }
+    // Becher: Öffnung, Förmchen bis zum Boden, Boden; in Runde 2 Deckel auf den äußeren, Schein um den letzten
+    const pop = el.tPop >= 0 && rt >= el.tPop ? s01c((rt - el.tPop) / 0.3) : 0;
+    el.cxs.forEach((q, j) => {
+      const f = el.floor(j, rt), x0 = q - hw + rad - 3, x1 = q + hw - rad + 3, yb = f - rad;
+      g.save(); g.beginPath(); g.rect(q - hw - 1, top + 1, 2 * hw + 2, wb); g.clip();
+      g.fillStyle = CUPC.well1; g.fillRect(q - hw - 1, top + 1, 2 * hw + 2, f + rad + 2 - top);
+      if (f > 1) {
+        const lg = g.createLinearGradient(0, top, 0, yb); lg.addColorStop(0, CUPC.liner[j]); lg.addColorStop(1, mixA(CUPC.liner[j], '#000000', 0.28));
+        g.fillStyle = lg; g.beginPath(); g.moveTo(x0 - 4, top + 1); g.lineTo(x1 + 4, top + 1); g.lineTo(x1, yb + 2); g.lineTo(x0, yb + 2); g.closePath(); g.fill();
+        g.lineWidth = 1.6; g.strokeStyle = CUPC.pleat[j];
+        for (let k = 1; k < 8; k++) { const u = k / 8; g.beginPath(); g.moveTo(x0 - 4 + u * (x1 - x0 + 8), top + 1); g.lineTo(x0 + u * (x1 - x0), yb + 2); g.stroke(); }
+      }
+      // Boden: Papierscheibe mit Falten, bündig = zu
+      const bg = g.createLinearGradient(0, yb - rad, 0, yb + 2 * rad); bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.25, CUPC.liner[j]); bg.addColorStop(1, mixA(CUPC.liner[j], '#000000', 0.18));
+      g.fillStyle = bg; g.beginPath(); g.roundRect(q - hw + 2, f - rad - 1, 2 * hw - 4, 2 * rad + 2, 5); g.fill();
+      g.lineWidth = 2; g.strokeStyle = CUPC.pleat[j]; g.stroke();
+      g.restore();
+      for (const s of [-1, 1]) stroke(g, [[q + s * hw, top + 2], [q + s * hw, Math.max(top + 6, f + rad)]], 5, CUPC.line);
+      if (j !== 1 && pop > 0) {
+        // Deckel in Runde 2: Blech schiebt sich über die Öffnung
+        g.save(); g.globalAlpha = pop;
+        const dg = g.createLinearGradient(0, top - 4, 0, rad + 4); dg.addColorStop(0, CUPC.tin0); dg.addColorStop(1, CUPC.tin2);
+        g.fillStyle = dg; g.beginPath(); g.roundRect(q - hw - 5, top - 3, 2 * hw + 10, rad * 2 + 8, 7); g.fill();
+        g.lineWidth = 3; g.strokeStyle = CUPC.line; g.stroke();
+        g.fillStyle = CUPC.line; for (const s of [-1, 1]) { g.beginPath(); g.arc(q + s * (hw - 4), top + rad + 1, 3, 0, TAU); g.fill(); }
+        g.restore();
+      }
+    });
+    // Der letzte Becher leuchtet in Runde 2 (pulsierend), beim Sieg golden
+    if (el.tPop >= 0 && rt >= el.tPop) {
+      const won = el.win >= 0, k = won ? 1 : (0.55 + 0.45 * Math.sin((rt - el.tPop) * 9)) * pop;
+      g.save(); g.shadowColor = won ? '#ffd23c' : '#fff1a8'; g.shadowBlur = 22 * k;
+      g.lineWidth = 5; g.strokeStyle = `rgba(255,${won ? 210 : 236},${won ? 60 : 140},${(0.9 * k).toFixed(3)})`;
+      g.beginPath(); g.roundRect(-hw - 8, top - 8, 2 * hw + 16, wb + 12 - top, 14); g.stroke(); g.restore();
+    }
+    g.restore();
+    // Tore: Zuckerstangen mit Haken nach außen, klappen beim Kippen nach außen weg
+    const ca = Math.cos(a), sa = Math.sin(a);
+    for (const s of [-1, 1]) {
+      const bx = el.cx + s * Lh * ca + P * sa, by = el.py + s * Lh * sa - P * ca, gh = el.gateH, hr = 0.26 * d;
+      g.save(); g.translate(bx, by); g.rotate(a + s * (Math.PI / 2) * el.gate(s, rt));
+      const cane = () => { g.beginPath(); g.moveTo(0, 2); g.lineTo(0, -gh); g.arc(s * hr, -gh, hr, s > 0 ? Math.PI : 0, s > 0 ? TAU : -Math.PI, s < 0); };
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      cane(); g.lineWidth = 19; g.strokeStyle = GB_OUT; g.stroke();
+      cane(); g.lineWidth = 13; g.strokeStyle = '#ffffff'; g.stroke();
+      cane(); g.setLineDash([7, 9]); g.lineCap = 'butt'; g.strokeStyle = '#e2475a'; g.stroke(); g.setLineDash([]);
+      g.restore();
+      hubDot(g, bx, by, 5);
+    }
+    // Lager oben auf dem Ständer
+    hubDot(g, el.cx, el.py, 11);
+  }
+  /** Vor den Murmeln: Förmchen-Rand um die Murmel in einem offenen Becher (sieht aus wie ein Cupcake), Konfetti aus
+   *  dem letzten Becher beim Sieg. */
+  function cupsFront(g, el, sim) {
+    const rt = sim.world.t, r = sim.r, rad = el.rad, hw = el.hw, D = el.D, a = el.ang(rt);
+    g.save(); g.translate(el.cx, el.py); g.rotate(a); g.translate(0, -el.P);
+    el.cxs.forEach((q, j) => {
+      const f = el.floor(j, rt);
+      if (f < 0.25 * D) return;
+      const yb = f - rad + 3, yt = Math.max(-rad + 1, f - rad - 0.95 * r), x0 = q - hw + rad - 2, x1 = q + hw - rad + 2, n = 7;
+      const lg = g.createLinearGradient(0, yt, 0, yb); lg.addColorStop(0, CUPC.liner[j]); lg.addColorStop(1, mixA(CUPC.liner[j], '#000000', 0.15));
+      g.fillStyle = lg; g.beginPath(); g.moveTo(x0 + 3, yb);
+      for (let k = 0; k <= 2 * n; k++) { const u = k / (2 * n); g.lineTo(x0 - 3 + u * (x1 - x0 + 6), yt + (k % 2 ? 5 : 0)); }
+      g.lineTo(x1 - 3, yb); g.closePath(); g.fill();
+      g.lineWidth = 2; g.strokeStyle = CUPC.pleat[j]; g.stroke();
+      g.lineWidth = 1.4;
+      for (let k = 1; k < n; k++) { const u = k / n; g.beginPath(); g.moveTo(x0 - 3 + u * (x1 - x0 + 6), yt + 4); g.lineTo(x0 + 3 + u * (x1 - x0 - 6), yb - 1); g.stroke(); }
+    });
+    g.restore();
+    if (sim.winnerT >= 0 && el.win >= 0) {
+      const c = Math.cos(a), s = Math.sin(a), q = el.cxs[1];
+      confettiBurst(g, el.cx + q * c + el.P * s, el.py + q * s - el.P * c - rad, sim.t - sim.winnerT, 7 + sim.winner);
+    }
+  }
   function drawElement(g, el, sim, rt, t) {
     switch (el.type) {
       case 'gate': {
@@ -3409,6 +3623,7 @@
       case 'freezer': { freezerArt(g, el, sim, rt); return; }
       case 'chaser': { snowballArt(g, el, sim); return; }
       case 'claw': { clawMachine(g, el, sim); return; }
+      case 'cupsf': { cupsFinalArt(g, el, sim, rt); return; }
       case 'calm': return;
       case 'sticky': { stickyGum(g, el, sim); return; }
       case 'area': { areaZone(g, el, sim, rt); return; }
@@ -3906,5 +4121,5 @@
   }
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
-    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront };
+    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -117,5 +117,12 @@
     { v: 3, final: 'claw', look: 'toyHoch', words: ['BOING', 'CLANK', 'WHOOSH', 'BONK'], hook: 'WHO WILL THE CLAW PICK?',
       menu: 'Sprint · Prize Tower kurz (in Arbeit)', h: 9000 });
 
+  // CUPCAKE TOWER im Kurzformat (Plan Kurzformat, Short Nr. 4, 12.12.2026): ROULETTE und TOASTER, dann F5 MUSICAL CUPS
+  // auf dem Muffinblech. ROULETTE zuerst: rote und grüne Fächer bringen das erste Ereignis früh; der TOASTER hat keine
+  // Meldungen. In Arbeit.
+  sprint('cupcake', 'CUPCAKE TOWER', ['roulette', 'toaster'],
+    { v: 3, final: 'cups', look: 'bakeryHoch', words: ['YUM', 'POP', 'CRUNCH', 'BONK'], hook: 'WHEN THE MUSIC STOPS …',
+      menu: 'Sprint · Cupcake Tower kurz (in Arbeit)', h: 9000 });
+
   G.sprint = sprint; G.SPRINT_RULE = RULE;
 })(typeof window !== 'undefined' ? window : globalThis);

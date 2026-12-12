@@ -174,7 +174,7 @@
     let run = null;
     for (const p of pits) {
       if (!p.kill || p.jail) continue;                                // Gefängnis: eigene Zeichnung (decor 'jail')
-      if (p.look === 'water' || p.look === 'icewater' || p.look === 'choc') { out.push({ type: 'water', p }); run = null; continue; }   // Wasser (B14): Becken als Deko, vorn nur die Oberfläche
+      if (p.look === 'water' || p.look === 'icewater' || p.look === 'choc' || p.look === 'batter') { out.push({ type: 'water', p }); run = null; continue; }   // Wasser (B14): Becken als Deko, vorn nur die Oberfläche
       if (p.look === 'out' || p.stripes) { out.push({ type: p.look === 'out' ? 'crate' : 'shaft', p }); run = null; continue; }
       if (run && p.x0 <= run[run.length - 1].x1 && p.x1 >= run[run.length - 1].x0) run.push(p);
       else { run = [p]; out.push({ type: 'chasm', parts: run }); }
@@ -324,6 +324,7 @@
       }
       for (const h of this.holes) if (hit(h.b, v)) A.hole(g, h, true);
       for (const el of st.elements) if (el.type === 'claw' && seen(el, v)) A.clawFront(g, el, sim);   // Finger vor der Gepackten (F6)
+      for (const el of st.elements) if (el.type === 'cupsf' && seen(el, v)) A.cupsFront(g, el, sim);  // Förmchen und Konfetti (F5)
       for (const { j, b, cache } of this.jails) if (hit(b, v)) A.jailFront(g, j, cache);
       for (const { tr, b } of this.tracks) if (tr.front && hit(b, v)) A.drawTrack(g, tr);
       g.restore();
