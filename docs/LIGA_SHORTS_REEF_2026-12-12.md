@@ -75,7 +75,11 @@ Seed 164 (COCOA, die Truhe frisst RUBY, 22,4 s, `d611c6c5`).
 | `npm run golden` | 36 Fälle, identisch mit der Referenz |
 | Galerie BLACK HOLE, GEYSERS und Probe-Turm E | Hash gleich wie auf `main` |
 
-Nicht gelaufen: der vollständige `npm test`. Noch kein Export: Er folgt erst nach dem Ok des Nutzers zum Bilderbogen.
+Nicht gelaufen: der vollständige `npm test`.
+
+**Export:** `node export.mjs --config <Eingabe mit levelId reef, Seed 240, 60 fps>`: 23,0 s, 1080×1920, 60 fps, mit
+Ton; Prüfung des Exporters OK (Codec, Auflösung, Bildrate, Frameanzahl, Dauer, Simulationszustand). Exportiert nach
+dem Ok des Nutzers zum Bilderbogen; der Upload für Mittwoch, 16.12.2026, 17:00 wartet auf seine Freigabe.
 
 ## 5 · Grenzen
 
