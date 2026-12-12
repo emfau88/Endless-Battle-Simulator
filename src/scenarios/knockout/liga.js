@@ -27,6 +27,8 @@
     // Jäger
     flood: K('CAUGHT BY THE FLOOD', 'hunt'), boulder: K('CAUGHT BY THE BOULDER', 'hunt'), behind: K('TOO FAR BEHIND', 'hunt'),
     snowball: K('SNOWBALLED', 'hunt'),
+    // Jagd-Rennen (J1, levels/hunt.js): Wurm, Gewitterwolke, Schleim
+    eaten: K('GOT EATEN', 'hunt'), zapped: K('ZAPPED', 'hunt'), slimed: K('SLIMED', 'hunt'),
     // Glücksfach, Überleben, Rest
     door: K('WRONG DOOR', 'luck'), roulette: K('RED POCKET', 'luck'), arena: K('FELL OFF', 'arena'), stuck: K('GOT STUCK', 'other'),
   };

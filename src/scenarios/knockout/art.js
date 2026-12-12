@@ -3049,6 +3049,55 @@
   }
   /** Eisstrahler und Eisblöcke (FREEZE RAY): Der Block zeigt die eingefrorene Murmel im Eis; bei der Freigabe schmilzt
    *  er zu einer Pfütze. Der Strahler an der Wand zielt mit einer gestrichelten Linie und blitzt im Takt. */
+  // ======================================================================= Jagd-Rennen (J1, levels/hunt.js)
+  /** Punkt und Richtung der Ideallinie bei s (für den Jäger). */
+  function huntAt(sim, s) {
+    const LV = EBS.KnockoutLevel, path = sim.lv.path, [x, y] = LV.pointAt(path, s), [ax, ay] = LV.pointAt(path, s - 6), [bx, by] = LV.pointAt(path, s + 6);
+    const l = Math.hypot(bx - ax, by - ay) || 1;
+    return [x, y, (bx - ax) / l, (by - ay) / l];
+  }
+  /** Platzhalter-Jäger (type 'hunter', J1): rote Linie quer zur Bahn an der Stelle s, dahinter ein roter Schleier.
+   *  Erscheint mit dem Start in 0,4 s. Dazu ein roter Ring, der sich an jeder Fangstelle 0,5 s lang weitet (aus den
+   *  Meldungen). Liest nur den Zustand (Seek-Regel). Wurm und Wolke ersetzen das ab J2. */
+  function hunterArt(g, el, sim) {
+    if (el.t0 < 0) return;
+    const d = 2 * sim.r, t = sim.t, k = Math.min(1, (t - el.t0) / 0.4), [x, y, ux, uy] = huntAt(sim, el.s);
+    const nx = -uy, ny = ux, L = 1.9 * d, pulse = 0.85 + 0.15 * Math.sin(t * TAU * 1.4);
+    g.save(); g.globalAlpha = k;
+    // Schleier hinter der Linie (gegen die Laufrichtung)
+    const sh = g.createLinearGradient(x, y, x - ux * 3 * d, y - uy * 3 * d);
+    sh.addColorStop(0, 'rgba(220,30,40,0.32)'); sh.addColorStop(1, 'rgba(220,30,40,0)');
+    g.fillStyle = sh; g.beginPath();
+    g.moveTo(x + nx * L, y + ny * L); g.lineTo(x - nx * L, y - ny * L);
+    g.lineTo(x - nx * L - ux * 3 * d, y - ny * L - uy * 3 * d); g.lineTo(x + nx * L - ux * 3 * d, y + ny * L - uy * 3 * d); g.closePath(); g.fill();
+    g.lineCap = 'round';
+    g.strokeStyle = `rgba(255,60,60,${(0.35 * pulse).toFixed(3)})`; g.lineWidth = 0.55 * d;
+    g.beginPath(); g.moveTo(x + nx * L, y + ny * L); g.lineTo(x - nx * L, y - ny * L); g.stroke();
+    g.strokeStyle = '#e8242c'; g.lineWidth = 0.2 * d; g.stroke();
+    g.strokeStyle = '#ffd0d0'; g.lineWidth = 0.06 * d; g.stroke();
+    g.restore();
+    const kinds = { eaten: 1, zapped: 1, slimed: 1 };
+    for (let i = sim.notes.length - 1; i >= 0; i--) {
+      const q = sim.notes[i], age = t - q.t;
+      if (age > 0.6) break;
+      if (q.kind !== 'out' || !kinds[q.how] || age < 0) continue;
+      const a = Math.min(1, age / 0.5);
+      g.save(); g.globalAlpha = 1 - a; g.strokeStyle = '#ff3b3b'; g.lineWidth = 0.12 * d * (1 - a) + 2;
+      g.beginPath(); g.arc(q.x, q.y, sim.r * (1 + 1.6 * a), 0, TAU); g.stroke(); g.restore();
+    }
+  }
+  /** Ziel-Marke (J1): roter Ring um die Markierte und ein Ausrufezeichen darüber. k blendet 0,15 s nach dem Setzen
+   *  ein; der Ring zieht sich zum Fang hin zusammen (warn 0 bis 1). */
+  function huntMark(g, x, y, r, k, warn, t) {
+    const p = 1 + 0.08 * Math.sin(t * TAU * 3), R = r * (1.75 - 0.35 * warn) * p;
+    g.save(); g.globalAlpha = k;
+    g.strokeStyle = 'rgba(40,0,0,0.45)'; g.lineWidth = 9; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.strokeStyle = '#ff3b3b'; g.lineWidth = 5; g.setLineDash([r * 0.55, r * 0.3]); g.lineDashOffset = -t * r * 2;
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.setLineDash([]);
+    g.restore();
+    text(g, '!', x, y - R - r * 0.25, r * 1.6, { align: 'center', weight: 900, color: '#ff3b3b', outline: true, alpha: k });
+  }
+
   /** Riesenschneeball (type 'chaser', skin 'snowball', Finale F1): Vor dem Start liegt er hinter einem Holzkeil, der
    *  beim Start wegkippt. Gefangene Murmeln stecken im Ball und drehen mit; der Ball wächst je Fang. Am Ende der Bahn
    *  zerplatzt er an der Wand zu einem Schneehaufen. Liest nur den Zustand (s, n, rid, a, startAt, endAt). */
@@ -3622,6 +3671,7 @@
       case 'redbox': { redBoxArt(g, el, sim.r); return; }
       case 'freezer': { freezerArt(g, el, sim, rt); return; }
       case 'chaser': { snowballArt(g, el, sim); return; }
+      case 'hunter': { hunterArt(g, el, sim); return; }
       case 'claw': { clawMachine(g, el, sim); return; }
       case 'cupsf': { cupsFinalArt(g, el, sim, rt); return; }
       case 'calm': return;
@@ -4121,5 +4171,5 @@
   }
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
-    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront };
+    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, huntMark, huntAt };
 })(typeof window !== 'undefined' ? window : globalThis);

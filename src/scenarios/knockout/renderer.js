@@ -307,12 +307,19 @@
         if (jail && gag.lead) { const dx = gag.lead.x - m.x, dy = gag.lead.y - m.y, dd = Math.hypot(dx, dy) || 1; look = [dx / dd, dy / dd]; }
         const gagMood = !gm ? '' : (ph >= 0 && ph < 0.5) || gag.hit[u.rid] ? 'hit' : gag.dizzy[u.rid] ? 'dizzy' : '';
         const danger = racing && !u.out && !u.finished && u.rank > sim.cut ? 0.75 + 0.25 * Math.sin(sim.t * TAU * 1.6) : 0;
+        const hm = !!sim.hunter && sim.hunter.mark === u.rid && !u.out;   // Jagd-Rennen: die Markierte hat Angst
         if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
         A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid,
           // Kader (L2): Augen mit Ausdruck aus dem Zustand des Rennens (Designbuch 6.8)
           cap: !!u.jailed && this.caps,                           // Sträflingsmütze im Uhrgehäuse-Gefängnis (J11)
-          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger ? 'fear' : m.vy > 420 ? 'fall' : '') });
+          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger || hm ? 'fear' : m.vy > 420 ? 'fall' : '') });
         if (ph >= 0 && !u.out) A.phew(g, m.x, m.y, r, ph);
+      }
+      // Jagd-Rennen (J1): Ziel-Marke auf der Markierten; blendet nach dem Setzen oder Springen in 0,15 s ein
+      const hz = sim.hunter;
+      if (hz && hz.mark >= 0 && marks) {
+        const u = runners.find((q) => q.rid === hz.mark);
+        if (u && u.pm.active && !u.out) A.huntMark(g, u.pm.x, u.pm.y, r, Math.min(1, (sim.t - hz.markT) / 0.15), Math.max(0, Math.min(1, 1 - (hz.next - sim.t) / sim.hunt.warn)), sim.t);
       }
       if (sim.level.words) A.comicWords(g, sim, v, sim.level.words);   // J4 Comic-Wörter
       // Glitzern an der Ziellinie für jede, die gerade durch ist (nur im Finale; in den Schleusen heißt „finished“ drin)
@@ -362,6 +369,12 @@
       if (sim.sec.sch && sim.closeT < 0 && sim.cut < live.length) {
         const a = live.find((u) => u.rank === sim.cut), b = live.find((u) => u.rank === sim.cut + 1);
         if (a && b) { g.fillStyle = '#ff5a4e'; g.fillRect((X(a.prog) + X(b.prog)) / 2 - 1.5, y - 14, 3, 28); }
+      }
+      // Jagd-Rennen (Plan Abschnitt 5): der Jäger als rotes Zeichen hinter den Punkten der Murmeln
+      if (sim.hunter && sim.hunter.t0 >= 0) {
+        const hx = X(sim.hunter.s);
+        g.fillStyle = '#e8242c'; g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(hx + 9, y); g.lineTo(hx - 7, y - 11); g.lineTo(hx - 7, y + 11); g.closePath(); g.fill(); g.stroke();
       }
       const order = live.slice().sort((p, q) => q.rank - p.rank);
       for (const u of order) {
@@ -495,7 +508,7 @@
         A.text(g, sub, W / 2, H * 0.42 + 76, big ? 40 : 46, { align: 'center', weight: 800, spacing: 5, color: big ? A.S.sub : '#ffe9a8', outline: !big, alpha: k, max: W * 0.9 });
       }
       // 2 · Etappen-Karte oben mit Zähler: wie viele noch im Rennen sind; kurz vor Schluss, wie viele Plätze frei sind
-      if (!big && sim.phase === 'race' && sim.winnerT < 0 && !sec.placeholder && since >= 1.9) {
+      if (!big && !sim.hunt && sim.phase === 'race' && sim.winnerT < 0 && !sec.placeholder && since >= 1.9) {
         const k = Math.min(1, (since - 1.9) / 0.4), y = H * 0.105;
         this.pill(g, sec.fin ? `${sec.title} · FINAL` : `${sec.title} · ${sim.nIn} → ${sim.keep}`, W / 2, y, 34, k);
         const left = sec.sch && sim.closeT < 0 && isFinite(sim.cut) ? sim.cut - sim.placeCount : -1;
@@ -590,6 +603,36 @@
       }
     }
 
+    /** Anzeige des Jagd-Rennens im Langvideo (J1, Plan Abschnitt 5 und Stilbibel 4.1): Titel und Regel oben links, Zähler
+     *  oben rechts (`5 LEFT | 2 EATEN`), Streckenleiste mit dem Jäger, Fang-Karten am Ort des Geschehens, Podest. Alles
+     *  aus dem Zustand (Seek-Regel). */
+    huntOverlay(g, alive, podium) {
+      const sim = this.sim, W = sim.W, H = sim.H, lv = sim.level, now = sim.t, cam = sim.cam, LG = EBS.KnockoutLiga;
+      const kind = EBS.KnockoutHunt.KIND[sim.hunt.kind], rule = sim.hook || kind.rule;
+      if (sim.phase === 'ready') { this.card(g, [lv.title, rule], fade(sim.phaseT + 0.3, 0.3, sim.R.ready - 0.9, 0.5)); return; }
+      if (sim.phase !== 'end' && !podium && sim.winnerT < 0) {
+        A.text(g, lv.title, 56, 80, 46, { weight: 900, spacing: 1 });
+        A.text(g, rule, 58, 122, 28, { weight: 800, spacing: 3, color: '#ffb9ae' });
+        A.text(g, `${alive} LEFT | ${sim.hunter.n} ${kind.word}`, 1790, 80, 46, { weight: 900, align: 'right', spacing: 1 });
+      }
+      if (sim.phase !== 'end' && !podium && sim.cfg.bar !== 'off') this.courseBar(g);
+      // Fang-Karten am Ort, nie über dem Jäger: liegt die Stelle im Bild unter der Linie, steht die Karte darunter
+      const [, hy] = A.huntAt(sim, sim.hunter.s), hsy = H / 2 + (hy - cam.y) * cam.z;
+      for (const q of sim.notes) {
+        if (q.kind !== 'out' || now - q.t >= 2.4 || now < q.t) continue;
+        const age = now - q.t, k = fade(age, 0.12, 1.8, 0.45), M = sim.roster[q.rid];
+        const sx = W / 2 + (q.x - cam.x) * cam.z, py = H / 2 + (q.y - cam.y) * cam.z, rise = 26 * Math.min(1, age / 0.4);
+        let sy = py - 1.6 * sim.r * cam.z - rise;
+        if (sy - 74 < hsy + 30 && py > hsy - 20) sy = py + 1.6 * sim.r * cam.z + 74 + rise;
+        this.outTag(g, M, LG.outKind(q.how, q.jail).text, sx, Math.max(200, Math.min(H * 0.86, sy)), k);
+      }
+      if (podium) { this.podium(g, sim.t - sim.podiumT); return; }
+      if (sim.winnerT >= 0 && sim.winner >= 0) {
+        const k = fade(now - sim.winnerT, 0.2, 99, 0.3);
+        A.text(g, `${sim.roster[sim.winner].name} ESCAPED!`, W / 2, H * 0.46, 96, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#fff3c4', max: W * 0.9 });
+      }
+    }
+
     levelOverlay(g) {
       const sim = this.sim, W = sim.W, H = sim.H, short = sim.format === 'short', sec = sim.sec, lv = sim.level;
       if (!this.hud || sim.cfg.display === 'off') return;
@@ -611,6 +654,7 @@
       // Murmel-Liga (Bauplan B2): eigene Anzeige im Short, gewählt vom Level (hud) oder für eine Vorschau per Parameter
       const hud = sim.cfg.hud || lv.hud;
       if (short && hud && hud !== 'classic') { this.ligaOverlay(g, since, alive, hud); return; }
+      if (!short && sim.hunt) { this.huntOverlay(g, alive, podium); return; }
       if (short) {
         if (sim.secNo === 0 && sim.t < 3.2) {
           // Schon im ersten Bild voll sichtbar (Vorschaubild des Shorts)
