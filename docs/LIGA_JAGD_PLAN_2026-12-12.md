@@ -5,7 +5,9 @@ Bilder gefallen, nur der Wurmkopf sollte hochwertiger sein; er ist am selben Tag
 Ziel-Längen laut Nutzer (12.12.2026): Shorts 20 bis 25 s, WORM VALLEY 5 bis 10 Minuten (Abschnitt 3).
 Offen an **Stopp 0**: Urteil zum neuen Kopf und Wahl des ersten Jägers. **J1 ist gebaut (12.12.2026):** Jagd-Regel,
 Zickzack-Strecke und Probe-Level `jagd-probe` mit einem Platzhalter-Jäger (rote Linie); Abweichungen in Abschnitt 9.
-**J2 ist gebaut (12.12.2026):** Gewitterwolke und der Short STORM TOWER; Messung und Abweichungen in Abschnitt 9. Es
+**J2 ist gebaut (12.12.2026):** Gewitterwolke und der Short STORM TOWER; Messung und Abweichungen in Abschnitt 9. Nach
+der Rückmeldung des Nutzers („optisch eine Nummer hochwertiger“) sind Wolke, Blitz und Marke am selben Tag neu
+gezeichnet (Abschnitt 4.3). Es
 wartet **Stopp 1** (Bilderbogen und Probe von 20 s). **Neue Reihenfolge (Vorgabe des Nutzers vom 12.12.2026: zuerst
 zählt nur das Short-Format):** nach J2 kommen J3 (Wurm) und J6 (Short WORM TOWER), dann J5; die langen Videos (J4,
 J4b, J8) rücken dahinter.
@@ -26,7 +28,7 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 |---|---|---|
 | J0 | Vorschau der drei Jäger, je 16:9 und 9:16 | **Erledigt** (12.12.2026), Abschnitt 4; Wurmkopf nach Rückmeldung neu gezeichnet |
 | J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Erledigt** (12.12.2026), Probe-Level `jagd-probe` mit roter Linie; Messung und Abweichungen in Abschnitt 9 |
-| J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9 |
+| J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, als Nächstes |
 | J6 | Short WORM TOWER | **Offen**, nach J3 |
 | J5 | Glück, Pech und Gags rund um den Jäger, Ton | **Offen**, nach J6 |
@@ -172,12 +174,28 @@ Der Körper liegt auf der Bahn (Unterkante bleibt gleich, Beulen heben sich nach
 |---|---|
 | Wolke oben, Mitte, unten, Rand | `#17142b`, `#3d3960`, `#5d5a86`, `#8f8cb8` |
 | Kontur | `#120f24` |
-| Blitz, Kern | `#ffe45c`, `#fffbe0` |
+| Licht auf den Bäuschen, tiefer Schatten | `#c6c3ec`, `#262243` |
+| Blitz, Kern, Kante | `#ffe45c`, `#fffbe0`, `#ff9a2e` |
+| Iris der Augen | `#ffd83d` |
 | Unterkante im Bild | 20 % der Höhe im Hochformat, 30 % im Querformat |
 
-Zwei Reihen runder Bäusche über die ganze Breite, ein großes Gesicht, Regen darunter. Der Blitz ist ein dicker
-Zacken mit hellem Kern und Schein; die Getroffene bekommt Kreuz-Augen und einen hellen Ring. Regelzeile und Zähler
-stehen **in** der Wolke, damit das Rennen frei bleibt.
+Stand nach dem Nachschliff vom 12.12.2026 (Vorher-Nachher-Bogen lokal unter `output/jagd-optik/`):
+
+- **Wolke:** drei Reihen runder Bäusche über die ganze Breite, jeder mit eigenem Licht oben links und dunkler
+  Unterseite; weiche Fetzen an der Kante, Regen und Schatten darunter. Das Gesicht wächst als Wolkenklumpen heraus
+  (Höcker dahinter, zwei Bäusche vor den Wangen), mit gelben Augen, schrägen Lidern, dicken Brauen und Zahnreihe. Beim
+  Blitz lacht es auf.
+- **Aufladung statt Warnschild:** Die Markierte bekommt einen gelben Ring mit springenden Funken und ein
+  Blitz-Zeichen (`stormMark`), sie schaut zur Wolke hinauf. Von der Kante tastet sich ein dünner Vorblitz heran, und
+  die Wolke glimmt hinter dem Gesicht. Die übrigen Jäger behalten die rote Marke (`huntMark`).
+- **Blitz:** kommt aus der Wolke über der Getroffenen, dicke Stücke, die zur Spitze schmaler werden, orange Kante
+  statt dunklem Umriss, Seitenäste, zwei Schläge kurz nacheinander. Am Einschlag Strahlen, Ring und Funken, eine
+  Lichtkante auf den Nachbarn, danach ein Rußfleck auf der Bahn. Der Schein über das ganze Bild ist kleiner als vorher.
+- **Regelzeile:** steht in der Wolke und blendet drei Sekunden nach dem Auftritt des Jägers aus; Zähler und Karten
+  bleiben wie bisher.
+
+Alles ist eine reine Funktion aus Zustand und Zeit (Funken und Vorblitz wechseln ihre Form in festen Zeitschritten aus
+`hash`), also seek-fest.
 
 ### 4.4 Schleim-Murmeln
 
@@ -215,7 +233,7 @@ Runde.
 **Ablauf eines Takts**
 
 1. **Marke.** `warn` Sekunden vor dem Fang bekommt die **Letzte** (kleinster Fortschritt auf der Ideallinie) die
-   Marke: roter Ring, Ausrufezeichen, Angst-Blick. Die Marke wird in jedem Schritt neu vergeben. Überholt die
+   Marke: roter Ring, Ausrufezeichen, Angst-Blick (bei der Wolke stattdessen die Aufladung aus Abschnitt 4.3). Die Marke wird in jedem Schritt neu vergeben. Überholt die
    Markierte in letzter Sekunde, springt die Marke auf die neue Letzte. Das ist der Kern der Spannung.
 2. **Fang.** Zum Takt holt der Jäger die Markierte: Der Wurm schnellt vor, die Wolke blitzt.
 3. **Sofort-Fang.** Wer **hinter dem Jäger** landet (hinter dem Wurmkopf, über der Wolkenkante), ist sofort dran,
@@ -469,6 +487,9 @@ die langen Videos J4, J4b, J8. Die Pakete stehen hier weiter in ihrer Nummernfol
   8. **Ton:** zwei neue erzeugte Klänge, keine Dateien: `cue_rumble` (weiches, tiefes Grollen, wenn die Marke gesetzt
      wird) und `cue_zap` (kurzes tiefes Brummen beim Blitz, über den Aus-Grund `zapped`). Dazu das bisherige weiche
      Plopp beim Aus. Keine Musik, kein Grundgeräusch (`tone: cues`).
+  9. **Optik-Nachschliff (12.12.2026, Rückmeldung des Nutzers):** Wolke, Blitz und Marke neu gezeichnet, siehe
+     Abschnitt 4.3. Nur Darstellung: Ablauf, Messwerte und Ton sind unverändert. Die Wolke nutzt `stormMark` statt
+     `huntMark`; die Regelzeile blendet nach drei Sekunden aus.
 
 ### J3 · Wurm
 

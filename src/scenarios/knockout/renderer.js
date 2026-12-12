@@ -311,7 +311,7 @@
         const danger = racing && !u.out && !u.finished && u.rank > sim.cut ? 0.75 + 0.25 * Math.sin(sim.t * TAU * 1.6) : 0;
         const hm = !!sim.hunter && sim.hunter.mark === u.rid && !u.out;   // Jagd-Rennen: die Markierte hat Angst
         const sf = !!sz && !u.out && !u.finished && racing && m.y - sz.ey < A.STORM.fear * 2 * r;
-        if (sf && !look) { const dx = sfx - m.x, dy = sz.ey - 4 * r - m.y, dd = Math.hypot(dx, dy) || 1; look = [dx / dd, dy / dd]; }
+        if ((sf || (hm && sz)) && !look) { const dx = sfx - m.x, dy = sz.ey - 4 * r - m.y, dd = Math.hypot(dx, dy) || 1; look = [dx / dd, dy / dd]; }
         if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
         A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid,
           // Kader (L2): Augen mit Ausdruck aus dem Zustand des Rennens (Designbuch 6.8)
@@ -325,7 +325,7 @@
       const hz = sim.hunter;
       if (hz && hz.mark >= 0 && marks) {
         const u = runners.find((q) => q.rid === hz.mark);
-        if (u && u.pm.active && !u.out) A.huntMark(g, u.pm.x, u.pm.y, r, Math.min(1, (sim.t - hz.markT) / 0.15), Math.max(0, Math.min(1, 1 - (hz.next - sim.t) / sim.hunt.warn)), sim.t);
+        if (u && u.pm.active && !u.out) (sz ? A.stormMark : A.huntMark)(g, u.pm.x, u.pm.y, r, Math.min(1, (sim.t - hz.markT) / 0.15), Math.max(0, Math.min(1, 1 - (hz.next - sim.t) / sim.hunt.warn)), sim.t);
       }
       if (sim.level.words) A.comicWords(g, sim, v, sim.level.words);   // J4 Comic-Wörter
       // Glitzern an der Ziellinie für jede, die gerade durch ist (nur im Finale; in den Schleusen heißt „finished“ drin)
@@ -649,7 +649,7 @@
       const winFade = sim.winnerT >= 0 ? Math.max(0, 1 - (now - sim.winnerT) / 0.3) : 1;
       // 1 · Regelzeile: in der Wolke; blendet aus, wenn die Wolke aus dem Bild fährt
       if (sim.winnerT < 0) {
-        const y = storm ? edge.ys - 300 * edge.k : H * 0.07, k = storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1;
+        const y = storm ? edge.ys - 300 * edge.k : H * 0.07, k = (storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1) * (storm && z.t0 >= 0 ? Math.max(0, Math.min(1, (z.t0 + 3.2 - now) / 0.4)) : 1);   // in der Wolke nur die ersten drei Sekunden
         if (k > 0) A.text(g, rule, W / 2, Math.max(70, y), 54, { align: 'center', weight: 900, spacing: 3, color: '#fff3c4', outline: true, alpha: k, max: W * 0.92 });
       }
       const scr = (x, y) => [W / 2 + (x - cam.x) * cam.z, H / 2 + (y - cam.y) * cam.z];
