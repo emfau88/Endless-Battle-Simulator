@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 14.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R49, Murmel-Liga, **Jagd-Rennen J9, zweite Nachbesserung (Urteil des Nutzers: Ende zu vorhersehbar):** Funkenflug als Regelversion nur für `papermap` (Plan per `EBS.RNG`, drei bis vier Funken ab der Hälfte, 0,8 s Vorwarnung mit `SPARK!`, braune glimmende Stelle, dann 1 s Brandloch; wer hineinrollt, ist `burned`). Duell vor dem Ausgang: rotes Tor in Tinte hält die Ersten, bis höchstens drei übrig sind, dahinter ein Drehkreuz und ein steiler Sprint. Kamera zoomt im Finale früher und schneller (0,45 je Sekunde), Schutzzone unverändert. Messung 50 Läufe: 42 von 50 zwischen 20 und 25 s, erster Fang bis 2,85 s, genau eine Siegerin in 50 von 50, die Führende 5 s vor dem Ziel gewinnt in 14 von 50. Seed 8 bleibt (RUBY fällt am Tor ins Loch, LIME entkommt, ROSIE verbrennt im selben Augenblick). Liga-Tests, Seek-Probe und `npm run golden` (identisch) | dieser Pull Request | [Jagd-Plan, Abschnitt 13](LIGA_JAGD_PLAN_2026-12-12.md) |
+
 ## 13.12.2026
 
 | Was | Commit | Bericht |

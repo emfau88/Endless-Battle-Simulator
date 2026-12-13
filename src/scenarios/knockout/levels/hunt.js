@@ -38,6 +38,8 @@
    *  passiert nichts Wichtiges (Ausgang, letzter Fang, Siegerin, Karten, Regelzeile); Bild und Brand laufen weiter, es
    *  gibt keinen Rahmen. Startwerte (die Quellen widersprechen sich), nur hier einstellen. */
   const SAFE = { top: 180, bottom: 420, right: 150 };
+  /** Höchstzahl der Funken je Lauf (Funkenflug, J9). */
+  const SPARKS = 6;
 
   const HUNT = {
     long: { kind: 'worm', first: 8, beat: 5.5, warn: 1.2, gapMin: 1.5, escape: 3 },
@@ -178,11 +180,20 @@
       s: 0, v: 0, t0: -1, p0: 0, n: 0, next: -1, mark: -1, markT: -1, cand: -1, candT: -1, jumps: 0, lastT: -99, endT: -1, beat: 0, ey: 0, ev: 0 };
     for (let i = 0; i < 24; i++) { el['rid' + i] = -1; el['ct' + i] = -1; }
     el.state = () => [el.s, el.v, el.t0, el.p0, el.n, el.next, el.mark, el.markT, el.cand, el.candT, el.jumps, el.lastT, el.endT, el.beat, el.ey, el.ev];
+    // Funkenflug (J9, zweite Nachbesserung): sk Funken abgeschossen; je Funke Abschuss sa, Ziel (sx, sy), erstes Opfer sv.
+    // Nur für Level mit sparks: andere Jäger behalten ihren Zustand und Hash.
+    if (o.sparks) {
+      el.sk = 0;
+      for (let i = 0; i < SPARKS; i++) { el['sa' + i] = -1; el['sx' + i] = 0; el['sy' + i] = 0; el['sv' + i] = -1; }
+      const base = el.state;
+      el.state = () => { const s = base(); s.push(el.sk); for (let i = 0; i < SPARKS; i++) s.push(el['sa' + i], el['sx' + i], el['sy' + i], el['sv' + i]); return s; };
+    }
     return b._add(el);
   }
   /** Zustandsfelder des Jägers für Sichern und Laden (levelsim.js, STATE_KEYS). */
   const STATE = ['s', 'v', 't0', 'p0', 'n', 'next', 'mark', 'markT', 'cand', 'candT', 'jumps', 'lastT', 'endT', 'beat', 'ey', 'ev'];
   for (let i = 0; i < 24; i++) STATE.push('rid' + i, 'ct' + i);
+  STATE.push('sk'); for (let i = 0; i < SPARKS; i++) STATE.push('sa' + i, 'sx' + i, 'sy' + i, 'sv' + i);
 
   // ======================================================================= Probe-Strecke (J1)
   // jagd-probe: vier Räume, beide Formate, Platzhalter-Jäger (Wurm als Regel, Bild nur eine rote Linie). In Arbeit.
@@ -239,5 +250,5 @@
     menu: 'Jagd · Storm Tower (Short, in Arbeit)',
   });
 
-  EBS.KnockoutHunt = { FMT, SAFE, HUNT, KIND, ROOMS, STATE, STORM_ROOMS, ramps, zigzag, hunter };
+  EBS.KnockoutHunt = { FMT, SAFE, SPARKS, HUNT, KIND, ROOMS, STATE, STORM_ROOMS, ramps, zigzag, hunter };
 })(typeof window !== 'undefined' ? window : globalThis);

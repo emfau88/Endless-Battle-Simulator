@@ -92,6 +92,15 @@
       this.hunt = this.hunter ? { ...HK.HUNT.hidden, ...this.R.hunt } : null;
       if (this.hunt && HK.KIND[params.hunter]) this.hunt.kind = params.hunter;
       if (this.hunter) this.hunter.kind = this.hunt.kind;
+      // Funkenflug (J9, zweite Nachbesserung): Der Plan der Funken kommt aus dem Seed (eigener Strom, daher nicht im
+      // Zustand); was geschieht (Abschuss, Ziel, Opfer), steht am Jäger.
+      if (this.hunt && this.hunt.spark && this.hunter && 'sk' in this.hunter) {
+        const S = this.hunt.spark, rg = new EBS.RNG(EBS.util.hashSeed(this.seed, 'spark', this.level.id)), list = [];
+        const n = S.at.length - 1 + (rg.next() < S.extra ? 1 : 0);
+        for (let i = 0; i < n; i++) list.push({ f: S.at[i] + S.jit * (2 * rg.next() - 1), a: S.ahead[0] + (S.ahead[1] - S.ahead[0]) * rg.next() });
+        if (S.gate) list.push({ f: -1, a: S.gateAhead[0] + (S.gateAhead[1] - S.gateAhead[0]) * rg.next() });
+        this.sparkPlan = list.slice(0, HK.SPARKS);
+      }
       // Regelzeile im ersten Bild je Jäger, wenn keine Folge eine eigene Frage setzt (nur Darstellung)
       if (this.hunt && !(typeof params.hook === 'string' && params.hook)) this.hook = HK.KIND[this.hunt.kind].rule;
       this.doors = this.stage.elements.filter((el) => el.type === 'doorf');              // Tür und Truhe (F2 LAST DOOR)
@@ -247,6 +256,7 @@
       if (this.grabbers.length) this.grabLogic();
       if (this.freezers.length) this.freezeLogic();
       if (this.chasers.length) this.chaseLogic(h);
+      if (this.sparkPlan) this.sparkLogic();
       if (this.hunt) this.huntLogic(h);
       if (this.jumpers.length) this.jumpLogic(h);
       if (this.claws.length) this.clawLogic(h);
@@ -307,7 +317,11 @@
       const n = live.filter((u) => this.waiting(u.pm)).length;
       if (n && this.holdT < 0) this.holdT = this.t;
       if (n && n === live.length && this.holdAllT < 0) { this.holdAllT = this.t; this.notes.push({ kind: 'sprint', t: this.t }); }
-      if ((this.holdAllT >= 0 && this.t >= this.holdAllT + hd.settle) || (this.holdT >= 0 && this.t >= this.holdT + hd.wait)) {
+      // maxLive (J9 Duell): Das Tor wartet, bis höchstens maxLive übrig sind (das Feuer holt die Hinteren der Schlange),
+      // und öffnet settle nach dem letzten Fang; wait bleibt die Grenze
+      const full = hd.maxLive ? this.runners.filter((u) => !u.out).length > hd.maxLive : false;
+      const from = hd.maxLive && this.hunter ? Math.max(this.holdAllT, this.hunter.lastT) : this.holdAllT;
+      if ((this.holdAllT >= 0 && !full && this.t >= from + hd.settle) || (this.holdT >= 0 && this.t >= this.holdT + hd.wait)) {
         this.holdOpen = true; hd.gate.setOpen(this.world.t, true);
         this.emit('gate', hd.gate.x, hd.gate.y, 1, -1);
         if (this.holdAllT < 0) this.notes.push({ kind: 'sprint', t: this.t });
@@ -674,7 +688,8 @@
       const lead = live.length ? live[live.length - 1] : null;
       if (z.t0 < 0) { z.t0 = t; z.next = t + H.first; z.p0 = lead ? lead.prog : 0; }
       // storm: Jäger mit waagerechter Kante ey (Gewitterwolke J2, Brandrand J9)
-      const ended = this.placeCount >= H.escape, need = alive - H.escape, storm = H.kind === 'storm' || H.kind === 'burn';
+      // duel (J9): Bis das Tor vor dem Ausgang aufgeht, plant das Gummiband nur bis auf duel Murmeln (das Duell)
+      const ended = this.placeCount >= H.escape, need = alive - (H.duel && this.sec.hold && !this.holdOpen ? H.duel : H.escape), storm = H.kind === 'storm' || H.kind === 'burn';
       const byRid = (rid) => live.find((u) => u.rid === rid) || null;
       let mk = z.mark >= 0 ? byRid(z.mark) : null;
       if (z.mark >= 0 && !mk) { z.mark = -1; z.cand = -1; }
@@ -735,6 +750,53 @@
         if (storm ? u.pm.y >= z.ey : u.prog >= z.s - 0.5 * d) { u.hb = -1; continue; }
         if (u.hb < 0) u.hb = t;
         if (t - u.hb >= H.behind - 1e-9 && t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(u); return; }
+      }
+    }
+    /** Funkenflug (J9, zweite Nachbesserung; Regel rules.hunt.spark): Ab etwa der Hälfte fliegt ab und zu ein Funke über
+     *  die Brandkante hinaus. Ziel ist die Stelle, an der die Führende nach warn Sekunden wäre, plus a d auf der
+     *  Ideallinie (a aus dem Plan, auch negativ). Fliegt der Funke, glimmt die Stelle vor (warn); danach ist dort life
+     *  Sekunden ein Brandloch: Wer mit der Mitte näher als R d herankommt, ist raus (burned, zählt als Fang). Die
+     *  Funken f >= 0 starten, wenn die Führende den Anteil f der Strecke geschafft hat (nicht mehr, sobald jemand am Tor
+     *  wartet: dann zählen sie als verpufft); der letzte (f < 0) fliegt, wenn das Tor vor dem Ausgang aufgeht. Nie,
+     *  wenn nur noch escape + 1 übrig sind (das Finale bleibt ein Duell); der Funke am Tor trifft bis auf escape. Alles aus Zustand und Plan. */
+    sparkLogic() {
+      const S = this.hunt.spark, z = this.hunter, t = this.t, d = 2 * this.r, plan = this.sparkPlan, end = this.sec.p1, E = this.hunt.escape;
+      if (z.t0 < 0) return;
+      const live = [];
+      let alive = 0;
+      for (const u of this.runners) { if (u.out) continue; alive++; if (!u.finished && u.pm.active) live.push(u); }
+      // mindestens zwei fürs Finale; der Funke am Tor darf bis auf eine treffen
+      // (near: nur, wenn die Nächste höchstens near d hinter der Ersten liegt, sonst rollte sie lange allein)
+      const gap = () => { let p1 = -Infinity, p2 = -Infinity; for (const u of live) if (!u.out) { if (u.prog > p1) { p2 = p1; p1 = u.prog; } else if (u.prog > p2) p2 = u.prog; } return p1 - p2; };
+      const open = (k) => this.placeCount < E && (alive > E + 1 || (alive > E && plan[k] && plan[k].f < 0 && gap() <= S.near * d));
+      while (z.sk < plan.length && plan[z.sk].f >= 0 && this.holdT >= 0) z.sk++;          // verpufft: das Finale läuft schon
+      if (z.sk < plan.length && live.length && open(z.sk)) {
+        let lead = live[0];
+        for (const u of live) if (u.prog > lead.prog || (u.prog === lead.prog && u.rid < lead.rid)) lead = u;
+        const p = plan[z.sk], go = p.f < 0 ? this.holdOpen : (lead.prog - z.p0) / Math.max(1, end - z.p0) >= p.f;
+        if (go) {
+          const v = Math.sqrt(lead.pm.vx * lead.pm.vx + lead.pm.vy * lead.pm.vy);
+          let s = Math.min(end - S.endGap * d, Math.max(lead.prog + 2 * d, lead.prog + v * S.warn + p.a * d));
+          // nicht unter die Knöpfe rechts (xmax): dann ein Stück weiter vorn
+          if (S.xmax) while (s < end - S.endGap * d && LV.pointAt(this.lv.path, s)[0] > S.xmax) s += d;
+          const [x, y] = LV.pointAt(this.lv.path, s), k = z.sk++;
+          z['sa' + k] = t; z['sx' + k] = x; z['sy' + k] = y; z['sv' + k] = -1;
+          if (this.tone !== 'classic') this.emit('cue_crackle', x, y, 0, -1);
+        }
+      }
+      // Brandlöcher
+      const R2 = S.R * d * S.R * d;
+      for (let k = 0; k < z.sk; k++) {
+        const a = z['sa' + k];
+        if (a < 0 || t < a + S.warn || t > a + S.warn + S.life) continue;
+        const x = z['sx' + k], y = z['sy' + k];
+        for (const u of live) {
+          if (u.out || !open(k)) continue;
+          const dx = u.pm.x - x, dy = u.pm.y - y;
+          if (dx * dx + dy * dy > R2) continue;
+          this.huntCatch(u); alive--;
+          if (z['sv' + k] < 0) z['sv' + k] = u.rid;
+        }
       }
     }
     /** Fang: Die Murmel ist raus (Grund je Jäger, liga.js) und verschwindet; Kader-Nummer und Zeit stehen am Jäger. */
@@ -1254,6 +1316,20 @@
         // Finale: Nähert sich eine auf dem letzten Brett dem Ausgang, gehört er (Schild EXIT) mit ins Bild
         if (near) xa = Math.min(xa, F.exit[0]);
         if (!(xb >= xa)) { xa = xl = this.bounds.x0; xb = this.bounds.x1; }
+        // Duell (zweite Nachbesserung): Wartet die Erste am Tor oder rollt sie aufs letzte Brett, rückt die Kamera
+        // schneller heran: alle Laufenden und das Schild EXIT groß im sicheren Feld
+        if (F.duel && (this.holdT >= 0 || ylo > F.duel[1])) {
+          // alle Übrigen im Bild (wer zurückfällt, verbrennt sichtbar); die Vorderste gibt den Blick zum Ausgang vor
+          let ya = Infinity, lead = null;
+          for (const u of this.runners) if (!u.out) { ya = Math.min(ya, u.pm.y); if (!lead || u.prog > lead.prog) lead = u; }
+          // der Ausgang kommt erst ins Bild, wenn die Vorderste nah genug ist (Blick look d voraus): so zoomt das Bild früher
+          const dx0 = Math.min(xa - d, Math.max(F.duel[0] - 2 * d, lead.pm.x - (F.duelLook || 6) * d)), dx1 = xb + 2 * d, dy0 = Math.min(ya, F.duel[2]) - 3 * d, dy1 = F.duel[3];
+          const zd = Math.max(cam.o.zmin, Math.min(cam.o.zmax, sw / (dx1 - dx0), sh / (dy1 - dy0)));
+          const xd = Math.max(this.bounds.x0 + W / (2 * zd), (dx0 + dx1) / 2 + (W / 2 - sx) / zd), yd = (dy0 + dy1) / 2 + (H / 2 - sy) / zd;
+          // nach dem Sieg ruhiger (das Feld schrumpft auf eine, das Bild soll nicht nachspringen)
+          const won = this.winnerT >= 0;
+          return { x: xd, y: yd, z: zd, hold: true, lag: won ? 2 * F.duelLag : F.duelLag, zr: won ? F.duelRate / 2 : F.duelRate };
+        }
         xa -= 3 * d; xb += 3 * d;
         const z = Math.max(cam.o.zmin, Math.min(cam.o.zmax, sh / h, W / (xb - xa))), span = (xb - xa) * z, hw = W / (2 * z);
         // Mitte des Felds im sicheren Streifen; passt es nicht hinein, rückt es nur so weit wie nötig nach rechts.
@@ -1372,7 +1448,7 @@
     camera(dt) {
       if (this.phase === 'intro') { this.flyCam(this.phaseT + dt); return; }
       const f = this.focus(), cam = this.cam;
-      CAM.update(cam, f.x, f.y, f.z, dt, f.hold, f.lag);
+      CAM.update(cam, f.x, f.y, f.z, dt, f.hold, f.lag, f.zr);
       if (this.phase === 'race') {
         this.camStats.frames++;
         const u = this.runners.find((q) => q.rid === this.leader), v = CAM.view(cam);

@@ -278,7 +278,7 @@
         }
       }
       if (st.finish && !paper) A.finishLine(g, st.finish, sim.T);
-      for (const el of st.elements) if (seen(el, v)) { if (paper) A.paperElement(g, el); else A.drawElement(g, el, sim, rt, sim.t); }
+      for (const el of st.elements) if (seen(el, v)) { if (paper) A.paperElement(g, el, rt); else A.drawElement(g, el, sim, rt, sim.t); }
       for (const { t, b } of this.tramps) if (hit(b, v)) (paper ? A.paperSpring : A.tramp)(g, t, A.trampSquash(sim, t));
       if (paper && bz) A.burnArt(g, bz, sim);
       for (const sec of sim.sections) if (sec.sch && hit(sec.sch.box, v)) this.lamps(g, sec);
@@ -328,7 +328,7 @@
       }
       // Gewitterwolke (J2): nach den Murmeln, im Bild gezeichnet (Kehrwert der Welt-Verschiebung), vor der Marke
       if (sz) { g.save(); g.translate(cam.x, cam.y); g.scale(1 / cam.z, 1 / cam.z); g.translate(-W / 2, -H / 2); A.stormArt(g, sz, sim); g.restore(); }
-      if (paper && bz) A.burnFront(g, bz, sim);                       // Stichflamme und Asche (J9), in der Welt
+      if (paper && bz) { A.burnFront(g, bz, sim); A.sparkFlight(g, bz, sim); }                       // Stichflamme und Asche (J9), in der Welt
       // Jagd-Rennen (J1): Ziel-Marke auf der Markierten; blendet nach dem Setzen oder Springen in 0,15 s ein
       const hz = sim.hunter;
       if (hz && hz.mark >= 0 && marks) {
@@ -686,6 +686,15 @@
         let b = this.outTag(g, M, `${q.what}!`, x, sy, k, true);
         for (let n = 0; n < 6 && !free(b); n++) { sy += b.h + 8; b = this.outTag(g, M, `${q.what}!`, x, sy, k, true); }
         placed.push(this.outTag(g, M, `${q.what}!`, x, sy, k, false, q.kind === 'bad' ? 'bad' : true));
+      }
+      // Funkenflug (J9): SPARK! über dem Brandloch, solange es brennt
+      if (burn && sim.winnerT < 0) for (const s of A.sparkList(sim, z)) {
+        // ab dem Abflug bis kurz nach dem Aufschlag; fällt jemand hinein, übernimmt das BURNED-Schild
+        const v = now - s.a, end = s.w + 0.5;
+        if (v < 0 || v > end || z['sv' + s.k] >= 0) continue;
+        // das Wort reitet auf dem Funken (über dem Feld, weg von den BURNED-Schildern) und bleibt über der Stelle stehen
+        const [hx, hy] = A.sparkHead(s, now), [x, y] = scr(hx, hy), k = fade(v, 0.1, end - 0.4, 0.3);
+        A.text(g, 'SPARK!', Math.max(130, Math.min(sw - 130, x)), Math.max(top + 40, Math.min(yMax - 60, y - 2.6 * sim.r * cam.z)), 50, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#ffb347' });
       }
       // 4 · Sieg
       if (sim.winnerT >= 0 && sim.winner >= 0) {

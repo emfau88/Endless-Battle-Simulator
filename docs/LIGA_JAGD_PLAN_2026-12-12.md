@@ -11,7 +11,7 @@ gezeichnet (Abschnitt 4.3). Es
 wartet **Stopp 1** (Bilderbogen und Probe von 20 s). **Neu am 13.12.2026:** Der Nutzer will Shorts, die sich schon im
 ersten Bild unterscheiden; drei neue Bühnen (Papier brennt, Lava steigt, Arena von oben) stehen in Abschnitt 13,
 zuerst wird das Papier gebaut (J9). **J9 ist gebaut (13.12.2026):** Short THE MAP IS BURNING mit dem Brandrand;
-Messung, Abweichungen und empfohlener Seed in Abschnitt 13. **Nachbesserung nach dem Urteil des Nutzers (13.12.2026):** Die Kamera folgt dem Rest des Blatts, und neu gilt die **Schutzzone für alle Shorts** (Abschnitt 13). Es wartet erneut **Stopp 5** (Bilderbogen mit Maske und Probe von 20 s). **Neue Reihenfolge (Vorgabe des Nutzers vom 12.12.2026: zuerst
+Messung, Abweichungen und empfohlener Seed in Abschnitt 13. **Nachbesserung nach dem Urteil des Nutzers (13.12.2026):** Die Kamera folgt dem Rest des Blatts, und neu gilt die **Schutzzone für alle Shorts** (Abschnitt 13). **Zweite Nachbesserung (14.12.2026):** Funkenflug als Glückselement und ein Duell am Tor vor dem Ausgang, damit das Ende offen bleibt (Abschnitt 13). Es wartet erneut **Stopp 5** (Bilderbogen mit Maske und Probe von 20 s). **Neue Reihenfolge (Vorgabe des Nutzers vom 12.12.2026: zuerst
 zählt nur das Short-Format):** nach J2 kommen J3 (Wurm) und J6 (Short WORM TOWER), dann J5; die langen Videos (J4,
 J4b, J8) rücken dahinter.
 
@@ -736,6 +736,53 @@ also unter Titel und Beschreibung von YouTube. Ab der Hälfte war oben alles sch
 | schnellste Kamerafahrt | 574 Bildpunkte je Sekunde |
 
 Geprüft nach der Nachbesserung: Liga-Tests 32 von 32 (der J9-Test prüft jetzt erstes Bild, ruhige Kamera, Zoom-Grenze und Siegerin im sicheren Feld), Seek-Probe für Seed 8 bei 2,95, 6,9, 12,55, 16,1, 19,8, 22,25 und 23,4 s (fünfmal mitten in der Stichflamme, dazu Kamerafahrt und Finale): Zustand und Bild gleich. `npm run golden`: identisch mit der Referenz. Geschmacksfrage: Am Ende ist das Papier ein schmaler Streifen zwischen Schreibtisch oben und unten; mehr Zoom ginge nur über die Grenze von 110 Bildpunkten.
+
+**Zweite Nachbesserung (14.12.2026, nach dem Urteil des Nutzers):** „ganz gut, nur ist das Ende bzw. wer gewinnt recht
+vorhersehbar, da fehlt nochmal Spannung oder eine Art Random/Luck-Element.“ Neu als Regelversion nur für `papermap`
+(alte Level und STORM TOWER unberührt, Referenz-Hashes unverändert):
+
+1. **Funkenflug.** Ab etwa der Hälfte springt dreimal oder viermal ein Funke aus dem Feuer im Bogen weit vor die Kante
+   und brennt dort ein Loch, meist dicht vor der Führenden. Der Plan steht beim Start fest (`EBS.RNG`, eigener Strom
+   `spark`): Abflug bei 46, 60 und 74 % des Wegs der Führenden (±4 %), mit 50 % Chance ein vierter beim Öffnen des Tors.
+   Ziel auf der Ideallinie 1 bis 6 Murmelbreiten vor der Führenden, nie unter den Knöpfen rechts und nie in den letzten
+   1,5 Breiten vor dem Ziel. Vorwarnung 0,8 s: Der Funke fliegt mit `SPARK!`, die Stelle wird braun und glimmt. Dann
+   brennt das Loch 1 s (Glutrand, kleine Flammen, Radius 0,85 Breiten); wer hineinrollt, ist `burned` und zählt als Fang.
+   Danach bleibt ein verkohlter Fleck, über den man rollen kann. Ein Funke trifft nur, solange mehr als zwei übrig sind
+   (der Funke am Tor bis auf eine, wenn die Zweite höchstens 7 Breiten zurückliegt), so bleibt genau eine Siegerin.
+2. **Duell vor dem Ausgang.** Das Ausgangsbrett ist bis x 840 flach (Wartebereich) und danach 8° steil (Sprint). Ein
+   rotes Tor in Tinte bei x 720 hält die Ersten auf. Es öffnet, sobald höchstens drei übrig sind und das Feuer 0,45 s
+   ruhig war, spätestens 1,5 s nach der Ersten. Dahinter mischt ein Drehkreuz in Tinte (x 610) die Reihenfolge. Das
+   Gummiband plant bis zum Tor nur bis auf drei herunter. Wer zu langsam ist, holt das Feuer.
+3. **Kamera.** Sobald die Ersten am Tor sind oder unten ankommen, zeigt das Bild alle Übrigen und blickt 7 Breiten voraus
+   zum Ausgang. Es zoomt bis 0,45 je Sekunde heran (vorher 0,2), Nachlauf 0,45 s, nach dem Sieg ruhiger. Die Schutzzone
+   bleibt unverändert.
+4. Schneller vor dem Tor, damit es bei 20 bis 25 s bleibt: Klecks 260 statt 130, Drehkreuz 0,7 statt 0,45 Umdrehungen
+   je Sekunde, Ziel bei 51 statt 62 % des Ausgangsbretts. Die Schlange vor dem Drehkreuz reicht bis an die Wand (keine
+   Anstöße mehr).
+
+Messung (50 Läufe, Seeds 1 bis 50): Länge Median 22,15 s (18,68 bis 28,33), **42 von 50 zwischen 20 und 25 s**, erster
+Fang spätestens bei 2,85 s, genau eine Siegerin in 50 von 50, keine Anstöße, keine Hänger. **Die Führende 5 s vor dem
+Ziel gewinnt in 14 von 50** (vorher fast immer). Mindestens ein Führungswechsel in den letzten 4 s in 33 von 50. Funken je
+Lauf im Median 4, in 45 Läufen fällt jemand in ein Loch, und in allen 45 auch die Führende. Am Tor sind meist drei oder vier
+übrig.
+
+Seed-Suche (250 Läufe): 213 zwischen 20 und 25 s, genau eine Siegerin in 250. Die Führende 5 s vor dem Ziel gewinnt in
+80. Kandidaten (Siegerin führt 5 s vorher nicht, Wechsel in den letzten 4 s, Funken-Opfer): 141. **Empfohlen bleibt
+Seed 8**, Länge 21,28 s: Drei Funken. Am Tor sind vier übrig, der Funke beim Öffnen trifft die führende RUBY. LIME führt
+5 s vorher nicht und entkommt bei 20,05 s, ROSIE verbrennt 0,02 s danach.
+
+Kamera über 50 Läufe: Murmel außerhalb des Bilds in 0,17 % der Bilder. 16 von 550 Fängen liegen außerhalb des sicheren
+Felds, alle im Streifen rechts, solange das ganze Blatt im Bild ist (bei Zoom 1 geht es nicht anders). Kein letzter Fang
+und keine Siegerin außerhalb. Schnellste Fahrt 721 Bildpunkte je Sekunde (Seed 8: unter 600).
+
+Abweichungen: 8 von 50 Läufen liegen außerhalb von 20 bis 25 s (kürzester 18,68 s, längster 28,33 s); der empfohlene
+Seed liegt mittendrin. Die Löcher sind nur 1 s offen (ein bleibendes Loch würde später die Siegerin fangen). Statt eines
+Trichters mischt ein Tor mit Drehkreuz, weil dort die Ankunft gemeinsam steuerbar ist.
+
+Geprüft: Liga-Tests (der J9-Test prüft jetzt Seed 8 mit Funken, Tor, Duell-Zoom über 1,25, Siegerin führt 5 s vorher
+nicht, Laden mitten im Funkenflug). Seek-Probe Seed 8 bei 2,9, 11,6, 12,0, 12,3, 17,0, 18,5, 18,6, 19,3, 20,07 und 21,0 s
+(Funkenflug, Loch, Tor und Duell): Zustand gleich. `npm run golden`: identisch mit der Referenz. Neue Probe (20 s,
+60 fps) und Bilderbogen mit Maske liegen lokal in `output/jagd-j9/`.
 
 ### J10 · Short THE LAVA IS RISING (Flucht nach oben)
 

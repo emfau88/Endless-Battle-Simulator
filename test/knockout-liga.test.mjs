@@ -810,7 +810,7 @@ test('Jagd (J1): Probe-Strecke in beiden Formaten, genau escape am Ausgang, Abst
   assert.ok(/in Arbeit/.test(LEVELS['jagd-probe'].menu)); assert.ok(menu().some(([id]) => id === 'jagd-probe'));
   assert.equal(resolve({ levelId: 'jagd-probe' }, true).id, 'jagd-probe-hoch');
   assert.equal(resolve({ levelId: 'jagd-probe-hoch' }, false).id, 'jagd-probe');
-  assert.deepEqual(Array.from(HK.STATE).filter((k) => !/^(rid|ct)\d+$/.test(k)).length, 16);
+  assert.deepEqual(Array.from(HK.STATE).filter((k) => !/^(rid|ct|sa|sx|sy|sv)\d+$|^sk$/.test(k)).length, 16);
   for (const [aspect, levelId, seed] of [['9:16', 'jagd-probe-hoch', 1], ['16:9', 'jagd-probe', 1]]) {
     const make = () => makeSim(EBS, { seed, aspect, params: { mode: 'level', levelId: 'jagd-probe', intro: 'off' } });
     const a = make(); let left = -1, winT = -1;
@@ -883,19 +883,20 @@ test('Jagd (J2): Gewitterwolke und STORM TOWER: Länge, erster Fang, Kante steig
   assert.ok(q.snapshot().ended && q.hunter.n > 0 && q.notes.filter((x) => x.kind === 'out').every((x) => x.how === 'zapped'));
 });
 
-test('Jagd (J9): THE MAP IS BURNING: Länge, erster Fang bis 3 s, Kamera folgt dem Blatt (Schutzzone), Kante steigt nie, Marke springt, Laden gleich', () => {
+test('Jagd (J9): THE MAP IS BURNING: Länge, erster Fang bis 3 s, Kamera folgt dem Blatt (Schutzzone), Funkenflug, Duell am Tor, Laden gleich', () => {
   const HK = EBS.KnockoutHunt, L = LEVELS.papermap, S = HK.SAFE;
   assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'burn'); assert.equal(L.rules.hunt.escape, 1);
   assert.equal(L.sound, 'cues'); assert.ok(/in Arbeit/.test(L.menu)); assert.ok(L.paper && L.safe && L.cam.follow);
   assert.deepEqual({ ...S }, { top: 180, bottom: 420, right: 150 });
   assert.equal(HK.KIND.burn.how, 'burned'); assert.equal(EBS.KnockoutCues.cueOf({ kind: 'out', how: 'burned' }), 'cue_whoosh');
-  // Seed 8 (Seed-Suche J9): GHOST ist früh markiert, die Marke springt weiter, RUBY verbrennt kurz vor GHOSTs Flucht
+  // Seed 8 (Seed-Suche J9, zweite Nachbesserung): drei Funken; am Tor trifft einer die führende RUBY, LIME führt 5 s vor
+  // dem Ziel nicht und entkommt, ROSIE verbrennt im selben Augenblick
   const make = () => makeSim(EBS, { seed: 8, aspect: '9:16', params: { mode: 'level', levelId: 'papermap', intro: 'off' } });
   const a = make(), marked = new Set(), cues = new Set();
   // Erstes Bild: das ganze Blatt
   assert.deepEqual([a.cam.x, a.cam.y, a.cam.z], [540, 960, 1]);
   const scr = (x, y) => [(x - a.cam.x) * a.cam.z + 540, (y - a.cam.y) * a.cam.z + 960], safe = ([x, y]) => x > 0 && x < 1080 - S.right && y > S.top && y < 1920 - S.bottom;
-  let ey = a.hunter.ey, rose = 0, seen = 0, fast = 0, zmax = 0, px = a.cam.x, py = a.cam.y, winSafe = null;
+  let ey = a.hunter.ey, rose = 0, seen = 0, fast = 0, zmax = 0, px = a.cam.x, py = a.cam.y, winSafe = null, holdZ = 0, lead = [];
   for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) {
     a.stepOnce();
     if (a.hunter.ey < ey - 1e-9) rose++;
@@ -903,6 +904,8 @@ test('Jagd (J9): THE MAP IS BURNING: Länge, erster Fang bis 3 s, Kamera folgt d
     // ruhige Kamera: höchstens 600 Bildpunkte je Sekunde, Murmel höchstens 110 Bildpunkte groß
     if (Math.hypot(a.cam.x - px, a.cam.y - py) * a.cam.z / a.dt > 600) fast++;
     px = a.cam.x; py = a.cam.y; zmax = Math.max(zmax, a.cam.z);
+    if (a.holdT >= 0 && a.winnerT < 0) holdZ = Math.max(holdZ, a.cam.z);
+    const live = a.runners.filter((u) => !u.out); if (live.length) lead.push([a.t, live.reduce((p, q) => (q.prog > p.prog ? q : p)).rid]);
     if (a.winnerT >= 0 && winSafe === null) { const w = a.runners.find((u) => u.rid === a.winner); winSafe = safe(scr(w.pm.x, w.pm.y)); }
     if (a.hunter.mark >= 0) marked.add(a.hunter.mark);
     for (; seen < a.eventSeq; seen++) cues.add(a.events[seen % a.events.length].type);
@@ -917,8 +920,16 @@ test('Jagd (J9): THE MAP IS BURNING: Länge, erster Fang bis 3 s, Kamera folgt d
   assert.equal(rose, 0, 'die Brandkante steigt nie');
   assert.equal(z.n, 11); assert.equal(a.runners.filter((u) => !u.out).length, 1);
   assert.ok(a.notes.filter((q) => q.kind === 'out').every((q) => q.how === 'burned'));
-  assert.ok(z.jumps >= 2 && marked.has(a.winner), `Sprünge ${z.jumps}, Siegerin markiert ${marked.has(a.winner)}`);
-  assert.equal(a.roster[a.winner].name, 'GHOST');
+  assert.ok(z.jumps >= 2 && marked.size >= 3, `Sprünge ${z.jumps}, Markierte ${marked.size}`);
+  assert.equal(a.roster[a.winner].name, 'LIME');
+  // Funkenflug: drei Funken, einer am Tor (Duell), die Führende fällt ins Brandloch
+  const sv = [0, 1, 2, 3, 4, 5].map((k) => z['sv' + k]).filter((r) => r >= 0);
+  assert.ok(z.sk >= 3 && sv.length >= 1, `Funken ${z.sk}, Opfer ${sv.length}`);
+  assert.ok(a.holdOpen, 'das Tor vor dem Ausgang hat geöffnet');
+  const at5 = lead.filter(([t]) => t <= a.winnerT - 5).pop();
+  assert.notEqual(at5[1], a.winner, 'die Siegerin führt 5 s vor dem Ziel nicht');
+  // Duell: das Bild zoomt schon vor dem Sieg heran (erste Fassung: erst beim Sieg)
+  assert.ok(holdZ > 1.25, `Zoom im Duell ${holdZ}`);
   assert.ok(cues.has('cue_crackle') && cues.has('cue_whoosh'), 'Knistern und Auffauchen im Ton');
   // Sichern nach dem vierten Fang, in eine neue Simulation laden: gleiches Rennen, gleicher Brandrand
   const b = make();
@@ -927,4 +938,10 @@ test('Jagd (J9): THE MAP IS BURNING: Länge, erster Fang bis 3 s, Kamera folgt d
   for (let n = 0; c.phase !== 'end' && n < 60 * 40; n++) c.stepOnce();
   assert.equal(c.stateHash(), a.stateHash());
   for (const k of HK.STATE) assert.equal(c.hunter[k], z[k], `Brandrand ${k}`);
+  // Sichern mitten im Funkenflug (0,4 s nach dem ersten Abflug): gleiches Rennen
+  const d = make();
+  while (!(d.hunter.sk >= 1 && d.t >= d.hunter.sa0 + 0.4)) d.stepOnce();
+  const e = make(); e.loadState(d.saveState());
+  for (let n = 0; e.phase !== 'end' && n < 60 * 40; n++) e.stepOnce();
+  assert.equal(e.stateHash(), a.stateHash());
 });

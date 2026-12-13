@@ -29,7 +29,8 @@ zuerst nur Shorts): J3 Wurm, J6 Short WORM TOWER, J5, J7; danach die langen Vide
 **Neu am 13.12.2026:** Davor kommen drei neue Bühnen, damit sich die Shorts schon im ersten Bild unterscheiden: J9
 THE MAP IS BURNING, J10 THE LAVA IS RISING, J11 SNAKE PIT (Jagd-Plan, Abschnitt 13). **Erledigt:** J9 (Short THE MAP IS
 BURNING, Papier brennt ab, in Arbeit bis Stopp 5), nachgebessert am 13.12.: Kamera folgt dem Blatt, neue Schutzzone für
-alle Shorts (Jagd-Plan, Abschnitt 13). **Läuft:** Stopp 5, das Urteil des Nutzers zu Bilderbogen mit Maske und Probe.
+alle Shorts (Jagd-Plan, Abschnitt 13); zweite Nachbesserung am 14.12.: Funkenflug und Duell am Tor, damit das Ende offen
+bleibt. **Läuft:** Stopp 5, das Urteil des Nutzers zu Bilderbogen mit Maske und Probe.
 **Offen:** J10, J11; Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als

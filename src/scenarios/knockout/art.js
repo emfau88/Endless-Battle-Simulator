@@ -3629,7 +3629,16 @@
     return c;
   }
   /** Bewegte Teile in Tinte: Klappen des Startregals, Drehkreuz (aus den Formen der Körper, wie in der Physik). */
-  function paperElement(g, el) {
+  function paperElement(g, el, rt) {
+    // Tor vor dem Ausgang (Duell): Tintenbalken, verschwindet beim Öffnen im Brett
+    if (el.type === 'gate' && el.kind === 'sprint') {
+      const f = el.frac(rt || 0);
+      if (f > 0.97) return;
+      g.save(); g.globalAlpha = 1 - f;
+      for (const b of el.bodies) for (const s of b.shapes) inkLine(g, inkSeg(s.wax, s.way, s.wbx, Math.min(s.wby, el.y - 6), 20), Math.max(7, s.rad * 1.4), PAPER.red);
+      g.restore();
+      return;
+    }
     if (!(el.type === 'gate' && el.kind === 'shelf') && el.type !== 'turnstile') return;
     for (const b of el.bodies) for (const s of b.shapes) inkLine(g, inkSeg(s.wax, s.way, s.wbx, s.wby, 40), Math.max(6, s.rad * 1.3));
     if (el.type === 'turnstile') { g.fillStyle = PAPER.ink; g.beginPath(); g.arc(el.x, el.y, 12, 0, TAU); g.fill(); g.fillStyle = PAPER.paper0; g.beginPath(); g.arc(el.x, el.y, 4, 0, TAU); g.fill(); }
@@ -3719,6 +3728,8 @@
     }
     g.filter = 'none';
     g.restore();
+    // Brandlöcher der Funken (J9, zweite Nachbesserung)
+    sparkHoles(g, el, sim);
     // 3 · Glühende Kante und Flammen, Funkenflug
     const fl = 0.85 + 0.15 * Math.sin(t * 9.3) * Math.sin(t * 5.1 + 1);
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -3747,6 +3758,94 @@
     }
     g.restore();
   }
+  /** Funkenflug (J9, zweite Nachbesserung): Funken aus dem Zustand am Jäger (sa Abschuss, sx/sy Ziel auf der Ideallinie)
+   *  und der Regel (warn, life, R). Reine Funktionen aus Zustand, Zeit und hash (Seek-Regel). */
+  function sparkList(sim, el) {
+    const S = sim.hunt && sim.hunt.spark, out = [];
+    if (!S || !(el.sk > 0)) return out;
+    for (let k = 0; k < el.sk; k++) { const a = el['sa' + k]; if (a >= 0) out.push({ k, a, x: el['sx' + k], y: el['sy' + k], w: S.warn, l: S.life, R: S.R * 2 * sim.r, d: 2 * sim.r }); }
+    return out;
+  }
+  /** Fang durch ein Brandloch? (Dann keine Stichflamme von der Kante.) */
+  function sparkCatch(sim, el, ct, x, y) {
+    for (const s of sparkList(sim, el)) {
+      const dx = x - s.x, dy = y - s.y;
+      if (ct >= s.a + s.w - 1e-6 && ct <= s.a + s.w + s.l + 1e-6 && dx * dx + dy * dy <= s.R * s.R * 1.05) return true;
+    }
+    return false;
+  }
+  /** Brandlöcher (über dem Blatt, unter den Murmeln): erst glimmt die Stelle und wird braun, dann ein Loch mit
+   *  Glutrand und kleinen Flammen, danach bleibt ein verkohlter Fleck. */
+  function sparkHoles(g, el, sim) {
+    const t = sim.t, P = PAPER;
+    for (const s of sparkList(sim, el)) {
+      const u = t - s.a;
+      if (u < 0.2 * s.w) continue;
+      const cx = s.x, cy = s.y + 0.7 * s.d, R = s.R;
+      if (u < s.w) {
+        // Vorwarnung: brauner Fleck wächst, in der Mitte glimmt es
+        const k = (u - 0.2 * s.w) / (0.8 * s.w), pulse = 0.6 + 0.4 * Math.sin(t * 15 + s.k);
+        const bg = g.createRadialGradient(cx, cy, 0, cx, cy, R * (0.45 + 0.6 * k));
+        bg.addColorStop(0, `rgba(96,48,14,${(0.35 + 0.45 * k).toFixed(3)})`); bg.addColorStop(0.7, `rgba(150,92,34,${(0.25 * k).toFixed(3)})`); bg.addColorStop(1, 'rgba(150,92,34,0)');
+        g.fillStyle = bg; g.beginPath(); g.ellipse(cx, cy, R * (0.45 + 0.6 * k), R * (0.3 + 0.4 * k), 0, 0, TAU); g.fill();
+        g.save(); g.globalCompositeOperation = 'lighter';
+        const eg = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.6);
+        eg.addColorStop(0, `rgba(255,170,50,${(0.25 + 0.6 * k * pulse).toFixed(3)})`); eg.addColorStop(1, 'rgba(255,90,0,0)');
+        g.fillStyle = eg; g.beginPath(); g.arc(cx, cy, R * 0.6, 0, TAU); g.fill();
+        g.restore();
+        continue;
+      }
+      const v = u - s.w, live = v < s.l;
+      // Loch: verkohlt, das Brett fehlt dort
+      const after = live ? 0 : Math.min(1, (v - s.l) / 1.2), rr = R * (0.95 - 0.15 * after);
+      const hg = g.createRadialGradient(cx, cy, rr * 0.55, cx, cy, rr * 1.25);
+      hg.addColorStop(0, live ? P.char : `rgba(34,18,9,${(0.9 - 0.25 * after).toFixed(3)})`); hg.addColorStop(0.75, live ? 'rgba(40,18,6,0.95)' : 'rgba(60,32,12,0.55)'); hg.addColorStop(1, 'rgba(90,50,16,0)');
+      g.fillStyle = hg; g.beginPath(); g.ellipse(cx, cy, rr * 1.25, rr * 1.05, 0, 0, TAU); g.fill();
+      const glow = live ? Math.min(1, v / 0.08) * (v > s.l - 0.25 ? (s.l - v) / 0.25 : 1) : Math.max(0, 1 - (v - s.l) / 1.5) * 0.4;
+      if (glow > 0) {
+        g.save(); g.globalCompositeOperation = 'lighter';
+        g.shadowColor = P.glow; g.shadowBlur = 18; g.strokeStyle = `rgba(${P.edge},${(0.85 * glow).toFixed(3)})`; g.lineWidth = 6;
+        g.beginPath();
+        for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, q = rr * (1 + 0.1 * Math.sin(5 * a + s.k)); i ? g.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.85) : g.moveTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.85); }
+        g.closePath(); g.stroke(); g.shadowBlur = 0;
+        if (live) for (let j = 0; j < 7; j++) {
+          const a = -Math.PI + j / 6 * Math.PI, bx = cx + Math.cos(a) * rr, by = cy + Math.sin(a) * rr * 0.85;
+          const hgt = rr * (0.5 + 0.5 * hash(s.k * 11 + j, 41)) * (0.75 + 0.25 * Math.sin(t * 14 + j * 1.7)) * glow;
+          const fg = g.createLinearGradient(bx, by, bx, by - hgt); fg.addColorStop(0, 'rgba(255,214,120,0.9)'); fg.addColorStop(1, 'rgba(255,80,0,0)');
+          g.fillStyle = fg; g.beginPath(); g.moveTo(bx - 7, by); g.quadraticCurveTo(bx - 4, by - hgt * 0.6, bx + 2 * Math.sin(t * 9 + j), by - hgt); g.quadraticCurveTo(bx + 5, by - hgt * 0.5, bx + 7, by); g.closePath(); g.fill();
+        }
+        g.restore();
+      }
+    }
+  }
+  /** Bogen des Funkens: Punkt bei Anteil q (0 Abflug im Feuer, 1 Aufschlag) und Anteil zur Zeit t. */
+  function sparkArc(s) {
+    const x0 = s.x + (hash(s.k, 31) - 0.5) * 260, y0 = s.y - 420 - 160 * hash(s.k, 32), mx = (x0 + s.x) / 2, my = Math.min(y0, s.y) - 200;
+    return (q) => { const a = (1 - q) * (1 - q), b = 2 * q * (1 - q), c = q * q; return [a * x0 + b * mx + c * s.x, a * y0 + b * my + c * (s.y + 0.7 * s.d)]; };
+  }
+  const sparkQ = (u) => u * u * (3 - 2 * u) * 0.6 + u * 0.4;
+  /** Kopf des Funkens zur Zeit t (Welt), bis zum Aufschlag; danach die Stelle selbst. */
+  function sparkHead(s, t) { const u = Math.min(1, (t - s.a) / s.w); return u < 0 ? null : sparkArc(s)(sparkQ(u)); }
+  /** Funke im Flug (über den Murmeln): aus dem Feuer im Bogen zur Stelle, mit Schweif. */
+  function sparkFlight(g, el, sim) {
+    const t = sim.t;
+    for (const s of sparkList(sim, el)) {
+      const u = (t - s.a) / s.w;
+      if (u < 0 || u > 1) continue;
+      const at = sparkArc(s), q = sparkQ(u);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let j = 12; j >= 1; j--) {
+        const qj = q - 0.022 * j;
+        if (qj < 0) continue;
+        const [x, y] = at(qj), a = 0.5 * (1 - j / 13);
+        g.fillStyle = `rgba(255,${120 + 8 * (12 - j)},40,${a.toFixed(3)})`; g.beginPath(); g.arc(x + (hash(s.k * 17 + j, 33) - 0.5) * 6, y, 2 + 5 * (1 - j / 13), 0, TAU); g.fill();
+      }
+      const [hx, hy] = at(q), hg = g.createRadialGradient(hx, hy, 0, hx, hy, 34);
+      hg.addColorStop(0, 'rgba(255,240,190,1)'); hg.addColorStop(0.25, 'rgba(255,170,60,0.85)'); hg.addColorStop(1, 'rgba(255,90,0,0)');
+      g.fillStyle = hg; g.beginPath(); g.arc(hx, hy, 34, 0, TAU); g.fill();
+      g.restore();
+    }
+  }
   /** Brandkante über der Stelle x (für Stichflamme und Blick der Murmeln). */
   function burnTop(sim, el, x) { return burnShape(sim, el).top(x); }
   /** Nach den Murmeln: Stichflamme zur Gefangenen, sie glüht, verkohlt und zerfällt zu Asche. */
@@ -3758,8 +3857,8 @@
       const u = sim.runners.find((q) => q.rid === rid), M = sim.roster[rid];
       if (!u || !M) continue;
       const x = u.pm.x, y = u.pm.y, id = rid * 7 + i, ys = Math.min(B.top(x) + 4, y - r * 0.5);
-      // Stichflamme: Zunge von der Kante bis zur Murmel, wächst in 0,1 s heran und wird dann dünner
-      if (age < P.jetT) {
+      // Stichflamme: Zunge von der Kante bis zur Murmel, wächst in 0,1 s heran und wird dann dünner (nicht im Brandloch)
+      if (age < P.jetT && !sparkCatch(sim, el, el['ct' + i], x, y)) {
         const grow = Math.min(1, age / 0.1), fade = age < 0.16 ? 1 : 1 - (age - 0.16) / (P.jetT - 0.16), tip = ys + (y - ys) * grow, wob = Math.sin(t * 40 + id) * 6;
         g.save(); g.globalCompositeOperation = 'lighter';
         for (const [sc, c0, c1] of [[1, `rgba(255,96,16,${(0.85 * fade).toFixed(3)})`, 'rgba(255,60,0,0)'], [0.55, `rgba(255,232,140,${(0.95 * fade).toFixed(3)})`, 'rgba(255,180,60,0)']]) {
@@ -5513,5 +5612,5 @@
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, iceFront, huntMark, huntAt, stormArt, stormMark, stormEdge, STORM,
-    PAPER, paperSheet, paperDesk, paperElement, paperSpring, burnArt, burnFront, burnMark, burnTop };
+    PAPER, paperSheet, paperDesk, paperElement, sparkList, sparkFlight, sparkHead, paperSpring, burnArt, burnFront, burnMark, burnTop };
 })(typeof window !== 'undefined' ? window : globalThis);
