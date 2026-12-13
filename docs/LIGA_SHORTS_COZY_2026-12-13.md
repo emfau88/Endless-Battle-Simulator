@@ -71,7 +71,7 @@ Nicht gelaufen: der vollständige `npm test`.
 **Export:** `node export.mjs --config <Eingabe mit levelId cozy, Seed 160, 60 fps>`: 23,0 s, 1080×1920, 60 fps, mit
 Ton; Prüfung des Exporters OK (Codec, Auflösung, Bildrate, Frameanzahl, Dauer, Simulationszustand). Zwölf Bilder aus dem
 fertigen Video angesehen: Frage, beide VACUUMED, POPCORN, Finale, alle drei Aus, die knappen Momente, Siegerkarte und
-Ehrenrunde. Upload wartet auf die Freigabe des Nutzers.
+Ehrenrunde. Nach dem Ja des Nutzers hochgeladen und für Freitag, 18.12.2026, 17:00 geplant.
 
 ## 5 · Grenzen
 
