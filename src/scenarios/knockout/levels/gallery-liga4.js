@@ -33,7 +33,8 @@
     cross: { slope: 8, cw: 1.8, train: 1.7, ledge: 1.95, lslope: 4, l2: 6, n: 3, ww: 1.1, wh: 0.9, wg: 0.25, v: 420, period: 4.2, hole: [0.9, 2.5],
       short: { feed: 18, slope: 13, l2: 11 } },
     draw: { slope: 11, xm: 4.5, gap: 4.6, ang: 1.4, period: 2.4, rise: 0.15, up: 0.5, low: 0.5, slope2: 0 },   // Nachjustiert: ohne zweite Bahn, Brücke früher und steiler
-    ray: { rows: 5, R: 0.42, dy: 2.3, top: 3.4, Ps: 2.6, amp: 0.42, mid: PI, zap: 0.7, zon: 0.25, n: 3, beam: 0.25 },
+    ray: { rows: 5, R: 0.42, dy: 2.3, top: 3.4, Ps: 2.6, amp: 0.42, mid: PI, zap: 0.7, zon: 0.25, n: 3, beam: 0.25,
+      short: { zap: 0.45, zon: 0.2 } },
     drop: { slope: 5, n: 14, delay: 1.2, v: [250, 700], trig: 2.5, slope2: 10 },
     box: { slope: 8, bw: 1.9, at: [0.62, 0.62], drop: 2.4 },
   };
@@ -199,9 +200,10 @@
    *  ein Eisstrahler wie ein Suchscheinwerfer; im Takt blitzt er, und die erste Murmel in seinem Strahl wird zum Eisblock
    *  (FROZEN SOLID). Der Block bleibt als Hindernis in der Luft hängen, bis die Schleuse freigibt, dann schmilzt er.
    *  Eingefroren wird nur, wer weit genug von Wand, Pollern und anderen Blöcken ist: So entsteht keine Mulde, in der eine
-   *  Murmel liegen bleibt. Das Einfrieren steht in levelsim.js (freezeLogic). */
-  function freezeRay(b, c, y0) {
-    const d = c.d, r = c.r, Z = CHARGE_D.ray;
+   *  Murmel liegen bleibt. Das Einfrieren steht in levelsim.js (freezeLogic). Kurzfassung (o.short, ICE TOWER): Der
+   *  Strahl blitzt öfter (CHARGE_D.ray.short), damit das erste Einfrieren früh kommt. */
+  function freezeRay(b, c, y0, o) {
+    const d = c.d, r = c.r, Z = o && o.short ? { ...CHARGE_D.ray, ...CHARGE_D.ray.short } : CHARGE_D.ray;
     // Verteiler: Dach in der Mitte, darunter zwei Dächer nach außen
     const ye = y0 + 0.9 * d;
     const segs = [];                                                     // feste Stücke in der Höhle (für z.ok)
