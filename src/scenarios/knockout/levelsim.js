@@ -107,7 +107,8 @@
       this.runners.forEach((u) => { this.progress(u); u.best = u.prog; });
       if (this.hunt) for (const u of this.runners) u.hb = -1;     // Jagd: seit wann hinter dem Jäger (Sofort-Fang)
       // Gewitterwolke (J2): Die Unterkante steht von Anfang an edge d über der Höchsten im Startregal
-      if (this.hunt && this.hunt.kind === 'storm') this.hunter.ey = Math.min(...this.runners.map((u) => u.pm.y)) - this.hunt.edge * d;
+      // Brandrand (J9) ebenso: die Linie steht über dem Startregal
+      if (this.hunt && (this.hunt.kind === 'storm' || this.hunt.kind === 'burn')) this.hunter.ey = Math.min(...this.runners.map((u) => u.pm.y)) - this.hunt.edge * d;
       this.leader = -1; this.leadChanges = 0; this.order = []; this.cut = Infinity; this.endAt = -1; this.noteLeader = -2; this.leaderSince = 0;
       this.winnerRt = 0; this.finalGap = -1; this.podium = null; this.podiumT = -1; this.podiumOn = false;
       // Einstieg (Langvideo, Plan 3): Die Kamera fliegt vom Ziel über das ganze Level zum Start. Die Welt steht dabei
@@ -670,7 +671,8 @@
       live.sort((a, b) => a.prog - b.prog || a.rid - b.rid);                  // die Letzte zuerst
       const lead = live.length ? live[live.length - 1] : null;
       if (z.t0 < 0) { z.t0 = t; z.next = t + H.first; z.p0 = lead ? lead.prog : 0; }
-      const ended = this.placeCount >= H.escape, need = alive - H.escape, storm = H.kind === 'storm';
+      // storm: Jäger mit waagerechter Kante ey (Gewitterwolke J2, Brandrand J9)
+      const ended = this.placeCount >= H.escape, need = alive - H.escape, storm = H.kind === 'storm' || H.kind === 'burn';
       const byRid = (rid) => live.find((u) => u.rid === rid) || null;
       let mk = z.mark >= 0 ? byRid(z.mark) : null;
       if (z.mark >= 0 && !mk) { z.mark = -1; z.cand = -1; }
@@ -688,7 +690,8 @@
         if (!mk) {
           z.mark = last.rid; z.markT = t; z.cand = -1; mk = last;
           // Ton (J2): weiches Grollen, wenn die Wolke sich eine aussucht (nur Klang, zählt nicht zum Zustand)
-          if (storm && this.tone !== 'classic') this.emit('cue_rumble', last.pm.x, z.ey, 0, last.rid);
+          // J9: leises Knistern, wenn das Feuer sich eine aussucht
+          if (storm && this.tone !== 'classic') this.emit(H.kind === 'burn' ? 'cue_crackle' : 'cue_rumble', last.pm.x, z.ey, 0, last.rid);
         }
         else if (last !== mk) {
           if (z.cand !== last.rid) { z.cand = last.rid; z.candT = t; }
@@ -1171,6 +1174,10 @@
       // Gewitterwolke (J2, Plan Abschnitt 5): Die Kante steht von Anfang an fest bei 20 % (Hochformat) bzw. 30 %
       // (Querformat) der Bildhöhe, das Startregal darunter; die Kamera folgt ihr ohne Ruhezone (hold), damit die Wolke
       // ruhig steht. Nach dem Sieg zeigt sie wie sonst das Ziel.
+      // Brandrand (J9, THE MAP IS BURNING): feste Kamera, das ganze Blatt im Bild, vom ersten bis zum letzten Bild
+      if (this.hunt && this.hunt.kind === 'burn' && this.level.cam && this.level.cam.fixed) {
+        return { x: (this.bounds.x0 + this.bounds.x1) / 2, y: (this.bounds.y0 + this.bounds.y1) / 2, z: this.level.cam.zmax, hold: true };
+      }
       if (this.hunt && this.hunt.kind === 'storm' && this.winnerT < 0 && this.hunter) {
         const zw = this.level.cam ? this.level.cam.zmax : 1;
         return { x: (this.bounds.x0 + this.bounds.x1) / 2, y: this.hunter.ey + (this.portrait ? 0.3 : 0.2) * this.H / zw, z: zw, hold: true };

@@ -216,7 +216,7 @@
       this.jails = (st.decor || []).filter((j) => j.kind === 'jail').map((j) => ({ j: js ? { ...j, style: js === 'plain' ? '' : js } : j, cache: {},
         b: { x0: j.x0 - 60, y0: Math.min(j.ya, j.yb) - 160, x1: j.x1 + 60, y1: Math.max(j.ja, j.jb) + 60 } }));
     }
-    dispose() { for (const c of this.tiles.values()) c.width = c.height = 1; this.tiles.clear(); }
+    dispose() { for (const c of this.tiles.values()) c.width = c.height = 1; this.tiles.clear(); if (this.paperC) { this.paperC.width = this.paperC.height = 1; this.paperC = null; } }
 
     /** Kachel (ix, iy): einmal gezeichnet, Inhalt hängt nur am Level. */
     tile(ix, iy) {
@@ -269,14 +269,18 @@
       this.layer(g, 0.5, (lv) => A.scaffold(g, lv, sim.t));
       g.save();
       g.translate(W / 2, H / 2); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
-      for (let iy = ty0; iy <= ty1; iy++) {
+      // Papier brennt (J9): Blatt mit Kritzelei statt der Kacheln, bewegte Teile in Tinte, darüber der Brandrand
+      const paper = !!sim.level.paper, bz = sim.hunter && sim.hunter.kind === 'burn' ? sim.hunter : null;
+      if (paper) g.drawImage(this.paperC || (this.paperC = A.paperSheet(sim, this.px)), 0, 0, sim.W, sim.H);
+      else for (let iy = ty0; iy <= ty1; iy++) {
         for (let ix = tx0; ix <= tx1; ix++) {
           g.drawImage(this.tile(ix, iy), ix * TILE - BLEED, iy * TILE - BLEED, TILE + 2 * BLEED, TILE + 2 * BLEED);
         }
       }
-      if (st.finish) A.finishLine(g, st.finish, sim.T);
-      for (const el of st.elements) if (seen(el, v)) A.drawElement(g, el, sim, rt, sim.t);
-      for (const { t, b } of this.tramps) if (hit(b, v)) A.tramp(g, t, A.trampSquash(sim, t));
+      if (st.finish && !paper) A.finishLine(g, st.finish, sim.T);
+      for (const el of st.elements) if (seen(el, v)) { if (paper) A.paperElement(g, el); else A.drawElement(g, el, sim, rt, sim.t); }
+      for (const { t, b } of this.tramps) if (hit(b, v)) (paper ? A.paperSpring : A.tramp)(g, t, A.trampSquash(sim, t));
+      if (paper && bz) A.burnArt(g, bz, sim);
       for (const sec of sim.sections) if (sec.sch && hit(sec.sch.box, v)) this.lamps(g, sec);
       const runners = sim.runners;
       for (const u of runners) if (u.hatchT >= 0) A.hatch(g, u.hx, u.hy, sim.t - u.hatchT, r);
@@ -312,20 +316,24 @@
         const hm = !!sim.hunter && sim.hunter.mark === u.rid && !u.out;   // Jagd-Rennen: die Markierte hat Angst
         const sf = !!sz && !u.out && !u.finished && racing && m.y - sz.ey < A.STORM.fear * 2 * r;
         if ((sf || (hm && sz)) && !look) { const dx = sfx - m.x, dy = sz.ey - 4 * r - m.y, dd = Math.hypot(dx, dy) || 1; look = [dx / dd, dy / dd]; }
+        // Brandrand (J9): Wer nahe am Feuer ist, und die Markierte schauen ängstlich hinauf zur Kante
+        const bf = !!bz && !u.out && !u.finished && racing && m.y - bz.ey < 4 * 2 * r;
+        if ((bf || (hm && bz)) && !look) { const dx = (m.x < sim.W / 2 ? -0.25 : 0.25) * r, dy = A.burnTop(sim, bz, m.x) - m.y, dd = Math.hypot(dx, dy) || 1; look = [dx / dd, dy / dd]; }
         if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
         A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid,
           // Kader (L2): Augen mit Ausdruck aus dem Zustand des Rennens (Designbuch 6.8)
           cap: !!u.jailed && this.caps,                           // Sträflingsmütze im Uhrgehäuse-Gefängnis (J11)
-          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger || hm || sf ? 'fear' : m.vy > 420 ? 'fall' : '') });
+          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger || hm || sf || bf ? 'fear' : m.vy > 420 ? 'fall' : '') });
         if (ph >= 0 && !u.out) A.phew(g, m.x, m.y, r, ph);
       }
       // Gewitterwolke (J2): nach den Murmeln, im Bild gezeichnet (Kehrwert der Welt-Verschiebung), vor der Marke
       if (sz) { g.save(); g.translate(cam.x, cam.y); g.scale(1 / cam.z, 1 / cam.z); g.translate(-W / 2, -H / 2); A.stormArt(g, sz, sim); g.restore(); }
+      if (paper && bz) A.burnFront(g, bz, sim);                       // Stichflamme und Asche (J9), in der Welt
       // Jagd-Rennen (J1): Ziel-Marke auf der Markierten; blendet nach dem Setzen oder Springen in 0,15 s ein
       const hz = sim.hunter;
       if (hz && hz.mark >= 0 && marks) {
         const u = runners.find((q) => q.rid === hz.mark);
-        if (u && u.pm.active && !u.out) (sz ? A.stormMark : A.huntMark)(g, u.pm.x, u.pm.y, r, Math.min(1, (sim.t - hz.markT) / 0.15), Math.max(0, Math.min(1, 1 - (hz.next - sim.t) / sim.hunt.warn)), sim.t);
+        if (u && u.pm.active && !u.out) (sz ? A.stormMark : bz ? A.burnMark : A.huntMark)(g, u.pm.x, u.pm.y, r, Math.min(1, (sim.t - hz.markT) / 0.15), Math.max(0, Math.min(1, 1 - (hz.next - sim.t) / sim.hunt.warn)), sim.t);
       }
       if (sim.level.words) A.comicWords(g, sim, v, sim.level.words);   // J4 Comic-Wörter
       // Glitzern an der Ziellinie für jede, die gerade durch ist (nur im Finale; in den Schleusen heißt „finished“ drin)
@@ -645,13 +653,14 @@
      *  der Murmel), höchstens zwei kleine Karten für Glück und Pech, Siegerkarte. Alles aus dem Zustand (Seek-Regel). */
     huntShort(g) {
       const sim = this.sim, W = sim.W, H = sim.H, cam = sim.cam, now = sim.t, z = sim.hunter, kind = EBS.KnockoutHunt.KIND[sim.hunt.kind];
-      const storm = sim.hunt.kind === 'storm', color = storm ? A.STORM.bolt : '#ffb36b', rule = sim.hook || kind.rule;
-      const edge = storm ? A.stormEdge(sim, z) : { ys: 0, k: 1 }, top = storm ? Math.max(0, edge.ys) + 40 : H * 0.2;
+      // burn (J9): Regelzeile im verkohlten Rand oben, Karten in Glut-Orange
+      const storm = sim.hunt.kind === 'storm', burn = sim.hunt.kind === 'burn', color = storm ? A.STORM.bolt : burn ? '#ffb347' : '#ffb36b', rule = sim.hook || kind.rule;
+      const edge = storm ? A.stormEdge(sim, z) : { ys: 0, k: 1 }, top = storm ? Math.max(0, edge.ys) + 40 : burn ? 150 : H * 0.2;
       const winFade = sim.winnerT >= 0 ? Math.max(0, 1 - (now - sim.winnerT) / 0.3) : 1;
       // 1 · Regelzeile: in der Wolke; blendet aus, wenn die Wolke aus dem Bild fährt
       if (sim.winnerT < 0) {
-        const y = storm ? edge.ys - 300 * edge.k : H * 0.07, k = (storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1) * (storm && z.t0 >= 0 ? Math.max(0, Math.min(1, (z.t0 + 3.2 - now) / 0.4)) : 1);   // in der Wolke nur die ersten drei Sekunden
-        if (k > 0) A.text(g, rule, W / 2, Math.max(70, y), 54, { align: 'center', weight: 900, spacing: 3, color: '#fff3c4', outline: true, alpha: k, max: W * 0.92 });
+        const y = storm ? edge.ys - 300 * edge.k : burn ? 92 : H * 0.07, k = (storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1) * ((storm || burn) && z.t0 >= 0 ? Math.max(0, Math.min(1, (z.t0 + 3.2 - now) / 0.4)) : 1);   // in der Wolke nur die ersten drei Sekunden
+        if (k > 0) A.text(g, rule, W / 2, Math.max(70, y), burn ? 62 : 54, { align: 'center', weight: 900, spacing: 3, color: burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: W * 0.92 });
       }
       const scr = (x, y) => [W / 2 + (x - cam.x) * cam.z, H / 2 + (y - cam.y) * cam.z];
       const placed = [], free = (b) => !placed.some((p) => b.x0 < p.x0 + p.w && p.x0 < b.x0 + b.w && b.y0 < p.y0 + p.h + 6 && p.y0 < b.y0 + b.h + 6);

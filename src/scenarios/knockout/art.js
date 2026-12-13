@@ -3473,6 +3473,333 @@
     g.restore();
   }
 
+  // ======================================================================= Papier brennt (J9, THE MAP IS BURNING)
+  // Plan Abschnitt 13, Vorlage paper() in docs/reference/buehnen-vorschau.js. Das Level ist eine Tinten-Kritzelei auf
+  // kariertem Papier (paperSheet: einmal je Level in eine Leinwand), bewegte Teile in Tinte (paperElement, paperSpring),
+  // darüber der Brandrand (burnArt: verkohlt, Brandsaum, glühende Kante, Flammen, Funken), nach den Murmeln Stichflamme
+  // und Asche (burnFront), auf der Markierten das Glimmen (burnMark). Alles ist eine reine Funktion aus Level, Zustand des
+  // Jägers (ey, n, rid, ct), Zeit t und hash (Seek-Regel); der Brand frisst im Bild zusätzlich von Seiten und Ecken
+  // herein (nur Darstellung). Gezeichnet wird in Weltkoordinaten (die Kamera steht fest, Welt = Bild).
+  const PAPER = {
+    paper0: '#f6eed8', paper1: '#eadfc2', grid: 'rgba(120,160,200,0.42)', step: 58, margin: 'rgba(220,80,80,0.5)',
+    ink: '#27324f', red: '#c2362b', font: '"Segoe Print", "Comic Sans MS", cursive', char: '#100b09',
+    edge: '255,120,24', core: '255,236,170', glow: '#ff4a00',
+    sheet: { x0: 22, y0: 118, x1: 1058, y1: 1906 },          // Blatt in der Welt; die Wände liegen bei 34 und 1046
+    top0: 150,                                                // obere Kante im ersten Bild: oben bleibt Platz für die Regelzeile
+    full: 22,                                                 // so viele Sekunden, bis Seiten und Ecken ganz angefressen sind
+    jetT: 0.34, sootT: 0.62, puffT: 0.42,                     // Stichflamme, Verkohlen, Zerfallen zu Asche
+  };
+  LOOKS.paper = {
+    S: { vignette: 'rgba(18,8,2,0.55)', marbleShadow: 'rgba(70,46,12,0.34)' },
+    depth: [[0, PAPER.char], [1, PAPER.char]], gold: 0, far() {}, mid() {},
+  };
+  /** Weiches Rauschen längs einer Kante (fest, ohne Zeit): -1 bis 1. */
+  const edgeNoise = (x, s) => 0.5 * Math.sin(x * 0.011 + 1.3 + s) + 0.3 * Math.sin(x * 0.027 + 0.4 + 2.1 * s) + 0.2 * Math.sin(x * 0.061 + 2.1 + 3.3 * s);
+  /** Tintenstrich wie gezeichnet: zwei leicht versetzte Striche, die Lage des Zitterns hängt nur an den Punkten. */
+  function inkLine(g, pts, w = 9, col = PAPER.ink, wob = 4.5) {
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let pass = 0; pass < 2; pass++) {
+      g.beginPath();
+      pts.forEach(([x, y], i) => { const jx = (hash(i + pass * 7, Math.round(x)) - 0.5) * wob, jy = (hash(Math.round(y), i + pass * 3) - 0.5) * wob; i ? g.lineTo(x + jx, y + jy) : g.moveTo(x + jx, y + jy); });
+      g.strokeStyle = col; g.globalAlpha = pass ? 0.45 : 0.92; g.lineWidth = pass ? w * 0.45 : w; g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  /** Linie in n Stücke (für wackelige Tinte). */
+  const inkSeg = (x1, y1, x2, y2, step = 60) => { const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / step)); return Array.from({ length: n + 1 }, (_, i) => [x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]); };
+  const inkPoly = (pts, step) => { const out = []; for (let i = 0; i < pts.length - 1; i++) out.push(...inkSeg(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], step).slice(i ? 1 : 0)); return out; };
+  function inkWord(g, s, x, y, size, rot = 0, col = PAPER.ink) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.font = `700 ${size}px ${PAPER.font}`; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 0, 0); g.restore();
+  }
+  function inkStar(g, x, y, q) { const st = []; for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i * TAU / 10, rr = i % 2 ? q * 0.45 : q; st.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); } inkLine(g, st, 3.5); }
+  function inkArrow(g, pts, col = PAPER.ink, w = 4) {
+    inkLine(g, pts, w, col);
+    const [ax, ay] = pts[pts.length - 2], [bx, by] = pts[pts.length - 1], a = Math.atan2(by - ay, bx - ax), L = 18;
+    inkLine(g, [[bx - Math.cos(a - 0.5) * L, by - Math.sin(a - 0.5) * L], [bx, by], [bx - Math.cos(a + 0.5) * L, by - Math.sin(a + 0.5) * L]], w, col);
+  }
+  /** Brett in Tinte: Strich und kurze Schraffur darunter (auf der Seite, die von oben nicht berollt wird). */
+  function inkBoard(g, pts, T) {
+    inkLine(g, inkPoly(pts, 56), T * 0.62);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], L = Math.hypot(x2 - x1, y2 - y1), n = Math.floor(L / 26);
+      if (Math.abs(y2 - y1) > Math.abs(x2 - x1) * 1.4) continue;          // steile Stücke ohne Schraffur
+      for (let k = 1; k < n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n; inkLine(g, [[x, y + T * 0.45], [x - 12, y + T * 0.45 + 17]], 3.2, PAPER.ink, 2); }
+    }
+  }
+  /** Feste Kritzelei des Blatts in eine Leinwand (Welt-Ausschnitt des Blatts, px Bildpunkte je Welt-Einheit). Hängt nur
+   *  am Level (Kacheln wie bei den anderen Leveln, nur ein Stück). */
+  function paperSheet(sim, px) {
+    const P = PAPER, sh = P.sheet, st = sim.stage, K = EBS.KnockoutPaper, L = K ? K.PAPER : null, T = sim.T;
+    const c = document.createElement('canvas'); c.width = Math.ceil(sim.W * px); c.height = Math.ceil(sim.H * px);
+    const g = c.getContext('2d'); g.setTransform(px, 0, 0, px, 0, 0);
+    // Papier, Karos, Randlinie
+    const pg = g.createLinearGradient(0, 0, sim.W, sim.H); pg.addColorStop(0, P.paper0); pg.addColorStop(1, P.paper1);
+    g.fillStyle = pg; g.fillRect(sh.x0, sh.y0, sh.x1 - sh.x0, sh.y1 - sh.y0);
+    g.save(); g.beginPath(); g.rect(sh.x0, sh.y0, sh.x1 - sh.x0, sh.y1 - sh.y0); g.clip();
+    g.strokeStyle = P.grid; g.lineWidth = 2; g.beginPath();
+    for (let y = 150; y < sh.y1; y += P.step) { g.moveTo(sh.x0, y); g.lineTo(sh.x1, y); }
+    for (let x = 38; x < sh.x1; x += P.step) { g.moveTo(x, sh.y0); g.lineTo(x, sh.y1); }
+    g.stroke();
+    g.strokeStyle = P.margin; g.lineWidth = 3; g.beginPath(); g.moveTo(154, sh.y0); g.lineTo(154, sh.y1); g.stroke();
+    // leichte Flecken und Knicke im Papier (fest aus hash)
+    for (let i = 0; i < 9; i++) {
+      const x = sh.x0 + hash(i, 61) * (sh.x1 - sh.x0), y = sh.y0 + hash(i, 62) * (sh.y1 - sh.y0), q = 90 + 160 * hash(i, 63), rg = g.createRadialGradient(x, y, 0, x, y, q);
+      rg.addColorStop(0, `rgba(196,160,96,${(0.06 + 0.06 * hash(i, 64)).toFixed(3)})`); rg.addColorStop(1, 'rgba(196,160,96,0)'); g.fillStyle = rg; g.fillRect(x - q, y - q, 2 * q, 2 * q);
+    }
+    g.strokeStyle = 'rgba(150,120,70,0.16)'; g.lineWidth = 2; g.beginPath(); g.moveTo(sh.x0, 1010); g.lineTo(sh.x1, 990); g.stroke();
+    // Tintenklecks (WET INK, klebrig): Fleck mit Spritzern und Tropfen
+    for (const el of st.elements) {
+      if (el.type !== 'area' || el.kind !== 'sticky' || !el.surf) continue;
+      const [[ax, ay], [bx, by]] = el.surf, mx = (ax + bx) / 2, my = (ay + by) / 2 - 4, w = Math.abs(bx - ax) / 2, a = Math.atan2(by - ay, bx - ax);
+      g.save(); g.translate(mx, my); g.rotate(a);
+      g.fillStyle = 'rgba(28,38,78,0.88)'; g.beginPath();
+      for (let k = 0; k <= 28; k++) { const u = k / 28 * TAU, rr = 1 + 0.12 * Math.sin(5 * u + 1) + 0.08 * Math.sin(9 * u), ex = Math.cos(u) * w * rr, ey = Math.sin(u) * 22 * rr; k ? g.lineTo(ex, ey) : g.moveTo(ex, ey); }
+      g.closePath(); g.fill();
+      for (let k = 0; k < 9; k++) { const sx = (hash(k, 71) - 0.5) * 2.3 * w, sy = -26 - 30 * hash(k, 72), q = 4 + 9 * hash(k, 73); g.beginPath(); g.arc(sx, sy, q, 0, TAU); g.fill(); }
+      for (let k = 0; k < 4; k++) { const sx = (hash(k, 74) - 0.5) * 1.6 * w, len = 22 + 40 * hash(k, 75); g.fillRect(sx - 4, 12, 8, len); g.beginPath(); g.arc(sx, 12 + len, 7, 0, TAU); g.fill(); }
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.ellipse(-w * 0.3, -8, w * 0.28, 5, 0, 0, TAU); g.fill();
+      g.restore();
+      inkWord(g, 'wet ink!', mx, my - 92, 30, -0.06);
+      inkArrow(g, [[mx + 70, my - 80], [mx + 52, my - 54], [mx + 28, my - 38]], PAPER.ink, 3);
+    }
+    // Bretter, Schüssel, Trichter: alle Bahnstücke außer den Wänden am Blattrand
+    for (const tr of st.tracks) {
+      if (tr.kind === 'wall' && tr.pts.every(([x]) => x < 60 || x > sim.W - 60)) continue;
+      if (tr.kind === 'wall') { inkLine(g, inkPoly(tr.pts, 40), 7); continue; }
+      inkBoard(g, tr.pts, T);
+    }
+    // Nägel: Kreise mit Kreuz
+    for (const p of st.pegs) {
+      g.fillStyle = 'rgba(39,50,79,0.22)'; g.beginPath(); g.arc(p.x, p.y, p.rad + 2, 0, TAU); g.fill();
+      g.strokeStyle = P.ink; g.lineWidth = 4.5; g.beginPath(); g.arc(p.x + (hash(Math.round(p.x), 3) - 0.5) * 2, p.y, p.rad + 2, 0, TAU); g.stroke();
+      g.lineWidth = 2.2; g.beginPath(); g.moveTo(p.x - 4, p.y - 4); g.lineTo(p.x + 4, p.y + 4); g.moveTo(p.x + 4, p.y - 4); g.lineTo(p.x - 4, p.y + 4); g.stroke();
+    }
+    // Ziel: rote gestrichelte Linie, Fähnchen und EXIT
+    if (st.finish) {
+      // Linie nur bis 1,6 d über das Brett (die Lichtschranke ist höher, ragt im Bild sonst bis ans Brett darüber)
+      const f = st.finish, x = f.ax, y1 = Math.max(f.ay, f.by), y0 = y1 - 1.6 * 2 * sim.r;
+      g.save(); g.setLineDash([12, 9]); inkLine(g, [[x, y1 + 6], [x, y0]], 5, P.red, 2); g.restore();
+      g.fillStyle = 'rgba(194,54,43,0.75)'; g.beginPath(); g.moveTo(x, y0); g.lineTo(x - 44, y0 + 12); g.lineTo(x, y0 + 24); g.closePath(); g.fill();
+      inkWord(g, 'EXIT', x - 120, y0 + 4, 52, -0.04, P.red);
+      inkArrow(g, [[x - 66, y0 + 30], [x - 40, y0 + 48], [x - 14, y0 + 56]], P.red, 4);
+    }
+    // Drehkreuz: Pfeil im Bogen um die Nabe (zeigt die Drehrichtung)
+    for (const el of st.elements) {
+      if (el.type !== 'turnstile') continue;
+      const R = el.arm + 26, s = el.rps > 0 ? 1 : -1, a0 = -Math.PI / 2 - 1.1 * s, arcP = [];
+      for (let i = 0; i <= 12; i++) { const a = a0 + s * 1.7 * i / 12; arcP.push([el.x + Math.cos(a) * R, el.y + Math.sin(a) * R]); }
+      inkArrow(g, arcP, P.ink, 3.5);
+    }
+    // Wörter, Pfeile und Kritzeleien (nur an freien Stellen)
+    if (L) {
+      const sx = L.shelf.x0;
+      inkWord(g, 'START', 128, L.shelf.y - 34, 42, -0.08);
+      inkArrow(g, [[182, L.shelf.y - 8], [214, L.shelf.y + 12], [236, L.shelf.y + 34]], P.ink, 4);
+      void sx;
+      inkWord(g, 'RUN!!', 790, 1420, 50, 0.12, P.red);
+      inkWord(g, 'no way back', 300, 960, 32, -0.05);
+      inkArrow(g, [[300, 990], [300, 1040], [290, 1070]], P.ink, 3);
+      inkWord(g, 'boing', 250, 600, 28, 0.2);
+      for (const [x, y, q] of [[905, 1310, 20], [655, 1530, 16], [120, 1090, 18], [960, 380, 16], [430, 650, 14]]) inkStar(g, x, y, q);
+      // kleine Spirale und eine Zickzack-Linie am Rand, wie beim Telefonieren gemalt
+      const sp = []; for (let i = 0; i <= 40; i++) { const a = i * 0.42, rr = 3 + i * 0.75; sp.push([700 + Math.cos(a) * rr, 1590 + Math.sin(a) * rr]); } inkLine(g, sp, 3);
+      const zz = []; for (let i = 0; i <= 8; i++) zz.push([880 + i * 18, 1560 + (i % 2 ? 14 : 0)]); inkLine(g, zz, 3);
+    }
+    g.restore();
+    return c;
+  }
+  /** Bewegte Teile in Tinte: Klappen des Startregals, Drehkreuz (aus den Formen der Körper, wie in der Physik). */
+  function paperElement(g, el) {
+    if (!(el.type === 'gate' && el.kind === 'shelf') && el.type !== 'turnstile') return;
+    for (const b of el.bodies) for (const s of b.shapes) inkLine(g, inkSeg(s.wax, s.way, s.wbx, s.wby, 40), Math.max(6, s.rad * 1.3));
+    if (el.type === 'turnstile') { g.fillStyle = PAPER.ink; g.beginPath(); g.arc(el.x, el.y, 12, 0, TAU); g.fill(); g.fillStyle = PAPER.paper0; g.beginPath(); g.arc(el.x, el.y, 4, 0, TAU); g.fill(); }
+  }
+  /** Feder (Trampolin) in Tinte: Brettchen auf einer Zickzack-Feder; sq drückt sie kurz zusammen. */
+  function paperSpring(g, t, sq) {
+    const c = Math.cos(t.a), s = Math.sin(t.a), nx = s, ny = -c, dip = 10 * sq;   // Normale nach oben
+    const ax = t.x - c * t.w / 2 + nx * -dip, ay = t.y - s * t.w / 2 + ny * -dip, bx = t.x + c * t.w / 2 + nx * -dip, by = t.y + s * t.w / 2 + ny * -dip;
+    const base = 64 - 18 * sq, bxm = t.x - nx * base, bym = t.y - ny * base;
+    for (const k of [-0.28, 0.28]) {
+      const px = t.x + c * t.w * k - nx * dip, py = t.y + s * t.w * k - ny * dip, qx = bxm + c * t.w * k * 0.8, qy = bym + s * t.w * k * 0.8, z = [];
+      for (let i = 0; i <= 8; i++) { const u = i / 8, w = (i % 2 ? 1 : -1) * 13 * (i && i < 8 ? 1 : 0); z.push([px + (qx - px) * u + c * w, py + (qy - py) * u + s * w]); }
+      inkLine(g, z, 4.5);
+    }
+    inkLine(g, inkSeg(bxm - c * t.w * 0.45, bym - s * t.w * 0.45, bxm + c * t.w * 0.45, bym + s * t.w * 0.45, 30), 7);
+    inkLine(g, inkSeg(ax, ay, bx, by, 30), 11);
+  }
+
+  /** Lage des Brandrands zur Zeit t: obere Kante, Seiten, unten. Alles aus ey, t und festen Rauschen (nur Bild). */
+  function burnShape(sim, el) {
+    const P = PAPER, sh = P.sheet, t = sim.t, k = Math.max(0, Math.min(1, t / P.full)), Y = Math.max(el.ey, P.top0);
+    const top = (x) => Y + 20 * edgeNoise(x, 0) + 70 * Math.exp(-(x - sh.x0) / 120) + 70 * Math.exp(-(sh.x1 - x) / 120);
+    // unten (Ausgang, dort liegen die Durchgekommenen an der Wand) frisst der Rand nur wenig herein
+    const low = (y) => Math.max(0, Math.min(1, (sh.y1 - 260 - y) / 400));
+    const side = (y, s) => Math.max(4, 10 + 18 * k + 10 * edgeNoise(y, s) + 110 * low(y) * Math.exp(-(y - Y) / 150) + 24 * k * Math.exp(-(sh.y1 - y) / 140));
+    const bot = (x) => sh.y1 - Math.max(3, 6 + 26 * k + 10 * edgeNoise(x, 9));
+    return { Y, top, side, bot, k };
+  }
+  /** Umriss des übrigen Papiers als Punkte mit festen Nummern (id) für Flammen und Funken. */
+  function burnOutline(sim, el) {
+    // Ecken ohne Stufen: oben und unten nur zwischen den Seitenkanten, die Seiten nur zwischen oberer und unterer Kante
+    const sh = PAPER.sheet, B = burnShape(sim, el), pts = [], j = (id, a) => (hash(id, 9) - 0.5) * a;
+    const xa = sh.x0 + B.side(B.top(sh.x0 + 60), 7), xb = sh.x1 - B.side(B.top(sh.x1 - 60), 3), ya = B.top(xa), yb = B.top(xb);
+    const xc = sh.x0 + B.side(B.bot(sh.x0 + 60), 7), xd = sh.x1 - B.side(B.bot(sh.x1 - 60), 3), yc = B.bot(xc), yd = B.bot(xd);
+    for (let i = 0, x = sh.x0; x <= sh.x1; i++, x += 16) if (x > xa && x < xb) pts.push([x, B.top(x) + j(1000 + i, 8), 1000 + i]);
+    for (let i = 0, y = 0; y < sh.y1; i++, y += 20) if (y > yb && y < yd) pts.push([sh.x1 - B.side(y, 3) + j(2000 + i, 6), y, 2000 + i]);
+    for (let i = Math.floor((sh.x1 - sh.x0) / 16); i >= 0; i--) { const x = sh.x0 + i * 16; if (x > xc && x < xd) pts.push([x, B.bot(x) + j(3000 + i, 5), 3000 + i]); }
+    for (let i = Math.floor(sh.y1 / 20); i >= 0; i--) { const y = i * 20; if (y > ya && y < yc) pts.push([sh.x0 + B.side(y, 7) + j(4000 + i, 6), y, 4000 + i]); }
+    return { pts, B };
+  }
+  const outlinePath = (g, pts) => { g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); };
+
+  /** Brandrand über Blatt und Kritzelei, unter den Murmeln. */
+  function burnArt(g, el, sim) {
+    const P = PAPER, t = sim.t, W = sim.W, H = sim.H, { pts, B } = burnOutline(sim, el);
+    // 1 · Verkohlt: alles außerhalb des Umrisses, mit Glutflecken, die langsam atmen
+    g.save();
+    g.beginPath(); g.rect(-60, -60, W + 120, H + 120); outlinePath(g, pts);
+    g.fillStyle = P.char; g.fill('evenodd');
+    g.clip('evenodd');
+    for (let i = 0; i < 30; i++) {
+      const x = hash(i, 1) * W, y = hash(i, 2) * H, q = 100 + 220 * hash(i, 3), a = (0.1 + 0.14 * hash(i, 4)) * (0.8 + 0.2 * Math.sin(t * (0.9 + hash(i, 5)) + 6 * hash(i, 6)));
+      const gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, `rgba(120,34,8,${a.toFixed(3)})`); gr.addColorStop(1, 'rgba(120,34,8,0)'); g.fillStyle = gr; g.fillRect(x - q, y - q, 2 * q, 2 * q);
+    }
+    // Rauch zieht langsam durch das Verkohlte (füllt die leere Fläche über der Kante; Lage aus Zeit und hash)
+    for (let i = 0; i < 9; i++) {
+      const per = 9 + 6 * hash(i, 81), u = (t / per + hash(i, 82)) % 1, x = W * (0.1 + 0.8 * hash(i, 83)) + 80 * Math.sin(t * 0.3 + 5 * hash(i, 84)), y = B.Y - 60 - u * 1100, q = 160 + 140 * hash(i, 85);
+      const a = 0.16 * Math.sin(Math.PI * u), sg = g.createRadialGradient(x, y, 0, x, y, q);
+      sg.addColorStop(0, `rgba(92,80,74,${a.toFixed(3)})`); sg.addColorStop(1, 'rgba(92,80,74,0)'); g.fillStyle = sg; g.fillRect(x - q, y - q, 2 * q, 2 * q);
+    }
+    // Glutpunkte in der Asche nahe der Kante
+    for (let i = 0; i < 40; i++) {
+      const p = pts[Math.floor(hash(i, 51) * pts.length)], up = 14 + 70 * hash(i, 52), fl = 0.5 + 0.5 * Math.sin(t * (2 + 3 * hash(i, 53)) + 7 * hash(i, 54));
+      const x = p[0] + (hash(i, 55) - 0.5) * 50, y = p[2] < 2000 ? p[1] - up : p[1];
+      const xx = p[2] >= 2000 && p[2] < 3000 ? p[0] + up : p[2] >= 4000 ? p[0] - up : x, yy = p[2] >= 3000 && p[2] < 4000 ? p[1] + up * 0.5 : y;
+      g.fillStyle = `rgba(255,${Math.round(90 + 80 * fl)},30,${(0.25 + 0.5 * fl).toFixed(3)})`; g.beginPath(); g.arc(xx, yy, 1.5 + 2.5 * hash(i, 56), 0, TAU); g.fill();
+    }
+    g.restore();
+    // 2 · Brandsaum innen: braun bis schwarz in vier weichen Stufen
+    g.save(); g.beginPath(); outlinePath(g, pts); g.clip();
+    g.lineJoin = 'round';
+    for (const [w, col, bl] of [[210, 'rgba(150,96,34,0.26)', 30], [110, 'rgba(110,58,16,0.46)', 16], [50, 'rgba(52,24,8,0.78)', 7], [18, '#150c07', 2]]) {
+      g.filter = `blur(${bl}px)`; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); outlinePath(g, pts); g.stroke();
+    }
+    g.filter = 'none';
+    g.restore();
+    // 3 · Glühende Kante und Flammen, Funkenflug
+    const fl = 0.85 + 0.15 * Math.sin(t * 9.3) * Math.sin(t * 5.1 + 1);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); outlinePath(g, pts);
+    g.shadowColor = P.glow; g.shadowBlur = 24; g.strokeStyle = `rgba(${P.edge},${(0.8 * fl).toFixed(3)})`; g.lineWidth = 8; g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = `rgba(${P.core},${(0.85 * fl).toFixed(3)})`; g.lineWidth = 2.5; g.stroke();
+    for (const [x, y, id] of pts) {
+      const h = hash(id, 21), topEdge = id < 2000, bottom = id >= 3000 && id < 4000;
+      if (h < (topEdge ? 0.42 : bottom ? 0.82 : 0.66)) continue;
+      const ph = 9 * hash(id, 24), sp = 6 + 6 * hash(id, 25), flick = 0.72 + 0.2 * Math.sin(t * sp + ph) + 0.08 * Math.sin(t * 2.3 * sp + 2 * ph);
+      const s = (topEdge ? 30 + 70 * hash(id, 22) : bottom ? 14 + 24 * hash(id, 22) : 22 + 46 * hash(id, 22)) * flick;
+      const lean = (hash(id, 23) - 0.5) * 0.8 + 0.18 * Math.sin(t * 2.1 + ph);
+      const flame = (sc, c0, c1) => {
+        const gr = g.createLinearGradient(x, y + 6, x, y - s * sc); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr;
+        g.beginPath(); g.moveTo(x - s * 0.34 * sc, y + 6); g.quadraticCurveTo(x - s * 0.4 * sc, y - s * 0.45 * sc, x + lean * s * sc, y - s * sc);
+        g.quadraticCurveTo(x + s * 0.4 * sc, y - s * 0.4 * sc, x + s * 0.34 * sc, y + 6); g.closePath(); g.fill();
+      };
+      flame(1, 'rgba(255,110,20,0.78)', 'rgba(255,60,0,0)'); flame(0.58, 'rgba(255,230,120,0.9)', 'rgba(255,170,40,0)');
+    }
+    // Funken: steigen von der oberen Kante auf (je Funke ein fester Kreislauf aus Zeit und hash)
+    const sh = P.sheet;
+    for (let i = 0; i < 80; i++) {
+      const per = 1.2 + 1.1 * hash(i, 40), u = (t / per + hash(i, 41)) % 1, x0 = sh.x0 + (sh.x1 - sh.x0) * hash(i, 31), y0 = B.top(x0);
+      const up = u * (60 + 380 * hash(i, 32)), x = x0 + (hash(i, 35) - 0.5) * 110 * u + 14 * Math.sin(t * 3 + 6 * hash(i, 36)), y = y0 - up, q = (1.4 + 3 * hash(i, 33)) * (1 - 0.5 * u);
+      g.fillStyle = `rgba(255,${150 + Math.round(90 * hash(i, 34))},60,${(0.9 * (1 - u)).toFixed(3)})`; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+  /** Brandkante über der Stelle x (für Stichflamme und Blick der Murmeln). */
+  function burnTop(sim, el, x) { return burnShape(sim, el).top(x); }
+  /** Nach den Murmeln: Stichflamme zur Gefangenen, sie glüht, verkohlt und zerfällt zu Asche. */
+  function burnFront(g, el, sim) {
+    const P = PAPER, t = sim.t, r = sim.r, B = burnShape(sim, el);
+    for (let i = 0; i < el.n && i < 24; i++) {
+      const age = t - el['ct' + i], rid = el['rid' + i];
+      if (age < 0 || age > P.sootT + P.puffT) continue;
+      const u = sim.runners.find((q) => q.rid === rid), M = sim.roster[rid];
+      if (!u || !M) continue;
+      const x = u.pm.x, y = u.pm.y, id = rid * 7 + i, ys = Math.min(B.top(x) + 4, y - r * 0.5);
+      // Stichflamme: Zunge von der Kante bis zur Murmel, wächst in 0,1 s heran und wird dann dünner
+      if (age < P.jetT) {
+        const grow = Math.min(1, age / 0.1), fade = age < 0.16 ? 1 : 1 - (age - 0.16) / (P.jetT - 0.16), tip = ys + (y - ys) * grow, wob = Math.sin(t * 40 + id) * 6;
+        g.save(); g.globalCompositeOperation = 'lighter';
+        for (const [sc, c0, c1] of [[1, `rgba(255,96,16,${(0.85 * fade).toFixed(3)})`, 'rgba(255,60,0,0)'], [0.55, `rgba(255,232,140,${(0.95 * fade).toFixed(3)})`, 'rgba(255,180,60,0)']]) {
+          const w = r * 1.15 * sc, gr = g.createLinearGradient(x, tip + r, x, ys - 30);
+          gr.addColorStop(0, c0); gr.addColorStop(0.75, c0); gr.addColorStop(1, c1); g.fillStyle = gr;
+          g.beginPath(); g.moveTo(x - w * 0.5 + wob, ys - 30); g.quadraticCurveTo(x - w * 1.2, (ys + tip) / 2, x - w, tip);
+          g.arc(x, tip, w, Math.PI, 0, true); g.quadraticCurveTo(x + w * 1.2, (ys + tip) / 2, x + w * 0.5 + wob, ys - 30); g.closePath(); g.fill();
+        }
+        const lg = g.createRadialGradient(x, y, 0, x, y, 260); lg.addColorStop(0, `rgba(255,170,60,${(0.5 * fade).toFixed(3)})`); lg.addColorStop(1, 'rgba(255,140,40,0)');
+        g.fillStyle = lg; g.beginPath(); g.arc(x, y, 260, 0, TAU); g.fill();
+        g.restore();
+      }
+      // die Murmel: glüht, verkohlt, Kreuz-Augen; dann zerfällt sie in Asche, die aufsteigt
+      const puff = Math.max(0, (age - P.sootT) / P.puffT), rr = r * (1 - 0.8 * puff);
+      if (puff < 1) {
+        const glow = Math.max(0, 1 - age / 0.4);
+        if (glow > 0) { g.save(); g.shadowColor = '#ff6a00'; g.shadowBlur = 30; g.fillStyle = `rgba(255,150,40,${(0.7 * glow).toFixed(3)})`; g.beginPath(); g.arc(x, y, r * 1.3, 0, TAU); g.fill(); g.restore(); }
+        marble(g, x, y, rr, M.name, M.color, 0, { noShadow: true, cm: M.cm, band: M.band, mood: 'zap', t, id: rid });
+        const soot = Math.min(1, Math.max(0, (age - 0.08) / 0.3));
+        if (soot > 0) {
+          g.save(); g.globalAlpha = 0.7 * soot; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.clip();
+          g.fillStyle = '#1c120c'; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); g.restore();
+          if (M.cm) castEyes(g, x, y, rr, { mood: 'zap', t }, '#1c120c');
+        }
+        // kleine Flammen auf der Murmel
+        if (age < P.sootT) {
+          const f = 1 - age / P.sootT;
+          g.save(); g.globalCompositeOperation = 'lighter';
+          for (let j = 0; j < 5; j++) {
+            const a = -Math.PI / 2 + (j - 2) * 0.55, bx = x + Math.cos(a) * rr * 0.8, by = y + Math.sin(a) * rr * 0.8, hgt = rr * (0.7 + 0.6 * hash(id, j)) * (0.8 + 0.2 * Math.sin(t * 13 + j * 2)) * f;
+            const gr = g.createLinearGradient(bx, by, bx, by - hgt); gr.addColorStop(0, 'rgba(255,200,90,0.9)'); gr.addColorStop(1, 'rgba(255,80,0,0)'); g.fillStyle = gr;
+            g.beginPath(); g.moveTo(bx - rr * 0.2, by); g.quadraticCurveTo(bx, by - hgt * 0.4, bx + Math.sin(t * 7 + j) * 4, by - hgt); g.quadraticCurveTo(bx + rr * 0.1, by - hgt * 0.4, bx + rr * 0.2, by); g.fill();
+          }
+          g.restore();
+        }
+        g.save(); g.fillStyle = 'rgba(70,62,58,0.5)';                    // Rauch steigt auf
+        for (let j = 0; j < 3; j++) { const a = Math.max(0, age - 0.12 - j * 0.08); if (a <= 0) continue; g.globalAlpha = Math.max(0, 0.7 - a * 0.9); g.beginPath(); g.arc(x + (j - 1) * r * 0.45 + Math.sin(a * 6 + j) * 6, y - r - a * 110, r * (0.22 + 0.55 * a), 0, TAU); g.fill(); }
+        g.restore();
+      }
+      if (puff > 0) {                                                   // Asche: dunkle Flocken mit Glut, steigen und verwehen
+        g.save(); g.globalAlpha = Math.max(0, 1 - puff);
+        for (let j = 0; j < 12; j++) {
+          const a = hash(id, j + 30) * TAU, d = r * (0.2 + 1.3 * puff * hash(id, j + 31)), fx = x + Math.cos(a) * d, fy = y + Math.sin(a) * d * 0.6 - puff * 70 * (0.5 + hash(id, j + 32));
+          g.fillStyle = j % 3 ? '#2a2420' : '#ff8a2a'; g.beginPath(); g.ellipse(fx, fy, r * 0.16, r * 0.1, a, 0, TAU); g.fill();
+        }
+        g.restore();
+      }
+    }
+  }
+  /** Marke im Papier-Level: Die Markierte glimmt (oranger Schein, Glutpunkte), aus ihr steigt ein Rauchfaden. Wie
+   *  huntMark: k blendet ein, warn läuft von 0 bis 1 zum Fang hin. */
+  function burnMark(g, x, y, r, k, warn, t) {
+    const p = 0.5 + 0.5 * Math.sin(t * TAU * 2.4), slot = Math.floor(t * 12);
+    g.save(); g.globalAlpha = k;
+    // Rauchfaden: weiche graue Kringel, die sich nach oben schlängeln
+    for (let j = 0; j < 9; j++) {
+      const u = ((t * 0.9 + j / 9) % 1), yy = y - r * (0.9 + (2.2 + 1.6 * warn) * u), xx = x + Math.sin(u * 7 + t * 2.5) * r * 0.35 * u;
+      g.fillStyle = `rgba(80,70,66,${((0.34 + 0.2 * warn) * (1 - u)).toFixed(3)})`; g.beginPath(); g.arc(xx, yy, r * (0.14 + 0.32 * u), 0, TAU); g.fill();
+    }
+    g.globalCompositeOperation = 'lighter';
+    const R = r * (1.9 + 0.4 * warn), gl = g.createRadialGradient(x, y, r * 0.5, x, y, R);
+    gl.addColorStop(0, `rgba(255,120,30,${(0.3 + 0.35 * warn).toFixed(3)})`); gl.addColorStop(0.55, `rgba(255,90,10,${(0.2 + 0.25 * warn) * (0.8 + 0.2 * p)})`); gl.addColorStop(1, 'rgba(255,80,0,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+    // Glutrand unten an der Murmel und Glutpunkte, die aufblitzen
+    g.strokeStyle = `rgba(255,150,50,${(0.45 + 0.45 * warn).toFixed(3)})`; g.lineWidth = r * 0.14; g.beginPath(); g.arc(x, y, r * 0.98, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+    const n = 3 + Math.round(5 * warn);
+    for (let j = 0; j < n; j++) {
+      const a = hash(slot, j) * TAU, rr = r * (0.55 + 0.45 * hash(slot, j + 5)), q = r * (0.06 + 0.06 * hash(slot, j + 9));
+      g.fillStyle = 'rgba(255,214,120,0.9)'; g.beginPath(); g.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, q, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+
   /** Riesenschneeball (type 'chaser', skin 'snowball', Finale F1): Vor dem Start liegt er hinter einem Holzkeil, der
    *  beim Start wegkippt. Gefangene Murmeln stecken im Ball und drehen mit; der Ball wächst je Fang. Am Ende der Bahn
    *  zerplatzt er an der Wand zu einem Schneehaufen. Liest nur den Zustand (s, n, rid, a, startAt, endAt). */
@@ -4959,5 +5286,6 @@
   }
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
-    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, huntMark, huntAt, stormArt, stormMark, stormEdge, STORM };
+    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, huntMark, huntAt, stormArt, stormMark, stormEdge, STORM,
+    PAPER, paperSheet, paperElement, paperSpring, burnArt, burnFront, burnMark, burnTop };
 })(typeof window !== 'undefined' ? window : globalThis);

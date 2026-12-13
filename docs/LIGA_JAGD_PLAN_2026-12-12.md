@@ -10,7 +10,8 @@ der Rückmeldung des Nutzers („optisch eine Nummer hochwertiger“) sind Wolke
 gezeichnet (Abschnitt 4.3). Es
 wartet **Stopp 1** (Bilderbogen und Probe von 20 s). **Neu am 13.12.2026:** Der Nutzer will Shorts, die sich schon im
 ersten Bild unterscheiden; drei neue Bühnen (Papier brennt, Lava steigt, Arena von oben) stehen in Abschnitt 13,
-zuerst wird das Papier gebaut (J9). **Neue Reihenfolge (Vorgabe des Nutzers vom 12.12.2026: zuerst
+zuerst wird das Papier gebaut (J9). **J9 ist gebaut (13.12.2026):** Short THE MAP IS BURNING mit dem Brandrand;
+Messung, Abweichungen und empfohlener Seed in Abschnitt 13. Es wartet **Stopp 5** (Bilderbogen und Probe von 20 s). **Neue Reihenfolge (Vorgabe des Nutzers vom 12.12.2026: zuerst
 zählt nur das Short-Format):** nach J2 kommen J3 (Wurm) und J6 (Short WORM TOWER), dann J5; die langen Videos (J4,
 J4b, J8) rücken dahinter.
 
@@ -31,8 +32,8 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | J0 | Vorschau der drei Jäger, je 16:9 und 9:16 | **Erledigt** (12.12.2026), Abschnitt 4; Wurmkopf nach Rückmeldung neu gezeichnet |
 | J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Erledigt** (12.12.2026), Probe-Level `jagd-probe` mit roter Linie; Messung und Abweichungen in Abschnitt 9 |
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
-| J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Offen**, als Nächstes (Vorgabe vom 13.12.2026), Abschnitt 13 |
-| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Offen**, nach J9, Abschnitt 13 |
+| J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Erledigt** (13.12.2026), wartet auf Stopp 5; Messung, Abweichungen und Seed in Abschnitt 13 |
+| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Offen**, als Nächstes nach Stopp 5, Abschnitt 13 |
 | J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Offen**, nach J10, Abschnitt 13 |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, nach den neuen Bühnen |
 | J6 | Short WORM TOWER | **Offen**, nach J3 |
@@ -556,6 +557,7 @@ die langen Videos J4, J4b, J8. Die Pakete stehen hier weiter in ihrer Nummernfol
 | 1b | nach J6 | Bilderbogen, 20-s-Probe WORM TOWER | Wurm im Short: Tempo, Bild, Ton; Export und Upload |
 | 2 | nach J4 (rückt mit den langen Videos nach hinten) | Bilderbogen, 20-s-Probe WORM VALLEY | Weg zur Ziel-Länge (5 bis 10 min), Hindernisse unter dem Wurm |
 | 3 | nach J7 | Probe Schleim | Schleim ja oder nein |
+| 5 | nach J9 (erreicht am 13.12.2026) | Bilderbogen, 20-s-Probe THE MAP IS BURNING | Tempo, Brandrand, Marke, Ton; Export und Upload; Wurm danach als Turm oder auf neuer Bühne |
 
 Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit den Startwerten durchgebaut.
 
@@ -645,6 +647,55 @@ Zeit und `hash` (Seek-Regel). Alte Level bleiben unverändert.
 50 von 50. Seed-Suche über rund 250 Läufe (Marke springt, Siegerin war vorher markiert). Liga-Tests grün,
 Seek-Probe auch mitten in der Stichflamme ohne Abweichung, Referenz-Hashes unverändert. Danach **Stopp 5**:
 Bilderbogen und Probe von 20 s in 60 fps an den Nutzer; ganzer Export und Upload erst nach Freigabe.
+
+**Ergebnis (13.12.2026):** Level `papermap` (9:16, 12 Murmeln, `escape` 1) in der eigenen Datei
+`src/scenarios/knockout/levels/paper.js`, in der Oberfläche „Jagd · The Map Is Burning (Short, in Arbeit)“. Strecke von
+oben nach unten: Startregal, Startbrett nach links, Feder (Trampolin, Glück `BOING`), Brett mit Tintenklecks (klebrig,
+Pech `WET INK`), Schüssel mit Loch im Boden, Brett mit Drehkreuz, Nagelfeld, Trichter, Brett nach rechts, Ausgangsbrett
+nach links mit Ziel. Jäger `kind: 'burn'`, Aus-Grund `burned` (`NAME BURNED!`), Regelzeile blendet nach 3 s aus.
+Zeichnung in `art.js`: `paperSheet` (Blatt, Karos, Randlinie, Tinte mit Schraffur, Nägel, Klecks, EXIT in Rotstift,
+Wörter und Kritzeleien; einmal je Level), `paperElement` und `paperSpring` (Klappen, Drehkreuz, Feder in Tinte),
+`burnArt` (Verkohltes mit Glut und Rauch, Brandsaum in vier Stufen, glühende Kante, Flammen, Funken), `burnFront`
+(Stichflamme, Glühen, Verkohlen mit Kreuz-Augen, Asche) und `burnMark` (Glimmen mit Rauchfaden). Ton: `cue_crackle`
+(leises Knistern bei der Marke) und `cue_whoosh` (weiches Auffauchen beim Fang), beide erzeugt, keine Dateien.
+
+| Messung | 50 Läufe (Seeds 1 bis 50) | Seed-Suche (Seeds 1 bis 250) |
+|---|---|---|
+| Länge | Median 22,47 s (20,15 bis 24,85), 50 von 50 in 20 bis 25 s | Median 22,57 s (19,62 bis 25,9), 243 von 250 in 20 bis 25 s |
+| Sieg | Median 21,05 s | Median 21,15 s |
+| erster Fang | immer bei 2,85 s (0,4 s Bereitschaft + 2,4 s) | ebenso |
+| Fänge vor dem Sieg | 11 (genau eine am Ausgang in 50 von 50) | 11 in 250 von 250 |
+| Takt (Gummiband) | Median 1,81 s, kleinster Abstand 1,10 s | kleinster Abstand 1,08 s |
+| Anstöße, Hänger | 0, 0 | 15, 0 |
+| Marke springt mindestens zweimal | | 90 von 250 |
+| dazu war die Siegerin vorher markiert | | 1 von 250: Seed **8** |
+
+**Empfohlener Seed: 8** (23,75 s). GHOST wird bei 6,1 s markiert, rollt vorbei, die Marke springt über EMBER auf ROSIE,
+die bei 6,8 s verbrennt. Im Finale verbrennt RUBY bei 22,18 s, GHOST entkommt 0,14 s später (`GHOST ESCAPED!`).
+
+Seek-Probe (`node scripts/knockout-seek.mjs --levelId papermap --seed 8`) bei 2,95, 6,12, 6,9, 12,55, 18,05, 22,25 und
+23,4 s, also auch mitten in der Stichflamme: Zustand und Bild gleich (0 abweichende Werte). Neuer Test in `test/knockout-liga.test.mjs`.
+
+**Abweichungen vom Plan (Code gewinnt):**
+
+1. **Eigener Bau statt `zigzag()`.** Die Strecke steht in `paper.js` (`PAPER`: Maße an einer Stelle), damit Bretter
+   unregelmäßig liegen und alles auf ein Bild passt. Physik und Bausteine wie bisher.
+2. **Feste Kamera ohne Nachziehen.** Die Länge kommt aus flachen Brettern (3° bis 5,5°), einem engen Loch in der
+   Schüssel (schnelle Murmeln schwingen darüber), dem Tintenklecks und einem fünften Brett. Ein Nachziehen der Kamera
+   war nicht nötig.
+3. **`first` 2,4 s statt 3,5 s,** damit der erste Fang nach spätestens 3 s kommt (gemessen 2,85 s). Takt sonst wie STORM TOWER.
+4. **Kein Stiftfeld unter dem Startregal:** Das Feld fällt direkt auf das Startbrett (sofort Action, spart Höhe).
+5. **Drehkreuz mit drei Armen, weit weg von der Schüssel, davor ein Warteplatz ohne Stoß** (`calm`). Mit vier Armen
+   direkt unter der Schüssel staute sich die Schlange bis unter das Loch, und Murmeln bekamen Anstöße.
+6. **Siegerkarte 1,4 s statt 1,2 s** (`endHold`), damit kein Lauf unter 20 s endet.
+7. **Brandrand im Bild:** Oben steht die Kante im ersten Bild schon bei 150 (Platz für die Regelzeile im verkohlten
+   Rand), danach folgt sie `ey`. Seiten und Ecken fressen in 22 s bis rund 30 Einheiten herein, direkt unter der Kante bis
+   110 (nicht im untersten Teil, dort liegen die Durchgekommenen an der Wand), die Ecken oben sind gerundet. Nur
+   Darstellung; gefangen wird nur über der Linie `ey`.
+8. **Gegen Ende ist das Blatt fast verbrannt.** Ab rund 18 s ist die obere Bildhälfte verkohlt (Glut, Rauch, Funken);
+   gespielt wird nur noch unten. Das folgt aus der Regel und ist eine Geschmacksfrage für Stopp 5.
+9. **Seed-Suche:** In 250 Läufen liegen sieben außerhalb von 20 bis 25 s (19,6 bis 25,9 s), dazu 15 Anstöße insgesamt;
+   in den 50 Läufen der Abnahme keiner. Nur ein Seed erfüllt „Marke springt zweimal und die Siegerin war markiert“.
 
 ### J10 · Short THE LAVA IS RISING (Flucht nach oben)
 

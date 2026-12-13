@@ -45,6 +45,8 @@
     worm: { rule: 'ESCAPE THE HUNGRY WORM', how: 'eaten', word: 'EATEN' },
     storm: { rule: 'STAY AHEAD OF THE STORM', how: 'zapped', word: 'ZAPPED' },
     slime: { rule: "DON'T GET SLIMED", how: 'slimed', word: 'SLIMED' },
+    // Brandrand (J9, Plan Abschnitt 13): technisch wie die Wolke (Linie ey), Short THE MAP IS BURNING in paper.js
+    burn: { rule: 'THE MAP IS BURNING', how: 'burned', word: 'BURNED' },
   };
 
   /** Rampen des Hangs: i, Richtung dir (+1 nach rechts), Anfang (xa, ya) an der Wand, Ende (xb, yb) vor der Lücke,

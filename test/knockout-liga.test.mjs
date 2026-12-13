@@ -846,3 +846,41 @@ test('Jagd (J2): Gewitterwolke und STORM TOWER: Länge, erster Fang, Kante steig
   for (let n = 0; q.phase !== 'end' && n < 60 * 120; n++) q.stepOnce();
   assert.ok(q.snapshot().ended && q.hunter.n > 0 && q.notes.filter((x) => x.kind === 'out').every((x) => x.how === 'zapped'));
 });
+
+test('Jagd (J9): THE MAP IS BURNING: Länge, erster Fang bis 3 s, feste Kamera, Kante steigt nie, Marke springt, Laden gleich', () => {
+  const HK = EBS.KnockoutHunt, L = LEVELS.papermap;
+  assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'burn'); assert.equal(L.rules.hunt.escape, 1);
+  assert.equal(L.sound, 'cues'); assert.ok(/in Arbeit/.test(L.menu)); assert.ok(L.paper && L.cam.fixed);
+  assert.equal(HK.KIND.burn.how, 'burned'); assert.equal(EBS.KnockoutCues.cueOf({ kind: 'out', how: 'burned' }), 'cue_whoosh');
+  // Seed 8 (Seed-Suche J9): GHOST ist früh markiert, die Marke springt weiter, RUBY verbrennt kurz vor GHOSTs Flucht
+  const make = () => makeSim(EBS, { seed: 8, aspect: '9:16', params: { mode: 'level', levelId: 'papermap', intro: 'off' } });
+  const a = make(), marked = new Set(), cues = new Set(), cam0 = { x: a.cam.x, y: a.cam.y, z: a.cam.z };
+  let ey = a.hunter.ey, rose = 0, seen = 0, moved = 0;
+  for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) {
+    a.stepOnce();
+    if (a.hunter.ey < ey - 1e-9) rose++;
+    ey = a.hunter.ey;
+    if (a.cam.x !== cam0.x || a.cam.y !== cam0.y || a.cam.z !== cam0.z) moved++;
+    if (a.hunter.mark >= 0) marked.add(a.hunter.mark);
+    for (; seen < a.eventSeq; seen++) cues.add(a.events[seen % a.events.length].type);
+  }
+  const z = a.hunter;
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.ok(z.ct0 <= 3, `erster Fang ${z.ct0}`);
+  assert.equal(moved, 0, 'die Kamera steht');
+  assert.equal(rose, 0, 'die Brandkante steigt nie');
+  assert.equal(z.n, 11); assert.equal(a.runners.filter((u) => !u.out).length, 1);
+  assert.ok(a.notes.filter((q) => q.kind === 'out').every((q) => q.how === 'burned'));
+  assert.ok(z.jumps >= 2 && marked.has(a.winner), `Sprünge ${z.jumps}, Siegerin markiert ${marked.has(a.winner)}`);
+  assert.equal(a.roster[a.winner].name, 'GHOST');
+  assert.ok(cues.has('cue_crackle') && cues.has('cue_whoosh'), 'Knistern und Auffauchen im Ton');
+  // Sichern nach dem vierten Fang, in eine neue Simulation laden: gleiches Rennen, gleicher Brandrand
+  const b = make();
+  while (b.hunter.n < 4) b.stepOnce();
+  const c = make(); c.loadState(b.saveState());
+  for (let n = 0; c.phase !== 'end' && n < 60 * 40; n++) c.stepOnce();
+  assert.equal(c.stateHash(), a.stateHash());
+  for (const k of HK.STATE) assert.equal(c.hunter[k], z[k], `Brandrand ${k}`);
+});
