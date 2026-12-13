@@ -86,7 +86,8 @@
       this.claws = this.stage.elements.filter((el) => el.type === 'claw');               // Greifautomat (F6 THE CLAW)
       this.cupsF = this.stage.elements.filter((el) => el.type === 'cupsf');              // Muffinblech (F5 MUSICAL CUPS)
       this.doors = this.stage.elements.filter((el) => el.type === 'doorf');              // Tür und Truhe (F2 LAST DOOR)
-      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws, ...this.cupsF, ...this.doors]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.ices = this.stage.elements.filter((el) => el.type === 'icef');                // Eisscholle (F7 THIN ICE)
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws, ...this.cupsF, ...this.doors, ...this.ices]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -233,6 +234,7 @@
       if (this.claws.length) this.clawLogic(h);
       if (this.cupsF.length) this.cupsLogic(h);
       if (this.doors.length) this.doorLogic(h);
+      if (this.ices.length) this.iceLogic(h);
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
       if (this.wheels.length) this.ferrisLogic();
@@ -879,6 +881,63 @@
       }
     }
     /** MUSIC STOPS! als Band (wie ein Ereignis), mit Klang. */
+    /** Eisscholle (Finale F7 THIN ICE, finales.js): verdecktes Drehbuch. Ab der Landung der Ersten (t0) schaukelt sie;
+     *  die Murmeln liegen als Reihe auf benachbarten Platten (Lenken längs der Scholle wie bei MUSICAL CUPS) und wiegen
+     *  mit. Bruch k kommt t1 + k gap nach t0: lean0 s vorher neigt sich die Scholle zur Seite des Bruchs, die Reihe
+     *  rutscht an diese Kante; warn s vorher reißt die äußere Platte. Beim knappen Entkommen (N) rutscht die Reihe esc s
+     *  vorher eine Platte nach innen, die Platte bricht leer (CLOSE CALL). Sonst fällt, wer auf ihr liegt (THE ICE BROKE,
+     *  über die Grube im Wasser). Ist nur noch eine im Rennen, gewinnt sie (SURVIVED!) und rollt zur Mitte des Rests. */
+    iceLogic(h) {
+      const r = this.r, d = 2 * r, rt = this.world.t;
+      for (const z of this.ices) {
+        if (z.secNo !== this.secNo) continue;
+        const a = z.ang(rt), ca = Math.cos(a), sa = Math.sin(a), top = -(z.rad + r);
+        const loc = (m) => { const dx = m.x - z.cx, dy = m.y - z.py; return [dx * ca + dy * sa, -dx * sa + dy * ca + z.P]; };   // Schollen-Koordinaten (finales.js)
+        const lx = (u) => loc(u.pm)[0], vl = (u) => u.pm.vx * ca + u.pm.vy * sa;
+        const onIce = (u) => { const [x, y] = loc(u.pm); return Math.abs(x) < z.Lh + 0.3 * d && y > top - 0.6 * d && y < top + 0.6 * d; };
+        // Lenken längs der Scholle: Feder zum Ziel tx (k), Dämpfung (c), Grenze der Beschleunigung (cap)
+        const drive = (u, tx, k, c, cap) => {
+          let acc = k * (tx - lx(u)) - c * vl(u);
+          acc = acc > cap ? cap : acc < -cap ? -cap : acc;
+          u.pm.vx += acc * h * ca; u.pm.vy += acc * h * sa; u.idle = 0;
+        };
+        const setLean = (v) => { z.leanP = z.leanAt(rt); z.lean = v; z.leanT = rt; };
+        if (z.win >= 0) { const u = this.runners.find((q) => q.rid === z.win); if (u.pm.active && onIce(u)) drive(u, (z.lx(z.lo) + z.lx(z.hi)) / 2, 40, 12, 1500); continue; }
+        const alive = this.runners.filter((u) => !u.out && u.pm.active);
+        if (z.t0 < 0) { if (alive.some(onIce)) z.t0 = rt; else continue; }
+        if (alive.length === 1) { z.win = alive[0].rid; this.arrive(alive[0], rt); if (z.lean) setLean(0); continue; }
+        // Auf dem Eis: über einer heilen Platte (wer über einer gebrochenen liegt, fällt gerade und wird nicht gelenkt)
+        const inSpan = (u) => { const x = lx(u); return x > z.lx(z.lo) - z.w / 2 && x < z.lx(z.hi) + z.w / 2; };
+        const live = alive.filter((u) => u.pm.collide && onIce(u) && inSpan(u)).sort((p, q) => lx(p) - lx(q) || p.rid - q.rid);
+        const n = live.length, P = z.hi - z.lo + 1;
+        // Platz der Reihe (erste Platte L): mittig; bei Neigung an der Kante der Bruchseite; beim Entkommen eine nach innen
+        let L = z.lo + Math.floor((P - n) / 2);
+        if (z.nudge > 0) L = z.hi - n; else if (z.nudge < 0) L = z.lo + 1;
+        else if (z.lean > 0) L = z.hi - n + 1; else if (z.lean < 0) L = z.lo;
+        L = Math.max(z.lo, Math.min(z.hi - n + 1, L));
+        const sw = z.amp * Math.sin(2 * Math.PI * (rt - z.t0) / z.beat) * Math.min(1, (rt - z.t0) / 0.5) * (z.lean || z.nudge ? 0.3 : 1);
+        // Beim Rutschen zur Kante schneller (Eis ist glatt), beim Entkommen am schnellsten
+        const [kk, kc, kcap] = z.nudge ? [90, 16, 3200] : z.lean ? [80, 16, 3000] : [40, 10, 1100];
+        live.forEach((u, i) => drive(u, z.lx(L + i) + sw, kk, kc, kcap));
+        const k = z.ev;
+        if (k >= z.seq.length || n < 2) continue;                      // Die Letzte fällt noch: kein neuer Bruch
+        const j = z.order[k], s = z.side[k], T = z.t0 + z.t1 + k * z.gap, miss = z.seq[k] === 'N';
+        if (z['wt' + j] < 0 && rt >= T - z.lean0 && z.leanT < T - z.lean0 - 1e-6) setLean(s);
+        if (z['wt' + j] < 0 && rt >= T - z.warn) {
+          z['wt' + j] = rt;
+          if (miss) { const q = s > 0 ? live[n - 1] : live[0]; z.nmr = q ? q.rid : -1; }
+        }
+        if (miss && z['wt' + j] >= 0 && !z.nudge && rt >= T - z.esc) { z.nudge = s; setLean(0); }
+        if (z['bt' + j] < 0 && rt >= T) {
+          z['bt' + j] = rt;
+          if (s > 0) z.hi--; else z.lo++;
+          // Wer noch über der Platte liegt, fällt mit ihr (ab jetzt außerhalb des heilen Stücks, nicht mehr gelenkt)
+          const q = miss && z.nmr >= 0 ? live.find((u) => u.rid === z.nmr) : null;
+          if (q && inSpan(q)) this.notes.push({ kind: 'luck', what: 'CLOSE CALL', rid: q.rid, t: this.t, x: q.pm.x, y: q.pm.y });
+          z.nudge = 0; z.nmr = -1; setLean(0); z.ev++;
+        }
+      }
+    }
     /** Tür und Truhe (Finale F2 LAST DOOR, finales.js): verdecktes Drehbuch. Reihenfolge nach dem Weg (obere Bahn, dann
      *  lange Bahn). Die Tür schließt ab wait langsam; ist die Erste auf der langen Bahn, so schnell, dass bei ihrer
      *  Ankunft noch low offen bleibt. Ist die Erste ganz durch und steht keine andere in der Tür, fällt sie zu, und zwar
@@ -999,6 +1058,9 @@
       // F2 LAST DOOR: Rang nach dem Weg über beide Bahnen (der Weg der Kamera ist nur ein Punkt)
       const dz = this.doors && this.doors.find((z) => z.secNo === this.secNo);
       if (dz) lead = dz.lead;
+      // F7 THIN ICE: Die Krone bekommt erst die Letzte auf dem Eis
+      const iz = this.ices && this.ices.find((z) => z.secNo === this.secNo);
+      if (iz) lead = iz.win;
       if (lead !== this.leader && this.leader >= 0 && this.phase === 'race') this.leadChanges++;
       if (lead !== this.leader) this.leaderSince = this.t;
       this.leader = lead; this.order = list.map((u) => u.rid);
@@ -1246,6 +1308,7 @@
     claw: ['ph', 't0', 'hx', 'gy', 'n', 'rid', 'tid', 'sx', 'last', 'win'],
     cupsf: ['ph', 't0', 'tS1', 'tTilt', 'tBack', 'tPop', 'tS2', 'o0', 'o1', 'o2', 'q1', 'side', 'win', 'g0', 'g1', 'g2', 'lz', 'w2', 'r2', 'x2'],
     doorf: ['dt0', 'dg0', 'drate', 'slamAt', 'slamG', 'slamD', 'wAt', 'vic', 'n', 'eat', 'eT', 'eX', 'eY', 'lead'],
+    icef: ['t0', 'ev', 'lo', 'hi', 'lean', 'leanP', 'leanT', 'nudge', 'nmr', 'win', 'wt0', 'bt0', 'wt1', 'bt1', 'wt2', 'bt2', 'wt3', 'bt3', 'wt4', 'bt4', 'wt5', 'bt5', 'wt6', 'bt6'],
     freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
   };
   const stateOf = (el) => {
