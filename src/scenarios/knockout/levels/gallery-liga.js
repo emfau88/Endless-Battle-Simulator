@@ -282,9 +282,9 @@
     return { Fy, path: [[CX, y0 + 10], [X0 + 2 * d, R1(X0 + 2 * d) - 0.7 * d], [xe, R1(xe) - 0.7 * d], [X1 - 1.2 * d, Fy - d]] };
   }
   /** POPCORN (N25): flacher Boden aus Platten, die in Seed-Reihenfolge hochschnellen; das ganze Feld poppt und
-   *  hüpft langsam zum Ausgang am tiefen Ende. */
-  function popcorn(b, c, y0) {
-    const d = c.d, Z = CHARGE_A.pop, k = tand(Z.slope), top = y0 + 220, n = Z.n, w = (X1 - X0 - 2.4 * d) / n;
+   *  hüpft langsam zum Ausgang am tiefen Ende. Kurze Fassung (o.short, COZY TOWER): Werte aus pop.short. */
+  function popcorn(b, c, y0, o) {
+    const d = c.d, Z = o && o.short ? { ...CHARGE_A.pop, ...CHARGE_A.pop.short } : CHARGE_A.pop, k = tand(Z.slope), top = y0 + 220, n = Z.n, w = (X1 - X0 - 2.4 * d) / n;
     b.wall([[X0, top - 3 * d], [X0, top + 0.5 * d]]);
     for (let i = 0; i < n; i++) {
       const xa = X0 + i * w, xm = xa + w / 2, y = top + (xm - X0) * k;
@@ -359,7 +359,7 @@
     slots: { rows: 4, h: 3.0, gap: 2.5, slow: 120, kinds: ['FAST', 'SLOW', 'OUT', 'SLOW', 'OUT', 'SLOW', 'FAST'] },
     moguls: { slope: 22, lam: 3.4, lip: 2, part: 0.4, drop: 2.6, short: { runs: 2 } },
     press: { top: 340, slope: 7, w: 2.0, gap: 0.82, lift: 3.0, period: 2.4, fall: 0.18, hold: 0.7, rise: 0.4, at: [300, 560, 820] },
-    pop: { n: 8, slope: 6, period: 1.3, up: 0.09, down: 0.3, h: 0.7, tilt: 0.22 },
+    pop: { n: 8, slope: 6, period: 1.3, up: 0.09, down: 0.3, h: 0.7, tilt: 0.22, short: { slope: 11 } },
     pusher: { top: 330, slope: 4, edge: 800, reach: 560, period: 3.0, push: 1.1, back: 0.9, gap: 1.6,
       short: { top: 300, edge: 660, reach: 520, period: 1.8, push: 0.7, back: 0.5, slope: 2 } },
     ball: { rows: 6, L: 11.0, up: 0.8, amp: 0.95, period: 3.6, head: 1.15, pit: 2.2 },

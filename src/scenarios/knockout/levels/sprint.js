@@ -22,7 +22,7 @@
     snakes: 'LADDERS GOOD, SNAKES BAD', frog: 'WATCH THE TONGUE', drawbridge: 'CROSS BEFORE IT FLIPS',
     catapult: 'CLEAR THE MOAT', halfpipe: 'SPEED GETS YOU OVER', suddendrop: "DON'T FALL BEHIND",
     icebowl: 'WAIT FOR THE DOOR', kickbacks: "DON'T GET KICKED BACK", crossing: 'MIND THE TRAIN', geysers: 'DODGE THE GEYSERS',
-    blower: 'CROSS WHILE IT BLOWS',
+    blower: 'CROSS WHILE IT BLOWS', vacuum: "DON'T GET VACUUMED", popcorn: 'HOP TO THE EXIT',
   };
   /** Neue Vorlage (o.v = 2, Fahrplan Shorts P0): Die Kamera schaut nach dem Schließen der Schleuse schon auf das
    *  nächste Hindernis (peek) und die Freigabe kommt später (release); dazu Regelzeile, längere Aus-Karten und
@@ -138,6 +138,14 @@
   sprint('ice', 'ICE TOWER', ['freezeray', 'blower'],
     { v: 3, final: 'ice', look: 'snowdayHoch', words: ['BRRR', 'CRACK', 'WHOOSH', 'BONK'], hook: 'WHO FALLS THROUGH THE ICE?',
       menu: 'Sprint · Ice Tower kurz (in Arbeit)', h: 9000 });
+
+  // COZY TOWER im Kurzformat (Plan Kurzformat, Short Nr. 7, 13.12.2026): VACUUM (kurze Fassung: zwei Rampen, der
+  // Rüssel greift öfter) und POPCORN (kurz: steiler), dann F4 ROULETTE: Das Roulette-Rad vor dem Kamin dreht, wer über
+  // der roten Tasche hält, fällt hinaus. Abweichung vom Plan: VACUUM statt TUBE MAIL, weil der Spruch den Staubsauger
+  // braucht und TUBE MAIL kein Aus hat. VACUUM zuerst: Das erste Aus kommt nach rund 2,7 s. In Arbeit.
+  sprint('cozy', 'COZY TOWER', ['vacuum', 'popcorn'],
+    { v: 3, final: 'roulette', look: 'kaminHoch', words: ['SLURP', 'POP', 'CLICK', 'BONK'], hook: 'THE VACUUM IS HUNGRY',
+      menu: 'Sprint · Cozy Tower kurz (in Arbeit)', h: 9000 });
 
   G.sprint = sprint; G.SPRINT_RULE = RULE;
 })(typeof window !== 'undefined' ? window : globalThis);

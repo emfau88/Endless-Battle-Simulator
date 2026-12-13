@@ -46,6 +46,15 @@
  * Drehbuch (verdeckt, per Seed reproduzierbar): Reihenfolge der Brüche (Seite je Bruch) und welche davon knapp
  * ausgehen (ein- oder zweimal, nie der letzte). Wer fällt, ergibt sich aus der Reihe auf der Scholle. Die Logik steht
  * in levelsim.js (iceLogic), das Bild in art.js.
+ *
+ * F4 ROULETTE (Kaminzimmer): Ein großes Roulette-Rad steht vor dem Kamin. Die Vier fallen von vorn hinein und rollen
+ * innen auf dem Ring. Das Rad dreht sich, wird langsamer und kriecht zum Halt; im Rand sitzt eine rote Tasche. Wer
+ * beim Halt über ihr liegt, fällt hinaus in die Schublade darunter (RED POCKET). Kriecht die Tasche vorher knapp unter
+ * einer anderen durch, ist das ein CLOSE CALL. Dreimal, dann ist die Letzte im Rad Siegerin (LAST ONE IN!); zum Schluss
+ * dreht das Rad die Tasche langsam unter ihr weg.
+ * Drehbuch (verdeckt, per Seed reproduzierbar): Auf welchem Platz der Reihe am Boden die Tasche je Drehung hält (von
+ * vorn in Drehrichtung gezählt; ab Platz 2 kriecht sie vorher unter einer anderen durch). Wer dort liegt, ergibt sich
+ * aus dem Rollen im Rad. Die Logik steht in levelsim.js (roulLogic), das Bild in art.js.
  */
 (function (global) {
   'use strict';
@@ -397,6 +406,50 @@
     return { path: [[x0, yc], [x0, yc + 2]], fin, entry: c.prev.exit, exit: null };
   }
 
+  /** Startwerte F4 (Längen in Murmeln d, Winkel in rad, Zeiten in s): Radmitte fall unter der Schleuse, Ring R
+   *  (Mittellinie) mit halber Wandstärke wall und Reibung fric, Kamera cam unter der Schleuse. Die Tasche steht anfangs
+   *  links (oben fielen die Murmeln durch sie hinein). Erste Drehung first s, nachdem alle im Rad sind (spätestens wait s nach der Ersten). Jede Drehung: mindestens
+   *  minA weit, Anlauf in d1 s (so lang, dass höchstens wmax rad/s), dann kriecht die Tasche creep mal den Abstand der
+   *  Reihe in c2 s zum Halt (letzte Drehung cL in cLT s). hold s nach dem Halt geht die Tasche auf; die Murmel ist in
+   *  open s durch den Rand und fällt in die Schublade (tray d unter dem Ring); next s nach dem Öffnen beginnt die nächste
+   *  Drehung. Reihe am Boden: Abstand gap (d) längs des Rings; gelenkt wird, solange das Rad langsamer als steer rad/s
+   *  dreht. Drehbuch: Gewichte für den Platz in der Reihe, auf dem die Tasche hält, bei vier, drei und zwei Murmeln. */
+  const ROUL = { fall: 6.2, R: 4.1, wall: 0.25, fric: 0.18, cam: 5.0, first: 0.15, wait: 0.9, minA: 2.8, wmax: 7, d1: [0.6, 1.4],
+    creep: 1.25, c2: 0.4, cL: 1.6, cLT: 0.7, hold: 0.2, open: 0.14, tray: 1.7, next: 0.2, gap: 1.03, steer: 3.0,
+    w4: [1, 3, 3, 2], w3: [1, 3, 2], w2: [1, 3] };
+
+  function rouletteFinal(b, c) {
+    const d = c.d, Z = ROUL, [x0, y0] = c.prev.exit, { X0, X1, CX } = G, r = d / 2, rn = b.rng, TW = 2 * Math.PI;
+    const cx = CX, cy = y0 + Z.fall * d, R = Z.R * d, wr = Z.wall * d, Ri = R - wr, Rm = Ri - r;
+    if (Math.abs(x0 - cx) > Rm - 0.8 * d) throw new Error('ROULETTE: Schleuse zu weit außen');
+    const pick = (w) => { let s = 0; for (const v of w) s += v; let q = rn.next() * s; for (let i = 0; i < w.length; i++) { q -= w[i]; if (q < 0) return i; } return w.length - 1; };
+    const el = { type: 'roulf', cx, cy, R, wr, Ri, Rm, X0, X1, ph: Math.PI, dl: 2 * Math.asin(Z.gap * d / 2 / Rm), yt: cy + R + Z.tray * d,
+      first: Z.first, wait: Z.wait, minA: Z.minA, wmax: Z.wmax, d1: Z.d1, creep: Z.creep, c2: Z.c2, cL: Z.cL, cLT: Z.cLT, hold: Z.hold, open: Z.open,
+      next: Z.next, steer: Z.steer, iv0: pick(Z.w4), iv1: pick(Z.w3), iv2: pick(Z.w2),
+      t0: -1, k: 0, sT: -1, sA: 0, D1: 1, A1: 0, D2: 1, A2: 0, m: 0, stopT: -1, oT: -1, vic: -1, cc: -1, nextT: -1, win: -1,
+      eR: -1, eT: -1, eX: 0, eY: 0, eA: 0, bodies: [],
+      box: { x0: 0, y0: y0 - 2 * d, x1: 1080, y1: cy + R + 5 * d }, calm: { x0: cx - Ri, y0: cy - Ri, x1: cx + Ri, y1: cy + Ri } };
+    // Winkel des Rads: steht bis zur Drehung (sA); Anlauf als kubische Kurve, die mit dem Kriech-Tempo endet, dann
+    // gleichmäßig gebremst bis zum Halt. Hängt nur an der Zeit und am Zustand der laufenden Drehung (Seek-Regel).
+    el.angAt = (t) => {
+      if (el.sT < 0 || t <= el.sT) return el.sA;
+      const u = t - el.sT;
+      if (u < el.D1) { const q = u / el.D1, m = el.m; return el.sA + el.A1 * ((m - 2) * q * q * q + (3 - m) * q * q); }
+      const q = Math.min(1, (u - el.D1) / el.D2);
+      return el.sA + el.A1 + el.A2 * (1 - (1 - q) * (1 - q));
+    };
+    // Ring aus 56 Stücken; er stößt nur mit Murmeln, die schon im Rad sind (Ebene 2, levelsim.js setzt sie beim Eintritt)
+    const sh = [], N = 56;
+    for (let i = 0; i < N; i++) { const a0 = (i * TW) / N, a1 = ((i + 1) * TW) / N; sh.push({ ax: R * Math.cos(a0), ay: R * Math.sin(a0), bx: R * Math.cos(a1), by: R * Math.sin(a1), rad: wr, mask: 2, fric: Z.fric }); }
+    el.bodies.push(b._body(sh, (t) => ({ x: cx, y: cy, a: el.angAt(t) }), { look: 'roulette', tag: 'wheel' }));
+    el.state = () => [el.t0, el.k, el.sT, el.sA, el.D1, el.A1, el.D2, el.A2, el.m, el.stopT, el.oT, el.vic, el.cc, el.nextT, el.win, el.eR, el.eT, el.eX, el.eY, el.eA];
+    b._add(el);
+    // Ziel: Es gewinnt die Letzte im Rad (levelsim.js). Die Linie liegt nur pro forma tief unter dem Rad. Die Kamera
+    // steht still, so tief, dass Rad und Schublade über dem unteren Fünftel liegen.
+    const fin = { ax: cx - 1, ay: cy + 14 * d, bx: cx + 1, by: cy + 14 * d }, yc = y0 + Z.cam * d;
+    return { path: [[x0, yc], [x0, yc + 2]], fin, entry: c.prev.exit, exit: null };
+  }
+
   /** Finale-Baukasten: build, Kennzeichen, Regelzeile (höchstens vier Wörter), Siegerkarte (`NAME win`). */
   const FINALES = {
     snowball: { id: 'snowball', title: 'SNOWBALL!', build: snowballFinal, tags: G.T([], ['snowball'], ['snowball']), rule: 'OUTRUN THE SNOWBALL', win: 'ESCAPED!' },
@@ -405,7 +458,8 @@
     cups: { id: 'cups', title: 'MUSICAL CUPS', build: cupsFinal, tags: G.T([], [], ['cup']), rule: 'NO CUP = OUT', win: 'GOT THE CUP!' },
     door: { id: 'door', title: 'LAST DOOR', build: doorFinal, tags: G.T([], [], ['chest']), rule: 'BEAT THE CLOSING DOOR', win: 'MADE IT IN!' },
     ice: { id: 'ice', title: 'THIN ICE', build: iceFinal, tags: G.T([], [], ['ice']), rule: 'STAY ON THE ICE', win: 'SURVIVED!' },
+    roulette: { id: 'roulette', title: 'ROULETTE', build: rouletteFinal, tags: G.T([], [], ['roulette']), rule: 'RED POCKET = OUT', win: 'LAST ONE IN!' },
   };
 
-  G.FINALES = FINALES; G.SNOW = SNOW; G.JUMPF = JUMP; G.CLAWF = CLAW; G.CUPSF = CUPS; G.DOORF = DOOR; G.ICEF = ICE;
+  G.FINALES = FINALES; G.SNOW = SNOW; G.JUMPF = JUMP; G.CLAWF = CLAW; G.CUPSF = CUPS; G.DOORF = DOOR; G.ICEF = ICE; G.ROULF = ROUL;
 })(typeof window !== 'undefined' ? window : globalThis);
