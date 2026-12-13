@@ -65,10 +65,11 @@
   }
 
   /** VACUUM (A15): drei Rampen im Zickzack; oben rechts steht ein Staubsauger, sein Rüssel schwenkt im Takt über die
-   *  Bahn und saugt eine ein. Man sieht sie durch den Schlauch zur Maschine wandern (VACUUMED). */
-  function vacuum(b, c, y0) {
-    const d = c.d, r = c.r, Z = CHARGE_B.vac, spots = [];
-    const zz = zigzag(b, d, y0 + 60, 3, Z.slope, Z.drop, (i, R, xa, xb, dir) => {
+   *  Bahn und saugt eine ein. Man sieht sie durch den Schlauch zur Maschine wandern (VACUUMED). Kurze Fassung
+   *  (o.short, COZY TOWER): Werte aus vac.short, zwei Rampen, der Rüssel greift öfter. */
+  function vacuum(b, c, y0, o) {
+    const d = c.d, r = c.r, Z = o && o.short ? { ...CHARGE_B.vac, ...CHARGE_B.vac.short } : CHARGE_B.vac, spots = [];
+    const zz = zigzag(b, d, y0 + 60, Z.n || 3, Z.slope, Z.drop, (i, R, xa, xb, dir) => {
       for (const q of Z.at[i]) { const x = xa + dir * q * (X1 - X0); spots.push([x, R(x) - b.rad - r]); }
     });
     const mach = [X1 - 1.9 * d, y0 - 0.2 * d];
@@ -195,7 +196,8 @@
   const CHARGE_B = {
     claw: { slope: 3.2, drop: 5.0, rail: 3.4, at: [230, 420, 610, 800], order: [0, 2, 1, 3], period: 1.2, warn: 0.55, open: 0.4, reach: 1.6, max: 2, carry: 1.1 },
     ufo: { px: 100, dx: 110, dy: 92, rows: 9, at: [[3, 1], [4, 3], [3, 5], [5, 6]], order: [0, 3, 1, 2], period: 1.0, warn: 0.6, open: 0.35, reach: 2.1, max: 2, hover: 3.2, lift: 1.0 },
-    vac: { slope: 15, drop: 2.6, at: [[0.62], [0.3, 0.7], [0.5]], order: [0, 2, 1, 3], period: 1.15, warn: 0.5, open: 0.35, reach: 1.7, max: 2, suck: 1.0 },
+    vac: { slope: 15, drop: 2.6, at: [[0.62], [0.3, 0.7], [0.5]], order: [0, 2, 1, 3], period: 1.15, warn: 0.5, open: 0.35, reach: 1.7, max: 2, suck: 1.0,
+      short: { n: 2, slope: 17, at: [[0.5], [0.3, 0.72]], order: [0, 2, 1], period: 0.9 } },
     chest: { slope: 15, drop: 2.6, in: 2.2, order: [0, 1], period: 1.2, warn: 0.5, open: 0.4, reach: 1.6, max: 2, dur: 0.3 },
     frog: { slope: 15, drop: 2.6, in: 3.2, order: [0, 1], period: 1.2, warn: 0.5, open: 0.4, reach: 2.4, max: 2, dur: 0.32 },
     hand: { wall: 9.4, n: 3, slope: 19, drop: 2.0, reach: 1.2, dur: 1.5, cool: 0.9 },

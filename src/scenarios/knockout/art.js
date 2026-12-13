@@ -4200,6 +4200,238 @@
       splash(n.x, age, 14, 0.85, 7 + (n.rid || 0)); ring(n.x, age, 0.9);
     }
   }
+  // ---------------------------------------------------------------- Roulette-Rad (F4 ROULETTE)
+  // Kaminzimmer. Hinten (hinter den Murmeln): Kamin aus Stein mit Sims, Kerzen und zwei Strümpfen, Feuer links und rechts
+  // vom Schrank, Dielen und Teppich davor; das Rad (Nummernkranz aus Nussholz und Schwarz, Messingring, Speichen,
+  // Drehkreuz) dreht mit dem Körper. Im Ring sitzt die rote Tasche; beim Halt klappt sie auf. Unter dem Rad der Schrank
+  // mit rotem Filz, in den die Ausgeschiedenen fallen. Vorn (vor den Murmeln): Front des Schranks, roter Staub, wo eine
+  // hineinfällt. Alles aus Zeit, Zustand des Rads und Meldungen (Seek-Regel).
+  const WHEEL_NO = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+  const FIRE = { stone: '#86725c', stone2: '#6f5d4a', mortar: 'rgba(40,24,14,0.55)', soot: '#160a05', brass1: '#f6dc8a', brass2: '#a8742a', felt: '#9c1a26' };
+  /** Maße: B Außenkante des Rings, band Außenkante des Nummernkranzes, Schrank (halbe Breite dw, Höhe dh), Kamin. */
+  function roulGeo(el, d) {
+    const B = el.R + el.wr, dh = 1.35 * d;
+    return { B, band: B + 0.62 * d, dw: 3.75 * d, dh, yh: el.yt + dh, ym: el.cy - 300, fx0: el.cx - 7.2 * d, fx1: el.cx + 7.2 * d, fy0: el.cy - 200 };
+  }
+  /** Rechteck mit oben gerundeten Ecken als Pfad. */
+  function topRound(g, x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.lineTo(x + w - r, y);
+    g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h); g.closePath();
+  }
+  /** Flammen in einem Feuer von x0 bis x1 auf Höhe y (Lage nur aus der Zeit). */
+  function roulFlames(g, x0, x1, y, h, rt, seed) {
+    const n = 5, w = (x1 - x0) / n;
+    const glow = g.createRadialGradient((x0 + x1) / 2, y - 0.3 * h, 4, (x0 + x1) / 2, y - 0.3 * h, (x1 - x0) * 0.9);
+    glow.addColorStop(0, `rgba(255,150,50,${(0.45 + 0.08 * Math.sin(rt * 9 + seed)).toFixed(3)})`); glow.addColorStop(1, 'rgba(255,120,40,0)');
+    g.fillStyle = glow; g.fillRect(x0 - (x1 - x0), y - 2 * h, 3 * (x1 - x0), 2.4 * h);
+    for (const [k, col] of [[1, '#e8501c'], [0.72, '#f79a2a'], [0.42, '#ffe08a']]) {
+      g.fillStyle = col; g.beginPath(); g.moveTo(x0, y);
+      for (let i = 0; i < n; i++) {
+        const xm = x0 + (i + 0.5) * w, hh = h * k * (0.6 + 0.4 * hash(seed, i)) * (0.82 + 0.18 * Math.sin(rt * (7 + 3 * hash(i, seed)) + i * 1.7));
+        const sway = 0.18 * w * Math.sin(rt * 5 + i + seed);
+        g.quadraticCurveTo(x0 + i * w + 0.1 * w, y - hh * 0.45, xm + sway, y - hh);
+        g.quadraticCurveTo(x0 + (i + 1) * w - 0.1 * w, y - hh * 0.45, x0 + (i + 1) * w, y);
+      }
+      g.closePath(); g.fill();
+    }
+    // Scheite davor
+    for (let i = 0; i < 2; i++) {
+      const ya = y + 2 - i * 9, xa = x0 - 6 + i * 14, xb = x1 + 6 - i * 10;
+      stroke(g, [[xa, ya], [xb, ya - 4 + 8 * i]], 15, '#3a1e0e'); stroke(g, [[xa, ya], [xb, ya - 4 + 8 * i]], 11, '#6e4020');
+      g.fillStyle = '#c98a4a'; g.beginPath(); g.arc(xb, ya - 4 + 8 * i, 5, 0, TAU); g.fill();
+    }
+  }
+  /** Kerze auf dem Sims mit Messingteller und flackernder Flamme. */
+  function roulCandle(g, x, y, h, rt, seed) {
+    g.fillStyle = FIRE.brass2; g.beginPath(); g.ellipse(x, y, 17, 5, 0, 0, TAU); g.fill();
+    g.fillStyle = '#f3ead6'; g.fillRect(x - 8, y - h, 16, h);
+    g.fillStyle = 'rgba(160,120,80,0.35)'; g.fillRect(x + 3, y - h, 5, h);
+    const f = 1 + 0.12 * Math.sin(rt * 11 + seed) + 0.06 * Math.sin(rt * 23 + seed * 3), fy = y - h - 4;
+    const gl = g.createRadialGradient(x, fy - 8, 1, x, fy - 8, 46); gl.addColorStop(0, 'rgba(255,200,110,0.4)'); gl.addColorStop(1, 'rgba(255,200,110,0)');
+    g.fillStyle = gl; g.fillRect(x - 46, fy - 54, 92, 92);
+    g.fillStyle = '#ffb540'; g.beginPath(); g.ellipse(x, fy - 7 * f, 5.5, 11 * f, 0.06 * Math.sin(rt * 6 + seed), 0, TAU); g.fill();
+    g.fillStyle = '#fff3c4'; g.beginPath(); g.ellipse(x, fy - 4 * f, 2.6, 5.5 * f, 0, 0, TAU); g.fill();
+  }
+  /** Strumpf am Sims (rot oder grün mit weißem Rand), schwingt kaum merklich. */
+  function roulStocking(g, x, y, d, col, rt, seed) {
+    g.save(); g.translate(x, y); g.rotate(0.03 * Math.sin(rt * 1.3 + seed));
+    stroke(g, [[0, -6], [0, 8]], 2.5, '#d8c090');
+    const L = 1.5 * d, w = 0.62 * d;
+    g.fillStyle = col; g.beginPath(); g.moveTo(-w / 2, 8); g.lineTo(w / 2, 8); g.lineTo(w / 2, L - 0.1 * d);
+    g.quadraticCurveTo(w / 2 + 0.05 * d, L + 0.32 * d, -0.1 * d, L + 0.3 * d); g.quadraticCurveTo(-w - 0.15 * d, L + 0.3 * d, -w - 0.1 * d, L - 0.05 * d);
+    g.quadraticCurveTo(-w, L - 0.3 * d, -w / 2, L - 0.3 * d); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(40,10,6,0.6)'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#f4efe6'; g.beginPath(); g.roundRect(-w / 2 - 4, 4, w + 8, 0.36 * d, 6); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(-w / 2 + 4, 0.5 * d, 5, L - 0.9 * d);
+    g.restore();
+  }
+  function roulFinalArt(g, el, sim, rt) {
+    const d = 2 * sim.r, { cx, cy } = el, Q = roulGeo(el, d), W = 1080;
+    // Dielen und Teppich vor dem Kamin
+    const yf = Q.yh + 0.45 * d;
+    g.fillStyle = '#4a2a16'; g.fillRect(0, yf, W, 14 * d);
+    for (let i = 0; i < 9; i++) {
+      const y = yf + i * 0.75 * d;
+      g.fillStyle = i % 2 ? 'rgba(255,200,140,0.05)' : 'rgba(0,0,0,0.12)'; g.fillRect(0, y, W, 0.75 * d);
+      g.fillStyle = 'rgba(20,8,2,0.5)'; g.fillRect(0, y, W, 2);
+    }
+    g.save(); g.translate(cx, yf + 3.0 * d); g.scale(1, 0.22);
+    g.fillStyle = '#7a1620'; g.beginPath(); g.arc(0, 0, 7.4 * d, 0, TAU); g.fill();
+    g.lineWidth = 0.35 * d; g.strokeStyle = '#d8a84a'; g.beginPath(); g.arc(0, 0, 6.7 * d, 0, TAU); g.stroke();
+    g.lineWidth = 0.12 * d; g.strokeStyle = '#2a0a0e'; g.beginPath(); g.arc(0, 0, 5.9 * d, 0, TAU); g.stroke();
+    g.restore();
+    // Kaminöffnung: dunkle Rückwand mit schwachen Ziegeln, unten vom Feuer erhellt
+    const op = g.createLinearGradient(0, Q.fy0, 0, Q.yh);
+    op.addColorStop(0, FIRE.soot); op.addColorStop(0.6, '#2a130a'); op.addColorStop(1, '#5a2a10');
+    g.fillStyle = op; topRound(g, Q.fx0, Q.fy0, Q.fx1 - Q.fx0, Q.yh - Q.fy0, 28); g.fill();
+    g.fillStyle = 'rgba(120,60,30,0.16)';
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 14; c++) {
+      const bx = Q.fx0 + 10 + c * 58 + (r % 2) * 29, by = Q.fy0 + 20 + r * 30;
+      if (bx < Q.fx1 - 50 && by < Q.yh - 20) g.fillRect(bx, by, 50, 22);
+    }
+    // Steinumrandung: zwei Pfeiler, Sturz über der Öffnung, Sims aus Holz
+    const stones = (x0, x1, y0, y1, seed) => {
+      for (let r = 0, y = y0; y < y1; r++) {
+        const h = Math.min(y1 - y, 0.95 * d + 0.3 * d * hash(seed, r));
+        for (let x = x0 - (r % 2) * 0.6 * d; x < x1; ) {
+          const w = 1.2 * d + 0.7 * d * hash(r + seed, Math.round(x)), xa = Math.max(x0, x), xb = Math.min(x1, x + w);
+          g.fillStyle = hash(r * 7 + seed, Math.round(x)) > 0.5 ? FIRE.stone : FIRE.stone2; g.fillRect(xa, y, xb - xa, h);
+          g.fillStyle = 'rgba(255,230,190,0.12)'; g.fillRect(xa, y, xb - xa, 3);
+          g.fillStyle = FIRE.mortar; g.fillRect(xb - 2, y, 3, h); x += w;
+        }
+        g.fillStyle = FIRE.mortar; g.fillRect(x0, y + h - 2, x1 - x0, 3); y += h;
+      }
+    };
+    stones(52, Q.fx0, Q.ym + 32, Q.yh, 3); stones(Q.fx1, W - 52, Q.ym + 32, Q.yh, 5); stones(Q.fx0, Q.fx1, Q.ym + 32, Q.fy0, 7);
+    g.strokeStyle = 'rgba(30,16,8,0.7)'; g.lineWidth = 3; topRound(g, Q.fx0, Q.fy0, Q.fx1 - Q.fx0, Q.yh - Q.fy0, 28); g.stroke();
+    // Herdplatte
+    g.fillStyle = '#7d6a56'; g.fillRect(36, Q.yh, W - 72, 0.45 * d); g.fillStyle = 'rgba(255,230,190,0.2)'; g.fillRect(36, Q.yh, W - 72, 4);
+    g.fillStyle = 'rgba(20,10,4,0.5)'; g.fillRect(36, Q.yh + 0.45 * d - 4, W - 72, 4);
+    // Feuer links und rechts vom Schrank
+    roulFlames(g, Q.fx0 + 0.5 * d, cx - Q.dw - 0.6 * d, Q.yh - 6, 2.3 * d, rt, 3);
+    roulFlames(g, cx + Q.dw + 0.6 * d, Q.fx1 - 0.5 * d, Q.yh - 6, 2.3 * d, rt, 8);
+    // Funken steigen auf (Lage nur aus der Zeit)
+    for (let i = 0; i < 10; i++) {
+      const side = i % 2 ? 1 : -1, sp = 0.5 + 0.4 * hash(i, 121), u = (rt * sp + hash(i, 122)) % 1;
+      const x = cx + side * (Q.dw + 1.6 * d + 1.6 * d * hash(i, 123)) + 10 * Math.sin(rt * 4 + i), y = Q.yh - 1.2 * d - u * 3.4 * d;
+      g.fillStyle = `rgba(255,${180 + Math.round(60 * hash(i, 124))},90,${(0.9 * (1 - u)).toFixed(3)})`; g.beginPath(); g.arc(x, y, 2 + 1.5 * hash(i, 125), 0, TAU); g.fill();
+    }
+    // Sims mit Kerzen und Strümpfen
+    g.fillStyle = 'rgba(20,8,2,0.45)'; g.fillRect(40, Q.ym + 32, W - 80, 12);
+    g.fillStyle = '#6e4522'; g.beginPath(); g.roundRect(30, Q.ym, W - 60, 34, 6); g.fill();
+    g.fillStyle = '#9a6a3a'; g.fillRect(34, Q.ym + 3, W - 68, 7);
+    g.fillStyle = 'rgba(30,12,4,0.35)'; for (let i = 0; i < 6; i++) g.fillRect(60 + i * 170 + 60 * hash(i, 131), Q.ym + 14, 70, 2);
+    roulCandle(g, 104, Q.ym, 46, rt, 1); roulCandle(g, 150, Q.ym, 32, rt, 2);
+    roulCandle(g, W - 104, Q.ym, 46, rt, 3); roulCandle(g, W - 150, Q.ym, 32, rt, 4);
+    roulStocking(g, 190, Q.ym + 34, d, '#b8202c', rt, 1); roulStocking(g, W - 170, Q.ym + 34, d, '#1f6a3c', rt, 2);
+    // Schrank unter dem Rad (Rückseite und Filz oben; die Front zeichnet roulFront) und Messingbeine zum Rad
+    for (const s of [-1, 1]) {
+      stroke(g, [[cx + s * 0.4 * d, cy], [cx + s * (Q.dw - 0.5 * d), el.yt + 4]], 16, '#4a2c10');
+      stroke(g, [[cx + s * 0.4 * d, cy], [cx + s * (Q.dw - 0.5 * d), el.yt + 4]], 11, FIRE.brass2);
+      stroke(g, [[cx + s * 0.4 * d, cy], [cx + s * (Q.dw - 0.5 * d), el.yt + 4]], 3, FIRE.brass1, -2, 0);
+    }
+    g.fillStyle = '#3a1e0e'; topRound(g, cx - Q.dw, el.yt - 0.5 * d, 2 * Q.dw, 0.5 * d + 6, 10); g.fill();
+    g.fillStyle = FIRE.felt; g.fillRect(cx - Q.dw + 10, el.yt - 0.5 * d + 8, 2 * Q.dw - 20, 0.5 * d);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(cx - Q.dw + 10, el.yt - 0.5 * d + 8, 2 * Q.dw - 20, 8);
+    roulWheel(g, el, rt, d, Q);
+    // Warmes Licht vom Feuer über Kamin und Rad (vor dem Rad, hinter den Murmeln)
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const fl = g.createRadialGradient(cx, Q.yh, 20, cx, Q.yh, 11 * d), k = 0.1 + 0.025 * Math.sin(rt * 7.3) + 0.015 * Math.sin(rt * 13.1);
+    fl.addColorStop(0, `rgba(255,140,50,${k.toFixed(3)})`); fl.addColorStop(1, 'rgba(255,140,50,0)');
+    g.fillStyle = fl; g.fillRect(cx - 11 * d, Q.yh - 11 * d, 22 * d, 12 * d);
+    g.restore();
+  }
+  /** Das Rad: Nummernkranz, Messingring, Scheibe mit Speichen und Drehkreuz, dazu die rote Tasche. */
+  function roulWheel(g, el, rt, d, Q) {
+    const { cx, cy, R, wr, Ri } = el, A = el.angAt(rt), n = 37, P = el.ph + A;
+    g.save(); g.shadowColor = 'rgba(20,8,2,0.65)'; g.shadowBlur = 26; g.shadowOffsetY = 12;
+    g.fillStyle = '#2a160c'; g.beginPath(); g.arc(cx, cy, Q.band + 7, 0, TAU); g.fill(); g.restore();
+    g.save(); g.translate(cx, cy); g.rotate(A);
+    // Nummernkranz: Nussholz und Schwarz, die Null ist die rote Tasche
+    for (let i = 0; i < n; i++) {
+      const a0 = el.ph + (i - 0.5) * TAU / n, a1 = a0 + TAU / n;
+      g.fillStyle = i === 0 ? '#d42230' : i % 2 ? '#1a1212' : '#6a3418';
+      g.beginPath(); g.arc(0, 0, Q.band, a0, a1); g.arc(0, 0, Q.B, a1, a0, true); g.closePath(); g.fill();
+    }
+    g.strokeStyle = 'rgba(232,192,90,0.55)'; g.lineWidth = 1.5;
+    for (let i = 0; i < n; i++) { const a = el.ph + (i - 0.5) * TAU / n; g.beginPath(); g.moveTo(Q.B * Math.cos(a), Q.B * Math.sin(a)); g.lineTo(Q.band * Math.cos(a), Q.band * Math.sin(a)); g.stroke(); }
+    g.font = `900 ${Math.round(0.27 * d)}px ${S.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f0cf7a';
+    const rn = (Q.B + Q.band) / 2;
+    for (let i = 1; i < n; i++) {
+      const a = el.ph + i * TAU / n;
+      g.save(); g.translate(rn * Math.cos(a), rn * Math.sin(a)); g.rotate(a + PI_2); g.fillText(String(WHEEL_NO[i]), 0, 1); g.restore();
+    }
+    g.lineWidth = 4; g.strokeStyle = '#e0b040'; g.beginPath(); g.arc(0, 0, Q.band + 1, 0, TAU); g.stroke();
+    // Messingring (darauf rollen die Murmeln innen)
+    const rg = g.createRadialGradient(0, 0, Ri, 0, 0, Q.B);
+    rg.addColorStop(0, '#8a5a1c'); rg.addColorStop(0.35, FIRE.brass1); rg.addColorStop(0.7, '#d9a84a'); rg.addColorStop(1, '#7a4c16');
+    g.fillStyle = rg; g.beginPath(); g.arc(0, 0, Q.B, 0, TAU); g.arc(0, 0, Ri, 0, TAU, true); g.fill();
+    // Scheibe aus Nussholz mit Rillen
+    const dg = g.createRadialGradient(-0.2 * Ri, -0.25 * Ri, 0.1 * Ri, 0, 0, Ri);
+    dg.addColorStop(0, '#8a5630'); dg.addColorStop(0.7, '#5a3218'); dg.addColorStop(1, '#2e180a');
+    g.fillStyle = dg; g.beginPath(); g.arc(0, 0, Ri, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(20,8,2,0.35)'; g.lineWidth = 2;
+    for (const f of [0.42, 0.7]) { g.beginPath(); g.arc(0, 0, f * Ri, 0, TAU); g.stroke(); }
+    // Speichen und Drehkreuz
+    for (let i = 0; i < 8; i++) {
+      const a = el.ph + (i + 0.5) * TAU / 8, ca = Math.cos(a), sa = Math.sin(a), p0 = [0.55 * d * ca, 0.55 * d * sa], p1 = [(Ri - 6) * ca, (Ri - 6) * sa];
+      stroke(g, [p0, p1], 8, 'rgba(30,14,4,0.7)'); stroke(g, [p0, p1], 5, '#c8963c'); stroke(g, [p0, p1], 1.6, FIRE.brass1, -1, -1);
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = el.ph + i * PI_2, e = [0.95 * d * Math.cos(a), 0.95 * d * Math.sin(a)];
+      stroke(g, [[0, 0], e], 9, '#5a3a0c'); stroke(g, [[0, 0], e], 6, '#e8c25a');
+      g.fillStyle = '#f6dc8a'; g.beginPath(); g.arc(e[0], e[1], 7, 0, TAU); g.fill(); g.strokeStyle = '#5a3a0c'; g.lineWidth = 2; g.stroke();
+    }
+    const hg = g.createRadialGradient(-6, -8, 2, 0, 0, 0.55 * d); hg.addColorStop(0, '#fff0c4'); hg.addColorStop(1, '#a8742a');
+    g.fillStyle = hg; g.beginPath(); g.arc(0, 0, 0.5 * d, 0, TAU); g.fill(); g.strokeStyle = '#5a3a0c'; g.lineWidth = 2.5; g.stroke();
+    g.restore();
+    // Rote Tasche im Ring: leuchtet, wenn das Rad langsam wird; beim Halt klappt sie auf (schwarzes Loch)
+    const w0 = 0.62 * d / Ri, w1 = 0.5 * d / Q.band, ca = Math.cos(P), sa = Math.sin(P);
+    const creep = el.sT >= 0 && el.oT < 0 && rt > el.sT + el.D1 - 0.15, idle = el.sT < 0;
+    const pulse = creep ? 0.55 + 0.35 * Math.sin(rt * 18) : idle ? 0.35 : 0.2;
+    const gl = g.createRadialGradient(cx + Ri * ca, cy + Ri * sa, 4, cx + Ri * ca, cy + Ri * sa, 1.6 * d);
+    gl.addColorStop(0, `rgba(255,60,60,${pulse.toFixed(3)})`); gl.addColorStop(1, 'rgba(255,60,60,0)');
+    g.fillStyle = gl; g.fillRect(cx + Ri * ca - 1.6 * d, cy + Ri * sa - 1.6 * d, 3.2 * d, 3.2 * d);
+    const pocket = (r0, r1, a0, a1) => { g.beginPath(); g.arc(cx, cy, r1, P - a1, P + a1); g.arc(cx, cy, r0, P + a0, P - a0, true); g.closePath(); };
+    pocket(Ri - 4, Q.band, w0, w1);
+    const pg = g.createRadialGradient(cx + Ri * ca, cy + Ri * sa, 2, cx + Ri * ca, cy + Ri * sa, 1.2 * d);
+    pg.addColorStop(0, '#ff5a5a'); pg.addColorStop(1, '#a8101c');
+    g.fillStyle = pg; g.fill(); g.lineWidth = 3; g.strokeStyle = '#f6d36a'; g.stroke();
+    const age = el.oT >= 0 ? rt - el.oT : -1, open = age >= 0 && age < el.open + 0.5 ? Math.min(1, age / 0.08) * (age < el.open + 0.3 ? 1 : 1 - (age - el.open - 0.3) / 0.2) : 0;
+    if (open > 0) {
+      pocket(Ri - 2, Q.band - 6, w0 * 0.8 * open, w1 * 0.8 * open);
+      g.fillStyle = '#120406'; g.fill();
+    } else {
+      g.fillStyle = 'rgba(255,255,255,0.3)'; pocket(Q.B + 2, Q.band - 4, w0 * 0.25, w1 * 0.25); g.fill();
+    }
+  }
+  /** Vor den Murmeln (ROULETTE): Front des Schranks mit Messingschild, roter Staub, wo eine hineinfällt. */
+  function roulFront(g, el, sim) {
+    const rt = sim.world.t, d = 2 * sim.r, { cx } = el, Q = roulGeo(el, d), x0 = cx - Q.dw, y0 = el.yt;
+    const fr = g.createLinearGradient(0, y0, 0, y0 + Q.dh);
+    fr.addColorStop(0, '#9a6232'); fr.addColorStop(1, '#5a3418');
+    g.save(); g.shadowColor = 'rgba(20,8,2,0.5)'; g.shadowBlur = 12; g.shadowOffsetY = 5;
+    g.fillStyle = fr; g.beginPath(); g.roundRect(x0, y0 - 2, 2 * Q.dw, Q.dh + 2, 8); g.fill(); g.restore();
+    g.strokeStyle = '#e0b040'; g.lineWidth = 3; g.beginPath(); g.roundRect(x0 + 9, y0 + 8, 2 * Q.dw - 18, Q.dh - 18, 6); g.stroke();
+    g.fillStyle = 'rgba(255,220,160,0.25)'; g.fillRect(x0 + 4, y0, 2 * Q.dw - 8, 4);
+    const pw = 1.7 * d, ph = 0.5 * d;
+    g.fillStyle = '#5a3a0c'; g.beginPath(); g.roundRect(cx - pw / 2 - 3, y0 + Q.dh / 2 - ph / 2 - 3, pw + 6, ph + 6, 6); g.fill();
+    const pg = g.createLinearGradient(0, y0 + Q.dh / 2 - ph / 2, 0, y0 + Q.dh / 2 + ph / 2); pg.addColorStop(0, '#fff0c4'); pg.addColorStop(1, '#c8963c');
+    g.fillStyle = pg; g.beginPath(); g.roundRect(cx - pw / 2, y0 + Q.dh / 2 - ph / 2, pw, ph, 5); g.fill();
+    text(g, 'OUT', cx, y0 + Q.dh / 2 + 1, 0.36 * d, { align: 'center', baseline: 'middle', color: '#a8101c', weight: 900, max: pw - 8 });
+    for (const s of [-1, 1]) { g.fillStyle = '#f6dc8a'; g.beginPath(); g.arc(cx + s * (Q.dw - 0.55 * d), y0 + Q.dh / 2, 6, 0, TAU); g.fill(); g.strokeStyle = '#5a3a0c'; g.lineWidth = 2; g.stroke(); }
+    // Roter Filzstaub, wo eine in den Schrank fällt (Ort aus der Meldung beim Aus)
+    for (const n of sim.notes) {
+      if (n.kind !== 'out' || n.how !== 'roulette') continue;
+      const age = sim.t - n.t - 0.22; if (age < 0 || age > 0.7) continue;
+      const lx = n.x;                                                // Meldung liegt schon über der Stelle (levelsim.js)
+      for (let i = 0; i < 9; i++) {
+        const h1 = hash(i, 141 + (n.rid || 0)), h2 = hash(i + 7, 142), vx = (h1 - 0.5) * 320, vy = -(140 + 240 * h2);
+        const x = lx + vx * age, y = y0 - 4 + vy * age + 700 * age * age, al = 0.9 * (1 - age / 0.7);
+        g.fillStyle = `rgba(${h2 > 0.5 ? '230,60,70' : '255,200,120'},${al.toFixed(3)})`; g.beginPath(); g.arc(x, y, 3 + 3 * h1, 0, TAU); g.fill();
+      }
+    }
+  }
   function drawElement(g, el, sim, rt, t) {
     switch (el.type) {
       case 'gate': {
@@ -4229,6 +4461,7 @@
       case 'cupsf': { cupsFinalArt(g, el, sim, rt); return; }
       case 'doorf': { doorFinalArt(g, el, sim, rt); return; }
       case 'icef': { iceFinalArt(g, el, sim, rt); return; }
+      case 'roulf': { roulFinalArt(g, el, sim, rt); return; }
       case 'calm': return;
       case 'sticky': { stickyGum(g, el, sim); return; }
       case 'area': { areaZone(g, el, sim, rt); return; }
@@ -4726,5 +4959,5 @@
   }
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
-    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, iceFront };
+    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, iceFront, roulFront };
 })(typeof window !== 'undefined' ? window : globalThis);

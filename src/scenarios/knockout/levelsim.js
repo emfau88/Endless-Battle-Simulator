@@ -87,7 +87,8 @@
       this.cupsF = this.stage.elements.filter((el) => el.type === 'cupsf');              // Muffinblech (F5 MUSICAL CUPS)
       this.doors = this.stage.elements.filter((el) => el.type === 'doorf');              // Tür und Truhe (F2 LAST DOOR)
       this.ices = this.stage.elements.filter((el) => el.type === 'icef');                // Eisscholle (F7 THIN ICE)
-      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws, ...this.cupsF, ...this.doors, ...this.ices]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
+      this.rouls = this.stage.elements.filter((el) => el.type === 'roulf');              // Roulette-Rad (F4 ROULETTE)
+      for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws, ...this.cupsF, ...this.doors, ...this.ices, ...this.rouls]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
       this.hurryT = -1;
       const jr = new EBS.RNG(EBS.util.hashSeed(this.seed, 'jitter'));
       this.runners = order.map((rid, k) => {
@@ -235,6 +236,7 @@
       if (this.cupsF.length) this.cupsLogic(h);
       if (this.doors.length) this.doorLogic(h);
       if (this.ices.length) this.iceLogic(h);
+      if (this.rouls.length) this.roulLogic(h);
       if (this.triggers.length || this.level.sections[this.secNo].hurry) this.triggerLogic();
       if (this.backs.length) this.backLogic();
       if (this.wheels.length) this.ferrisLogic();
@@ -938,6 +940,89 @@
         }
       }
     }
+    /** Roulette-Rad (Finale F4 ROULETTE, finales.js): verdecktes Drehbuch. Wer von vorn ins Rad fällt, stößt ab dann
+     *  mit dem Ring (Ebene 2). Sind alle drin, dreht das Rad; die Tasche hält auf dem geplanten Platz der Reihe am Boden
+     *  (Reihe nach Winkel, von vorn in Drehrichtung). Langsam (unter steer rad/s) und im Stand lenkt die Logik die Reihe
+     *  auf ihre Plätze, nur längs des Rings. Kriecht die Tasche unter der Murmel vor dem Platz durch: CLOSE CALL. hold s
+     *  nach dem Halt fällt, wer über der Tasche liegt (RED POCKET), durch den Rand in die Schublade. Ist nur noch eine im
+     *  Rad, gewinnt sie (LAST ONE IN!). */
+    roulLogic(h) {
+      const r = this.r, d = 2 * r, rt = this.world.t, TW = 2 * Math.PI;
+      for (const z of this.rouls) {
+        if (z.secNo !== this.secNo) continue;
+        // Fällt gerade durch die Tasche: in open s durch den Rand, dann frei hinab bis in die Schublade
+        if (z.eR >= 0) {
+          const m = this.runners.find((q) => q.rid === z.eR).pm, u = rt - z.eT, ca = Math.cos(z.eA), sa = Math.sin(z.eA);
+          const R1 = z.R + r, ex = z.cx + R1 * ca, ey = z.cy + R1 * sa;
+          if (u < z.open) { const f = u / z.open, e = f * f; m.x = z.eX + (ex - z.eX) * e; m.y = z.eY + (ey - z.eY) * e; }
+          else { const w = u - z.open, v = (2 * (R1 - Math.hypot(z.eX - z.cx, z.eY - z.cy))) / z.open; m.x = ex + ca * v * w; m.y = ey + sa * v * w + 800 * w * w; }
+          m.vx = 0; m.vy = 0;
+          if (m.y > z.yt + r) { m.active = false; z.eR = -1; }
+        }
+        const live = this.runners.filter((u) => !u.out && u.pm.active);
+        const rel = (m) => { const dx = m.x - z.cx, dy = m.y - z.cy; return [dx, dy, Math.sqrt(dx * dx + dy * dy)]; };
+        // Eintritt von vorn: Wer ganz im Rad ist, stößt ab jetzt mit dem Ring
+        for (const u of live) { const m = u.pm; if (m.mask === 1 && m.collide && rel(m)[2] < z.Rm - 2) { m.mask = 3; if (z.t0 < 0) z.t0 = rt; } }
+        if (z.t0 < 0 || z.win >= 0) continue;
+        if (live.length === 1) { z.win = live[0].rid; this.arrive(live[0], rt); continue; }
+        // Winkel um die Radmitte, unten = π/2, im Bereich [−π/2, 3π/2): So zerreißt die Reihe am Boden nicht
+        const beta = (m) => { const [dx, dy] = rel(m); let a = Math.atan2(dy, dx); if (a < -Math.PI / 2) a += TW; return a; };
+        const norm = (a) => ((((a + Math.PI / 2) % TW) + TW) % TW) - Math.PI / 2;
+        const row = live.filter((u) => u.pm.mask === 3).sort((p, q) => beta(p.pm) - beta(q.pm) || p.rid - q.rid), n = row.length;
+        const A = z.angAt(rt), w = (z.angAt(rt + 0.01) - z.angAt(rt - 0.01)) / 0.02, pk = norm(z.ph + A);
+        // Lenken längs des Rings auf die Plätze der Reihe (nur langsam und im Stand, nur wer am Ring liegt)
+        if (w < z.steer) {
+          row.forEach((u, i) => {
+            const m = u.pm, [dx, dy, D] = rel(m);
+            if (D < z.Rm - 0.4 * d) return;
+            const tx = -dy / D, ty = dx / D, tb = Math.PI / 2 + (i - (n - 1) / 2) * z.dl;
+            let acc = 40 * (tb - beta(m)) * z.Rm - 10 * (m.vx * tx + m.vy * ty);
+            acc = acc > 1400 ? 1400 : acc < -1400 ? -1400 : acc;
+            m.vx += acc * h * tx; m.vy += acc * h * ty; u.idle = 0;
+          });
+        }
+        // Kriecht die Tasche unter der Murmel vor dem geplanten Platz durch: CLOSE CALL
+        if (z.sT >= 0 && z.oT < 0 && z.cc < 0 && rt > z.sT + z.D1) {
+          const iv = Math.min(z['iv' + z.k], n - 1), q = iv >= 1 ? row[iv - 1] : null;
+          if (q && pk >= beta(q.pm) - 0.03) { z.cc = q.rid; this.notes.push({ kind: 'luck', what: 'CLOSE CALL', rid: q.rid, t: this.t, x: q.pm.x, y: q.pm.y }); }
+        }
+        if (z.sT < 0) { if ((n === live.length && rt >= z.t0 + z.first) || rt >= z.t0 + z.wait) this.roulSpin(z, row, rt); }
+        else if (z.oT < 0) { if (rt >= z.stopT + z.hold) this.roulDrop(z, row, pk, beta, rt); }
+        else if (rt >= z.nextT && n >= 2) this.roulSpin(z, row, rt);
+      }
+    }
+    /** Nächste Drehung: Die Tasche hält auf dem Platz des Drehbuchs (mindestens minA weit, mit Kriechen am Ende). */
+    roulSpin(z, row, rt) {
+      const n = row.length, TW = 2 * Math.PI, iv = Math.min(z['iv' + z.k], n - 1), last = n <= 2;
+      const tgt = Math.PI / 2 + (iv - (n - 1) / 2) * z.dl, A = z.angAt(rt);
+      let base = (((tgt - z.ph - A) % TW) + TW) % TW;
+      while (base < z.minA) base += TW;
+      const A2 = (last ? z.cL : z.creep) * z.dl, D2 = last ? z.cLT : z.c2, A1 = base - A2;
+      const D1 = Math.max(z.d1[0], Math.min(z.d1[1], (1.5 * A1) / z.wmax)), v1 = (2 * A2) / D2;
+      z.sT = rt; z.sA = A; z.A1 = A1; z.D1 = D1; z.A2 = A2; z.D2 = D2; z.m = Math.min(2.5, (v1 * D1) / A1);
+      z.stopT = rt + D1 + D2; z.oT = -1; z.vic = -1; z.cc = -1;
+    }
+    /** Halt: Wer der Tasche am nächsten liegt, fällt durch den Rand (RED POCKET); bleibt nur eine, gewinnt sie. */
+    roulDrop(z, row, pk, beta, rt) {
+      let best = null, bd = Infinity;
+      for (const u of row) { const e = Math.abs(beta(u.pm) - pk); if (e < bd) { bd = e; best = u; } }
+      z.oT = rt; z.nextT = rt + z.open + z.next; z.k++;
+      if (!best) return;
+      const m = best.pm;
+      best.out = true; best.grabbed = true; m.collide = false;
+      z.vic = best.rid; z.eR = best.rid; z.eT = rt; z.eX = m.x; z.eY = m.y; z.eA = z.ph + z.angAt(rt);
+      this.markOut(best, 'roulette');
+      // Die Karte gehört unter den Schrank (im Rad läge sie auf den anderen): Meldung dort, wo sie hineinfällt
+      const note = this.notes[this.notes.length - 1], d = 2 * this.r;
+      note.x = Math.max(z.cx - 2.8 * d, Math.min(z.cx + 2.8 * d, z.cx + (z.R + this.r + 110) * Math.cos(z.eA))); note.y = z.yt + 2.9 * d;
+      this.emit('knockout', m.x, m.y, 2, best.rid);
+      const rest = this.runners.filter((u) => !u.out && u.pm.active);
+      if (rest.length === 1) {
+        z.win = rest[0].rid; this.arrive(rest[0], rt);
+        // Ehrenrunde: Das Rad dreht die Tasche langsam unter der Siegerin weg (sonst läge sie zum Schluss darauf)
+        z.sA = z.angAt(rt); z.sT = rt + z.open + 0.1; z.A1 = 1.4; z.D1 = 0.8; z.m = 0; z.A2 = 0; z.D2 = 1;
+      }
+    }
     /** Tür und Truhe (Finale F2 LAST DOOR, finales.js): verdecktes Drehbuch. Reihenfolge nach dem Weg (obere Bahn, dann
      *  lange Bahn). Die Tür schließt ab wait langsam; ist die Erste auf der langen Bahn, so schnell, dass bei ihrer
      *  Ankunft noch low offen bleibt. Ist die Erste ganz durch und steht keine andere in der Tür, fällt sie zu, und zwar
@@ -1061,6 +1146,9 @@
       // F7 THIN ICE: Die Krone bekommt erst die Letzte auf dem Eis
       const iz = this.ices && this.ices.find((z) => z.secNo === this.secNo);
       if (iz) lead = iz.win;
+      // F4 ROULETTE: ebenso
+      const rz = this.rouls && this.rouls.find((z) => z.secNo === this.secNo);
+      if (rz) lead = rz.win;
       if (lead !== this.leader && this.leader >= 0 && this.phase === 'race') this.leadChanges++;
       if (lead !== this.leader) this.leaderSince = this.t;
       this.leader = lead; this.order = list.map((u) => u.rid);
@@ -1308,6 +1396,7 @@
     claw: ['ph', 't0', 'hx', 'gy', 'n', 'rid', 'tid', 'sx', 'last', 'win'],
     cupsf: ['ph', 't0', 'tS1', 'tTilt', 'tBack', 'tPop', 'tS2', 'o0', 'o1', 'o2', 'q1', 'side', 'win', 'g0', 'g1', 'g2', 'lz', 'w2', 'r2', 'x2'],
     doorf: ['dt0', 'dg0', 'drate', 'slamAt', 'slamG', 'slamD', 'wAt', 'vic', 'n', 'eat', 'eT', 'eX', 'eY', 'lead'],
+    roulf: ['t0', 'k', 'sT', 'sA', 'D1', 'A1', 'D2', 'A2', 'm', 'stopT', 'oT', 'vic', 'cc', 'nextT', 'win', 'eR', 'eT', 'eX', 'eY', 'eA'],
     icef: ['t0', 'ev', 'lo', 'hi', 'lean', 'leanP', 'leanT', 'nudge', 'nmr', 'win', 'wt0', 'bt0', 'wt1', 'bt1', 'wt2', 'bt2', 'wt3', 'bt3', 'wt4', 'bt4', 'wt5', 'bt5', 'wt6', 'bt6'],
     freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
   };

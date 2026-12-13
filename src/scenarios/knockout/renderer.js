@@ -327,6 +327,7 @@
       for (const el of st.elements) if (el.type === 'cupsf' && seen(el, v)) A.cupsFront(g, el, sim);  // Förmchen und Konfetti (F5)
       for (const el of st.elements) if (el.type === 'doorf' && seen(el, v)) A.doorFront(g, el, sim);  // Kasten der Truhe (F2)
       for (const el of st.elements) if (el.type === 'icef' && seen(el, v)) A.iceFront(g, el, sim);    // Wasser, Splitter, Spritzer (F7)
+      for (const el of st.elements) if (el.type === 'roulf' && seen(el, v)) A.roulFront(g, el, sim);  // Schrank und Filzstaub (F4)
       for (const { j, b, cache } of this.jails) if (hit(b, v)) A.jailFront(g, j, cache);
       for (const { tr, b } of this.tracks) if (tr.front && hit(b, v)) A.drawTrack(g, tr);
       g.restore();

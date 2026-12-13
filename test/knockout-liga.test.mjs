@@ -433,6 +433,42 @@ test('Kurzformat (K1): ICE TOWER mit kurzem FREEZE RAY, BLOWER und Finale THIN I
   }
 });
 
+test('Kurzformat (K1): COZY TOWER mit kurzem VACUUM, kurzem POPCORN und Finale ROULETTE; Seed 160 läuft wie gemessen, Laden gleich', () => {
+  const lv = LEVELS.cozy;
+  assert.deepEqual(Array.from(lv.sections, (s) => s.title), ['VACUUM', 'POPCORN', 'ROULETTE']);
+  assert.deepEqual(Array.from(lv.quota), [8, 4, 1]); assert.equal(lv.castN, 16); assert.equal(lv.show.win, 'LAST ONE IN!');
+  assert.equal(lv.sections[2].finale, 'roulette'); assert.ok(/in Arbeit/.test(lv.menu));
+  const make = (seed) => makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'cozy', intro: 'on' } });
+  const a = make(160);
+  for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) a.stepOnce();
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.equal(a.roster[a.winner].name, 'AQUA'); assert.equal(a.stateHash(), '0330d690');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`); assert.ok(a.t - a.winnerT < 1.5, 'Sieg in den letzten 2 s');
+  assert.deepEqual([...new Set(a.notes.filter((n) => n.kind === 'out').map((n) => n.how))].sort(), ['late', 'roulette', 'vacuum']);
+  const first = Math.min(...a.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad' || n.kind === 'out').map((n) => n.t));
+  assert.ok(first < 3, `erstes Ereignis ${first}`); assert.equal(a.notes.find((n) => n.t === first).how, 'vacuum');
+  // Drehbuch: Das Rad dreht dreimal, die rote Tasche hält jedes Mal auf dem geplanten Platz der Reihe; wer dort liegt,
+  // fällt in den Schrank (RED POCKET). Die Letzte im Rad gewinnt und bleibt drin.
+  const z = a.rouls[0], name = (n) => a.roster[n.rid].name;
+  assert.equal([z.iv0, z.iv1, z.iv2].join(''), '311'); assert.equal(z.k, 3); assert.equal(z.win, a.winner);
+  assert.deepEqual(Array.from(a.notes.filter((n) => n.kind === 'out' && n.how === 'roulette'), name), ['COCOA', 'VIOLET', 'ROSIE']);
+  assert.deepEqual(Array.from(a.notes.filter((n) => n.kind === 'luck' && n.what === 'CLOSE CALL'), name), ['ROSIE', 'AQUA', 'AQUA']);
+  assert.ok(!a.runners.find((u) => u.rid === a.winner).out, 'die Siegerin bleibt im Rad');
+  // Sichern während der zweiten Drehung und in eine neue Simulation laden: gleiches Rennen, gleiches Drehbuch
+  const b = make(160);
+  while (!(b.secNo === b.rouls[0].secNo && b.rouls[0].k === 1 && b.rouls[0].oT < 0 && b.rouls[0].sT >= 0)) b.stepOnce();
+  const c = make(160); c.loadState(b.saveState());
+  for (const s of [b, c]) for (let n = 0; s.phase !== 'end' && n < 60 * 120; n++) s.stepOnce();
+  assert.equal(c.stateHash(), '0330d690'); assert.equal(c.rouls[0].win, a.winner);
+  // Die Galerie behält VACUUM und POPCORN in voller Länge
+  for (const [id, hash] of [['lg-vacuum', '083ebb0f'], ['lg-popcorn', '52582c0e']]) {
+    const g = makeSim(EBS, { seed: 1, aspect: '9:16', params: { mode: 'level', levelId: id, intro: 'on' } });
+    for (let n = 0; g.phase !== 'end' && n < 60 * 600; n++) g.stepOnce();
+    assert.equal(g.stateHash(), hash, id);
+  }
+});
+
 test('Aus-Arten (T1): jede Meldung nennt Grund und Ort, jeder Grund hat einen englischen Text', () => {
   const { OUT_KINDS, outKind } = EBS.KnockoutLiga;
   for (const [how, k] of Object.entries(OUT_KINDS)) {

@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 13.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R48, Murmel-Liga, Shorts, Kurzformat: **COZY TOWER** mit kurzen Fassungen von **VACUUM** (zwei Rampen, der Rüssel greift öfter) und **POPCORN** (steiler) und dem neuen Finale **ROULETTE**: Ein großes Roulette-Rad steht vor dem Kamin, die letzten Vier rollen darin. Das Rad dreht, bremst und kriecht zum Halt; wer über der roten Tasche liegt, fällt in den Schrank darunter (RED POCKET), kriecht die Tasche knapp unter einer anderen durch, heißt das CLOSE CALL. Die Letzte im Rad gewinnt (LAST ONE IN!). Kamin mit Sims, Kerzen, Strümpfen und zwei Feuern, Rad mit Nummernkranz, Messingring und Drehkreuz, Schrank mit rotem Filz. Verdecktes Drehbuch für die Halte. Abweichung vom Plan: VACUUM statt TUBE MAIL. Seed 160 (22,5 s, AQUA entkommt zweimal und gewinnt). Galerie und alte Türme bitgleich | (dieser Pull Request) | [Bericht](LIGA_SHORTS_COZY_2026-12-13.md) |
+
 ## 12.12.2026
 
 | Was | Commit | Bericht |
