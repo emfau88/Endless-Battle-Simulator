@@ -125,7 +125,7 @@
       // „Abschnitte“ zeigt einen ganzen Abschnitt auf einmal und darf dafür weiter herauszoomen (bis 0,62)
       // spec.cam (R44): eigene Kamera-Werte je Level; ohne Angabe die bisherigen
       const co = mode === 'sections' ? { ...CAM.PRESETS.long, zmin: 0.62 } : spec.cam ? { ...CAM.PRESETS[this.format], ...spec.cam } : CAM.PRESETS[this.format];
-      this.cam = CAM.create({ W: this.W, H: this.H, bounds: bo, o: co, x: bo.x0, y: bo.y0, z: 1 });
+      this.cam = CAM.create({ W: this.W, H: this.H, bounds: (spec.cam && spec.cam.bounds) || bo, o: co, x: bo.x0, y: bo.y0, z: 1 });
       this.cam.mode = mode;
       const f = this.focus();
       this.cam.z = Math.max(this.cam.o.zmin, Math.min(this.cam.o.zmax, f.z)); this.cam.x = f.x; this.cam.y = f.y;
@@ -1236,9 +1236,38 @@
       // Gewitterwolke (J2, Plan Abschnitt 5): Die Kante steht von Anfang an fest bei 20 % (Hochformat) bzw. 30 %
       // (Querformat) der Bildhöhe, das Startregal darunter; die Kamera folgt ihr ohne Ruhezone (hold), damit die Wolke
       // ruhig steht. Nach dem Sieg zeigt sie wie sonst das Ziel.
-      // Brandrand (J9, THE MAP IS BURNING): feste Kamera, das ganze Blatt im Bild, vom ersten bis zum letzten Bild
-      if (this.hunt && this.hunt.kind === 'burn' && this.level.cam && this.level.cam.fixed) {
-        return { x: (this.bounds.x0 + this.bounds.x1) / 2, y: (this.bounds.y0 + this.bounds.y1) / 2, z: this.level.cam.zmax, hold: true };
+      // Brandrand (J9, THE MAP IS BURNING): Die Kamera folgt dem Rest des Blatts. Anfangs das ganze Blatt, dann fährt sie
+      // langsam heran, sodass das unverbrannte Papier (Brandkante bis Ausgang) mit allen Murmeln das sichere Feld füllt
+      // (Schutzzone der Shorts, KnockoutHunt.SAFE). Ziel nur aus dem Zustand; Feder, Höchsttempo und zrate glätten.
+      // Die Kamera ändert die Fahrt nicht (nur Kennzahlen und die Lage der Ereignisse im Bild).
+      if (this.hunt && this.hunt.kind === 'burn' && cam && this.level.cam && this.level.cam.follow) {
+        const F = this.level.cam.follow, S = EBS.KnockoutHunt.SAFE, d = 2 * this.r, W = this.W, H = this.H;
+        const sw = W - S.right, sh = H - S.top - S.bottom, sx = sw / 2, sy = S.top + sh / 2;
+        const yt = Math.max(this.hunter ? this.hunter.ey : 0, F.top) - F.pad, yb = F.bottom, h = yb - yt;
+        // Feld der Laufenden mit Vorlauf in Fahrtrichtung (0,6 s), damit die Feder nicht hinterherhinkt
+        let xa = Infinity, xb = -Infinity, xl = Infinity, ylo = -Infinity, near = false;
+        for (const u of this.runners) if (!u.out) {
+          const m = u.pm, xf = m.x + 0.6 * m.vx;
+          xa = Math.min(xa, m.x, xf); xb = Math.max(xb, m.x, xf); xl = Math.min(xl, m.x); if (!u.finished) ylo = Math.max(ylo, m.y);
+          if (F.exit && !u.finished && m.y > F.exit[1] && m.x < F.exit[2]) near = true;
+        }
+        // Finale: Nähert sich eine auf dem letzten Brett dem Ausgang, gehört er (Schild EXIT) mit ins Bild
+        if (near) xa = Math.min(xa, F.exit[0]);
+        if (!(xb >= xa)) { xa = xl = this.bounds.x0; xb = this.bounds.x1; }
+        xa -= 3 * d; xb += 3 * d;
+        const z = Math.max(cam.o.zmin, Math.min(cam.o.zmax, sh / h, W / (xb - xa))), span = (xb - xa) * z, hw = W / (2 * z);
+        // Mitte des Felds im sicheren Streifen; passt es nicht hinein, rückt es nur so weit wie nötig nach rechts.
+        // Ohne Not bleibt das Bild auf dem Blatt (Start: das ganze Blatt, kein Tisch am Rand).
+        const cs = Math.min(W - span / 2, Math.max(sx, span / 2));
+        let x = Math.max(this.bounds.x0 + hw, Math.min(this.bounds.x1 - hw, (xa + xb) / 2 + (W / 2 - cs) / z));
+        // Die Markierte (der nächste Fang) steht nicht unter den Knöpfen rechts, solange links niemand aus dem Bild fällt
+        const mk = this.hunter && this.hunter.mark >= 0 ? this.runners.find((u) => u.rid === this.hunter.mark && !u.out) : null;
+        if (mk) x = Math.max(x, Math.min(mk.pm.x + 1.5 * d - (sw - W / 2) / z, xl - d + hw));
+        // Passt der Rest des Blatts ins sichere Feld, steht er in dessen Mitte; sonst oben bündig (Start: ganzes Blatt),
+        // aber die Unterste nie in der Zone unten (dort liegen im Finale Ausgang und Siegerin)
+        let y = h * z <= sh ? (yt + yb) / 2 + (H / 2 - sy) / z : yt + (H / 2 - S.top) / z;
+        if (ylo > -Infinity) y = Math.max(y, ylo + 2 * d - (H / 2 - S.bottom) / z);
+        return { x, y, z, hold: true };
       }
       if (this.hunt && this.hunt.kind === 'storm' && this.winnerT < 0 && this.hunter) {
         const zw = this.level.cam ? this.level.cam.zmax : 1;

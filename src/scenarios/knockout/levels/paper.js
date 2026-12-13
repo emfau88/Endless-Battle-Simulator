@@ -90,7 +90,12 @@
     r: PAPER.r, T: PAPER.T, field: null, cast: 'league24', castN: 12, quota: [1], stages: 1,
     rules: { ready: 0.4, release: 0.5, look: 0.22, endHold: 1.4, lateMax: 4, lateAny: true, quietStart: 3.2, slowFinal: false, slowCut: false, hunt: burnShort },
     hook: HK.KIND.burn.rule, hud: 'liga', show: { rule: 'off', outT: 3.0, maxTags: 2, win: 'ESCAPED!' }, sound: 'cues',
-    cam: { zmin: 1, zmax: 1, fixed: true }, fx: true, look: 'paper', gold: null, paper: true,
+    // Kamera folgt dem Rest des Blatts (Nachbesserung J9): Start mit dem ganzen Blatt, dann langsam heran, höchstens bis
+    // 110 Bildpunkte Murmel-Durchmesser; die Kamera darf über das Blatt hinaus nach unten und rechts (dort liegt die
+    // Schutzzone, zu sehen ist der Schreibtisch). safe: Karten, Regelzeile und Finale meiden die Schutzzone (HK.SAFE).
+    cam: { zmin: 1, zmax: 110 / (2 * PAPER.r), follow: { top: 150, bottom: 1890, pad: 50, exit: [60, 1700, 520] }, lag: 0.6, vmax: [0.45, 0.45], zrate: 0.2, dz: [0, 0], lockX: false,
+      bounds: { x0: 0, y0: 0, x1: PAPER.W + HK.SAFE.right, y1: PAPER.H + HK.SAFE.bottom } },
+    safe: true, fx: true, look: 'paper', gold: null, paper: true,
     bounds: { x0: 0, y0: 0, x1: PAPER.W, y1: PAPER.H },
     sections: [{ id: 'hunt', title: 'THE MAP IS BURNING', world: 'forest', build, rule: HK.KIND.burn.rule }],
     menu: 'Jagd · The Map Is Burning (Short, in Arbeit)',

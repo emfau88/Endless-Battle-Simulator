@@ -3483,7 +3483,7 @@
   // herein (nur Darstellung). Gezeichnet wird in Weltkoordinaten (die Kamera steht fest, Welt = Bild).
   const PAPER = {
     paper0: '#f6eed8', paper1: '#eadfc2', grid: 'rgba(120,160,200,0.42)', step: 58, margin: 'rgba(220,80,80,0.5)',
-    ink: '#27324f', red: '#c2362b', font: '"Segoe Print", "Comic Sans MS", cursive', char: '#100b09',
+    ink: '#27324f', red: '#c2362b', font: '"Segoe Print", "Comic Sans MS", cursive', char: '#100b09', desk: '#3b281b',
     edge: '255,120,24', core: '255,236,170', glow: '#ff4a00',
     sheet: { x0: 22, y0: 118, x1: 1058, y1: 1906 },          // Blatt in der Welt; die Wände liegen bei 34 und 1046
     top0: 150,                                                // obere Kante im ersten Bild: oben bleibt Platz für die Regelzeile
@@ -3494,6 +3494,25 @@
     S: { vignette: 'rgba(18,8,2,0.55)', marbleShadow: 'rgba(70,46,12,0.34)' },
     depth: [[0, PAPER.char], [1, PAPER.char]], gold: 0, far() {}, mid() {},
   };
+  /** Schreibtisch unter dem Blatt (J9, Kamera folgt dem Rest): dunkles Holz mit Maserung, Schatten des Blatts. Nur aus
+   *  Weltlage und hash (Seek-Regel); sichtbar vor allem in der Schutzzone unten und rechts. v: Ausschnitt der Welt. */
+  function paperDesk(g, v, bare) {
+    const sh = PAPER.sheet;
+    g.fillStyle = PAPER.desk; g.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+    g.save(); g.lineCap = 'round';
+    for (let i = Math.floor(v.y0 / 34); i <= Math.ceil(v.y1 / 34); i++) {
+      const y = i * 34 + 10 * hash(i, 81), a = 0.05 + 0.07 * hash(i, 82);
+      g.strokeStyle = `rgba(0,0,0,${a.toFixed(3)})`; g.lineWidth = 3 + 5 * hash(i, 83); g.beginPath();
+      for (let x = Math.floor(v.x0 / 60) * 60; x <= v.x1 + 60; x += 60) { const yy = y + 6 * Math.sin(x * 0.006 + 7 * hash(i, 84)); x === Math.floor(v.x0 / 60) * 60 ? g.moveTo(x, yy) : g.lineTo(x, yy); }
+      g.stroke();
+      if (i % 5 === 0) { g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(v.x0, i * 34); g.lineTo(v.x1, i * 34); g.stroke(); }
+    }
+    g.restore();
+    if (bare) return;
+    // weicher Schatten des Blatts auf dem Tisch
+    g.save(); g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 40; g.shadowOffsetY = 14; g.fillStyle = PAPER.desk;
+    g.fillRect(sh.x0, sh.y0, sh.x1 - sh.x0, sh.y1 - sh.y0); g.restore();
+  }
   /** Weiches Rauschen längs einer Kante (fest, ohne Zeit): -1 bis 1. */
   const edgeNoise = (x, s) => 0.5 * Math.sin(x * 0.011 + 1.3 + s) + 0.3 * Math.sin(x * 0.027 + 0.4 + 2.1 * s) + 0.2 * Math.sin(x * 0.061 + 2.1 + 3.3 * s);
   /** Tintenstrich wie gezeichnet: zwei leicht versetzte Striche, die Lage des Zitterns hängt nur an den Punkten. */
@@ -3661,6 +3680,19 @@
     g.beginPath(); g.rect(-60, -60, W + 120, H + 120); outlinePath(g, pts);
     g.fillStyle = P.char; g.fill('evenodd');
     g.clip('evenodd');
+    // Weit über der Kante ist das Papier zu Asche zerfallen: dort liegt der Schreibtisch frei, mit Ascheflecken;
+    // nahe der Kante bleibt es verkohlt (Übergang 140 bis 420 über der Kante, nur aus Y und hash)
+    const yd = B.Y - 140;
+    if (yd > -60) {
+      paperDesk(g, { x0: -60, y0: -60, x1: W + 60, y1: yd }, true);
+      for (let i = 0; i < 16; i++) {
+        const x = hash(i, 91) * W, y = hash(i, 92) * (yd + 60) - 60, rx = 40 + 90 * hash(i, 93), ry = rx * (0.3 + 0.3 * hash(i, 94));
+        g.fillStyle = `rgba(150,140,132,${(0.08 + 0.1 * hash(i, 95)).toFixed(3)})`; g.beginPath(); g.ellipse(x, y, rx, ry, 3 * hash(i, 96), 0, TAU); g.fill();
+      }
+      const cg = g.createLinearGradient(0, B.Y - 420, 0, yd);
+      cg.addColorStop(0, 'rgba(16,11,9,0)'); cg.addColorStop(1, P.char);
+      g.fillStyle = cg; g.fillRect(-60, B.Y - 420, W + 120, yd - B.Y + 420);
+    }
     for (let i = 0; i < 30; i++) {
       const x = hash(i, 1) * W, y = hash(i, 2) * H, q = 100 + 220 * hash(i, 3), a = (0.1 + 0.14 * hash(i, 4)) * (0.8 + 0.2 * Math.sin(t * (0.9 + hash(i, 5)) + 6 * hash(i, 6)));
       const gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, `rgba(120,34,8,${a.toFixed(3)})`); gr.addColorStop(1, 'rgba(120,34,8,0)'); g.fillStyle = gr; g.fillRect(x - q, y - q, 2 * q, 2 * q);
@@ -5481,5 +5513,5 @@
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, iceFront, huntMark, huntAt, stormArt, stormMark, stormEdge, STORM,
-    PAPER, paperSheet, paperElement, paperSpring, burnArt, burnFront, burnMark, burnTop };
+    PAPER, paperSheet, paperDesk, paperElement, paperSpring, burnArt, burnFront, burnMark, burnTop };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -33,6 +33,12 @@
    *  eine neue Letzte hinten liegen, bevor die Marke springt, behind (s) so lange hinter dem Jäger bis zum Sofort-Fang,
    *  rest (s) Abstand der Fänge nach dem Ende. fit 0,7 statt der reinen Rechnung (1,0) nach Messung: Das mittlere Tempo
    *  der Führenden unterschätzt die Fahrt auf der letzten, langen Rampe; mit 0,85 kamen im Querformat oft vier statt drei an. */
+  /** Schutzzone der Shorts (J9, Plan Abschnitt 13, feste Regel für alle Shorts): Bei YouTube Shorts liegen unten Titel,
+   *  Kanal und Beschreibung über dem Bild, rechts die Knöpfe, oben die Suchleiste (Bildpunkte bei 1080 × 1920). Dort
+   *  passiert nichts Wichtiges (Ausgang, letzter Fang, Siegerin, Karten, Regelzeile); Bild und Brand laufen weiter, es
+   *  gibt keinen Rahmen. Startwerte (die Quellen widersprechen sich), nur hier einstellen. */
+  const SAFE = { top: 180, bottom: 420, right: 150 };
+
   const HUNT = {
     long: { kind: 'worm', first: 8, beat: 5.5, warn: 1.2, gapMin: 1.5, escape: 3 },
     short: { kind: 'worm', first: 3.5, beat: 1.8, warn: 0.7, gapMin: 0.9, escape: 1 },
@@ -233,5 +239,5 @@
     menu: 'Jagd · Storm Tower (Short, in Arbeit)',
   });
 
-  EBS.KnockoutHunt = { FMT, HUNT, KIND, ROOMS, STATE, STORM_ROOMS, ramps, zigzag, hunter };
+  EBS.KnockoutHunt = { FMT, SAFE, HUNT, KIND, ROOMS, STATE, STORM_ROOMS, ramps, zigzag, hunter };
 })(typeof window !== 'undefined' ? window : globalThis);

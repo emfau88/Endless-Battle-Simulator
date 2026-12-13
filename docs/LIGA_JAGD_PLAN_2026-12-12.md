@@ -11,7 +11,7 @@ gezeichnet (Abschnitt 4.3). Es
 wartet **Stopp 1** (Bilderbogen und Probe von 20 s). **Neu am 13.12.2026:** Der Nutzer will Shorts, die sich schon im
 ersten Bild unterscheiden; drei neue Bühnen (Papier brennt, Lava steigt, Arena von oben) stehen in Abschnitt 13,
 zuerst wird das Papier gebaut (J9). **J9 ist gebaut (13.12.2026):** Short THE MAP IS BURNING mit dem Brandrand;
-Messung, Abweichungen und empfohlener Seed in Abschnitt 13. Es wartet **Stopp 5** (Bilderbogen und Probe von 20 s). **Neue Reihenfolge (Vorgabe des Nutzers vom 12.12.2026: zuerst
+Messung, Abweichungen und empfohlener Seed in Abschnitt 13. **Nachbesserung nach dem Urteil des Nutzers (13.12.2026):** Die Kamera folgt dem Rest des Blatts, und neu gilt die **Schutzzone für alle Shorts** (Abschnitt 13). Es wartet erneut **Stopp 5** (Bilderbogen mit Maske und Probe von 20 s). **Neue Reihenfolge (Vorgabe des Nutzers vom 12.12.2026: zuerst
 zählt nur das Short-Format):** nach J2 kommen J3 (Wurm) und J6 (Short WORM TOWER), dann J5; die langen Videos (J4,
 J4b, J8) rücken dahinter.
 
@@ -32,7 +32,7 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | J0 | Vorschau der drei Jäger, je 16:9 und 9:16 | **Erledigt** (12.12.2026), Abschnitt 4; Wurmkopf nach Rückmeldung neu gezeichnet |
 | J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Erledigt** (12.12.2026), Probe-Level `jagd-probe` mit roter Linie; Messung und Abweichungen in Abschnitt 9 |
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
-| J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Erledigt** (13.12.2026), wartet auf Stopp 5; Messung, Abweichungen und Seed in Abschnitt 13 |
+| J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Erledigt** (13.12.2026), nachgebessert am selben Tag (Kamera folgt dem Blatt, Schutzzone der Shorts), wartet auf Stopp 5; Messung, Abweichungen und Seed in Abschnitt 13 |
 | J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Offen**, als Nächstes nach Stopp 5, Abschnitt 13 |
 | J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Offen**, nach J10, Abschnitt 13 |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, nach den neuen Bühnen |
@@ -593,6 +593,16 @@ Papier**. Shorts bleiben 20 bis 25 s und bieten **sofort Action**.
 **Regel ab jetzt:** Jeder neue Short ändert gegenüber dem vorigen mindestens zwei Dinge aus Richtung, Blickwinkel,
 Stil der Bühne und Jäger.
 
+**Schutzzone für alle Shorts (feste Regel ab 13.12.2026, Rückmeldung des Nutzers):** Bei YouTube Shorts liegen unten
+Titel, Kanalname und Beschreibung über dem Bild, rechts die Knöpfe, oben die Suchleiste. Bei 1080 × 1920 gelten als
+Startwerte **unten 420, rechts 150, oben 180 Bildpunkte**. Die Quellen im Netz widersprechen sich; darum stehen die
+Werte an einer Stelle und sind einstellbar (`EBS.KnockoutHunt.SAFE` in `levels/hunt.js`, ein Level schaltet sie
+mit `safe: true` ein). In der Zone passiert nichts Wichtiges: nicht der Ausgang, nicht der letzte Fang, nicht die
+Siegerin, keine Karte, keine Regelzeile. Bild und Jäger dürfen dort weiterlaufen; es gibt keinen Rahmen. Die
+Siegerkarte steht in der Mitte des sicheren Felds. Prüfung: Bilderbogen mit halbtransparent eingezeichneter
+Oberfläche (nur ein Hilfsskript unter `output/`, nichts davon im Video). Gilt für J9, **J10 und J11**; **offen für
+STORM TOWER** (dort liegen Finale und Ausgang bisher am unteren Rand) und für die übrigen Liga-Shorts.
+
 Vorschau: `node scripts/buehnen-vorschau.mjs` (Stilvorlage `docs/reference/buehnen-vorschau.js`).
 
 | | | |
@@ -621,6 +631,7 @@ landet, ist raus. Die Letzte auf dem Papier gewinnt am Ausgang.
 
 - **Alles auf einem Bild.** Feste Kamera ohne Fahrt, das ganze Blatt ist von Anfang an zu sehen. Reicht der Platz
   für 20 s nicht, darf die Kamera sehr langsam nachziehen; das ist die Ausnahme und wird im Bericht begründet.
+  *(Überholt durch die Nachbesserung vom 13.12.2026: Die Kamera folgt dem Rest des Blatts, siehe unten.)*
 - **Hindernisse als Kritzelei:** Bretter, Schüssel, Drehkreuz, Nägel, Feder, Trichter. Dieselben Bausteine und
   dieselbe Physik wie bisher, nur anders gezeichnet. Kein Zickzack-Turm: die Bretter sind unregelmäßig verteilt.
 - **Kein Naturhintergrund, keine Deko-Blätter, kein Regen.**
@@ -680,9 +691,9 @@ Seek-Probe (`node scripts/knockout-seek.mjs --levelId papermap --seed 8`) bei 2,
 
 1. **Eigener Bau statt `zigzag()`.** Die Strecke steht in `paper.js` (`PAPER`: Maße an einer Stelle), damit Bretter
    unregelmäßig liegen und alles auf ein Bild passt. Physik und Bausteine wie bisher.
-2. **Feste Kamera ohne Nachziehen.** Die Länge kommt aus flachen Brettern (3° bis 5,5°), einem engen Loch in der
-   Schüssel (schnelle Murmeln schwingen darüber), dem Tintenklecks und einem fünften Brett. Ein Nachziehen der Kamera
-   war nicht nötig.
+2. **Die Länge kommt aus der Strecke, nicht aus der Kamera:** flache Bretter (3° bis 5,5°), ein enges Loch in der
+   Schüssel (schnelle Murmeln schwingen darüber), der Tintenklecks und ein fünftes Brett. Die Kamera stand zuerst fest;
+   seit der Nachbesserung folgt sie dem Blatt (unten).
 3. **`first` 2,4 s statt 3,5 s,** damit der erste Fang nach spätestens 3 s kommt (gemessen 2,85 s). Takt sonst wie STORM TOWER.
 4. **Kein Stiftfeld unter dem Startregal:** Das Feld fällt direkt auf das Startbrett (sofort Action, spart Höhe).
 5. **Drehkreuz mit drei Armen, weit weg von der Schüssel, davor ein Warteplatz ohne Stoß** (`calm`). Mit vier Armen
@@ -692,10 +703,39 @@ Seek-Probe (`node scripts/knockout-seek.mjs --levelId papermap --seed 8`) bei 2,
    Rand), danach folgt sie `ey`. Seiten und Ecken fressen in 22 s bis rund 30 Einheiten herein, direkt unter der Kante bis
    110 (nicht im untersten Teil, dort liegen die Durchgekommenen an der Wand), die Ecken oben sind gerundet. Nur
    Darstellung; gefangen wird nur über der Linie `ey`.
-8. **Gegen Ende ist das Blatt fast verbrannt.** Ab rund 18 s ist die obere Bildhälfte verkohlt (Glut, Rauch, Funken);
-   gespielt wird nur noch unten. Das folgt aus der Regel und ist eine Geschmacksfrage für Stopp 5.
+8. **Gegen Ende ist das Blatt fast verbrannt.** Ab rund 18 s war die obere Bildhälfte verkohlt und fast schwarz.
+   Behoben in der Nachbesserung (Kamera fährt heran, weit über der Kante liegt der Schreibtisch frei).
 9. **Seed-Suche:** In 250 Läufen liegen sieben außerhalb von 20 bis 25 s (19,6 bis 25,9 s), dazu 15 Anstöße insgesamt;
    in den 50 Läufen der Abnahme keiner. Nur ein Seed erfüllt „Marke springt zweimal und die Siegerin war markiert“.
+
+**Nachbesserung (13.12.2026, nach dem Urteil des Nutzers):** Im ersten Bilderbogen spielte das Finale am unteren Rand,
+also unter Titel und Beschreibung von YouTube. Ab der Hälfte war oben alles schwarz, und die Murmeln waren klein.
+
+- **Kamera folgt dem Rest des Blatts** (Abweichung vom Plan „feste Kamera“, Begründung: Schutzzone und Bildfüllung).
+  Im ersten Bild ist wie bisher das ganze Blatt zu sehen. Danach fährt die Kamera langsam heran: Das unverbrannte Papier
+  von der Brandkante bis zum Ausgang soll das sichere Feld füllen, alle laufenden Murmeln bleiben im Bild (mit 0,6 s
+  Vorlauf in Fahrtrichtung). Die markierte Murmel bleibt aus dem rechten Streifen, die unterste über der Zone unten.
+  Nähert sich eine auf dem letzten Brett dem Ausgang, kommt das Schild EXIT mit ins Bild. Höchster Zoom 1,96, damit eine
+  Murmel höchstens 110 Bildpunkte groß ist. Zoom höchstens 0,2 je Sekunde, Nachlauf 0,6 s, keine Ruhezone. Unter dem
+  Blatt und rechts daneben liegt ein Schreibtisch; den sieht man vor allem in der Schutzzone.
+- **Die Kamera rechnet nur aus dem Zustand**, wie alle Kameras im Simulator. Die Fahrt ändert sie nicht: Seed 8 läuft
+  Fang für Fang gleich, die 50 Läufe der Abnahme geben dieselben Werte. Messwerte und Seed 8 bleiben gültig. Nur der
+  Zustands-Hash von `papermap` ist ein anderer, weil die Kamera darin steht.
+- **Weit über der Kante ist das Papier zu Asche zerfallen:** Ab 140 Einheiten über der Kante wird es heller, ab 420
+  liegt der Schreibtisch mit Ascheflecken frei. Direkt an der Kante bleibt es verkohlt mit Glut.
+- **Karten und Texte nur im sicheren Feld:** Die Regelzeile steht bei 252 statt 92. Fang- und Glückskarten bleiben über
+  der Zone unten und links vom Streifen rechts. `NAME ESCAPED!` steht in der Mitte des sicheren Felds.
+
+| Kamera-Messung (Seeds 1 bis 50, `output/jagd-j9/camcheck.mjs`) | Wert |
+|---|---|
+| Bilder, in denen eine laufende Murmel außerhalb des Bilds ist | 0,14 % (meist kurz am rechten Rand) |
+| Fänge außerhalb des sicheren Felds | 8 von 550 |
+| davon der letzte Fang | 2 von 50, beide knapp im Streifen rechts (Bild-x 965 und 979 statt unter 930) |
+| Siegerin beim Ziel außerhalb des sicheren Felds | 0 von 50 |
+| Zoom beim Sieg | 1,19 bis 1,65 (Murmel 67 bis 92 Bildpunkte) |
+| schnellste Kamerafahrt | 574 Bildpunkte je Sekunde |
+
+Geprüft nach der Nachbesserung: Liga-Tests 32 von 32 (der J9-Test prüft jetzt erstes Bild, ruhige Kamera, Zoom-Grenze und Siegerin im sicheren Feld), Seek-Probe für Seed 8 bei 2,95, 6,9, 12,55, 16,1, 19,8, 22,25 und 23,4 s (fünfmal mitten in der Stichflamme, dazu Kamerafahrt und Finale): Zustand und Bild gleich. `npm run golden`: identisch mit der Referenz. Geschmacksfrage: Am Ende ist das Papier ein schmaler Streifen zwischen Schreibtisch oben und unten; mehr Zoom ginge nur über die Grenze von 110 Bildpunkten.
 
 ### J10 · Short THE LAVA IS RISING (Flucht nach oben)
 

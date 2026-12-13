@@ -28,8 +28,9 @@ das Urteil des Nutzers zu Bilderbogen und Probe. Offen in dieser Reihenfolge (Vo
 zuerst nur Shorts): J3 Wurm, J6 Short WORM TOWER, J5, J7; danach die langen Videos J4, J4b, J8.
 **Neu am 13.12.2026:** Davor kommen drei neue Bühnen, damit sich die Shorts schon im ersten Bild unterscheiden: J9
 THE MAP IS BURNING, J10 THE LAVA IS RISING, J11 SNAKE PIT (Jagd-Plan, Abschnitt 13). **Erledigt:** J9 (Short THE MAP IS
-BURNING, Papier brennt ab, in Arbeit bis Stopp 5). **Läuft:** Stopp 5, das Urteil des Nutzers zu Bilderbogen und Probe.
-**Offen:** J10, J11.
+BURNING, Papier brennt ab, in Arbeit bis Stopp 5), nachgebessert am 13.12.: Kamera folgt dem Blatt, neue Schutzzone für
+alle Shorts (Jagd-Plan, Abschnitt 13). **Läuft:** Stopp 5, das Urteil des Nutzers zu Bilderbogen mit Maske und Probe.
+**Offen:** J10, J11; Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;

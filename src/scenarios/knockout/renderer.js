@@ -271,7 +271,7 @@
       g.translate(W / 2, H / 2); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
       // Papier brennt (J9): Blatt mit Kritzelei statt der Kacheln, bewegte Teile in Tinte, darüber der Brandrand
       const paper = !!sim.level.paper, bz = sim.hunter && sim.hunter.kind === 'burn' ? sim.hunter : null;
-      if (paper) g.drawImage(this.paperC || (this.paperC = A.paperSheet(sim, this.px)), 0, 0, sim.W, sim.H);
+      if (paper) { A.paperDesk(g, v); g.drawImage(this.paperC || (this.paperC = A.paperSheet(sim, this.px)), 0, 0, sim.W, sim.H); }
       else for (let iy = ty0; iy <= ty1; iy++) {
         for (let ix = tx0; ix <= tx1; ix++) {
           g.drawImage(this.tile(ix, iy), ix * TILE - BLEED, iy * TILE - BLEED, TILE + 2 * BLEED, TILE + 2 * BLEED);
@@ -467,7 +467,7 @@
       const w2 = g.measureText(reason).width;
       g.restore();
       const w = pad + 2 * R + 12 + Math.max(w1, w2) + pad + 12, h = 2 * R + 20;
-      const x0 = Math.max(20, Math.min(W - 20 - w, x - w / 2)), y0 = y - h;
+      const xr = this.sim.level.safe ? W - EBS.KnockoutHunt.SAFE.right : W, x0 = Math.max(20, Math.min(xr - 20 - w, x - w / 2)), y0 = y - h;
       if (dry) return { x0, y0, w, h };
       g.save(); g.globalAlpha = k;
       // luck: true = Glück (gold), 'bad' = Pech (rosa), sonst Aus (rot)
@@ -656,12 +656,14 @@
       const sim = this.sim, W = sim.W, H = sim.H, cam = sim.cam, now = sim.t, z = sim.hunter, kind = EBS.KnockoutHunt.KIND[sim.hunt.kind];
       // burn (J9): Regelzeile im verkohlten Rand oben, Karten in Glut-Orange
       const storm = sim.hunt.kind === 'storm', burn = sim.hunt.kind === 'burn', color = storm ? A.STORM.bolt : burn ? '#ffb347' : '#ffb36b', rule = sim.hook || kind.rule;
-      const edge = storm ? A.stormEdge(sim, z) : { ys: 0, k: 1 }, top = storm ? Math.max(0, edge.ys) + 40 : burn ? 150 : H * 0.2;
+      // Schutzzone der Shorts (level.safe, KnockoutHunt.SAFE): Regelzeile, Karten und Sieg nur im sicheren Feld
+      const SF = sim.level.safe ? EBS.KnockoutHunt.SAFE : { top: 0, bottom: 0, right: 0 }, sw = W - SF.right, mx = sw / 2, yMax = H - SF.bottom;
+      const edge = storm ? A.stormEdge(sim, z) : { ys: 0, k: 1 }, top = storm ? Math.max(0, edge.ys) + 40 : burn ? Math.max(150, SF.top + 40) : H * 0.2;
       const winFade = sim.winnerT >= 0 ? Math.max(0, 1 - (now - sim.winnerT) / 0.3) : 1;
       // 1 · Regelzeile: in der Wolke; blendet aus, wenn die Wolke aus dem Bild fährt
       if (sim.winnerT < 0) {
-        const y = storm ? edge.ys - 300 * edge.k : burn ? 92 : H * 0.07, k = (storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1) * ((storm || burn) && z.t0 >= 0 ? Math.max(0, Math.min(1, (z.t0 + 3.2 - now) / 0.4)) : 1);   // in der Wolke nur die ersten drei Sekunden
-        if (k > 0) A.text(g, rule, W / 2, Math.max(70, y), burn ? 62 : 54, { align: 'center', weight: 900, spacing: 3, color: burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: W * 0.92 });
+        const y = storm ? edge.ys - 300 * edge.k : burn ? Math.max(92, SF.top + 72) : H * 0.07, k = (storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1) * ((storm || burn) && z.t0 >= 0 ? Math.max(0, Math.min(1, (z.t0 + 3.2 - now) / 0.4)) : 1);   // in der Wolke nur die ersten drei Sekunden
+        if (k > 0) A.text(g, rule, mx, Math.max(70, y), burn ? 62 : 54, { align: 'center', weight: 900, spacing: 3, color: burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: sw * 0.92 });
       }
       const scr = (x, y) => [W / 2 + (x - cam.x) * cam.z, H / 2 + (y - cam.y) * cam.z];
       const placed = [], free = (b) => !placed.some((p) => b.x0 < p.x0 + p.w && p.x0 < b.x0 + b.w && b.y0 < p.y0 + p.h + 6 && p.y0 < b.y0 + b.h + 6);
@@ -671,7 +673,7 @@
         const M = sim.roster[q.rid], age = now - q.t, k = fade(age, 0.1, 1.6, 0.4) * (sim.winnerT >= 0 && q.t < sim.winnerT ? winFade : 1);
         if (k <= 0) continue;
         const [x, y] = scr(q.x, q.y), rise = 20 * Math.min(1, age / 0.4);
-        let cx = Math.max(230, Math.min(W - 230, x + (x > W / 2 ? -150 : 150))), cy = Math.max(top + 30, Math.min(H * 0.9, y + 2.4 * sim.r * cam.z + 30 - rise));
+        let cx = Math.max(230, Math.min(sw - 230, x + (x > mx ? -150 : 150))), cy = Math.max(top + 30, Math.min(Math.min(H * 0.9, yMax - 50), y + 2.4 * sim.r * cam.z + 30 - rise));
         let b = this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, 0, true);
         for (let n = 0; n < 6 && !free(b); n++) { cy += b.h + 8; b = this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, 0, true); }
         placed.push(this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, k));
@@ -680,7 +682,7 @@
       const lp = sim.notes.filter((q) => (q.kind === 'luck' || q.kind === 'bad') && !q.back && now >= q.t && now - q.t < 1.8).slice(-2);
       for (const q of lp) {
         const age = now - q.t, k = fade(age, 0.12, 1.2, 0.45) * winFade, M = sim.roster[q.rid], [x, y] = scr(q.x, q.y);
-        let sy = Math.max(top + 90, Math.min(H * 0.86, y - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));
+        let sy = Math.max(top + 90, Math.min(Math.min(H * 0.86, yMax - 20), y - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));
         let b = this.outTag(g, M, `${q.what}!`, x, sy, k, true);
         for (let n = 0; n < 6 && !free(b); n++) { sy += b.h + 8; b = this.outTag(g, M, `${q.what}!`, x, sy, k, true); }
         placed.push(this.outTag(g, M, `${q.what}!`, x, sy, k, false, q.kind === 'bad' ? 'bad' : true));
@@ -688,7 +690,7 @@
       // 4 · Sieg
       if (sim.winnerT >= 0 && sim.winner >= 0) {
         const k = fade(now - sim.winnerT, 0.2, 99, 0.3), win = (sim.level.show && sim.level.show.win) || 'ESCAPED!';
-        A.text(g, `${sim.roster[sim.winner].name} ${win}`, W / 2, H * 0.42, 120, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#fff3c4', max: W * 0.9 });
+        A.text(g, `${sim.roster[sim.winner].name} ${win}`, mx, sim.level.safe ? (SF.top + yMax) / 2 - 40 : H * 0.42, 120, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#fff3c4', max: sw * 0.9 });
       }
     }
     /** Fang-Karte der Jagd (Stilbibel 4.1): dunkles Schild mit heller Schrift in der Farbe des Jägers, Mitte (x, y).
@@ -696,7 +698,8 @@
     huntTag(g, label, x, y, color, k, dry) {
       const size = 40;
       g.save(); g.font = `900 ${size}px ${A.S.font}`; if ('letterSpacing' in g) g.letterSpacing = '1px';
-      const w = g.measureText(label).width + size * 1.1, h = size * 1.55, x0 = Math.max(16, Math.min(this.sim.W - 16 - w, x - w / 2)), y0 = y - h / 2;
+      const xr = this.sim.level.safe ? this.sim.W - EBS.KnockoutHunt.SAFE.right : this.sim.W;
+      const w = g.measureText(label).width + size * 1.1, h = size * 1.55, x0 = Math.max(16, Math.min(xr - 16 - w, x - w / 2)), y0 = y - h / 2;
       if (dry) { g.restore(); return { x0, y0, w, h }; }
       g.globalAlpha = k; g.fillStyle = 'rgba(20,16,34,0.88)'; g.beginPath(); g.roundRect(x0, y0, w, h, h * 0.32); g.fill();
       g.lineWidth = 3; g.strokeStyle = color; g.stroke();
