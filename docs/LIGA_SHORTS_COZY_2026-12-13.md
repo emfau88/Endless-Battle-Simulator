@@ -66,7 +66,12 @@ gewinnt als Letzte im Rad. Länge 22,5 s, Hash `0330d690`. Ersatz: Seed 126 (GHO
 | `npm run golden` | 36 Fälle, identisch mit der Referenz |
 | Galerie VACUUM und POPCORN | Hash gleich wie auf `main` |
 
-Nicht gelaufen: der vollständige `npm test`. Noch kein Export.
+Nicht gelaufen: der vollständige `npm test`.
+
+**Export:** `node export.mjs --config <Eingabe mit levelId cozy, Seed 160, 60 fps>`: 23,0 s, 1080×1920, 60 fps, mit
+Ton; Prüfung des Exporters OK (Codec, Auflösung, Bildrate, Frameanzahl, Dauer, Simulationszustand). Zwölf Bilder aus dem
+fertigen Video angesehen: Frage, beide VACUUMED, POPCORN, Finale, alle drei Aus, die knappen Momente, Siegerkarte und
+Ehrenrunde. Upload wartet auf die Freigabe des Nutzers.
 
 ## 5 · Grenzen
 
