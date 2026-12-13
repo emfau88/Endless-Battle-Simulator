@@ -38,6 +38,14 @@
  * (MADE IT IN!); gleich danach fällt die Tür zu, knapp vor der Nächsten, die abprallt.
  * Drehbuch (verdeckt, per Seed reproduzierbar): nach wem die Truhe schnappt, wie schnell die Tür schließt und dass die
  * Verfolgerinnen vor der Tür etwas Abstand halten. Die Logik steht in levelsim.js (doorLogic), das Bild in art.js.
+ *
+ * F7 THIN ICE (Winter): Die Vier fallen auf eine Eisscholle aus sieben Platten über dem Eiswasser. Die Scholle
+ * schaukelt, die Murmeln rutschen mit. Immer wieder neigt sie sich zu einer Seite, dort reißt die äußere Platte und
+ * kippt ins Wasser; wer darauf liegt, ist raus (THE ICE BROKE). Manchmal rutscht die Murmel im letzten Moment herunter
+ * (CLOSE CALL). Die Scholle wird so Stück für Stück kleiner; die Letzte auf dem Eis gewinnt (SURVIVED!).
+ * Drehbuch (verdeckt, per Seed reproduzierbar): Reihenfolge der Brüche (Seite je Bruch) und welche davon knapp
+ * ausgehen (ein- oder zweimal, nie der letzte). Wer fällt, ergibt sich aus der Reihe auf der Scholle. Die Logik steht
+ * in levelsim.js (iceLogic), das Bild in art.js.
  */
 (function (global) {
   'use strict';
@@ -331,6 +339,64 @@
     return { path: [[x0, yc], [x0, yc + 2]], fin: b.finish, entry: c.prev.exit, exit: null };
   }
 
+  /** Startwerte F7 (Längen in Murmeln d, Zeiten in s): Fallhöhe fall bis zur Scholle, Kamera cam unter der Schleuse,
+   *  K Platten zu je w, Spalt gp (E) an jedem Plattenende, Wasserspiegel water unter der Oberfläche, Tötungstiefe kill.
+   *  Schaukeln rock (rad) im Takt beat, Neigung tilt zur belasteten Seite, Wiegen amp (Anteil von w). Brüche ab t1 nach
+   *  der Landung der Ersten im Abstand gap; lean0 s vorher neigt sich die Scholle zur Bruchseite, warn s vorher reißt
+   *  die Platte, beim knappen Entkommen rutscht die Reihe esc s vorher eine Platte nach innen. Die Platte kippt in tipT
+   *  s um tip (rad) und sinkt dann in sinkT s um sink (d). miss: Wahrscheinlichkeit für ein zweites knappes Entkommen. */
+  const ICE = { fall: 4.5, cam: 5.0, K: 7, w: 2.2, gp: 3, water: 1.0, kill: 0.6, rock: 0.03, beat: 1.7, tilt: 0.07, amp: 0.16,
+    t1: 1.75, gap: 1.3, lean0: 1.15, warn: 0.55, esc: 0.3, tip: 1.15, tipT: 0.3, sink: 1.7, sinkT: 0.6, miss: 0.25 };
+
+  function iceFinal(b, c) {
+    const d = c.d, Z = ICE, [x0, y0] = c.prev.exit, { X0, X1, CX } = G, rad = b.rad, rn = b.rng, K = Z.K, w = Z.w * d;
+    const cx = CX, cy = y0 + Z.fall * d, P = 0.6 * d, py = cy + P, Lh = K * w / 2, TW = 2 * Math.PI;
+    if (Math.abs(x0 - cx) > 3 * d) throw new Error('THIN ICE: Schleuse zu weit außen');
+    const s01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+    // Drehbuch: drei Brüche mit Opfer (V), dazwischen ein knapper (N), selten zwei, in verschiedenen Lücken; der letzte immer V.
+    // Seite je Bruch (wechselt meist); daraus steht schon beim Bau fest, welche Platte wann bricht (lo von links, hi von rechts).
+    const nm = rn.next() < Z.miss ? 2 : 1, gaps = [0, 1, 2];
+    const pickN = []; for (let i = 0; i < nm; i++) pickN.push(gaps.splice(Math.floor(rn.next() * gaps.length), 1)[0]);
+    const seq = [];
+    for (let k = 0; k < 3; k++) { if (pickN.includes(k)) seq.push('N'); seq.push('V'); }
+    while (seq.length < K - 2) seq.push('V');                           // Reserve, falls unterwegs eine zu viel fällt
+    const order = [], side = [];
+    let lo = 0, hi = K - 1, s = rn.next() < 0.5 ? -1 : 1;
+    for (let k = 0; k < seq.length; k++) {
+      if (k) s = rn.next() < 0.7 ? -s : s;
+      side.push(s); order.push(s > 0 ? hi-- : lo++);
+    }
+    const sideOf = []; for (let j = 0; j < K; j++) { const k = order.indexOf(j); sideOf.push(k >= 0 ? side[k] : (j - (K - 1) / 2 >= 0 ? 1 : -1)); }
+    const el = { type: 'icef', cx, cy, P, py, w, K, Lh, rad, gp: Z.gp, seq, order, side, sideOf, yw: cy + Z.water * d, X0, X1,
+      t1: Z.t1, gap: Z.gap, lean0: Z.lean0, warn: Z.warn, esc: Z.esc, amp: Z.amp * w, beat: Z.beat, tipT: Z.tipT, sinkT: Z.sinkT,
+      t0: -1, ev: 0, lo: 0, hi: K - 1, lean: 0, leanP: 0, leanT: -1, nudge: 0, nmr: -1, win: -1, bodies: [],
+      box: { x0: 0, y0: y0 - 2 * d, x1: 1080, y1: cy + 9 * d }, calm: { x0: cx - Lh - d, y0: cy - 3 * d, x1: cx + Lh + d, y1: cy + d } };
+    for (let j = 0; j < K; j++) { el['wt' + j] = -1; el['bt' + j] = -1; }
+    el.lx = (j) => (j - (K - 1) / 2) * w;
+    // Neigung: Schaukeln ab der Landung, dazu weich zur belasteten Seite (lean, von leanP in 0,4 s)
+    el.leanAt = (t) => (el.leanT < 0 || t < el.leanT ? el.leanP : el.leanP + (el.lean - el.leanP) * s01((t - el.leanT) / 0.4));
+    el.ang = (t) => (el.t0 < 0 || t < el.t0 ? 0 : Z.rock * Math.sin(TW * (t - el.t0) / Z.beat) * s01((t - el.t0) / 0.5) + Z.tilt * el.leanAt(t));
+    // Schollen-Koordinaten (lx längs, ly nach unten, 0 = Mitte der Oberfläche) in die Welt; gedreht wird um py
+    const at = (lx, ly, t) => { const a = el.ang(t), ca = Math.cos(a), sa = Math.sin(a); return { x: cx + lx * ca - (ly - P) * sa, y: py + lx * sa + (ly - P) * ca, a }; };
+    el.at = at;
+    // Platte j: Scharnier an der inneren Kante, kippt beim Bruch nach außen (Seite des Bruchs) und sinkt
+    el.plate = (j, t) => {
+      const sj = sideOf[j], bt = el['bt' + j], u = bt >= 0 && t > bt ? t - bt : 0;
+      const p = at(el.lx(j) - sj * (w / 2 - Z.gp), Z.sink * d * s01((u - 0.15) / Z.sinkT), t);
+      p.a += sj * Z.tip * s01(u / Z.tipT);
+      return p;
+    };
+    for (let j = 0; j < K; j++) el.bodies.push(b._body([{ ax: 0, ay: 0, bx: sideOf[j] * (w - 2 * Z.gp), by: 0, rad }], (t) => el.plate(j, t), { look: 'ice', tag: 'platform' }));
+    // Eiswasser über die ganze Breite: wer hineinfällt, ist raus (THE ICE BROKE); vorn zeichnet art.js die Oberfläche
+    b.pit(X0 + 2, X1 - 2, el.yw, el.yw + 4 * d, { kill: true, depth: Z.kill * d, how: 'ice', stripes: false, look: 'lake' });
+    el.state = () => { const a = [el.t0, el.ev, el.lo, el.hi, el.lean, el.leanP, el.leanT, el.nudge, el.nmr, el.win]; for (let j = 0; j < K; j++) a.push(el['wt' + j], el['bt' + j]); return a; };
+    b._add(el);
+    // Ziel: Es gewinnt die Letzte auf dem Eis (levelsim.js). Die Linie liegt nur pro forma tief unter dem Wasser. Die
+    // Kamera steht still, so tief, dass Scholle und Wasser über dem unteren Fünftel liegen.
+    const fin = { ax: cx - 1, ay: cy + 14 * d, bx: cx + 1, by: cy + 14 * d }, yc = y0 + Z.cam * d;
+    return { path: [[x0, yc], [x0, yc + 2]], fin, entry: c.prev.exit, exit: null };
+  }
+
   /** Finale-Baukasten: build, Kennzeichen, Regelzeile (höchstens vier Wörter), Siegerkarte (`NAME win`). */
   const FINALES = {
     snowball: { id: 'snowball', title: 'SNOWBALL!', build: snowballFinal, tags: G.T([], ['snowball'], ['snowball']), rule: 'OUTRUN THE SNOWBALL', win: 'ESCAPED!' },
@@ -338,7 +404,8 @@
     claw: { id: 'claw', title: 'THE CLAW', build: clawFinal, tags: G.T([], [], []), rule: 'GET PICKED TO WIN', win: 'GOT PICKED!' },
     cups: { id: 'cups', title: 'MUSICAL CUPS', build: cupsFinal, tags: G.T([], [], ['cup']), rule: 'NO CUP = OUT', win: 'GOT THE CUP!' },
     door: { id: 'door', title: 'LAST DOOR', build: doorFinal, tags: G.T([], [], ['chest']), rule: 'BEAT THE CLOSING DOOR', win: 'MADE IT IN!' },
+    ice: { id: 'ice', title: 'THIN ICE', build: iceFinal, tags: G.T([], [], ['ice']), rule: 'STAY ON THE ICE', win: 'SURVIVED!' },
   };
 
-  G.FINALES = FINALES; G.SNOW = SNOW; G.JUMPF = JUMP; G.CLAWF = CLAW; G.CUPSF = CUPS; G.DOORF = DOOR;
+  G.FINALES = FINALES; G.SNOW = SNOW; G.JUMPF = JUMP; G.CLAWF = CLAW; G.CUPSF = CUPS; G.DOORF = DOOR; G.ICEF = ICE;
 })(typeof window !== 'undefined' ? window : globalThis);
