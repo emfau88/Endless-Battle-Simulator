@@ -8,7 +8,9 @@ Zickzack-Strecke und Probe-Level `jagd-probe` mit einem Platzhalter-Jäger (rote
 **J2 ist gebaut (12.12.2026):** Gewitterwolke und der Short STORM TOWER; Messung und Abweichungen in Abschnitt 9. Nach
 der Rückmeldung des Nutzers („optisch eine Nummer hochwertiger“) sind Wolke, Blitz und Marke am selben Tag neu
 gezeichnet (Abschnitt 4.3). Es
-wartet **Stopp 1** (Bilderbogen und Probe von 20 s). **Neue Reihenfolge (Vorgabe des Nutzers vom 12.12.2026: zuerst
+wartet **Stopp 1** (Bilderbogen und Probe von 20 s). **Neu am 13.12.2026:** Der Nutzer will Shorts, die sich schon im
+ersten Bild unterscheiden; drei neue Bühnen (Papier brennt, Lava steigt, Arena von oben) stehen in Abschnitt 13,
+zuerst wird das Papier gebaut (J9). **Neue Reihenfolge (Vorgabe des Nutzers vom 12.12.2026: zuerst
 zählt nur das Short-Format):** nach J2 kommen J3 (Wurm) und J6 (Short WORM TOWER), dann J5; die langen Videos (J4,
 J4b, J8) rücken dahinter.
 
@@ -29,7 +31,10 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | J0 | Vorschau der drei Jäger, je 16:9 und 9:16 | **Erledigt** (12.12.2026), Abschnitt 4; Wurmkopf nach Rückmeldung neu gezeichnet |
 | J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Erledigt** (12.12.2026), Probe-Level `jagd-probe` mit roter Linie; Messung und Abweichungen in Abschnitt 9 |
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
-| J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, als Nächstes |
+| J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Offen**, als Nächstes (Vorgabe vom 13.12.2026), Abschnitt 13 |
+| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Offen**, nach J9, Abschnitt 13 |
+| J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Offen**, nach J10, Abschnitt 13 |
+| J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, nach den neuen Bühnen |
 | J6 | Short WORM TOWER | **Offen**, nach J3 |
 | J5 | Glück, Pech und Gags rund um den Jäger, Ton | **Offen**, nach J6 |
 | J7 | Schleim-Murmeln (INFECTION) | **Offen** |
@@ -575,3 +580,89 @@ Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit d
 - Die Marke darf nie auf eine Murmel fallen, die gerade in der Luft über einer Lücke ist und dadurch kurz „hinten“
   liegt; Startwert: Wechsel erst nach 0,15 s stabiler Reihenfolge.
 - Heredocs mit Rückstrichen gehen in der Git-Bash unter Windows kaputt. Hilfsskripte als Datei schreiben.
+
+## 13 · Neue Bühnen (13.12.2026)
+
+**Anlass (Nutzer, 13.12.2026):** STORM TOWER ist in Ordnung, haut aber noch nicht um. Jeder Short sieht dem
+vorigen zu ähnlich: Seitenansicht, Turm, schräge Rampen, Naturkulisse. Gewünscht ist ein Blick von außen auf
+Optik, Design und Aufmachung. Drei Vorschaubilder haben gefallen, alle drei sollen gebaut werden, **zuerst das
+Papier**. Shorts bleiben 20 bis 25 s und bieten **sofort Action**.
+
+**Regel ab jetzt:** Jeder neue Short ändert gegenüber dem vorigen mindestens zwei Dinge aus Richtung, Blickwinkel,
+Stil der Bühne und Jäger.
+
+Vorschau: `node scripts/buehnen-vorschau.mjs` (Stilvorlage `docs/reference/buehnen-vorschau.js`).
+
+| | | |
+|---|---|---|
+| ![Papier](reference/buehne-papier.jpg) | ![Lava](reference/buehne-lava.jpg) | ![Arena](reference/buehne-arena.jpg) |
+| J9 · THE MAP IS BURNING | J10 · THE LAVA IS RISING | J11 · SNAKE PIT |
+
+Die Bilder sind gestellt. Murmeln und Kader sind echt, Bühne und Jäger gibt es im Simulator noch nicht.
+
+### J9 · Short THE MAP IS BURNING (Papier)
+
+**Idee:** Das Level ist eine Kritzelei auf kariertem Papier. Das Blatt brennt vom Rand her ab; wer im Feuer
+landet, ist raus. Die Letzte auf dem Papier gewinnt am Ausgang.
+
+**Stil (Startwerte, Vorlage `paper()`):**
+
+| Wert | Start |
+|---|---|
+| Papier | `#f6eed8` bis `#eadfc2`, Karos `rgba(120,160,200,0.42)` alle 58 Punkte, rote Randlinie |
+| Tinte | `#27324f`, zwei leicht versetzte Striche je Linie (wackelig), Schraffur unter den Brettern |
+| Rotstift | `#c2362b` für EXIT und Randnotizen |
+| Schrift auf dem Blatt | `"Segoe Print", "Comic Sans MS", cursive` |
+| Verkohlt | `#100b09` mit Glutflecken |
+| Brandrand | innen braun bis schwarz in vier weichen Stufen, Kante `#ff7818` mit hellem Kern, Flammenzungen, Funkenflug |
+| Murmeln | echte Kugeln mit weichem Schatten auf dem Blatt |
+
+- **Alles auf einem Bild.** Feste Kamera ohne Fahrt, das ganze Blatt ist von Anfang an zu sehen. Reicht der Platz
+  für 20 s nicht, darf die Kamera sehr langsam nachziehen; das ist die Ausnahme und wird im Bericht begründet.
+- **Hindernisse als Kritzelei:** Bretter, Schüssel, Drehkreuz, Nägel, Feder, Trichter. Dieselben Bausteine und
+  dieselbe Physik wie bisher, nur anders gezeichnet. Kein Zickzack-Turm: die Bretter sind unregelmäßig verteilt.
+- **Kein Naturhintergrund, keine Deko-Blätter, kein Regen.**
+
+**Regel (Startwerte):** neuer Jäger `kind: 'burn'`, Aus-Grund `burned`.
+
+- Technisch wie die Wolke: eine Brandlinie, die von oben nach unten wandert (`ey`), mit Marke, Takt und
+  Sofort-Fang für alle, die über der Linie sind. Der Fang im Takt ist eine Stichflamme, die zur Markierten springt.
+- Im Bild ist die Linie ein unruhiger Brandrand, der zusätzlich von den Seiten und den Ecken hereinfrisst
+  (nur Darstellung, innerhalb der Wände). Bretter und Kritzeleien über dem Rand sind weg.
+- Marke: Die Markierte beginnt zu glimmen (Rauchfaden, oranger Schein), kein rotes Warnschild.
+- **Sofort Action:** Das Blatt brennt schon im ersten Bild, `intro` aus oder höchstens 0,5 s. Erster Fang nach
+  spätestens 3 s. Regelzeile `THE MAP IS BURNING` im verkohlten Rand, blendet nach 3 s aus.
+- 12 Murmeln, Takt wie STORM TOWER (Gummiband), genau eine Siegerin am Ausgang, Karte `NAME ESCAPED!`.
+  Fang-Karte `NAME BURNED!`.
+- Ton: leises Knistern beim Setzen der Marke, weiches Auffauchen beim Fang. Nichts Helles, keine Musik
+  (`tone: cues`).
+
+**Umsetzung:** Level `papermap` in `levels/hunt.js` (oder eigener Datei daneben), Zeichnung `burnArt` und die
+Papier-Optik in `art.js`, Anzeige über `huntShort`. Brandrand, Flammen und Funken sind reine Funktionen aus `ey`,
+Zeit und `hash` (Seek-Regel). Alte Level bleiben unverändert.
+
+**Abnahme:** 50 Läufe alle 20 bis 25 s, erster Fang nach höchstens 3 s, keine Hänger, genau eine Siegerin in
+50 von 50. Seed-Suche über rund 250 Läufe (Marke springt, Siegerin war vorher markiert). Liga-Tests grün,
+Seek-Probe auch mitten in der Stichflamme ohne Abweichung, Referenz-Hashes unverändert. Danach **Stopp 5**:
+Bilderbogen und Probe von 20 s in 60 fps an den Nutzer; ganzer Export und Upload erst nach Freigabe.
+
+### J10 · Short THE LAVA IS RISING (Flucht nach oben)
+
+- **Idee:** Die Lava steigt von unten, die Murmeln springen über Trampoline und Plattformen nach oben. Dunkles
+  Bild mit Neon (`#35e8ff`, `#ff4fd8`, `#b6ff3c` auf `#050a1e`), Lava von `#fff27a` bis `#4a0806`. Vorlage `lava()`.
+- **Regel:** `kind: 'lava'`, Aus-Grund `melted`; die Linie kommt von unten und steigt. Ziel ist oben.
+- **Offene Frage für den Bau:** Kommen die Murmeln mit unserer Physik zuverlässig nach oben (Trampoline, Aufzüge,
+  Kanonen)? Erst eine Messung mit einer kurzen Probe-Strecke, dann das Level.
+- **Abnahme** wie J9, danach Stopp 6.
+
+### J11 · Short SNAKE PIT (Arena von oben)
+
+- **Idee:** Blick von oben in eine Sandgrube. Eine Schlange jagt die Murmeln und wird mit jedem Fang länger; die
+  Gefressenen schimmern als Beulen durch. Säulen und Prallpilze als Hindernisse. Vorlage `arena()`.
+- **Größter Umbau:** eine Fläche ohne Schwerkraft und Murmeln, die von selbst fliehen. Das ist ein neuer Modus,
+  kein neues Level. Vor dem Bau ein eigener kurzer Entwurf (Bewegung der Murmeln, Weg der Schlange, Seek-Regel).
+- **Abnahme** wie J9, danach Stopp 7.
+
+**Reihenfolge (Vorgabe des Nutzers vom 13.12.2026):** J9, dann J10, dann J11. Wurm (J3, J6), Gags (J5) und Schleim
+(J7) rücken dahinter; ob der Wurm danach als Turm oder gleich auf einer neuen Bühne kommt, entscheidet der Nutzer
+nach J9.

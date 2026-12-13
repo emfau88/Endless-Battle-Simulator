@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 13.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R49, Murmel-Liga, **Jagd-Rennen: drei neue Bühnen geplant** (Wunsch des Nutzers: Shorts sollen sich schon im ersten Bild unterscheiden). Vorschaubilder und Stilvorlage für THE MAP IS BURNING (Kritzelei auf Papier, das abbrennt), THE LAVA IS RISING (Flucht nach oben, Neon) und SNAKE PIT (Arena von oben); Pakete J9 bis J11 mit Startwerten und Abnahme, zuerst das Papier. Neue Regel: Jeder Short ändert mindestens zwei Dinge aus Richtung, Blickwinkel, Stil der Bühne und Jäger. Nur Plan und Vorschau, kein Produktcode | dieser Commit | [Jagd-Plan, Abschnitt 13](LIGA_JAGD_PLAN_2026-12-12.md) |
+
 ## 12.12.2026
 
 | Was | Commit | Bericht |
