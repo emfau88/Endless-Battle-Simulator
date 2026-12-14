@@ -708,7 +708,9 @@
       // 4 · Sieg
       if (sim.winnerT >= 0 && sim.winner >= 0) {
         const k = fade(now - sim.winnerT, 0.2, 99, 0.3), win = (sim.level.show && sim.level.show.win) || 'ESCAPED!';
-        A.text(g, `${sim.roster[sim.winner].name} ${win}`, mx, sim.level.safe ? (SF.top + yMax) / 2 - 40 : H * 0.42, 120, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#fff3c4', max: sw * 0.9 });
+        // lava (J10): Karte über Siegerin und EXIT-Schild (sonst läge sie quer über dem Ausgang), im sicheren Feld
+        const wu = lava ? sim.runners.find((u) => u.rid === sim.winner) : null, wy = wu ? scr(wu.pm.x, wu.pm.y)[1] : 0;
+        A.text(g, `${sim.roster[sim.winner].name} ${win}`, mx, wu ? Math.max(SF.top + 90, wy - 420) : sim.level.safe ? (SF.top + yMax) / 2 - 40 : H * 0.42, 120, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#fff3c4', max: sw * 0.9 });
       }
     }
     /** Fang-Karte der Jagd (Stilbibel 4.1): dunkles Schild mit heller Schrift in der Farbe des Jägers, Mitte (x, y).
