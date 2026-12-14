@@ -48,22 +48,23 @@
   const floorAt = (L, x) => L.Y - Math.abs(L.xw - x) * L.k;
 
   // ------------------------------------------------------------------ Mini-Ereignisse (J10, Nachbesserung 14.12.2026)
-  // Baustein lavaev: Kapseln (BOOST, SHIELD, HEAVY), bröckelnde Böden, ein Sprungpolster und PHEW!. Der Plan (Zeiten,
+  // Baustein lavaev: Kapseln (nur Tempo, Wunsch des Nutzers: BOOST, TURBO, ROCKET), bröckelnde Böden, ein Sprungpolster und PHEW!. Der Plan (Zeiten,
   // Ziele, Arten) kommt aus dem Seed (eigener Strom lavaev, nicht im Zustand); was geschieht, steht in einfachen
   // Feldern am Baustein (keys: Sichern, Laden, Hash). Die Darstellung liest nur (art.js lavaEvents, lavaEvFront).
   const EV = {
     caps: [3.4, 5.8, 8.2, 10.6, 13.0, 15.4], capJit: 0.5, ahead: 3, pop: 0.3, life: 4.5, take: 1.0,
-    boost: { T: 1.1, acc: 2600, v: 950 }, heavy: { T: 2.2, damp: 2.2 }, shieldGrace: 0.8,
+    // BOOST kurzer Schub, TURBO langer starker Schub, ROCKET Satz im Bogen nach vorn mit kurzem Nachschub
+    boost: { T: 1.1, acc: 2600, v: 950 }, turbo: { T: 2.0, acc: 3200, v: 1150 }, rocket: { vx: 1000, vy: 560, T: 0.5, acc: 1400, v: 1200 },
     crumble: [2, 4, 6], seg: [0.38, 0.62], cT: [6, 13], cWait: 5, warn: 0.8, open: 1.4,
     pad: [1, 3, 5], padAt: 0.24, padV: [900, 720],
     phew: { near: 1.0, far: 3.5, win: 1.2, max: 3, gap: 2.5, from: 3 },
     // Abstand (Nutzer: höchstens ein Ereignis alle 2 bis 3 s): Kapsel erscheint frühestens spawn s nach dem letzten
     // Ereignis (Aufnahme folgt etwa 0,5 bis 1 s später), Bröckeln und PHEW! frühestens gap s danach; late: Kapsel verfällt
-    gap: 2.0, spawn: 1.4, late: 3,
+    gap: 2.0, spawn: 1.4, late: 3, backShare: 0.5,
   };
-  const NC = 6, KIND_NAMES = ['BOOST', 'SHIELD', 'HEAVY'];
+  const NC = 6, KIND_NAMES = ['BOOST', 'TURBO', 'ROCKET'];
   const EV_KEYS = [];
-  for (let k = 0; k < NC; k++) EV_KEYS.push('cs' + k, 'cx' + k, 'cy' + k, 'ck' + k, 'ct' + k, 'cr' + k, 'cp' + k);
+  for (let k = 0; k < NC; k++) EV_KEYS.push('cs' + k, 'cx' + k, 'cy' + k, 'ck' + k, 'ct' + k, 'cr' + k);
   for (let j = 0; j < EV.crumble.length; j++) EV_KEYS.push('ua' + j, 'uc' + j);
   EV_KEYS.push('pr', 'pt', 'hn', 'hl', 'lt');
   for (let i = 0; i < 24; i++) EV_KEYS.push('hc' + i);
@@ -85,7 +86,6 @@
     /** Ist Stück j gerade offen (Körper aus)? */
     el.open = (j, t) => el['ua' + j] >= 0 && t >= el['ua' + j] + EV.warn && el['uc' + j] < 0;
     el.tick = (sim, h) => tickEvents(el, sim, h);
-    el.guard = (sim, u, why) => guardShield(el, sim, u, why);
     return b._add(el);
   }
   const dist2 = (m, x, y) => (m.x - x) * (m.x - x) + (m.y - y) * (m.y - y);
@@ -103,12 +103,14 @@
       if (el['cs' + k] === -1 && t >= p.t) {
         if (sim.holdT >= 0 || live.length <= 3 || t > p.t + EV.late) { el['cs' + k] = -2; continue; }
         if (t < last + EV.spawn || pl.caps.some((_, j) => j !== k && el['cs' + j] >= 0 && el['ct' + j] < 0 && t - el['cs' + j] < EV.life)) continue;
-        const pool = live.filter((u) => u !== lead), u = pool[Math.min(pool.length - 1, Math.floor(p.who * pool.length))];
+        // nur für die hintere Hälfte (Tempo zum Aufholen, Spannung bis zum Schluss)
+        const pool = live.slice(0, Math.max(1, Math.ceil(live.length * EV.backShare))), u = pool[Math.min(pool.length - 1, Math.floor(p.who * pool.length))];
         let s = u.prog + EV.ahead * d, q = null;
         for (let i = 0; i < 10 && !q; i++, s += d) { const pt = LV.pointAt(sim.lv.path, s); if (capAt(pt, d) && !onSeg(el, pt, d)) q = [pt[0], pt[1] + 0.8 * d - LAVA_RAD - sim.r]; }
         if (!q) { if (t > p.t + 2) el['cs' + k] = -2; continue; }
         const back = pool.indexOf(u) < pool.length / 2;
-        el['ck' + k] = back ? (p.kind < 0.45 ? 0 : p.kind < 0.9 ? 1 : 2) : (p.kind < 0.2 ? 0 : p.kind < 0.4 ? 1 : 2);
+        // hinten eher die starken (TURBO, ROCKET), vorne eher BOOST
+        el['ck' + k] = back ? (p.kind < 0.2 ? 0 : p.kind < 0.6 ? 1 : 2) : (p.kind < 0.6 ? 0 : p.kind < 0.8 ? 1 : 2);
         el['cs' + k] = t; el['cx' + k] = q[0]; el['cy' + k] = q[1];
       }
       const cs = el['cs' + k];
@@ -117,22 +119,21 @@
         for (const u of live) {
           if (dist2(u.pm, el['cx' + k], el['cy' + k]) > R2) continue;
           el['ct' + k] = t; el['cr' + k] = u.rid;
-          note({ kind: el['ck' + k] === 2 ? 'bad' : 'luck', what: KIND_NAMES[el['ck' + k]], rid: u.rid, t, x: u.pm.x, y: u.pm.y });
+          note({ kind: 'luck', what: KIND_NAMES[el['ck' + k]], rid: u.rid, t, x: u.pm.x, y: u.pm.y });
+          if (el['ck' + k] === 2) { const m = u.pm, dir = m.vx >= 0 ? 1 : -1; m.vx = dir * EV.rocket.vx; m.vy = -EV.rocket.vy; }
           break;
         }
       }
-      // Wirkung: BOOST schiebt in Fahrtrichtung (in der Säule nach oben), HEAVY bremst
+      // Wirkung: Schub in Fahrtrichtung (in der Säule nach oben), bis zum Tempo v
       const ct = el['ct' + k];
       if (ct < 0) continue;
       const u = sim.runners.find((q) => q.rid === el['cr' + k]);
       if (!u || u.out || u.finished || !u.pm.active) continue;
       const m = u.pm, kind = el['ck' + k];
-      if (kind === 0 && t - ct < EV.boost.T) {
+      const B = [EV.boost, EV.turbo, EV.rocket][kind];
+      if (t - ct < B.T) {
         const up = Math.abs(m.vy) > Math.abs(m.vx) && m.vy < 0, v = Math.sqrt(m.vx * m.vx + m.vy * m.vy);
-        if (v < EV.boost.v) { if (up) m.vy -= EV.boost.acc * h; else m.vx += (m.vx >= 0 ? 1 : -1) * EV.boost.acc * h; }
-      } else if (kind === 2 && t - ct < EV.heavy.T) {
-        const f = Math.max(0, 1 - EV.heavy.damp * h);
-        m.vx *= f; if (m.vy < 0) m.vy *= f;
+        if (v < B.v) { if (up) m.vy -= B.acc * h; else m.vx += (m.vx >= 0 ? 1 : -1) * B.acc * h; }
       }
     }
     // 2 · Bröckelnder Boden: zur Planzeit das Stück, auf dem gerade die meisten liegen; blinkt warn, ist open offen
@@ -182,19 +183,6 @@
         }
       }
     }
-  }
-  /** SHIELD: schützt einmal vor der Fontäne (Takt) und vor einer Lavabombe, nicht vor der Lava selbst. Nach dem Platzen
-   *  noch shieldGrace Sekunden (sonst schmölze sie in derselben Pfütze gleich danach). */
-  function guardShield(el, sim, u, why) {
-    if (why !== 'beat' && why !== 'spark') return false;
-    const t = sim.t;
-    for (let k = 0; k < NC; k++) {
-      if (el['ck' + k] !== 1 || el['ct' + k] < 0 || el['cr' + k] !== u.rid) continue;
-      const cp = el['cp' + k];
-      if (cp < 0) { el['cp' + k] = t; sim.notes.push({ kind: 'luck', what: 'SAVED', rid: u.rid, t, x: u.pm.x, y: u.pm.y }); return true; }
-      if (t - cp < EV.shieldGrace) return true;
-    }
-    return false;
   }
   const LAVA_RAD = 10;
   /** Kapseln nur in der Mitte der Böden: am hohen Ende fliegen die Murmeln nach dem Querstrom noch durch die Luft. */

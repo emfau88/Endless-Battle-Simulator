@@ -4216,8 +4216,8 @@
    *  Wie huntMark: k blendet ein, warn läuft von 0 bis 1 zum Fang hin. */
   // ------------------------------------------------------------------ Mini-Ereignisse der Lava (J10 Nachbesserung)
   // Alles aus dem Zustand des Bausteins lavaev und der Zeit (Seek-Regel). Kapseln sind Neon-Kapseln mit Blitz (Inhalt
-  // erst beim Aufnehmen: BOOST lime, SHIELD cyan, HEAVY magenta); bröckelnder Boden blinkt, zerfällt und baut sich wieder auf;
-  // Sprungpolster ist ein Lime-Federblech; Schild ist eine Blase um die Murmel, BOOST zieht Streifen, HEAVY trägt ein Gewicht.
+  // erst beim Aufnehmen: BOOST lime, TURBO cyan, ROCKET magenta); bröckelnder Boden blinkt, zerfällt und baut sich wieder auf;
+  // Sprungpolster ist ein Lime-Federblech; die Tempo-Spuren zeichnet lavaEvFront.
   const EVC = ['#b6ff3c', '#35e8ff', '#ff4fd8'];
   /** Farbe eines Bodens wie in neonStage (Zählung der Böden ohne Fortsetzungsstücke). */
   function neonFloorCol(sim, ti) {
@@ -4327,47 +4327,37 @@
     for (let i = 0; i < 8; i++) { const a = i * TAU / 8, R0 = r * (0.9 + 1.2 * q), R1 = R0 + r * 0.5; g.beginPath(); g.moveTo(x + Math.cos(a) * R0, y + Math.sin(a) * R0); g.lineTo(x + Math.cos(a) * R1, y + Math.sin(a) * R1); g.stroke(); }
     g.restore();
   }
-  /** Nach den Murmeln: Schildblase, BOOST-Streifen, HEAVY-Gewicht, platzendes Schild. */
+  /** Nach den Murmeln: Tempo-Spuren je Kapsel. BOOST Lime-Streifen, TURBO lange Cyan-Streifen mit Flamme, ROCKET
+   *  Magenta-Feuerschweif und Knall beim Abheben. Alles aus Aufnahmezeit, Lage und Tempo der Murmel. */
   function lavaEvFront(g, el, sim) {
-    const t = sim.t, r = sim.r, E = el.EV;
+    const t = sim.t, r = sim.r, E = el.EV, T = [E.boost.T, E.turbo.T, E.rocket.T + 0.5];
     for (let c = 0; c < 6; c++) {
       const ct = el['ct' + c];
       if (ct < 0 || t < ct) continue;
       const u = sim.runners.find((q) => q.rid === el['cr' + c]);
-      if (!u || !u.pm.active) continue;
-      const m = u.pm, kind = el['ck' + c], w = t - ct;
-      if (kind === 0 && w < E.boost.T + 0.3 && !u.out) {          // BOOST: Streifen gegen die Fahrtrichtung
-        const v = Math.hypot(m.vx, m.vy) || 1, dx = -m.vx / v, dy = -m.vy / v, a = Math.min(1, w / 0.1) * Math.min(1, (E.boost.T + 0.3 - w) / 0.3);
-        g.save(); g.globalAlpha = a; g.strokeStyle = NEON.lm; g.shadowColor = NEON.lm; g.shadowBlur = 12; g.lineCap = 'round';
-        for (let i = -1; i <= 1; i++) {
-          const ox = -dy * i * r * 0.55, oy = dx * i * r * 0.55, ph = ((t * 4 + i * 0.3) % 1), L = r * (1.2 + 0.8 * ph);
-          g.lineWidth = 4 - Math.abs(i); g.beginPath(); g.moveTo(m.x + ox + dx * r * 1.1, m.y + oy + dy * r * 1.1); g.lineTo(m.x + ox + dx * (r * 1.1 + L), m.y + oy + dy * (r * 1.1 + L)); g.stroke();
-        }
-        g.restore();
-      } else if (kind === 2 && w < E.heavy.T && !u.out) {         // HEAVY: Gewicht über der Murmel, schwingt
-        const a = Math.min(1, w / 0.15) * Math.min(1, (E.heavy.T - w) / 0.3), sw = 0.18 * Math.sin(t * TAU * 1.3);
-        g.save(); g.globalAlpha = a; g.translate(m.x, m.y - r * 1.75); g.rotate(sw);
-        const s = r * 0.55;
-        g.fillStyle = 'rgba(40,10,40,0.95)'; g.strokeStyle = NEON.mg; g.shadowColor = NEON.mg; g.shadowBlur = 12; g.lineWidth = 3; g.lineJoin = 'round';
-        g.beginPath(); g.moveTo(-s * 0.55, -s * 0.5); g.lineTo(s * 0.55, -s * 0.5); g.lineTo(s * 0.9, s * 0.5); g.lineTo(-s * 0.9, s * 0.5); g.closePath(); g.fill(); g.stroke();
-        g.beginPath(); g.arc(0, -s * 0.75, s * 0.28, 0, TAU); g.stroke();
-        g.restore();
-        g.save(); g.globalAlpha = 0.7 * a; g.strokeStyle = NEON.mg; g.lineWidth = 2;   // kleine Druckstriche
-        for (let i = -1; i <= 1; i++) { const p = (t * 3 + i * 0.33) % 1; g.beginPath(); g.moveTo(m.x + i * r * 0.5, m.y - r * 1.25 + p * r * 0.2); g.lineTo(m.x + i * r * 0.5, m.y - r * 1.1 + p * r * 0.2); g.stroke(); }
-        g.restore();
-      } else if (kind === 1) {                                     // SHIELD: Blase bis zum Platzen
-        const cp = el['cp' + c];
-        if (cp >= 0 && t >= cp) { if (t - cp < 0.45) capBurst(g, m.x, m.y, r * 1.1, t - cp, NEON.cy); continue; }
-        if (u.out) continue;
-        const a = Math.min(1, w / 0.2), R = r * (1.35 + 0.05 * Math.sin(t * TAU * 1.4));
-        g.save(); g.globalAlpha = a;
-        const gl = g.createRadialGradient(m.x, m.y, r, m.x, m.y, R);
-        gl.addColorStop(0, 'rgba(53,232,255,0)'); gl.addColorStop(1, 'rgba(53,232,255,0.28)');
-        g.fillStyle = gl; g.beginPath(); g.arc(m.x, m.y, R, 0, TAU); g.fill();
-        g.strokeStyle = NEON.cy; g.shadowColor = NEON.cy; g.shadowBlur = 14; g.lineWidth = 3; g.beginPath(); g.arc(m.x, m.y, R, 0, TAU); g.stroke();
-        g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 3; g.beginPath(); g.arc(m.x, m.y, R * 0.8, -2.4, -1.7); g.stroke();
-        g.restore();
+      if (!u || !u.pm.active || u.out) continue;
+      const m = u.pm, kind = el['ck' + c], w = t - ct, D = T[kind];
+      if (w >= D + 0.3) continue;
+      const v = Math.hypot(m.vx, m.vy) || 1, dx = -m.vx / v, dy = -m.vy / v, nx = -dy, ny = dx;
+      const a = Math.min(1, w / 0.1) * Math.min(1, (D + 0.3 - w) / 0.3), col = EVC[kind];
+      g.save(); g.lineCap = 'round';
+      if (kind === 2 && w < 0.4) capBurst(g, m.x, m.y, r * 1.1, w * 1.25, col);          // Knall beim Abheben
+      if (kind >= 1) {                                                                 // Flamme hinter der Murmel
+        const L = r * (kind === 2 ? 2.6 : 1.8) * (0.85 + 0.15 * Math.sin(t * TAU * 9)), bx = m.x + dx * r * 0.7, by = m.y + dy * r * 0.7;
+        const fg = g.createLinearGradient(bx, by, bx + dx * L, by + dy * L);
+        fg.addColorStop(0, 'rgba(255,242,122,0.95)'); fg.addColorStop(0.4, kind === 2 ? 'rgba(255,79,216,0.8)' : 'rgba(255,140,40,0.8)'); fg.addColorStop(1, 'rgba(255,60,20,0)');
+        g.globalAlpha = a; g.fillStyle = fg; g.beginPath();
+        g.moveTo(bx + nx * r * 0.55, by + ny * r * 0.55); g.quadraticCurveTo(bx + dx * L * 0.5 + nx * r * 0.4, by + dy * L * 0.5 + ny * r * 0.4, bx + dx * L, by + dy * L);
+        g.quadraticCurveTo(bx + dx * L * 0.5 - nx * r * 0.4, by + dy * L * 0.5 - ny * r * 0.4, bx - nx * r * 0.55, by - ny * r * 0.55); g.closePath(); g.fill();
       }
+      g.globalAlpha = a; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 12;
+      const n = kind === 1 ? 2 : 1, len = kind === 1 ? 1.8 : 1.2;
+      for (let i = -n; i <= n; i++) {
+        if (kind >= 1 && i === 0) continue;                                            // die Mitte gehört der Flamme
+        const ox = nx * i * r * 0.5, oy = ny * i * r * 0.5, ph = (t * 4 + i * 0.3 + 5) % 1, L = r * (len + 0.8 * ph);
+        g.lineWidth = 4 - 0.8 * Math.abs(i); g.beginPath(); g.moveTo(m.x + ox + dx * r * 1.1, m.y + oy + dy * r * 1.1); g.lineTo(m.x + ox + dx * (r * 1.1 + L), m.y + oy + dy * (r * 1.1 + L)); g.stroke();
+      }
+      g.restore();
     }
   }
 

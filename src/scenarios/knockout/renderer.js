@@ -703,7 +703,7 @@
         if (v < 0 || v > end || z['sv' + s.k] >= 0) continue;
         // das Wort reitet auf dem Funken (über dem Feld, weg von den BURNED-Schildern) und bleibt über der Stelle stehen
         const [hx, hy] = lava ? A.bombHead(s, z.ey, now) : A.sparkHead(s, now), [x, y] = scr(hx, hy), k = fade(v, 0.1, end - 0.4, 0.3);
-        A.text(g, lava ? 'LAVA BOMB!' : 'SPARK!', Math.max(lava ? 150 : 130, Math.min(sw - 130, lava ? x - 210 : x)), Math.max(top + 40, Math.min(yMax - 60, y - 2.6 * sim.r * cam.z)), 50, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#ffb347' });
+        A.text(g, lava ? 'LAVA BOMB!' : 'SPARK!', Math.max(lava ? 200 : 130, Math.min(sw - 130, lava ? x - 210 : x)), Math.max(top + 40, Math.min(yMax - 60, y - 2.6 * sim.r * cam.z)), 50, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#ffb347' });
       }
       // 4 · Sieg
       if (sim.winnerT >= 0 && sim.winner >= 0) {

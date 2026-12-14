@@ -101,7 +101,7 @@
         if (S.gate) list.push({ f: -1, a: S.gateAhead[0] + (S.gateAhead[1] - S.gateAhead[0]) * rg.next() });
         this.sparkPlan = list.slice(0, HK.SPARKS);
       }
-      // Bausteine mit eigenem Schritt (J10: Mini-Ereignisse der Lava): tick nach der Jagd, guard vor einem Fang
+      // Bausteine mit eigenem Schritt (J10: Mini-Ereignisse der Lava), laufen nach der Jagd
       this.ticks = this.stage.elements.filter((el) => typeof el.tick === 'function');
       // Regelzeile im ersten Bild je Jäger, wenn keine Folge eine eigene Frage setzt (nur Darstellung)
       if (this.hunt && !(typeof params.hook === 'string' && params.hook)) this.hook = HK.KIND[this.hunt.kind].rule;
@@ -763,7 +763,7 @@
       }
       // Fang zum Takt (frühestens gapMin nach dem letzten)
       if (mk && t >= z.next - 1e-9) {
-        if (t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(mk, 'beat'); return; }
+        if (t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(mk); return; }
         z.next = z.lastT + H.gapMin;
       }
       // Sofort-Fang: hinter dem Jäger, nie die Führende
@@ -774,7 +774,7 @@
         // Lava (J10): unter der Linie (Mitte der Murmel darunter)
         if (lava ? u.pm.y <= z.ey : storm ? u.pm.y >= z.ey : u.prog >= z.s - 0.5 * d) { u.hb = -1; continue; }
         if (u.hb < 0) u.hb = t;
-        if (t - u.hb >= H.behind - 1e-9 && t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(u, 'below'); return; }
+        if (t - u.hb >= H.behind - 1e-9 && t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(u); return; }
       }
     }
     /** Funkenflug (J9, zweite Nachbesserung; Regel rules.hunt.spark): Ab etwa der Hälfte fliegt ab und zu ein Funke über
@@ -821,18 +821,14 @@
           if (u.out || !open(k)) continue;
           const dx = u.pm.x - x, dy = u.pm.y - y;
           if (dx * dx + dy * dy > R2) continue;
-          if (!this.huntCatch(u, 'spark')) continue;
-          alive--;
+          this.huntCatch(u); alive--;
           if (z['sv' + k] < 0) z['sv' + k] = u.rid;
         }
       }
     }
     /** Fang: Die Murmel ist raus (Grund je Jäger, liga.js) und verschwindet; Kader-Nummer und Zeit stehen am Jäger. */
-    huntCatch(u, why) {
-      const z = this.hunter, m = u.pm;
-      // Schutz (J10 SHIELD, why: beat Takt, spark Bombe, below unter der Linie): zählt wie ein Fang zum Takt, die Marke ist weg
-      for (const el of this.ticks) if (el.guard && el.guard(this, u, why)) { z.lastT = this.t; if (z.mark === u.rid) z.mark = -1; z.cand = -1; return false; }
-      const i = z.n++;
+    huntCatch(u) {
+      const z = this.hunter, m = u.pm, i = z.n++;
       if (i < 24) { z['rid' + i] = u.rid; z['ct' + i] = this.t; }
       z.lastT = this.t;
       if (z.mark === u.rid) z.mark = -1;
@@ -840,7 +836,6 @@
       u.out = true; this.markOut(u, EBS.KnockoutHunt.KIND[z.kind].how);
       m.active = false; m.vx = 0; m.vy = 0;
       this.emit('knockout', m.x, m.y, 2, u.rid);
-      return true;
     }
     /** Schanze (Finale F3 FINAL JUMP, finales.js): verdecktes Drehbuch. Wer das Tor vor dem Bogen (x = gx) passiert,
      *  bekommt in dieser Reihenfolge den nächsten Platz im Plan (p0 bis p3: 0 zu kurz, 1 knapp sicher, 2 weit). Auf dem
