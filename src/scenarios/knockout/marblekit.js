@@ -1,0 +1,90 @@
+/* Sound-Kit „Murmel“ (marble-kit-v1): hochwertigere Klänge für Murmel-Level, per Schalter.
+ *
+ * Die Klänge baut scripts/build-marble-kit-audio.mjs nach assets/audio/mk1-*.ogg (Kenney-Aufnahmen, CC0, als Körper
+ * plus gedämpfte Synthese; Nachweis in assets/audio/README.md und MARBLE_KIT_AUDIO.json). Diese Datei sagt, welches
+ * Ereignis welchen Klang bekommt, und hat ein eigenes festes Mischprofil (feste Pegel, keine Lautheits-Einmessung).
+ *
+ * Einschalten für ein Level: eine Zeile in seiner Anmeldung, `kit: 'marble-kit-v1'` (wirkt nur mit Ton `cues` oder
+ * mehr). Ohne diese Zeile bleibt alles wie bisher; der Ton ändert nie das Rennen (Klang-Ereignisse zählen nicht zum
+ * Zustands-Hash). */
+(function (global) {
+  'use strict';
+  const EBS = global.EBS;
+  const ID = 'marble-kit-v1';
+  const vars = (base, n) => Array.from({ length: n }, (_, i) => `mk1-${base}-${i}`);
+  const S = (samples, gain, o = {}) => ({ samples: Array.isArray(samples) ? samples : [samples], gain, semis: 0, detune: 0.3, minGap: 0.3, ...o });
+
+  /** Ereignis → Klang. Reihenfolge = Vorrang im Mischplan; die ersten KEY sind Meldungen, der Rest Aufprall. */
+  const EVENTS = {
+    winner: { label: 'Sieg (Akkord-Schimmer)', ...S('mk1-win', 0.34, { detune: 0, minGap: 2 }) },
+    kit_confetti: { label: 'Konfetti-Plopp', ...S('mk1-confetti', 0.2, { detune: 0.2, minGap: 2 }) },
+    cue_outro: { label: 'Ausklang (Konfetti)', ...S('mk1-confetti', 0.2, { detune: 0.2, minGap: 3 }) },
+    knockout: { label: 'Ausscheiden (weich)', ...S('mk1-out', 0.2, { detune: 0.6 }) },
+    cue_hiss: { label: 'Schmelzen/Zischen', ...S('mk1-melt', 0.26, { detune: 0.5 }) },
+    cue_whoosh: { label: 'Verbrennen', ...S('mk1-burn', 0.26, { detune: 0.5 }) },
+    cue_zap: { label: 'Stromschlag', ...S('mk1-zap', 0.24, { detune: 0.5 }) },
+    cue_smash: { label: 'Einschlag dumpf', ...S('mk1-thud', 0.3, { detune: 0.5 }) },
+    kit_thud: { label: 'Einschlag dumpf (Lavabombe)', ...S('mk1-thud', 0.3, { detune: 0.5 }) },
+    cue_crack: { label: 'Boden bricht', ...S('mk1-crumble', 0.26, { detune: 0.5 }) },
+    kit_crumble: { label: 'Boden bricht', ...S('mk1-crumble', 0.28, { detune: 0.4, minGap: 1 }) },
+    kit_rocket: { label: 'Schub Rakete (ROCKET)', ...S('mk1-rocket', 0.24, { detune: 0.4, minGap: 0.5 }) },
+    kit_turbo: { label: 'Schub groß (TURBO)', ...S('mk1-turbo', 0.22, { detune: 0.4, minGap: 0.4 }) },
+    kit_boost: { label: 'Schub klein (BOOST)', ...S('mk1-boost', 0.22, { detune: 0.5, minGap: 0.3 }) },
+    kit_pickup: { label: 'Einsammeln', ...S(vars('pickup', 2), 0.16, { detune: 0.2, minGap: 0.2 }) },
+    cue_luck: { label: 'Glück', ...S(vars('pickup', 2), 0.16, { detune: 0.2, minGap: 0.5 }) },
+    kit_spring: { label: 'Absprung (Sprungpolster)', ...S(vars('spring', 2), 0.26, { detune: 0.3, minGap: 0.5 }) },
+    kit_phew: { label: 'Knapp entkommen', ...S('mk1-phew', 0.2, { detune: 0.3, minGap: 1 }) },
+    cue_back: { label: 'Rückkehr', ...S('mk1-phew', 0.2, { detune: 0.3, minGap: 1 }) },
+    kit_whoosh: { label: 'Gefahr im Anflug (Whoosh)', ...S('mk1-whoosh', 0.2, { detune: 0.5, minGap: 0.4 }) },
+    cue_bubble: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },
+    cue_rumble: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },
+    cue_crackle: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },
+    cue_event: { label: 'Ereignis', ...S('mk1-warn', 0.16, { detune: 0, minGap: 1.5 }) },
+    cue_bad: { label: 'Pech', ...S('mk1-bad', 0.17, { detune: 0.3, minGap: 0.5 }) },
+    // noch ohne eigenen Kit-Klang (bisherige Synthese), Grenze des Kits v1
+    cue_hurry: { label: 'HURRY UP (Ticken, bisher)', ...S('synth:liga-ticks', 0.16, { detune: 0, minGap: 3 }) },
+    cue_freeze: { label: 'Eingefroren (bisher)', ...S('synth:liga-freeze', 0.13) },
+    cue_beam: { label: 'Vom Ufo geholt (bisher)', ...S('synth:ufo', 0.14, { semis: 5, minGap: 1 }) },
+    cue_void: { label: 'Ins Schwarze (bisher)', ...S('synth:liga-void', 0.16, { minGap: 0.4 }) },
+    finish: { label: 'Ziel (je Platz tiefer)', ...S('mk1-finish', 0.16, { detune: 0, minGap: 0.08, scale: [0, -2, -3, -5, -7, -8, -10, -12, -14, -15, -17, -19] }) },
+    gate: { label: 'Tor/Drehkreuz', ...S(vars('gate', 2), 0.34, { detune: 0.2, minGap: 0.5 }) },
+    podium: { label: 'Podest', ...S('mk1-win', 0.2, { detune: 0, minGap: 2 }) },
+    traps: { label: 'Fallen zu', ...S(vars('gate', 2), 0.26, { semis: -3, minGap: 1 }) },
+    fall: { label: 'Sturz im Finale', ...S('mk1-out', 0.22, { semis: -3, detune: 0.4, minGap: 0.5 }) },
+    plank: { label: 'Planke löst sich', ...S(vars('roll', 2), 0.3, { detune: 0.6, minGap: 0.2 }) },
+    // Aufprall (Vorrang danach; Dichte begrenzt der Mischplan)
+    hit_track: { label: 'Murmel trifft Bahn', ...S([...vars('hit-light', 3), ...vars('hit-mid', 2)], 0.3, { ref: 0.6, detune: 0.8, minGap: 0.03 }) },
+    hit_marble: { label: 'Murmel trifft Murmel', ...S(vars('marble', 3), 0.17, { ref: 0.6, detune: 0.6, minGap: 0.085 }) },
+    peg: { label: 'Stift', ...S(vars('marble', 3), 0.1, { ref: 0.6, semis: 3, detune: 1.2, minGap: 0.05 }) },
+    bumper: { label: 'Bumper', ...S(vars('spring', 2), 0.18, { ref: 0.6, detune: 0.5, minGap: 0.1 }) },
+    tramp: { label: 'Trampolin', ...S(vars('spring', 2), 0.13, { ref: 0.6, detune: 1, minGap: 0.12 }) },
+    flip: { label: 'Weiche', ...S(vars('gate', 2), 0.14, { semis: 4, detune: 0.3, minGap: 0.15 }) },
+    nudge: { label: 'Rütteln', ...S(vars('roll', 2), 0.12, { detune: 0.3, minGap: 0.5 }) },
+  };
+  const KEY = Object.keys(EVENTS).indexOf('hit_track');
+
+  /** Festes Mischprofil: Pegel und Dichte. Höchstens max Klänge je win Sekunden, davon höchstens hitMax Aufprall je
+   *  hitWin Sekunden; viele Aufpralle zugleich werden leiser statt dichter (duck). */
+  const MIX = { profile: ID, fixedGainDb: 5, ceilingDb: -6, win: 0.3, max: 4, hitWin: 0.12, hitMax: 2, duck: 0.7 };
+
+  /** Klänge zu einer Meldung der Simulation (Liste, auch leer). Was das Kit nicht kennt, nimmt die bisherige Zuordnung. */
+  function cuesOf(note) {
+    const C = EBS.KnockoutCues;
+    if (note.kind === 'luck') {
+      const w = note.what;
+      if (w === 'BOOST') return ['kit_pickup', 'kit_boost'];
+      if (w === 'TURBO') return ['kit_pickup', 'kit_turbo'];
+      if (w === 'ROCKET') return ['kit_pickup', 'kit_rocket'];
+      if (w === 'BOING') return ['kit_spring'];
+    }
+    if (note.kind === 'bad' && note.what === 'CRUMBLE') return ['kit_crumble'];
+    if (note.kind === 'phew') return ['kit_phew'];
+    if (note.kind === 'winner') return ['kit_confetti'];
+    const t = C.cueOf(note);
+    return t ? [t] : [];
+  }
+  /** Gilt das Kit für dieses Level? (eine Zeile `kit: 'marble-kit-v1'` in der Anmeldung) */
+  const on = (spec) => !!spec && spec.kit === ID;
+
+  EBS.MarbleKit = { ID, EVENTS, KEY, MIX, cuesOf, on };
+})(typeof window !== 'undefined' ? window : globalThis);

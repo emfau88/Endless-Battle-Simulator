@@ -33,7 +33,7 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Erledigt** (12.12.2026), Probe-Level `jagd-probe` mit roter Linie; Messung und Abweichungen in Abschnitt 9 |
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
 | J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Erledigt** (13.12.2026), nachgebessert am selben Tag (Kamera folgt dem Blatt, Schutzzone der Shorts), wartet auf Stopp 5; Messung, Abweichungen und Seed in Abschnitt 13 |
-| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Erledigt** (14.12.2026), nachgebessert am 14.12. (ruhige Lava, liegende Tempo-Kapseln und Mini-Ereignisse, Seed 59), wartet auf Stopp 6; Einzelheiten in Abschnitt 13 |
+| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Erledigt** (14.12.2026), nachgebessert am 14.12. (ruhige Lava, liegende Tempo-Kapseln und Mini-Ereignisse, Seed 59), Fassung 4 abgenommen; Sound-Kit „Murmel“ und ganzer Export mit Ton am 14.12.; Einzelheiten in Abschnitt 13 |
 | J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Offen**, nach Stopp 6, Abschnitt 13 |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, nach den neuen Bühnen |
 | J6 | Short WORM TOWER | **Offen**, nach J3 |
@@ -942,6 +942,13 @@ vier eingesammelt, Laden mit gezündeter, noch liegender Kapsel); Liga-Tests 33 
 **Geschmacksfragen für Stopp 6:** Kapseln groß genug, und sind BOOST, TURBO und ROCKET gut zu unterscheiden? Bröckelboden und Sprungpolster
 gut zu erkennen? Ist die Lava jetzt ruhig genug, oder soll sie noch gleichmäßiger (fester Takt) steigen? Eigene Klänge
 für Kapsel, Bröckeln und Polster (bisher die Glück- und Pech-Klänge)?
+
+**Abnahme und Ton am 14.12.2026:** Fassung 4 (Seed 59) ist vom Nutzer abgenommen. Die Siegerkarte steht jetzt über
+Siegerin und EXIT statt quer darüber (Seek-Probe bei 19,9, 20,5 und 20,9 s gleich). Neu ist das wiederverwendbare
+Sound-Kit „Murmel“ `marble-kit-v1` (32 Klänge aus Kenney-Aufnahmen und gedämpfter Synthese, eigenes festes
+Mischprofil, per Zeile `kit` im Level; [Bericht](MURMEL_SOUNDKIT_2026-12-14.md)), hier eingeschaltet: Jede Kapsel klingt
+nach ihrer Art, dazu Polster, Bröckeln, PHEW!, Lavabombe im Anflug und Einschlag, Konfetti. Ganzer Export (lokal,
+21,47 s, 60 fps, −23,8 LUFS, Begrenzer greift nicht ein). Offen: Hörurteil des Nutzers und die Freigabe zum Hochladen.
 
 ### J11 · Short SNAKE PIT (Arena von oben)
 

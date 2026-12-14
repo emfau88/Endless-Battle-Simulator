@@ -1020,3 +1020,28 @@ test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt
   }
 });
 
+
+test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt eigene Klänge, Rennen unverändert', () => {
+  const K = EBS.MarbleKit, sc = loadKnockoutScenario().getScenario('knockout');
+  for (const [type, def] of Object.entries(K.EVENTS)) for (const s of def.samples) {
+    if (s.startsWith('synth:')) assert.ok(synthSample(s).length > 0, type);
+    else assert.ok(existsSync(join(AUDIO_DIR, s + '.ogg')), `${type}: ${s}.ogg fehlt`);
+  }
+  // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
+  const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
+  assert.deepEqual(kitLevels, ['lavarise']);
+  assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
+  assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
+  // Lava Seed 59: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
+  const types = new Set(), a = new Sim({ seed: 59, params: { mode: 'level', levelId: 'lavarise', intro: 'off' }, world: PORTRAIT });
+  let seq = 0;
+  for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) { a.stepOnce(); for (; seq < a.eventSeq; seq++) types.add(a.events[seq % a.events.length].type); }
+  for (const t of ['kit_pickup', 'kit_boost', 'kit_turbo', 'kit_rocket', 'kit_spring', 'kit_crumble', 'kit_whoosh', 'kit_thud', 'kit_confetti', 'winner', 'cue_hiss'])
+    assert.ok(types.has(t), t);
+  // was bisher klang, klingt auch im Kit (stage u. ä. waren schon immer stumm)
+  const old = sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).events;
+  for (const t of types) assert.ok(K.EVENTS[t] || !old[t], `${t} ohne Klang im Kit`);
+  const spec = LEVELS.lavarise, kit = spec.kit;
+  spec.kit = undefined;
+  try { assert.equal(run(59, { levelId: 'lavarise' }, PORTRAIT).stateHash(), a.stateHash()); } finally { spec.kit = kit; }
+});

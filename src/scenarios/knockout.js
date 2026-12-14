@@ -47,6 +47,11 @@ function audioFor(params) {
   const p = params || {}, spec = p.mode === 'level' && p.levelId ? EBS.KnockoutLevels.LEVELS[p.levelId] : null;
   const tone = p.mode === 'level' ? CUES.toneOf(p, spec) : 'classic';
   if (tone === 'classic') return AUDIO_CLASSIC;
+  // Sound-Kit „Murmel“ (marblekit.js): eigene Klangtabelle und festes Mischprofil, nur für Level mit kit-Zeile
+  if (EBS.MarbleKit && EBS.MarbleKit.on(spec)) {
+    const K = EBS.MarbleKit, M = K.MIX, ld = tone === 'loud' ? CUES.LOUD_DB : 0;
+    return { events: K.EVENTS, keyCount: K.KEY, mixProfile: M.profile, fixedGainDb: M.fixedGainDb + ld, ceilingDb: M.ceilingDb + ld, density: M };
+  }
   const loud = tone === 'loud' ? CUES.LOUD_DB : 0, bed = tone === 'cues' ? null : CUES.BEDS[CUES.worldOf(p.look || (spec && spec.look))];
   return { events: AUDIO_CUE_EVENTS, keyCount: AUDIO_CUE_KEY, mixProfile: 'marbleworks-soft-v1', fixedGainDb: 1 + loud, ceilingDb: -6 + loud,
     ...(bed ? { background: { ...bed, gainDb: bed.gainDb + loud } } : {}) };
@@ -55,6 +60,8 @@ function audioFor(params) {
 function createAudioMixPlan(events, { cfg }) {
   const volume = (cfg.video && cfg.video.volume) || {}, decisions = new Map(), cand = [];
   const table = audioFor(cfg.params), defs = table.events, order = Object.keys(defs), keyN = table.keyCount || AUDIO_KEY;
+  // Dichte: bisher höchstens drei Klänge je 0,3 s; das Kit bringt eigene Grenzen mit (Aufprall extra begrenzt und leiser)
+  const DN = table.density || { win: 0.3, max: 3 }, profile = table.density ? table.mixProfile : 'marbleworks-soft-v1';
   const W = cfg.video && cfg.video.aspect === '9:16' ? 1080 : 1920;
   for (const e of events) {
     const d = { seq: e.seq, gain: 0, pan: Math.max(-0.35, Math.min(0.35, ((e.x || 0) / W - 0.5) * 0.7)) }; decisions.set(e.seq, d);
@@ -67,17 +74,24 @@ function createAudioMixPlan(events, { cfg }) {
     cand.push({ e, d, far, minGap: def.minGap || 0, rank: order.indexOf(e.type) });
   }
   cand.sort((a, b) => a.e.step - b.e.step || a.rank - b.rank || a.e.seq - b.e.seq);
-  const taken = [], free = (step) => { let n = 0; for (let i = taken.length - 1; i >= 0 && n < 3; i--) if (Math.abs(taken[i] - step) < 0.3 * 60) n++; return n < 3; };
+  const taken = [], hits = [], count = (list, step, w, max) => { let n = 0; for (let i = list.length - 1; i >= 0 && n < max; i--) if (Math.abs(list[i] - step) < w * 60) n++; return n; };
+  const free = (step) => count(taken, step, DN.win, DN.max) < DN.max;
   for (const pass of [0, 1]) {
     const last = new Map();
     for (const { e, d, far, minGap, rank } of cand) {
       if ((rank < keyN) !== (pass === 0)) continue;
       const prev = last.get(e.type);
       if ((prev !== undefined && e.step - prev < minGap * 60) || !free(e.step)) continue;
-      d.gain = (rank < keyN ? 1 : 0.8) * far; last.set(e.type, e.step); taken.push(e.step);
+      let duck = 1;
+      if (DN.hitMax && rank >= keyN) {
+        const n = count(hits, e.step, DN.hitWin, DN.hitMax);
+        if (n >= DN.hitMax) continue;
+        duck = n ? DN.duck : 1; hits.push(e.step);
+      }
+      d.gain = (rank < keyN ? 1 : 0.8) * far * duck; last.set(e.type, e.step); taken.push(e.step);
     }
   }
-  return { version: 1, profile: 'marbleworks-soft-v1', events: events.map((e) => decisions.get(e.seq)) };
+  return { version: 1, profile, events: events.map((e) => decisions.get(e.seq)) };
 }
 
 const GALLERY = Object.values(EBS.KnockoutStages.gallery).map((g) => [g.id, g.label]);

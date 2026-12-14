@@ -216,3 +216,22 @@ Die sieben Schleifen baut `node scripts/build-liga-audio.mjs` (fester Zufall je 
 OGG Vorbis Stufe 3). Im Export liegen sie bei rund −33 LUFS; die Pegel je Welt stehen in
 `src/scenarios/knockout/cues.js`. Messwerte und Grenzen im
 [Bericht](../../docs/LIGA_SHORTS_TON_2026-12-08.md).
+
+## Murmel-Kit · `marble-kit-v1` (14.12.2026)
+
+Wiederverwendbares Sound-Kit für Murmel-Level des Szenarios Marble Knockout: 32 Dateien `mk1-*.ogg` (48 kHz mono,
+OGG Vorbis Stufe 7). Machart wie Marble Works: Eine echte Aufnahme ist der Körper (Stille abgeschnitten, harter
+Anschlag weich eingeblendet, Tiefpass 4. Ordnung zwischen 700 und 2800 Hz, Ende weich ausgeblendet), darüber liegen
+gedämpfte eigene Synthese-Schichten (abklingende Resonanzen, gleitende Töne, bandgefiltertes Rauschen aus festem
+Zahlenstrom). Kein Hall, keine Musik.
+
+| Herkunft | Lizenz | Unveränderte Kopien |
+|---|---|---|
+| [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) | CC0 1.0 | `marble-kit-source/` mit `KENNEY_IMPACT_LICENSE.txt` |
+| [Kenney Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | CC0 1.0 | `marble-kit-source/` mit `KENNEY_SCIFI_LICENSE.txt` |
+| Synthese in `scripts/build-marble-kit-audio.mjs` | eigenes Werk | – |
+
+Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--check` (vergleicht die Prüfsummen in
+`MARBLE_KIT_AUDIO.json`; dort stehen je Datei Quellen samt Prüfsumme, Anteile, Tiefpass, Länge und Spitze). Die
+Zuordnung Ereignis → Klang und das feste Mischprofil stehen in `src/scenarios/knockout/marblekit.js`; ein Level schaltet
+das Kit mit der Zeile `kit: 'marble-kit-v1'` ein. Bericht: [docs/MURMEL_SOUNDKIT_2026-12-14.md](../../docs/MURMEL_SOUNDKIT_2026-12-14.md).

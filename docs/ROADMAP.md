@@ -165,6 +165,8 @@ Bedarf), dann Welle 3 (Anzeige und Fließband), Welle 4 (Strecken, zuerst CLOCKW
    Stopp 6: Passen bei THE LAVA IS RISING nach der Nachbesserung (ruhige Lava, liegende Tempo-Kapseln BOOST, TURBO und ROCKET,
    Bröckelboden, Sprungpolster, PHEW!) Neon, Lava, Fontäne, Lavabomben, Kamera und Ton, und soll der ganze Short
    exportiert werden (Seed 59)? Geschmacksfragen im [Plan](LIGA_JAGD_PLAN_2026-12-12.md), Abschnitt 13 (J10).
+   Stand 14.12.: Fassung 4 abgenommen, ganzer Export mit dem neuen Sound-Kit „Murmel“ liegt lokal vor; offen ist das
+   Hörurteil zum Kit ([Bericht](MURMEL_SOUNDKIT_2026-12-14.md)) und ob weitere Murmel-Level das Kit bekommen.
 
 Getroffene Entscheidungen stehen im [CHANGELOG](CHANGELOG.md#entscheidungen).
 

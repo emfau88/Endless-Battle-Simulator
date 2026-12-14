@@ -1,0 +1,263 @@
+// Sound-Kit „Murmel“ (marble-kit-v1): baut die fertigen OGG-Dateien einmal; die Ausgabe lädt nur die fertigen Dateien.
+// Machart wie Marble Works: echte Aufnahme (Kenney, CC0) als Körper, harter Anschlag weich eingeblendet, Höhen begrenzt,
+// Ende weich ausgeblendet; darüber gedämpfte Synthese-Schichten. Rauschen aus einem festen Zahlenstrom (kein Math.random).
+// Nur Node und FFmpeg, kein Netz.
+//   node scripts/build-marble-kit-audio.mjs [--check]
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = new URL('../', import.meta.url);
+const DIR = new URL('assets/audio/', ROOT);
+const SOURCES = new URL('marble-kit-source/', DIR);
+const SR = 48000, check = process.argv.includes('--check');
+const ffmpeg = process.env.FFMPEG_PATH || 'ffmpeg';
+const KIT = 'marble-kit-v1', PREFIX = 'mk1-';
+const digest = (b) => createHash('sha256').update(b).digest('hex');
+
+function ff(args, input) {
+  const r = spawnSync(ffmpeg, ['-hide_banner', '-nostdin', ...args], { input, windowsHide: true, maxBuffer: 32 * 1024 * 1024 });
+  if (r.status !== 0) throw new Error(r.error?.message || r.stderr.toString());
+  return r.stdout;
+}
+function decode(path) {
+  const bytes = ff(['-v', 'error', '-i', path, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-']);
+  const out = new Float64Array(bytes.length / 4);
+  for (let i = 0; i < out.length; i++) out[i] = bytes.readFloatLE(i * 4);
+  return out;
+}
+function pcm(x) { const b = Buffer.alloc(x.length * 4); for (let i = 0; i < x.length; i++) b.writeFloatLE(x[i], i * 4); return b; }
+const peak = (x) => { let p = 0; for (const v of x) p = Math.max(p, Math.abs(v)); return p; };
+const rms = (x) => { let s = 0; for (const v of x) s += v * v; return Math.sqrt(s / Math.max(1, x.length)); };
+const scale = (x, g) => { for (let i = 0; i < x.length; i++) x[i] *= g; return x; };
+const unit = (x) => scale(x, 0.19 / Math.max(rms(x), 1e-12));
+const N = (sec) => Math.round(sec * SR);
+
+/** Weiches Ein- und Ausblenden (sin²/cos²). */
+function envelope(x, attack = 0.008, release = 0.06) {
+  const a = Math.min(x.length, N(attack)), r = Math.min(x.length, N(release));
+  for (let i = 0; i < a; i++) x[i] *= Math.sin(Math.PI / 2 * i / Math.max(1, a - 1)) ** 2;
+  for (let i = 0; i < r; i++) x[x.length - r + i] *= Math.cos(Math.PI / 2 * i / Math.max(1, r - 1)) ** 2;
+  return x;
+}
+function biquad(x, f, q, type = 'low') {
+  const w = 2 * Math.PI * f / SR, c = Math.cos(w), s = Math.sin(w), al = s / (2 * q), a0 = 1 + al;
+  let b0, b1, b2;
+  if (type === 'low') { b0 = (1 - c) / 2; b1 = 1 - c; b2 = b0; }
+  else if (type === 'high') { b0 = (1 + c) / 2; b1 = -(1 + c); b2 = b0; }
+  else { b0 = al; b1 = 0; b2 = -al; }                                  // Bandpass (Spitze 0 dB)
+  b0 /= a0; b1 /= a0; b2 /= a0;
+  const a1 = -2 * c / a0, a2 = (1 - al) / a0;
+  let z1 = 0, z2 = 0;
+  for (let i = 0; i < x.length; i++) { const v = x[i], y = b0 * v + z1; z1 = b1 * v - a1 * y + z2; z2 = b2 * v - a2 * y; x[i] = y; }
+  return x;
+}
+/** Hochpass 45 Hz und Tiefpass 4. Ordnung (Butterworth) bei cut. */
+const tame = (x, cut) => biquad(biquad(biquad(x, 45, Math.SQRT1_2, 'high'), cut, 0.541196100146197), cut, 1.306562964876377);
+
+/** Fester Zahlenstrom für Rauschen (xorshift32), je Klang eigener Startwert. */
+function noiseGen(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 2147483648 - 1; }; }
+
+/** Aufnahme als Körper: Stille abschneiden, Tonhöhe über rate, Höhen begrenzen, weich ein/aus, auf gleiche RMS. */
+function recording(name, { rate = 1, sec, cut, attack = 0.01, release = 0.08, from = 0 }) {
+  const path = fileURLToPath(new URL(name + '.ogg', SOURCES));
+  let x = decode(path);
+  const th = peak(x) * 0.0025;
+  let a = 0, b = x.length - 1;
+  while (a < x.length && Math.abs(x[a]) <= th) a++;
+  while (b > a && Math.abs(x[b]) <= th) b--;
+  x = x.slice(Math.max(0, a - N(0.004)) + N(from), Math.min(x.length, b + N(0.02)));
+  const n = Math.min(Math.ceil(x.length / rate), N(sec)), y = new Float64Array(n);
+  for (let i = 0; i < n; i++) { const p = i * rate, k = Math.floor(p), u = x[k] || 0, v = x[k + 1] || 0; y[i] = u + (v - u) * (p - k); }
+  return { data: unit(envelope(tame(y, cut), attack, release)), hash: digest(readFileSync(path)) };
+}
+
+// ---- Synthese-Bausteine (alle gedämpft, ohne harte Kanten) --------------------------------------------------------
+/** Abklingende Resonanzen [Frequenz, Anteil, Abklingzeit]: runder Körper unter dem Anschlag. */
+function modes(sec, list, pitch = 1) {
+  const x = new Float64Array(N(sec));
+  for (let i = 0; i < x.length; i++) { const t = i / SR; for (const [f, a, d] of list) x[i] += a * Math.sin(2 * Math.PI * f * pitch * t) * Math.exp(-t / d); }
+  return x;
+}
+/** Gleitender Ton: Frequenz f(t), Hüllkurve env(t), weiche Obertöne (Anteile harm). */
+function glide(sec, f, env, harm = [1, 0.18, 0.05]) {
+  const x = new Float64Array(N(sec)); let ph = 0;
+  for (let i = 0; i < x.length; i++) {
+    const t = i / SR; ph += 2 * Math.PI * f(t) / SR;
+    let v = 0; harm.forEach((a, k) => { v += a * Math.sin((k + 1) * ph); });
+    x[i] = v * env(t);
+  }
+  return x;
+}
+/** Gefiltertes Rauschen mit wanderndem Bandpass (Mitte fc(t), Güte q) und Hüllkurve env(t). */
+function swish(sec, seed, fc, q, env) {
+  const x = new Float64Array(N(sec)), rnd = noiseGen(seed);
+  let z1 = 0, z2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const t = i / SR, w = 2 * Math.PI * fc(t) / SR, c = Math.cos(w), s = Math.sin(w), al = s / (2 * q), a0 = 1 + al;
+    const b0 = al / a0, b2 = -al / a0, a1 = -2 * c / a0, a2 = (1 - al) / a0, v = rnd();
+    const y = b0 * v + z1; z1 = -a1 * y + z2; z2 = b2 * v - a2 * y; x[i] = y * env(t);
+  }
+  return x;
+}
+/** Weiche Blase: kurzer Ton, der schnell nach oben gleitet (wie ein Blubb). */
+function bubble(sec, f0, f1) { return glide(sec, (t) => f0 + (f1 - f0) * Math.min(1, t / sec), (t) => Math.sin(Math.PI * Math.min(1, t / sec)) ** 2, [1, 0.1]); }
+/** Glockenartiger, weicher Ton (Marimba): Grundton plus schnell abklingende 4. Teiltöne. */
+const mallet = (sec, f, d = 0.35) => modes(sec, [[f, 1, d], [f * 3.9, 0.12, d * 0.18], [f * 2, 0.08, d * 0.4]]);
+/** Fügt b ab Sekunde at mit Faktor g in a ein (a wird nötigenfalls verlängert). */
+function add(a, b, g = 1, at = 0) {
+  const o = N(at), out = a.length >= o + b.length ? a : (() => { const y = new Float64Array(o + b.length); y.set(a); return y; })();
+  for (let i = 0; i < b.length; i++) out[o + i] += b[i] * g;
+  return out;
+}
+const env = { pluck: (d) => (t) => Math.min(1, t / 0.006) * Math.exp(-t / d), swell: (a, r, len) => (t) => (t < a ? Math.sin(Math.PI / 2 * t / a) ** 2 : Math.exp(-(t - a) / r)) * (t < len ? 1 : 0) };
+
+// ---- Klänge des Kits ----------------------------------------------------------------------------------------------
+// Jeder Klang: Liste von Schichten. rec = Aufnahme (Anteil k), syn = Synthese (Anteil). cut = Tiefpass am Ende.
+const C4 = 261.63, E4 = 329.63, G4 = 392.0, C5 = 523.25, A3 = 220, D4 = 293.66;
+const SPECS = [
+  // Murmel trifft Bahn: leicht (Holz, hell gedämpft) und mittel (voller, mit Körper)
+  ...[['impactWood_light_000', 1.0], ['impactWood_light_002', 0.94], ['impactPlank_medium_000', 1.06]].map(([s, p], v) => ({
+    name: 'hit-light-' + v, label: 'Murmel trifft Bahn (leicht)', cut: 1900, sec: 0.24, peak: 0.5,
+    rec: [{ src: s, k: 0.84, rate: 0.9 * p, cut: 1900 }], syn: () => [[modes(0.24, [[230, 1, 0.034], [470, 0.25, 0.02], [810, 0.08, 0.012]], p), 0.16]] })),
+  ...[['impactWood_medium_002', 1.0], ['impactSoft_heavy_001', 0.92]].map(([s, p], v) => ({
+    name: 'hit-mid-' + v, label: 'Murmel trifft Bahn (mittel)', cut: 1500, sec: 0.3, peak: 0.52,
+    rec: [{ src: s, k: 0.82, rate: 0.88 * p, cut: 1500 }], syn: () => [[modes(0.3, [[150, 1, 0.05], [310, 0.3, 0.03], [560, 0.08, 0.018]], p), 0.18]] })),
+  // Murmel trifft Murmel: Glas, stark gedämpft und tiefer, mit rundem Klick-Körper
+  ...[['impactGlass_light_001', 1.0], ['impactGlass_light_002', 1.05], ['impactGlass_medium_002', 0.95]].map(([s, p], v) => ({
+    name: 'marble-' + v, label: 'Murmel trifft Murmel', cut: 2000, sec: 0.26, peak: 0.48,
+    rec: [{ src: s, k: 0.8, rate: 0.78 * p, cut: 2000, attack: 0.012 }], syn: () => [[modes(0.26, [[560, 1, 0.05], [930, 0.2, 0.03], [260, 0.18, 0.03]], p), 0.2]] })),
+  // Rollen/Abrollen kurz: tiefes, weiches Grummeln mit leichtem Holpern
+  ...[0, 1].map((v) => ({
+    name: 'roll-' + v, label: 'Rollen kurz', cut: 900, sec: 0.5, peak: 0.42,
+    rec: [{ src: 'footstep_concrete_00' + (v + 1), k: 0.35, rate: 0.6, cut: 700, attack: 0.04, release: 0.2 }],
+    syn: () => [[swish(0.5, 11 + v, (t) => 180 + 60 * Math.sin(t * 40 + v), 1.2, (t) => Math.sin(Math.PI * t / 0.5) ** 1.5 * (0.75 + 0.25 * Math.sin(t * 2 * Math.PI * (14 + 3 * v)))), 0.65]] })),
+  // Absprung/Feder: weiches Boing mit Körper (gedämpfter Aufprall + gleitender Ton mit abklingendem Vibrato)
+  ...[0, 1].map((v) => ({
+    name: 'spring-' + v, label: 'Absprung/Feder', cut: 1600, sec: 0.55, peak: 0.5,
+    rec: [{ src: 'impactSoft_medium_001', k: 0.4, rate: 0.9 + 0.06 * v, cut: 1200 }],
+    syn: () => [[glide(0.55, (t) => (170 + 40 * v) * (1 + 1.3 * (1 - Math.exp(-t / 0.09))) * (1 + 0.05 * Math.exp(-t / 0.18) * Math.sin(2 * Math.PI * 11 * t)), env.pluck(0.16), [1, 0.22, 0.06]), 0.6]] })),
+  // Schub klein (BOOST): kurzes Anfauchen nach oben
+  { name: 'boost', label: 'Schub klein (BOOST)', cut: 1500, sec: 0.6, peak: 0.5,
+    rec: [{ src: 'thrusterFire_001', k: 0.42, rate: 0.85, cut: 1100, attack: 0.05, release: 0.25 }],
+    syn: () => [[swish(0.6, 21, (t) => 300 + 900 * Math.min(1, t / 0.35), 1.4, env.swell(0.12, 0.16, 0.6)), 0.35], [glide(0.6, (t) => 150 * (1 + Math.min(1, t / 0.3)), env.swell(0.06, 0.18, 0.6), [1, 0.15]), 0.3]] },
+  // Schub groß (TURBO): zwei Stufen, länger und voller
+  { name: 'turbo', label: 'Schub groß (TURBO)', cut: 1500, sec: 0.95, peak: 0.52,
+    rec: [{ src: 'thrusterFire_003', k: 0.45, rate: 0.8, cut: 1000, attack: 0.05, release: 0.35 }],
+    syn: () => [[swish(0.95, 22, (t) => 260 + 1000 * Math.min(1, t / 0.55), 1.3, env.swell(0.2, 0.3, 0.95)), 0.33],
+      [add(glide(0.95, (t) => 130 * (1 + 0.5 * Math.min(1, t / 0.2)), env.swell(0.05, 0.14, 0.95), [1, 0.15]),
+        glide(0.7, (t) => 195 * (1 + 0.5 * Math.min(1, t / 0.25)), env.swell(0.05, 0.22, 0.7), [1, 0.15]), 0.9, 0.22), 0.28]] },
+  // Rakete (ROCKET): tiefer Zündstoß, dann aufsteigendes Fauchen
+  { name: 'rocket', label: 'Schub Rakete (ROCKET)', cut: 1300, sec: 1.25, peak: 0.55,
+    rec: [{ src: 'spaceEngineLow_000', k: 0.4, rate: 0.85, cut: 900, attack: 0.06, release: 0.45 }, { src: 'lowFrequency_explosion_001', k: 0.25, rate: 1.1, cut: 600, attack: 0.012, release: 0.3 }],
+    syn: () => [[swish(1.25, 23, (t) => 220 + 1000 * Math.min(1, t / 0.8), 1.2, env.swell(0.25, 0.4, 1.25)), 0.3], [glide(1.25, (t) => 90 * (1 + 2.5 * Math.min(1, t / 0.8)), env.swell(0.08, 0.45, 1.25), [1, 0.2, 0.05]), 0.28]] },
+  // Einsammeln: zwei runde Marimba-Töne nach oben, kein Glitzern
+  ...[[G4, D4 * 2], [E4, G4 * 1.5]].map(([a, b], v) => ({
+    name: 'pickup-' + v, label: 'Einsammeln', cut: 2600, sec: 0.6, peak: 0.45,
+    rec: [{ src: 'impactGlass_light_001', k: 0.12, rate: 0.7, cut: 1800 }],
+    syn: () => [[add(mallet(0.6, a, 0.22), mallet(0.5, b, 0.3), 0.95, 0.075), 0.88]] })),
+  // Warnung/Marke: weicher, tiefer Holzblock-Doppelton
+  { name: 'warn', label: 'Warnung/Marke', cut: 1400, sec: 0.6, peak: 0.45,
+    rec: [{ src: 'impactWood_medium_002', k: 0.35, rate: 0.7, cut: 1100 }],
+    syn: () => [[add(mallet(0.45, D4, 0.12), mallet(0.45, A3, 0.15), 1, 0.16), 0.65]] },
+  // Pech: weich nach unten
+  { name: 'bad', label: 'Pech', cut: 1300, sec: 0.6, peak: 0.45,
+    rec: [{ src: 'impactSoft_medium_001', k: 0.3, rate: 0.8, cut: 900 }],
+    syn: () => [[add(mallet(0.4, E4, 0.14), mallet(0.5, D4 * 0.84, 0.2), 1, 0.13), 0.7]] },
+  // Ausscheiden weich (allgemein): dumpfes Plopp nach unten
+  { name: 'out', label: 'Ausscheiden (weich)', cut: 1100, sec: 0.45, peak: 0.5,
+    rec: [{ src: 'impactSoft_medium_001', k: 0.45, rate: 0.75, cut: 800 }],
+    syn: () => [[glide(0.45, (t) => 320 * Math.exp(-t / 0.12) + 95, env.pluck(0.12), [1, 0.12]), 0.55]] },
+  // Schmelzen/Zischen: Schleim-Aufnahme als Körper, gedämpftes Zischen, ein paar tiefe Blasen
+  { name: 'melt', label: 'Ausscheiden: Schmelzen', cut: 2200, sec: 1.0, peak: 0.48,
+    rec: [{ src: 'slime_000', k: 0.4, rate: 0.85, cut: 1500, attack: 0.02, release: 0.3 }],
+    syn: () => [[swish(1.0, 31, (t) => 1500 - 500 * t, 0.9, env.swell(0.06, 0.28, 1.0)), 0.3],
+      [add(add(bubble(0.09, 140, 260), bubble(0.08, 170, 300), 1, 0.22), bubble(0.1, 120, 230), 1, 0.45), 0.35]] },
+  // Verbrennen: weiches Auffauchen
+  { name: 'burn', label: 'Ausscheiden: Verbrennen', cut: 1400, sec: 0.9, peak: 0.5,
+    rec: [{ src: 'lowFrequency_explosion_000', k: 0.45, rate: 1.0, cut: 900, attack: 0.03, release: 0.35 }],
+    syn: () => [[swish(0.9, 41, (t) => 400 + 700 * Math.exp(-t / 0.25), 0.8, env.swell(0.08, 0.25, 0.9)), 0.4]] },
+  // Stromschlag: kurzes tiefes Brummen, kein Knistern in den Höhen
+  { name: 'zap', label: 'Ausscheiden: Stromschlag', cut: 1200, sec: 0.6, peak: 0.45,
+    rec: [{ src: 'forceField_001', k: 0.35, rate: 0.8, cut: 1000, attack: 0.02, release: 0.2 }],
+    syn: () => [[glide(0.6, (t) => 98 - 20 * t, env.swell(0.02, 0.18, 0.6), [1, 0.5, 0.3, 0.18, 0.1]), 0.5]] },
+  // Gefahr im Anflug: Whoosh, schwillt an und vorbei
+  { name: 'whoosh', label: 'Gefahr im Anflug (Whoosh)', cut: 1800, sec: 0.85, peak: 0.45,
+    rec: [], syn: () => [[swish(0.85, 51, (t) => 300 + 1100 * Math.sin(Math.PI * Math.min(1, t / 0.85)), 1.6, (t) => Math.sin(Math.PI * Math.min(1, t / 0.85)) ** 2), 0.75],
+      [glide(0.85, (t) => 140 + 60 * Math.sin(Math.PI * t / 0.85), (t) => Math.sin(Math.PI * Math.min(1, t / 0.85)) ** 2, [1, 0.1]), 0.2]] },
+  // Einschlag dumpf
+  { name: 'thud', label: 'Einschlag dumpf', cut: 800, sec: 0.6, peak: 0.55,
+    rec: [{ src: 'impactPunch_heavy_000', k: 0.5, rate: 0.75, cut: 700, attack: 0.008 }, { src: 'lowFrequency_explosion_001', k: 0.2, rate: 1.2, cut: 500 }],
+    syn: () => [[glide(0.6, (t) => 42 + 45 * Math.exp(-t / 0.08), env.pluck(0.18), [1, 0.15]), 0.45]] },
+  // Boden bricht: weiche Knackser, Brocken, dumpfer Schlag
+  { name: 'crumble', label: 'Boden bricht', cut: 1400, sec: 0.9, peak: 0.5,
+    rec: [{ src: 'impactMining_001', k: 0.4, rate: 0.75, cut: 1300 }, { src: 'explosionCrunch_002', k: 0.3, rate: 0.85, cut: 1000, attack: 0.02, release: 0.3 }],
+    syn: () => [[add(add(modes(0.2, [[180, 1, 0.03]]), modes(0.2, [[240, 1, 0.025]]), 0.8, 0.12), modes(0.3, [[120, 1, 0.06]]), 1, 0.3), 0.35]] },
+  // Tor/Drehkreuz: Holz mit Körper
+  ...[0, 1].map((v) => ({
+    name: 'gate-' + v, label: 'Tor/Drehkreuz', cut: 1500, sec: 0.4, peak: 0.5,
+    rec: [{ src: v ? 'doorClose_000' : 'impactPlank_medium_001', k: 0.7, rate: v ? 0.9 : 0.85, cut: 1400 }],
+    syn: () => [[modes(0.4, [[190, 1, 0.06], [400, 0.25, 0.035], [700, 0.07, 0.02]], 1 + 0.06 * v), 0.3]] })),
+  // Knapp entkommen: weiches Ausatmen nach oben, zwei ruhige Töne
+  { name: 'phew', label: 'Knapp entkommen', cut: 2200, sec: 0.9, peak: 0.42,
+    rec: [], syn: () => [[swish(0.9, 61, (t) => 500 + 700 * Math.sin(Math.PI * Math.min(1, t / 0.6)), 1.0, (t) => Math.sin(Math.PI * Math.min(1, t / 0.6)) ** 2 * (t < 0.6 ? 1 : 0)), 0.45],
+      [add(mallet(0.5, G4, 0.25), mallet(0.5, C5, 0.32), 1, 0.16), 0.5]] },
+  // Ziel: ein weicher Marimba-Ton (Tonhöhe je Platz über die Tabelle)
+  { name: 'finish', label: 'Ziel', cut: 2400, sec: 0.6, peak: 0.45, rec: [], syn: () => [[mallet(0.6, A3 * 2, 0.3), 1]] },
+  // Sieg: kurzer, weicher Akkord-Schimmer (C-Dur, leicht verstimmte Teiltöne, langsamer Einsatz), keine Melodie
+  { name: 'win', label: 'Sieg (Akkord-Schimmer)', cut: 2800, sec: 2.6, peak: 0.5, rec: [],
+    syn: () => {
+      let x = new Float64Array(N(2.6));
+      [[C4, 1], [E4, 0.8], [G4, 0.75], [C5, 0.5], [C4 / 2, 0.45]].forEach(([f, a], k) => {
+        for (const det of [-0.004, 0, 0.0045]) x = add(x, glide(2.6, () => f * (1 + det), (t) => a * Math.min(1, t / (0.18 + 0.03 * k)) * Math.exp(-t / 1.1) * (1 + 0.06 * Math.sin(2 * Math.PI * 4.5 * t + k)), [1, 0.12, 0.03]), 0.33, 0.012 * k);
+      });
+      return [[x, 1]];
+    } },
+  // Konfetti-Plopp: sechs kleine, weiche Plopps über gut eine Sekunde
+  { name: 'confetti', label: 'Konfetti-Plopp', cut: 1800, sec: 1.5, peak: 0.42, rec: [],
+    syn: () => {
+      let x = new Float64Array(N(1.5));
+      [[0, 420], [0.13, 360], [0.31, 470], [0.52, 390], [0.8, 440], [1.05, 380]].forEach(([at, f], k) => {
+        x = add(x, glide(0.12, (t) => f * (1 - 0.35 * Math.min(1, t / 0.05)), env.pluck(0.03), [1, 0.1]), 1 - 0.08 * k, at);
+        x = add(x, swish(0.05, 70 + k, () => 900, 1.2, env.pluck(0.012)), 0.25, at);
+      });
+      return [[x, 1]];
+    } },
+];
+
+const version = ff(['-version']).toString().split(/\r?\n/)[0];
+const manifest = { kit: KIT, profile: KIT, sampleRate: SR, license: 'CC0-1.0',
+  sources: ['https://kenney.nl/assets/impact-sounds', 'https://kenney.nl/assets/sci-fi-sounds'],
+  note: 'Kenney recordings (CC0) as body: silence trimmed, soft fade-in removes the hard attack, 4th-order low-pass, soft fade-out; mixed with damped original synthesis layers (resonances, glides, band-passed noise from a fixed xorshift stream). Amplitude coefficients after equal RMS. No reverb.',
+  tool: version, samples: [] };
+const prior = check ? JSON.parse(readFileSync(new URL('MARBLE_KIT_AUDIO.json', DIR), 'utf8')) : null;
+let index = 0;
+for (const sp of SPECS) {
+  const name = PREFIX + sp.name, out = new URL(name + '.ogg', DIR);
+  let mix = new Float64Array(N(sp.sec));
+  const used = [];
+  for (const r of sp.rec) {
+    const { data, hash } = recording(r.src, { rate: r.rate, sec: sp.sec, cut: r.cut, attack: r.attack ?? 0.01, release: r.release ?? 0.08 });
+    mix = add(mix, data, r.k); used.push({ source: 'marble-kit-source/' + r.src + '.ogg', sourceSha256: hash, coefficient: r.k, rate: r.rate, lowpassHz: r.cut });
+  }
+  for (const [x, k] of sp.syn()) mix = add(mix, unit(x), k);
+  mix = mix.slice(0, N(sp.sec));
+  envelope(tame(mix, sp.cut), 0.003, Math.min(0.25, sp.sec * 0.3));
+  scale(mix, sp.peak / Math.max(peak(mix), 1e-12));
+  const bytes = pcm(mix), pcmHash = digest(bytes);
+  if (!check) ff(['-v', 'error', '-y', '-f', 'f32le', '-ar', String(SR), '-ac', '1', '-i', '-', '-c:a', 'libvorbis', '-q:a', '7',
+    '-fflags', '+bitexact', '-flags:a', '+bitexact', '-serial_offset', String(1000 + index), '-map_metadata', '-1', fileURLToPath(out)], bytes);
+  const dec = decode(fileURLToPath(out)), dp = peak(dec), seconds = dec.length / SR;
+  if (!Number.isFinite(dp) || dp > 0.65 || seconds > 2.7 || seconds < 0.1) throw new Error(`${name}: unsichere Datei (${dp}, ${seconds} s)`);
+  const entry = { name, label: sp.label, layers: used, synthLayers: sp.syn().length, lowpassHz: sp.cut, preEncodePcmSha256: pcmHash,
+    oggSha256: digest(readFileSync(out)), seconds: +seconds.toFixed(4), decodedPeak: +dp.toFixed(6), decodedRms: +rms(dec).toFixed(6) };
+  if (check) {
+    const known = prior.samples.find((e) => e.name === name);
+    for (const f of ['preEncodePcmSha256', 'oggSha256']) if (known?.[f] !== entry[f]) throw new Error(`${name}: ${f} weicht ab`);
+  }
+  manifest.samples.push(entry); index++;
+  console.log(`${name.padEnd(18)} ${seconds.toFixed(2)} s  Spitze ${(20 * Math.log10(dp)).toFixed(1)} dBFS  ${sp.label}`);
+}
+if (!check) writeFileSync(new URL('MARBLE_KIT_AUDIO.json', DIR), JSON.stringify(manifest, null, 2) + '\n');
+console.log(`${check ? 'Geprüft' : 'Gebaut'}: ${index} Klänge (${KIT}).`);
