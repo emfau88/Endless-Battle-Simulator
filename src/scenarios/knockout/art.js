@@ -4331,8 +4331,8 @@
     if (a0 < 0.35) capBurst(g, x, y, R * 1.3, a0 * 1.3, col);                   // Zünden: Strahlen
     if (a0 < POP_T) {                                                            // das Schloss springt ab
       const q = a0 / POP_T;
-      g.save(); g.globalAlpha = 1 - q; g.translate(x + R * LOCK_S * 0.62 + R * 0.6 * q, y + R * LOCK_S * 0.5 - R * 1.6 * q + R * 2.4 * q * q); g.rotate(0.9 * q);
-      lockIcon(g, R * LOCK_S * 0.55); g.restore();
+      g.save(); g.globalAlpha = 1 - q; g.translate(x + R * LOCK_S * 0.66 + R * 0.6 * q, y + R * LOCK_S * 0.52 - R * 1.6 * q + R * 2.4 * q * q); g.rotate(0.9 * q);
+      lockIcon(g, R * LOCK_S * 0.78); g.restore();
     }
   }
   const smooth = (k) => { const q = Math.max(0, Math.min(1, k)); return q * q * (3 - 2 * q); };
@@ -4358,7 +4358,7 @@
     capHex(g, R); g.fillStyle = 'rgba(24,22,36,0.9)'; g.fill();
     g.strokeStyle = '#7a7e94'; g.lineWidth = R * 0.16; g.lineJoin = 'round'; g.stroke();
     capSign(g, R, kind, dir, [[R * 0.16, '#686c82']]);
-    g.translate(R * 0.62, R * 0.5); lockIcon(g, R * 0.55);
+    g.translate(R * 0.66, R * 0.52); lockIcon(g, R * 0.78);
     g.restore();
   }
   /** Schloss, Mitte (0, 0), Höhe etwa 2 S. */
@@ -4390,14 +4390,13 @@
       const u = sim.runners.find((q) => q.rid === el['cr' + c]);
       if (!u || !u.pm.active || u.out) continue;
       const m = u.pm, kind = C[c].kind, w = t - ct, D = T[kind];
-      // Schein für die ganze Wirkdauer: Hat dieselbe Murmel danach noch eine Kapsel genommen, zeigt nur die jüngste
-      const later = C.some((_, k) => k !== c && el['cr' + k] === el['cr' + c] && el['ct' + k] >= 0 && el['ct' + k] <= t && (el['ct' + k] > ct || (el['ct' + k] === ct && k > c)));
-      if (!later && w < D + 0.25) capAura(g, m, r, w, D, EVC[kind]);
+      // Schein für die Wirkdauer (Regel 5: eine Kapsel auf einmal, also nie zwei Scheine an einer Murmel)
+      if (w < D + 0.25) capAura(g, m, r, w, D, EVC[kind]);
       if (w >= D + 0.3) continue;
       const v = Math.hypot(m.vx, m.vy) || 1, dx = -m.vx / v, dy = -m.vy / v, nx = -dy, ny = dx;
       const a = Math.min(1, w / 0.1) * Math.min(1, (D + 0.3 - w) / 0.3), col = EVC[kind];
       g.save(); g.lineCap = 'round';
-      if (kind === 2 && w < 0.4) capBurst(g, m.x, m.y, r * 1.1, w * 1.25, col);          // Knall beim Abheben
+      if (w < 0.4) capBurst(g, m.x, m.y, r * (kind === 1 ? 1.25 : 1.1), w * 1.25, col);   // Knall beim Stoß und Abheben
       if (kind >= 1) {                                                                 // Flamme hinter der Murmel
         const L = r * (kind === 2 ? 2.6 : 1.8) * (0.85 + 0.15 * Math.sin(t * TAU * 9)), bx = m.x + dx * r * 0.7, by = m.y + dy * r * 0.7;
         const fg = g.createLinearGradient(bx, by, bx + dx * L, by + dy * L);

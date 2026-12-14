@@ -691,14 +691,11 @@
         placed.push(this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, k));
       }
       // 3 · Glück und Pech (SHORTCUT, BOUNCE, SPEED STRIP, STUCK IN GUM): kleine Karte mit Bild der Murmel, die zwei jüngsten
-      // lava (J10, 14.12.): Tempo-Kapseln in ihrer Farbe; nimmt dieselbe Murmel binnen 0,6 s dieselbe Art noch einmal,
-      // wird die erste Karte zu DOUBLE … und die zweite entfällt
+      // lava (J10, 14.12.): Tempo-Kapseln in ihrer Farbe
       const capCol = (q) => (lava && q.kind === 'luck' && A.capColor ? A.capColor(q.what) : null);
-      const twin = (q) => sim.notes.find((p) => p !== q && p.kind === 'luck' && p.rid === q.rid && p.what === q.what && capCol(p) && p.t > q.t - 0.6 && (p.t < q.t || (p.t === q.t && sim.notes.indexOf(p) < sim.notes.indexOf(q))));
-      const lp = sim.notes.filter((q) => (q.kind === 'luck' || q.kind === 'bad') && !q.back && now >= q.t && now - q.t < 1.8 && !(capCol(q) && twin(q))).slice(-2);
+      const lp = sim.notes.filter((q) => (q.kind === 'luck' || q.kind === 'bad') && !q.back && now >= q.t && now - q.t < 1.8).slice(-2);
       for (const q of lp) {
-        const col = capCol(q), dbl = col && sim.notes.some((p) => p !== q && p.kind === 'luck' && p.rid === q.rid && p.what === q.what && p.t >= q.t && p.t < q.t + 0.6 && now >= p.t && twin(p) === q);
-        const label = `${dbl ? 'DOUBLE ' : ''}${q.what}!`;
+        const col = capCol(q), label = `${q.what}!`;
         const age = now - q.t, k = fade(age, 0.12, 1.2, 0.45) * winFade, M = sim.roster[q.rid], [x, y] = scr(q.x, q.y);
         let sy = Math.max(top + 90, Math.min(Math.min(H * 0.86, yMax - 20), y - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));
         let b = this.outTag(g, M, label, x, sy, k, true, col);

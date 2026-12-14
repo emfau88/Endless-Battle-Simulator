@@ -988,6 +988,28 @@ beim Nehmen sofort einen Stoß in Bodenrichtung (etwa +350 und +500 Bildpunkte j
 der meist in der Säule verpufft. Beides als Regelversion nur für `lavarise`, danach neue Messung über 50 Läufe und
 Seed-Suche.
 
+**Regel 5 (14.12.2026, Entscheidung des Nutzers: „Regel ändern“):** Beide Vorschläge umgesetzt, nur im Baustein
+`lavaev` von `lavarise` (`EV.one`, `EV.boost.kick`, `EV.turbo.kick`). (1) Eine Kapsel auf einmal: Wer noch den
+Schein einer Kapsel trägt, nimmt keine zweite, sie bleibt für die Nächste liegen. (2) BOOST und TURBO sind ein Stoß
+beim Nehmen in Bodenrichtung: BOOST +380 bis höchstens 900, TURBO +650 bis höchstens 1150 Bildpunkte je Sekunde, nur
+waagerecht (kein Wurf über Wände). ROCKET bleibt Satz im Bogen mit kurzem Nachschub. Die Arten unterscheiden sich in
+Stärke, Dauer des Scheins (BOOST 0,8 s, TURBO 1,4 s, ROCKET 1,0 s) und Schweif (BOOST Lime-Streifen, TURBO lange
+Cyan-Streifen mit Flamme, ROCKET Magenta-Feuerschweif); beim Stoß für alle drei ein Knall in der Kapselfarbe. Die Karte
+`DOUBLE …` entfällt damit. Das Schloss der gesperrten Kapsel ist größer (Handy).
+
+Messung über 50 Läufe (Seeds 1 bis 50): 34 zwischen 20 und 25 s (Median 20,8 s, wie Fassung 4), erster Fang bis 2,85 s,
+genau eine Siegerin in 50, keine Anstöße, keine Hänger, Invarianten in 50 von 50; die Führende 5 s vor dem Ziel gewinnt
+in 21 von 50; Wechsel in den letzten 4 s in 48 von 50; im Mittel 8 Kapseln eingesammelt; ein schwacher Stoß (unter 200)
+in allen 50 Läufen; Siegerin im sicheren Feld in 49. Seed-Suche über 250 Läufe (51 bis 300): 176 zwischen 20 und 25 s,
+keine Hänger und Anstöße, Führende 5 s vorher gewinnt in 121 von 250, Siegerin im sicheren Feld in 250, schwache Stöße
+in 6 Läufen. Bedingungen wie bisher, dazu jeder Stoß mindestens 300 und Finale im sicheren Feld: 16 Kandidaten. Seed
+122 fiel heraus, weil die Führung genau 5 s vor dem Ziel wechselt. **Gewählt: Seed 96** (21,15 s, EMBER entkommt, 5 s
+vorher führt VIOLET, zwei Wechsel in den letzten 4 s; alle Ereignisarten; 11 Kapseln, 8 eingesammelt, Stöße BOOST
++361 und +380, TURBO +650, ROCKET Satz; eine Lavabombe trifft die Führende). Geprüft: Liga-Test J10 auf Seed 96
+umgestellt (dazu: nie zwei wirkende Kapseln an einer Murmel, jeder Stoß von BOOST und TURBO mindestens 300), Liga-Tests
+und Sound-Kit-Test grün, `npm run golden` identisch, Seek-Probe bei 3,55, 3,75, 6,8, 9,6, 9,7, 12,97, 14,4 und
+20,5 s gleich, Bilderbogen mit Maske (keine Karte abgeschnitten oder in der Schutzzone), Probe 20 s mit Finale (lokal).
+
 ### J11 · Short SNAKE PIT (Arena von oben)
 
 - **Idee:** Blick von oben in eine Sandgrube. Eine Schlange jagt die Murmeln und wird mit jedem Fang länger; die

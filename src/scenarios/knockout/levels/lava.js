@@ -58,8 +58,12 @@
     // lock: Eine Kapsel zündet erst, wenn die lock Ersten an ihr vorbei sind (sonst räumen die Vorderen alles ab; mit 1 gewann die Führende 5 s vorher in 27 bis 34 von 50, mit 3 in 23).
     floors: [1, 7], two: 0.7, slot1: [0.22, 0.62], slot2: [[0.18, 0.36], [0.46, 0.64]], segSlot: [0.14, 0.3], padSlot: [[0.38, 0.5], [0.55, 0.66]],
     kinds: [0.4, 0.75], lock: 3, take: 1.0, brake: 2.5,
-    // BOOST kurzer Schub, TURBO langer starker Schub, ROCKET Satz im Bogen nach vorn mit kurzem Nachschub
-    boost: { T: 1.1, acc: 2600, v: 950 }, turbo: { T: 2.0, acc: 3200, v: 1150 }, rocket: { vx: 1000, vy: 560, T: 0.5, acc: 1400, v: 1200 },
+    // Regel 5 (14.12., Urteil des Nutzers: Kapseln sollen sichtbar wirken): BOOST und TURBO sind ein Stoß beim Nehmen in
+    // Richtung des Bodens um kick, höchstens auf Tempo v (vorher ein Schub über T, der meist erst in der Säule ablief);
+    // ROCKET Satz im Bogen nach vorn mit kurzem Nachschub wie bisher. T ist bei BOOST und TURBO nur die Dauer des Scheins.
+    // one: Wer eine wirkende Kapsel trägt (Schein läuft), nimmt keine zweite; sie bleibt für die Nächste liegen.
+    boost: { T: 0.8, kick: 380, v: 900 }, turbo: { T: 1.4, kick: 650, v: 1150 }, rocket: { vx: 1000, vy: 560, T: 0.5, acc: 1400, v: 1200 },
+    one: true,
     crumble: [2, 4, 6], seg: [0.38, 0.62], cT: [6, 13], cWait: 5, warn: 0.8, open: 1.4,
     pad: [1, 3, 5], padAt: 0.24, padV: [900, 720],
     phew: { near: 1.0, far: 3.5, win: 1.2, max: 3, gap: 2.5, from: 3 },
@@ -114,6 +118,8 @@
     }
     return 0;
   }
+  /** Dauer des Scheins je Art (wie art.js lavaEvFront): BOOST, TURBO, ROCKET mit Flug. */
+  const capGlow = (kind) => [EV.boost.T, EV.turbo.T, EV.rocket.T + 0.5][kind];
   const dist2 = (m, x, y) => (m.x - x) * (m.x - x) + (m.y - y) * (m.y - y);
   /** Ist die Murmel an der Kapsel vorbei (höher oder auf demselben Boden weiter Richtung Säule)? */
   const past = (m, c, d) => m.y < c.y - 1.5 * d || (Math.abs(m.y - c.y) < 1.5 * d && c.dir * (m.x - c.x) > d);
@@ -133,18 +139,20 @@
         const R2 = EV.take * d * EV.take * d;
         for (const u of live) {
           if (dist2(u.pm, c.x, c.y) > R2) continue;
+          if (EV.one && pl.caps.some((q, j) => el['cr' + j] === u.rid && el['ct' + j] >= 0 && t - el['ct' + j] < capGlow(q.kind))) continue;
           el['ct' + k] = t; el['cr' + k] = u.rid;
           note({ kind: 'luck', what: KIND_NAMES[c.kind], rid: u.rid, t, x: u.pm.x, y: u.pm.y });
           if (c.kind === 2) { u.pm.vx = c.dir * EV.rocket.vx; u.pm.vy = -EV.rocket.vy; }
+          else { const B = c.kind ? EV.turbo : EV.boost; u.pm.vx = c.dir * Math.min(B.v, Math.max(0, c.dir * u.pm.vx) + B.kick); }
           break;
         }
       }
-      // Wirkung: Schub in Fahrtrichtung, bis zum Tempo v
+      // Wirkung: nur ROCKET schiebt nach (in Fahrtrichtung, bis zum Tempo v)
       const ct = el['ct' + k];
-      if (ct < 0) continue;
+      if (ct < 0 || c.kind !== 2) continue;
       const u = sim.runners.find((q) => q.rid === el['cr' + k]);
       if (!u || u.out || u.finished || !u.pm.active) continue;
-      const m = u.pm, B = [EV.boost, EV.turbo, EV.rocket][c.kind];
+      const m = u.pm, B = EV.rocket;
       if (t - ct < B.T) {
         // nur auf einem Boden und in dessen Richtung zur Säule (Schub nach oben warf Murmeln über die Wände, Schub nach
         // dem Vorzeichen des Tempos schob Abprallende zurück); nicht auf dem Ausgang

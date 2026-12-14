@@ -293,7 +293,7 @@ test('Kurzformat (K1): PRIZE TOWER mit kurzen Teilen und Finale THE CLAW; Seed 2
   for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) a.stepOnce();
   assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
   assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
-  assert.equal(a.roster[a.winner].name, 'SUNNY'); assert.equal(a.stateHash(), '67e62a3b');
+  assert.equal(a.roster[a.winner].name, 'EMBER'); assert.equal(a.stateHash(), '67e62a3b');
   assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
   assert.deepEqual([...new Set(a.notes.filter((n) => n.kind === 'out').map((n) => n.how))].sort(), ['hit', 'late']);
   const first = Math.min(...a.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad' || n.kind === 'out').map((n) => n.t));
@@ -950,18 +950,27 @@ test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt
   assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'lava'); assert.equal(L.rules.hunt.escape, 1);
   assert.equal(L.sound, 'cues'); assert.ok(/in Arbeit/.test(L.menu)); assert.ok(L.lava && L.safe && L.cam.rise);
   assert.equal(HK.KIND.lava.how, 'melted'); assert.equal(EBS.KnockoutCues.cueOf({ kind: 'out', how: 'melted' }), 'cue_hiss');
-  // Seed 59 (Seed-Suche J10, vierte Fassung): ROSIE führt 5 s vor dem Ziel nicht, fünf Wechsel an der Spitze; eine
-  // Lavabombe trifft die Führende; zehn Kapseln liegen von Anfang an, neun werden eingesammelt (BOOST, TURBO, ROCKET)
-  const make = () => makeSim(EBS, { seed: 59, aspect: '9:16', params: { mode: 'level', levelId: 'lavarise', intro: 'off' } });
+  // Seed 96 (Seed-Suche J10, Regel 5 vom 14.12.: eine Kapsel auf einmal, BOOST und TURBO als Stoß): 5 s vor dem Ziel
+  // führt VIOLET, EMBER gewinnt; eine Lavabombe trifft die Führende; elf Kapseln liegen von Anfang an, acht werden
+  // eingesammelt, jede mit kräftigem Stoß
+  const make = () => makeSim(EBS, { seed: 96, aspect: '9:16', params: { mode: 'level', levelId: 'lavarise', intro: 'off' } });
   const a = make(), marked = new Set(), cues = new Set();
   const scr = (x, y) => [(x - a.cam.x) * a.cam.z + 540, (y - a.cam.y) * a.cam.z + 960], safe = ([x, y]) => x > 0 && x < 1080 - S.right && y > S.top && y < 1920 - S.bottom;
   const St = L.rules.hunt.steady, h = a.dt;
   let ev = a.hunter.ev, jerk = 0, slow = 0;
   const evA = a.stage.elements.find((e) => e.type === 'lavaev'), caps = evA.plan(a).caps;
-  let fewCaps = 0;
+  let fewCaps = 0, twice = 0; const kicks = [], seenCap = [], glow = (k) => [EBS.KnockoutLava.EV.boost.T, EBS.KnockoutLava.EV.turbo.T, EBS.KnockoutLava.EV.rocket.T + 0.5][k];
   let ey = a.hunter.ey, sank = 0, seen = 0, fast = 0, px = a.cam.x, py = a.cam.y, winSafe = null, outSafe = 0, outN = 0, lead = [];
   for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) {
+    const v0 = new Map(a.runners.map((u) => [u.rid, u.pm.vx]));
     a.stepOnce();
+    // Regel 5: Stoß beim Nehmen (BOOST und TURBO mindestens 300 schneller in Bodenrichtung); nie zwei wirkende Kapseln
+    caps.forEach((c, k) => {
+      if (evA['ct' + k] < 0 || seenCap[k]) return;
+      seenCap[k] = 1; const u = a.runners.find((q) => q.rid === evA['cr' + k]);
+      kicks.push([c.kind, c.dir * (u.pm.vx - v0.get(u.rid))]);
+      if (caps.some((q, j) => j !== k && evA['cr' + j] === u.rid && evA['ct' + j] >= 0 && evA['ct' + j] < evA['ct' + k] && evA['ct' + k] - evA['ct' + j] < glow(q.kind))) twice++;
+    });
     if (a.hunter.ey > ey + 1e-9) sank++;
     ey = a.hunter.ey;
     // ruhige Lava: Tempo ändert sich je Schritt höchstens um acc·h und fällt nach dem Anlaufen nie unter vmin
@@ -991,13 +1000,15 @@ test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt
   assert.equal(sank, 0, 'die Lava sinkt nie');
   assert.equal(jerk, 0, 'die Lava steigt ohne Ruck');
   assert.ok(caps.length >= 8 && caps.length <= 12, `Kapseln ${caps.length}`); assert.equal(fewCaps, 0, 'immer mindestens zwei Kapseln im Bild');
-  assert.ok(caps.filter((_, k) => evA['ct' + k] >= 0).length >= 4, 'mindestens vier eingesammelt'); assert.equal(slow, 0, 'die Lava steigt immer');
+  assert.ok(caps.filter((_, k) => evA['ct' + k] >= 0).length >= 4, 'mindestens vier eingesammelt');
+  assert.equal(twice, 0, 'nie zwei wirkende Kapseln an einer Murmel');
+  for (const [kind, dv] of kicks) if (kind < 2) assert.ok(dv >= 300, `Stoß ${dv}`); assert.equal(slow, 0, 'die Lava steigt immer');
   const what = new Set(a.notes.filter((q) => q.kind === 'phew' || q.kind === 'luck' || q.kind === 'bad').map((q) => q.what || 'PHEW'));
   for (const w of ['BOOST', 'TURBO', 'ROCKET', 'CRUMBLE', 'BOING']) assert.ok(what.has(w), `Ereignis ${w}`);
   assert.equal(z.n, 11); assert.equal(a.runners.filter((u) => !u.out).length, 1);
   assert.ok(a.notes.filter((q) => q.kind === 'out').every((q) => q.how === 'melted'));
   assert.ok(marked.size >= 3, `Markierte ${marked.size}`);
-  assert.equal(a.roster[a.winner].name, 'ROSIE');
+  assert.equal(a.roster[a.winner].name, 'EMBER');
   const sv = [0, 1, 2, 3, 4, 5].map((k) => z['sv' + k]).filter((r) => r >= 0);
   assert.ok(z.sk >= 3 && sv.length >= 1, `Bomben ${z.sk}, Opfer ${sv.length}`);
   assert.ok(a.holdOpen, 'das Tor vor dem Ausgang hat geöffnet');
@@ -1032,8 +1043,8 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   assert.deepEqual(kitLevels, ['lavarise']);
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
-  // Lava Seed 59: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
-  const types = new Set(), a = new Sim({ seed: 59, params: { mode: 'level', levelId: 'lavarise', intro: 'off' }, world: PORTRAIT });
+  // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
+  const types = new Set(), a = new Sim({ seed: 96, params: { mode: 'level', levelId: 'lavarise', intro: 'off' }, world: PORTRAIT });
   let seq = 0;
   for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) { a.stepOnce(); for (; seq < a.eventSeq; seq++) types.add(a.events[seq % a.events.length].type); }
   for (const t of ['kit_pickup', 'kit_boost', 'kit_turbo', 'kit_rocket', 'kit_spring', 'kit_crumble', 'kit_whoosh', 'kit_thud', 'kit_confetti', 'winner', 'cue_hiss'])
@@ -1043,5 +1054,5 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   for (const t of types) assert.ok(K.EVENTS[t] || !old[t], `${t} ohne Klang im Kit`);
   const spec = LEVELS.lavarise, kit = spec.kit;
   spec.kit = undefined;
-  try { assert.equal(run(59, { levelId: 'lavarise' }, PORTRAIT).stateHash(), a.stateHash()); } finally { spec.kit = kit; }
+  try { assert.equal(run(96, { levelId: 'lavarise' }, PORTRAIT).stateHash(), a.stateHash()); } finally { spec.kit = kit; }
 });
