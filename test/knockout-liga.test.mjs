@@ -945,20 +945,27 @@ test('Jagd (J9): THE MAP IS BURNING: Länge, erster Fang bis 3 s, Kamera folgt d
   for (let n = 0; e.phase !== 'end' && n < 60 * 40; n++) e.stepOnce();
   assert.equal(e.stateHash(), a.stateHash());
 });
-test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt mit, Fänge im sicheren Feld, Lavabomben, Duell am Tor, Laden gleich', () => {
+test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt mit, Fänge im sicheren Feld, Lavabomben, ruhige Lava, Mini-Ereignisse, Duell am Tor, Laden gleich', () => {
   const HK = EBS.KnockoutHunt, L = LEVELS.lavarise, S = HK.SAFE;
   assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'lava'); assert.equal(L.rules.hunt.escape, 1);
   assert.equal(L.sound, 'cues'); assert.ok(/in Arbeit/.test(L.menu)); assert.ok(L.lava && L.safe && L.cam.rise);
   assert.equal(HK.KIND.lava.how, 'melted'); assert.equal(EBS.KnockoutCues.cueOf({ kind: 'out', how: 'melted' }), 'cue_hiss');
-  // Seed 162 (Seed-Suche J10): COBALT führt 5 s vor dem Ziel nicht; eine Lavabombe trifft die Führende, sechs Wechsel an der Spitze
-  const make = () => makeSim(EBS, { seed: 162, aspect: '9:16', params: { mode: 'level', levelId: 'lavarise', intro: 'off' } });
+  // Seed 250 (Seed-Suche J10, Nachbesserung): COBALT führt 5 s vor dem Ziel nicht, Duell mit FERN am Tor; eine Lavabombe
+  // trifft die Führende; alle Ereignisarten (PHEW, SHIELD mit SAVED, CRUMBLE, BOING, HEAVY, BOOST)
+  const make = () => makeSim(EBS, { seed: 250, aspect: '9:16', params: { mode: 'level', levelId: 'lavarise', intro: 'off' } });
   const a = make(), marked = new Set(), cues = new Set();
   const scr = (x, y) => [(x - a.cam.x) * a.cam.z + 540, (y - a.cam.y) * a.cam.z + 960], safe = ([x, y]) => x > 0 && x < 1080 - S.right && y > S.top && y < 1920 - S.bottom;
+  const St = L.rules.hunt.steady, h = a.dt;
+  let ev = a.hunter.ev, jerk = 0, slow = 0;
   let ey = a.hunter.ey, sank = 0, seen = 0, fast = 0, px = a.cam.x, py = a.cam.y, winSafe = null, outSafe = 0, outN = 0, lead = [];
   for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) {
     a.stepOnce();
     if (a.hunter.ey > ey + 1e-9) sank++;
     ey = a.hunter.ey;
+    // ruhige Lava: Tempo ändert sich je Schritt höchstens um acc·h und fällt nach dem Anlaufen nie unter vmin
+    if (Math.abs(a.hunter.ev - ev) > St.acc * h + 1e-6) jerk++;
+    if (a.hunter.t0 >= 0 && a.t > a.hunter.t0 + 2 && a.hunter.ev < St.vmin - 1e-6) slow++;
+    ev = a.hunter.ev;
     if (Math.hypot(a.cam.x - px, a.cam.y - py) * a.cam.z / a.dt > 600) fast++;
     px = a.cam.x; py = a.cam.y;
     const live = a.runners.filter((u) => !u.out); if (live.length) lead.push([a.t, live.reduce((p, q) => (q.prog > p.prog ? q : p)).rid]);
@@ -978,6 +985,9 @@ test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt
   assert.ok(winSafe, 'Siegerin im sicheren Feld');
   assert.equal(outN, 11); assert.equal(outSafe, outN, 'jeder Fang im sicheren Feld');
   assert.equal(sank, 0, 'die Lava sinkt nie');
+  assert.equal(jerk, 0, 'die Lava steigt ohne Ruck'); assert.equal(slow, 0, 'die Lava steigt immer');
+  const what = new Set(a.notes.filter((q) => q.kind === 'phew' || q.kind === 'luck' || q.kind === 'bad').map((q) => q.what || 'PHEW'));
+  for (const w of ['PHEW', 'BOOST', 'SHIELD', 'SAVED', 'HEAVY', 'CRUMBLE', 'BOING']) assert.ok(what.has(w), `Ereignis ${w}`);
   assert.equal(z.n, 11); assert.equal(a.runners.filter((u) => !u.out).length, 1);
   assert.ok(a.notes.filter((q) => q.kind === 'out').every((q) => q.how === 'melted'));
   assert.ok(marked.size >= 3, `Markierte ${marked.size}`);
@@ -989,13 +999,17 @@ test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt
   assert.notEqual(at5[1], a.winner, 'die Siegerin führt 5 s vor dem Ziel nicht');
   assert.ok(cues.has('cue_bubble'), 'Blubbern im Ton');
   // Sichern nach dem vierten Fang und mitten im Bombenflug, in eine neue Simulation laden: gleiches Rennen, gleiche Lava
-  for (const stop of [(s) => s.hunter.n >= 4, (s) => s.hunter.sk >= 1 && s.t >= s.hunter.sa0 + 0.4]) {
+  // dazu mitten im Bröckeln (Boden offen) und mit Schild, das noch nicht geplatzt ist
+  const evOf = (s) => s.stage.elements.find((e) => e.type === 'lavaev');
+  for (const stop of [(s) => s.hunter.n >= 4, (s) => s.hunter.sk >= 1 && s.t >= s.hunter.sa0 + 0.4, (s) => evOf(s).open(0, s.t) || evOf(s).open(1, s.t) || evOf(s).open(2, s.t),
+    (s) => s.notes.some((q) => q.what === 'SHIELD') && !s.notes.some((q) => q.what === 'SAVED')]) {
     const b = make();
     while (!stop(b)) b.stepOnce();
     const c = make(); c.loadState(b.saveState());
     for (let n = 0; c.phase !== 'end' && n < 60 * 40; n++) c.stepOnce();
     assert.equal(c.stateHash(), a.stateHash());
     for (const k of HK.STATE) assert.equal(c.hunter[k], z[k], `Lava ${k}`);
+    for (const k of evOf(a).keys) assert.equal(evOf(c)[k], evOf(a)[k], `Ereignis ${k}`);
   }
 });
 

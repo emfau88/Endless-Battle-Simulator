@@ -33,7 +33,7 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Erledigt** (12.12.2026), Probe-Level `jagd-probe` mit roter Linie; Messung und Abweichungen in Abschnitt 9 |
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
 | J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Erledigt** (13.12.2026), nachgebessert am selben Tag (Kamera folgt dem Blatt, Schutzzone der Shorts), wartet auf Stopp 5; Messung, Abweichungen und Seed in Abschnitt 13 |
-| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Erledigt** (14.12.2026), wartet auf Stopp 6; Machbarkeit, Messung, Abweichungen und Seed 162 in Abschnitt 13 |
+| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Erledigt** (14.12.2026), nachgebessert am 14.12. (ruhige Lava, Mini-Ereignisse, Seed 250), wartet auf Stopp 6; Einzelheiten in Abschnitt 13 |
 | J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Offen**, nach Stopp 6, Abschnitt 13 |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, nach den neuen Bühnen |
 | J6 | Short WORM TOWER | **Offen**, nach J3 |
@@ -558,7 +558,7 @@ die langen Videos J4, J4b, J8. Die Pakete stehen hier weiter in ihrer Nummernfol
 | 2 | nach J4 (rückt mit den langen Videos nach hinten) | Bilderbogen, 20-s-Probe WORM VALLEY | Weg zur Ziel-Länge (5 bis 10 min), Hindernisse unter dem Wurm |
 | 3 | nach J7 | Probe Schleim | Schleim ja oder nein |
 | 5 | nach J9 (erreicht am 13.12.2026) | Bilderbogen, 20-s-Probe THE MAP IS BURNING | Tempo, Brandrand, Marke, Ton; Export und Upload; Wurm danach als Turm oder auf neuer Bühne |
-| 6 | nach J10 (erreicht am 14.12.2026) | Bilderbogen mit Maske, 20-s-Probe THE LAVA IS RISING | Aufwind-Säulen statt Trampoline, Neon, Lava, Fontäne, Bomben, Ton; Export und Upload |
+| 6 | nach J10 (erreicht am 14.12.2026) | Bilderbogen mit Maske, 20-s-Probe THE LAVA IS RISING (nach der Nachbesserung Seed 250) | Aufwind-Säulen statt Trampoline, Neon, ruhige Lava, Fontäne, Bomben, Kapseln, Bröckelboden, Sprungpolster, PHEW!, Ton; Export und Upload |
 
 Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit den Startwerten durchgebaut.
 
@@ -869,6 +869,48 @@ in `output/jagd-j10/`.
    unter dem Boden (sonst Fänge schon beim Fallen aus dem Regal).
 6. **Kamera mit fester Breite und festem Zoom**, sie steigt nur. Im Finale kann die Lava schneller steigen, als die
    Kamera folgt; dann steht die Kante höher im Bild (sieht man in Seed 162 kurz vor dem Sieg).
+
+**Nachbesserung am 14.12.2026 (Urteil des Nutzers: Lava zu ruckartig, mehr kleine Ereignisse, Boxen mit Fähigkeiten;
+„kein stotternder Lüfter, Rest passt“):**
+
+- **Ruhige Lava** (`steady` in den Regeln von `lavarise`): Die Lava springt nicht mehr zur Markierten. Ihr Ziel bleibt
+  3,2 d unter der Letzten, ihr Tempo liegt zwischen 70 und 240 Einheiten je Sekunde und ändert sich höchstens um 70 je
+  Sekunde; sie steht nie still. Die Fänge im Takt kommen weiter als Fontäne.
+- **Neuer Baustein `lavaev`** (nur in `levels/lava.js`, eigener Zustand am Baustein, eigener Seed-Strom `lavaev`; die
+  Hash-Liste der Jagd und alle anderen Level bleiben unverändert):
+  - **Kapseln** statt Fragezeichen-Boxen (eigene Form: Neon-Sechseck mit Blitz, der Inhalt zeigt sich erst beim
+    Aufnehmen): `BOOST` (1,1 s Schub in Fahrtrichtung), `SHIELD` (Blase; schützt einmal vor Fontäne oder Lavabombe,
+    dann `SAVED!`), `HEAVY` (2,2 s gebremst, Gewicht über der Murmel). Sie erscheinen ein Stück vor einer Murmel aus
+    dem Feld; hinten eher Glück, vorne eher Pech. Nur in der Mitte der Böden (am hohen Ende fliegen die Murmeln noch).
+  - **Bröckelboden**: einmal je Lauf das Mittelstück eines Bodens (Ebene 2, 4 oder 6, wo gerade die meisten liegen);
+    0,8 s blinken und zittern, dann 1,4 s offen, danach baut es sich wieder auf. `CRUMBLE!`
+  - **Sprungpolster**: eines je Lauf auf Ebene 1, 3 oder 5, nur einmal; wirft die Erste weit voraus. `BOING!`
+  - **PHEW!**: wer knapp über der Lava war und davonkommt (höchstens drei je Lauf); dafür hat das Level jetzt `gags`.
+  - **Abstand:** Kapseln, Bröckeln und PHEW! warten mindestens 1,4 bis 2 s nach dem letzten Ereignis (Lavabomben
+    zählen mit).
+- **Ein Ereignis mehr in der Simulation:** `huntCatch` fragt Bausteine mit `guard` (Schild) und gibt zurück, ob gefangen
+  wurde; Bausteine mit `tick` laufen nach der Jagd. Beides gibt es bisher nur in `lavarise`.
+
+**Messung nach der Nachbesserung (50 Läufe):** Länge Median 21,97 s (19,25 bis 27,03), 44 von 50 zwischen 20 und 25 s
+(vorher 50; die Ereignisse verschieben das Tempo, lange Läufe entstehen, wenn die Letzte nach Pech weit hinten bleibt).
+Erster Fang spätestens 2,85 s, genau eine Siegerin, keine Anstöße, keine Hänger. Die Führende 5 s vor dem Ziel gewinnt
+in 25 von 50, ein Wechsel in den letzten 4 s in 44. Je Lauf im Mittel etwa fünf Kapseln (fast alle aufgenommen), ein
+Bröckeln, ein Sprungpolster, ein bis zwei PHEW!. Kamera: 3 von 550 Fängen knapp in der Zone oben, keine schnelle Fahrt,
+keine Siegerin außerhalb.
+
+**Seed-Suche (260 Läufe):** 232 zwischen 20 und 25 s, keine Anstöße. **Empfohlen: Seed 250**, Länge 22,55 s, alle
+Ereignisarten in neun Ereignissen: PHEW (3,5 s), SHIELD (5,7), SAVED (8,2), SHIELD (9,3), CRUMBLE (11,4), BOING (12,1),
+HEAVY (12,7), BOOST (14,9), SAVED (18,9). Eine Lavabombe trifft die Führende; Duell COBALT gegen FERN am Tor, COBALT
+entkommt bei 21,3 s, vier Wechsel an der Spitze in den letzten 4 s.
+
+Geprüft: Test J10 auf Seed 250 umgestellt (dazu: Lava ohne Ruck und nie stehend, alle Ereignisarten, Laden mitten im
+Bröckeln und mit ungeplatztem Schild, Zustand des Bausteins gleich); Liga-Tests 33 von 33. Seek-Probe Seed 250 bei 5,9,
+11,7, 12,2, 12,9, 15,0, 19,0 und 20,3 s: Zustand und Bild gleich. `npm run golden`: identisch mit der Referenz.
+Bilderbogen und Probe (20 s, 60 fps, mit Ton) lokal in `output/jagd-j10/`.
+
+**Geschmacksfragen für Stopp 6:** Kapseln groß genug und als Überraschung verständlich? Bröckelboden und Sprungpolster
+gut zu erkennen? Ist die Lava jetzt ruhig genug, oder soll sie noch gleichmäßiger (fester Takt) steigen? Eigene Klänge
+für Kapsel, Bröckeln und Polster (bisher die Glück- und Pech-Klänge)?
 
 ### J11 · Short SNAKE PIT (Arena von oben)
 

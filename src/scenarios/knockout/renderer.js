@@ -335,6 +335,7 @@
       if (sz) { g.save(); g.translate(cam.x, cam.y); g.scale(1 / cam.z, 1 / cam.z); g.translate(-W / 2, -H / 2); A.stormArt(g, sz, sim); g.restore(); }
       if (paper && bz) { A.burnFront(g, bz, sim); A.sparkFlight(g, bz, sim); }                       // Stichflamme und Asche (J9), in der Welt
       if (lz) { A.lavaArt(g, lz, sim, v); A.lavaFront(g, lz, sim); A.lavaFlight(g, lz, sim); }          // Lava, Fontäne, Bomben (J10)
+      if (lava) for (const el of st.elements) if (el.type === 'lavaev') A.lavaEvFront(g, el, sim);       // Schild, BOOST, HEAVY (J10)
       // Jagd-Rennen (J1): Ziel-Marke auf der Markierten; blendet nach dem Setzen oder Springen in 0,15 s ein
       const hz = sim.hunter;
       if (hz && hz.mark >= 0 && marks) {

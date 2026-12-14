@@ -47,6 +47,165 @@
   /** Höhe des Bodens einer Ebene an der Stelle x. */
   const floorAt = (L, x) => L.Y - Math.abs(L.xw - x) * L.k;
 
+  // ------------------------------------------------------------------ Mini-Ereignisse (J10, Nachbesserung 14.12.2026)
+  // Baustein lavaev: Kapseln (BOOST, SHIELD, HEAVY), bröckelnde Böden, ein Sprungpolster und PHEW!. Der Plan (Zeiten,
+  // Ziele, Arten) kommt aus dem Seed (eigener Strom lavaev, nicht im Zustand); was geschieht, steht in einfachen
+  // Feldern am Baustein (keys: Sichern, Laden, Hash). Die Darstellung liest nur (art.js lavaEvents, lavaEvFront).
+  const EV = {
+    caps: [3.4, 5.8, 8.2, 10.6, 13.0, 15.4], capJit: 0.5, ahead: 3, pop: 0.3, life: 4.5, take: 1.0,
+    boost: { T: 1.1, acc: 2600, v: 950 }, heavy: { T: 2.2, damp: 2.2 }, shieldGrace: 0.8,
+    crumble: [2, 4, 6], seg: [0.38, 0.62], cT: [6, 13], cWait: 5, warn: 0.8, open: 1.4,
+    pad: [1, 3, 5], padAt: 0.24, padV: [900, 720],
+    phew: { near: 1.0, far: 3.5, win: 1.2, max: 3, gap: 2.5, from: 3 },
+    // Abstand (Nutzer: höchstens ein Ereignis alle 2 bis 3 s): Kapsel erscheint frühestens spawn s nach dem letzten
+    // Ereignis (Aufnahme folgt etwa 0,5 bis 1 s später), Bröckeln und PHEW! frühestens gap s danach; late: Kapsel verfällt
+    gap: 2.0, spawn: 1.4, late: 3,
+  };
+  const NC = 6, KIND_NAMES = ['BOOST', 'SHIELD', 'HEAVY'];
+  const EV_KEYS = [];
+  for (let k = 0; k < NC; k++) EV_KEYS.push('cs' + k, 'cx' + k, 'cy' + k, 'ck' + k, 'ct' + k, 'cr' + k, 'cp' + k);
+  for (let j = 0; j < EV.crumble.length; j++) EV_KEYS.push('ua' + j, 'uc' + j);
+  EV_KEYS.push('pr', 'pt', 'hn', 'hl', 'lt');
+  for (let i = 0; i < 24; i++) EV_KEYS.push('hc' + i);
+
+  /** Baustein lavaev: segs (bröckelnde Stücke mit Körper), pads (Kandidaten fürs Sprungpolster). */
+  function lavaEvents(b, segs, pads) {
+    const el = { type: 'lavaev', bodies: segs.map((s) => s.body), segs, pads, keys: EV_KEYS, EV };
+    for (const k of EV_KEYS) el[k] = -1;
+    el.hn = 0; el.hl = -9; el.lt = -9;
+    el.state = () => EV_KEYS.map((k) => el[k]);
+    /** Plan aus dem Seed (nicht im Zustand, nach dem Laden gleich). */
+    el.plan = (sim) => {
+      if (el._pl && el._pl.seed === sim.seed) return el._pl;
+      const rg = new EBS.RNG(EBS.util.hashSeed(sim.seed, 'lavaev', sim.level.id));
+      const caps = EV.caps.map((t0) => ({ t: t0 + EV.capJit * (2 * rg.next() - 1), who: rg.next(), kind: rg.next() }));
+      const ct = EV.cT[0] + (EV.cT[1] - EV.cT[0]) * rg.next(), pad = Math.min(pads.length - 1, Math.floor(rg.next() * pads.length));
+      return (el._pl = { seed: sim.seed, caps, ct, pad });
+    };
+    /** Ist Stück j gerade offen (Körper aus)? */
+    el.open = (j, t) => el['ua' + j] >= 0 && t >= el['ua' + j] + EV.warn && el['uc' + j] < 0;
+    el.tick = (sim, h) => tickEvents(el, sim, h);
+    el.guard = (sim, u, why) => guardShield(el, sim, u, why);
+    return b._add(el);
+  }
+  const dist2 = (m, x, y) => (m.x - x) * (m.x - x) + (m.y - y) * (m.y - y);
+  function tickEvents(el, sim, h) {
+    const t = sim.t, d = 2 * sim.r, pl = el.plan(sim), z = sim.hunter, LV = EBS.KnockoutLevel;
+    if (!z || z.t0 < 0) return;
+    const live = sim.runners.filter((u) => !u.out && !u.finished && u.pm.active).sort((a, b) => a.prog - b.prog || a.rid - b.rid);
+    const lead = live.length ? live[live.length - 1] : null;
+    let lb = -9;
+    for (let k = 0; k < z.sk; k++) if (z['sa' + k] <= t) lb = Math.max(lb, z['sa' + k]);
+    const last = Math.max(el.lt, lb), note = (q) => { sim.notes.push(q); el.lt = t; };
+    // 1 · Kapseln: erscheinen ein Stück vor einer Murmel aus dem Feld (nicht der Führenden); wer sie berührt, bekommt sie
+    for (let k = 0; k < pl.caps.length && k < NC; k++) {
+      const p = pl.caps[k];
+      if (el['cs' + k] === -1 && t >= p.t) {
+        if (sim.holdT >= 0 || live.length <= 3 || t > p.t + EV.late) { el['cs' + k] = -2; continue; }
+        if (t < last + EV.spawn || pl.caps.some((_, j) => j !== k && el['cs' + j] >= 0 && el['ct' + j] < 0 && t - el['cs' + j] < EV.life)) continue;
+        const pool = live.filter((u) => u !== lead), u = pool[Math.min(pool.length - 1, Math.floor(p.who * pool.length))];
+        let s = u.prog + EV.ahead * d, q = null;
+        for (let i = 0; i < 10 && !q; i++, s += d) { const pt = LV.pointAt(sim.lv.path, s); if (capAt(pt, d) && !onSeg(el, pt, d)) q = [pt[0], pt[1] + 0.8 * d - LAVA_RAD - sim.r]; }
+        if (!q) { if (t > p.t + 2) el['cs' + k] = -2; continue; }
+        const back = pool.indexOf(u) < pool.length / 2;
+        el['ck' + k] = back ? (p.kind < 0.45 ? 0 : p.kind < 0.9 ? 1 : 2) : (p.kind < 0.2 ? 0 : p.kind < 0.4 ? 1 : 2);
+        el['cs' + k] = t; el['cx' + k] = q[0]; el['cy' + k] = q[1];
+      }
+      const cs = el['cs' + k];
+      if (cs >= 0 && el['ct' + k] < 0 && t - cs >= EV.pop && t - cs < EV.life) {
+        const R2 = EV.take * d * EV.take * d;
+        for (const u of live) {
+          if (dist2(u.pm, el['cx' + k], el['cy' + k]) > R2) continue;
+          el['ct' + k] = t; el['cr' + k] = u.rid;
+          note({ kind: el['ck' + k] === 2 ? 'bad' : 'luck', what: KIND_NAMES[el['ck' + k]], rid: u.rid, t, x: u.pm.x, y: u.pm.y });
+          break;
+        }
+      }
+      // Wirkung: BOOST schiebt in Fahrtrichtung (in der Säule nach oben), HEAVY bremst
+      const ct = el['ct' + k];
+      if (ct < 0) continue;
+      const u = sim.runners.find((q) => q.rid === el['cr' + k]);
+      if (!u || u.out || u.finished || !u.pm.active) continue;
+      const m = u.pm, kind = el['ck' + k];
+      if (kind === 0 && t - ct < EV.boost.T) {
+        const up = Math.abs(m.vy) > Math.abs(m.vx) && m.vy < 0, v = Math.sqrt(m.vx * m.vx + m.vy * m.vy);
+        if (v < EV.boost.v) { if (up) m.vy -= EV.boost.acc * h; else m.vx += (m.vx >= 0 ? 1 : -1) * EV.boost.acc * h; }
+      } else if (kind === 2 && t - ct < EV.heavy.T) {
+        const f = Math.max(0, 1 - EV.heavy.damp * h);
+        m.vx *= f; if (m.vy < 0) m.vy *= f;
+      }
+    }
+    // 2 · Bröckelnder Boden: zur Planzeit das Stück, auf dem gerade die meisten liegen; blinkt warn, ist open offen
+    const S = el.segs;
+    if (S.every((_, j) => el['ua' + j] < 0) && t >= pl.ct && t < pl.ct + EV.cWait && sim.holdT < 0 && t >= last + EV.gap) {
+      let best = -1, bn = 0, who = -1;
+      S.forEach((g, j) => {
+        let n = 0, w = -1;
+        for (const u of live) if (u.pm.x > g.x0 - 0.5 * d && u.pm.x < g.x1 + 0.5 * d && u.pm.y > Math.min(g.ya, g.yb) - 2 * d && u.pm.y < Math.max(g.ya, g.yb)) { n++; if (w < 0) w = u.rid; }
+        if (n > bn) { bn = n; best = j; who = w; }
+      });
+      if (best >= 0) {
+        el['ua' + best] = t;
+        const u = sim.runners.find((q) => q.rid === who);
+        note({ kind: 'bad', what: 'CRUMBLE', rid: who, t, x: u.pm.x, y: u.pm.y });
+      }
+    }
+    S.forEach((g, j) => {
+      const ua = el['ua' + j];
+      if (ua >= 0 && el['uc' + j] < 0 && t >= ua + EV.warn + EV.open) {
+        // wieder zu, sobald keine Murmel im Weg ist
+        const R = sim.r + LAVA_RAD + 2;
+        if (!sim.runners.some((u) => !u.out && u.pm.active && segDist(g, u.pm) < R)) el['uc' + j] = t;
+      }
+      g.body.enabled = !el.open(j, t);
+    });
+    // 3 · Sprungpolster: einmal; wer zuerst darüberrollt, fliegt in Fahrtrichtung weit voraus
+    const P = el.pads[pl.pad];
+    if (P && el.pr < 0) for (const u of live) {
+      const m = u.pm;
+      if (Math.abs(m.x - P.x) > 0.7 * d || m.y < P.y - 1.6 * d || m.y > P.y) continue;
+      m.vx = P.dir * EV.padV[0]; m.vy = -EV.padV[1]; el.pr = u.rid; el.pt = t;
+      note({ kind: 'luck', what: 'BOING', rid: u.rid, t, x: m.x, y: m.y });
+      break;
+    }
+    // 4 · PHEW!: knapp über der Lava und dann davon (Säule oder Polster)
+    const F = EV.phew;
+    for (const u of live) {
+      const gap = z.ey - u.pm.y, i = u.rid;
+      if (i >= 24) continue;
+      if (gap < F.near * d && gap > 0) el['hc' + i] = t;
+      else if (el['hc' + i] >= 0 && t - el['hc' + i] > F.win) el['hc' + i] = -1;
+      else if (el['hc' + i] >= 0 && gap > F.far * d) {
+        el['hc' + i] = -1;
+        if (el.hn < F.max && t - el.hl >= F.gap && t >= last + EV.gap && t >= z.t0 + F.from && z.mark !== u.rid) {
+          el.hn++; el.hl = t; note({ kind: 'phew', rid: u.rid, t, x: u.pm.x, y: u.pm.y });
+        }
+      }
+    }
+  }
+  /** SHIELD: schützt einmal vor der Fontäne (Takt) und vor einer Lavabombe, nicht vor der Lava selbst. Nach dem Platzen
+   *  noch shieldGrace Sekunden (sonst schmölze sie in derselben Pfütze gleich danach). */
+  function guardShield(el, sim, u, why) {
+    if (why !== 'beat' && why !== 'spark') return false;
+    const t = sim.t;
+    for (let k = 0; k < NC; k++) {
+      if (el['ck' + k] !== 1 || el['ct' + k] < 0 || el['cr' + k] !== u.rid) continue;
+      const cp = el['cp' + k];
+      if (cp < 0) { el['cp' + k] = t; sim.notes.push({ kind: 'luck', what: 'SAVED', rid: u.rid, t, x: u.pm.x, y: u.pm.y }); return true; }
+      if (t - cp < EV.shieldGrace) return true;
+    }
+    return false;
+  }
+  const LAVA_RAD = 10;
+  /** Kapseln nur in der Mitte der Böden: am hohen Ende fliegen die Murmeln nach dem Querstrom noch durch die Luft. */
+  const capAt = (p, d) => p[0] > LAVA.xl + LAVA.cw + 2.5 * d && p[0] < LAVA.xr - LAVA.cw - 2.5 * d;
+  function segDist(g, m) {
+    const dx = g.x1 - g.x0, dy = g.yb - g.ya, L2 = dx * dx + dy * dy, s = Math.max(0, Math.min(1, ((m.x - g.x0) * dx + (m.y - g.ya) * dy) / L2));
+    const ex = g.x0 + s * dx - m.x, ey = g.ya + s * dy - m.y;
+    return Math.sqrt(ex * ex + ey * ey);
+  }
+  function onSeg(el, p, d) { return el.segs.some((g) => p[0] > g.x0 - d && p[0] < g.x1 + d && Math.abs(p[1] - (g.ya + g.yb) / 2) < 2 * d); }
+
   function build(b, c) {
     const P = LAVA, d = c.d, rad = b.rad, lv = levels(P), X = lv[lv.length - 1];
     const top = X.Y - 900;
@@ -54,11 +213,19 @@
     // START: Regal links über dem untersten Boden (zwei Reihen), das Feld fällt hinab und rollt zur ersten Säule
     const L0 = lv[0], sy = floorAt(L0, P.shelf.x1) - 200;
     b.dropShelf({ x0: P.shelf.x0, x1: P.shelf.x1, y: sy, n: c.n, rows: 2, pad: 4, flaps: 4 });
-    const path = [[(P.shelf.x0 + P.shelf.x1) / 2, sy - 1.2 * d]];
+    const path = [[(P.shelf.x0 + P.shelf.x1) / 2, sy - 1.2 * d]], segs = [], pads = [];
     for (const L of lv) {
       if (L.last) break;
       const { dir, Y, xw, xc, xf, yf } = L, N = lv[L.i + 1];
-      b.track([[xf, yf], [xw, Y]]);
+      if (EV.crumble.includes(L.i)) {
+        // bröckelnder Boden: der Boden in drei Teilen, das mittlere ist ein Körper, den lavaev ab- und anschaltet
+        const pa = (f) => [xf + (xw - xf) * f, yf + (Y - yf) * f], A = pa(EV.seg[0]), B = pa(EV.seg[1]), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+        b.track([[xf, yf], A]); const ti = b.tracks.length - 1; b.track([B, [xw, Y]]); b.tracks[b.tracks.length - 1].cont = true;
+        const body = b._body([{ ax: A[0] - mx, ay: A[1] - my, bx: B[0] - mx, by: B[1] - my, rad }], () => ({ x: mx, y: my, a: 0 }), { look: 'neon', tag: 'track' });
+        const [p, q] = A[0] < B[0] ? [A, B] : [B, A];
+        segs.push({ i: L.i, x0: p[0], ya: p[1], x1: q[0], yb: q[1], body, ti });
+      } else b.track([[xf, yf], [xw, Y]]);
+      if (EV.pad.includes(L.i)) { const x = xf + (xw - xf) * EV.padAt; pads.push({ i: L.i, x, y: floorAt(L, x) - rad, dir, a: Math.atan2(Y - yf, xw - xf) }); }
       // Säule mit Aufwind bis top d über das hohe Ende der nächsten Ebene, oben Querstrom hinüber
       const yTop = N.yf - P.top * d, x0 = Math.min(xw, xc), x1 = Math.max(xw, xc);
       b.area({ kind: 'blower', x0, y0: yTop, x1, y1: Y + 20, fy: -P.fy, vcap: P.vcap });
@@ -83,6 +250,7 @@
     b.turnstile({ x: xt, y: yE(xt) - rad - 0.5 * d - arm, arm, arms: 3, rps: -dir * E.turnV });
     b._add({ type: 'calm', bodies: [], calm: { x0: Math.min(xt - dir * (arm + 3 * d), xt + dir * arm), y0: yE(xt) - 2.2 * d, x1: Math.max(xt - dir * (arm + 3 * d), xt + dir * arm), y1: yE(xt) + 0.4 * d } });
     path.push([X.xf + dir * 0.4 * d, yE(X.xf + dir * 0.4 * d) - 0.8 * d], [xg, yg - 0.8 * d], [xfn, yfin - 0.8 * d]);
+    lavaEvents(b, segs, pads).box = { x0: 0, y0: top, x1: P.xr + 200, y1: P.bot + 600 };
     HK.hunter(b, { box: { x0: 0, y0: top, x1: P.xr + 200, y1: P.bot + 600 }, sparks: true });
     return { path, fin: b.finish, exit: null, hold };
   }
@@ -93,8 +261,10 @@
   // glüht warn Sekunden vor, dann ist sie life Sekunden flüssig (wer hineinrollt, schmilzt). Nur auf Böden (okAt), nicht in
   // den Säulen. Zeitpunkte als Anteil der Strecke der Führenden, dazu eine beim Öffnen des Tors.
   const D = 2 * LAVA.r, okAt = (p) => p[0] > LAVA.xl + LAVA.cw + 0.6 * D && p[0] < LAVA.xr - LAVA.cw - 0.6 * D;
-  const spark = { at: [0.46, 0.6, 0.74], extra: 0.5, jit: 0.04, ahead: [0, 2], warn: 0.8, life: 1.3, R: 0.85, endGap: 1.5, gate: true, gateAhead: [1.5, 6], near: 7, okAt };
-  const lavaShort = { ...HK.HUNT.short, kind: 'lava', first: 2.4, duel: 3, ey0: LAVA.bot + 1.6 * D, spark };
+  const spark = { at: [0.46, 0.6, 0.74], extra: 0.5, jit: 0.04, ahead: [0, 2], warn: 0.8, life: 1.3, R: 0.85, endGap: 1.5, gate: true, gateAhead: [1.5, 6], near: 2.5, okAt };
+  // steady (Nachbesserung 14.12.): Die Lava steigt gleichmäßig, ihr Tempo ändert sich nur langsam (levelsim huntLogic)
+  const steady = { vmin: 70, vmax: 240, gain: 0.8, acc: 70 };
+  const lavaShort = { ...HK.HUNT.short, kind: 'lava', first: 2.4, duel: 3, ey0: LAVA.bot + 1.6 * D, spark, steady };
   register({
     id: 'lavarise', title: 'THE LAVA IS RISING', format: 'short', hunt: true,
     r: LAVA.r, T: LAVA.T, field: null, cast: 'league24', castN: 12, quota: [1], stages: 1,
@@ -102,11 +272,11 @@
     hook: HK.KIND.lava.rule, hud: 'liga', show: { rule: 'off', outT: 3.0, maxTags: 2, win: 'ESCAPED!' }, sound: 'cues',
     // Kamera steigt mit der Lava (levelsim focus, Zweig lava): Kante bei edge der Bildhöhe, Schacht im sicheren Feld
     cam: { zmin: ZOOM, zmax: ZOOM, lag: 0.6, dz: [0, 0], vmax: [0.3, 0.3], rise: { z: ZOOM, cx: (LAVA.xl + LAVA.xr) / 2, edge: 0.75, lag: 0.6 } },
-    safe: true, fx: true, look: 'neon', lava: true, gold: null,
+    safe: true, fx: true, gags: true, look: 'neon', lava: true, gold: null,
     bounds: { x0: 0, y0: lv[lv.length - 1].Y - 1100, x1: LAVA.xr + 300, y1: LAVA.bot + 700 },
     sections: [{ id: 'hunt', title: 'THE LAVA IS RISING', world: 'forest', build, rule: HK.KIND.lava.rule }],
     menu: 'Jagd · The Lava Is Rising (Short, in Arbeit)',
   });
 
-  EBS.KnockoutLava = { LAVA, ZOOM, levels, floorAt };
+  EBS.KnockoutLava = { LAVA, ZOOM, EV, KIND_NAMES, levels, floorAt };
 })(typeof window !== 'undefined' ? window : globalThis);

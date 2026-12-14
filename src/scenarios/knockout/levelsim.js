@@ -101,6 +101,8 @@
         if (S.gate) list.push({ f: -1, a: S.gateAhead[0] + (S.gateAhead[1] - S.gateAhead[0]) * rg.next() });
         this.sparkPlan = list.slice(0, HK.SPARKS);
       }
+      // Bausteine mit eigenem Schritt (J10: Mini-Ereignisse der Lava): tick nach der Jagd, guard vor einem Fang
+      this.ticks = this.stage.elements.filter((el) => typeof el.tick === 'function');
       // Regelzeile im ersten Bild je Jäger, wenn keine Folge eine eigene Frage setzt (nur Darstellung)
       if (this.hunt && !(typeof params.hook === 'string' && params.hook)) this.hook = HK.KIND[this.hunt.kind].rule;
       this.doors = this.stage.elements.filter((el) => el.type === 'doorf');              // Tür und Truhe (F2 LAST DOOR)
@@ -261,6 +263,7 @@
       if (this.chasers.length) this.chaseLogic(h);
       if (this.sparkPlan) this.sparkLogic();
       if (this.hunt) this.huntLogic(h);
+      for (const el of this.ticks) el.tick(this, h);
       if (this.jumpers.length) this.jumpLogic(h);
       if (this.claws.length) this.clawLogic(h);
       if (this.cupsF.length) this.cupsLogic(h);
@@ -739,7 +742,14 @@
       }
       // Lava (J10, Plan Abschnitt 13): waagerechte Kante edge d unter der Letzten; während der Marke steigt sie bis edgeHit d
       // unter die Markierte. Sie fährt nur nach oben (sinkt nie), mit denselben Grenzen wie der Jäger.
-      if (lava) {
+      if (lava && H.steady) {
+        // Nachbesserung J10 (Nutzer: gleichmäßiger, nicht ruckartig): Ziel edge d unter der Letzten, Tempo zwischen vmin und
+        // vmax, Änderung höchstens acc je Sekunde; kein Sprint zur Markierten (der Fang kommt als Fontäne)
+        const S = H.steady, ty = tail ? tail.pm.y + H.edge * d : z.ey;
+        const ew = ended || need <= 0 ? S.vmin : Math.max(S.vmin, Math.min(S.vmax, (z.ey - ty) * S.gain));
+        z.ev = ew > z.ev ? Math.min(ew, z.ev + S.acc * h) : Math.max(ew, z.ev - S.acc * h);
+        z.ey -= z.ev * h;
+      } else if (lava) {
         const ty = ended || need <= 0 ? z.ey : mk ? mk.pm.y + d * (H.edge * (1 - warnK) + H.edgeHit * warnK) : tail ? tail.pm.y + H.edge * d : z.ey;
         const ew = Math.max(0, Math.min(H.vmax * (mk ? H.sprint : 1), (z.ey - ty) * 3));
         z.ev = ew > z.ev ? Math.min(ew, z.ev + H.acc * h) : Math.max(ew, z.ev - 2 * H.acc * h);
@@ -753,7 +763,7 @@
       }
       // Fang zum Takt (frühestens gapMin nach dem letzten)
       if (mk && t >= z.next - 1e-9) {
-        if (t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(mk); return; }
+        if (t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(mk, 'beat'); return; }
         z.next = z.lastT + H.gapMin;
       }
       // Sofort-Fang: hinter dem Jäger, nie die Führende
@@ -764,7 +774,7 @@
         // Lava (J10): unter der Linie (Mitte der Murmel darunter)
         if (lava ? u.pm.y <= z.ey : storm ? u.pm.y >= z.ey : u.prog >= z.s - 0.5 * d) { u.hb = -1; continue; }
         if (u.hb < 0) u.hb = t;
-        if (t - u.hb >= H.behind - 1e-9 && t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(u); return; }
+        if (t - u.hb >= H.behind - 1e-9 && t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(u, 'below'); return; }
       }
     }
     /** Funkenflug (J9, zweite Nachbesserung; Regel rules.hunt.spark): Ab etwa der Hälfte fliegt ab und zu ein Funke über
@@ -811,14 +821,18 @@
           if (u.out || !open(k)) continue;
           const dx = u.pm.x - x, dy = u.pm.y - y;
           if (dx * dx + dy * dy > R2) continue;
-          this.huntCatch(u); alive--;
+          if (!this.huntCatch(u, 'spark')) continue;
+          alive--;
           if (z['sv' + k] < 0) z['sv' + k] = u.rid;
         }
       }
     }
     /** Fang: Die Murmel ist raus (Grund je Jäger, liga.js) und verschwindet; Kader-Nummer und Zeit stehen am Jäger. */
-    huntCatch(u) {
-      const z = this.hunter, m = u.pm, i = z.n++;
+    huntCatch(u, why) {
+      const z = this.hunter, m = u.pm;
+      // Schutz (J10 SHIELD, why: beat Takt, spark Bombe, below unter der Linie): zählt wie ein Fang zum Takt, die Marke ist weg
+      for (const el of this.ticks) if (el.guard && el.guard(this, u, why)) { z.lastT = this.t; if (z.mark === u.rid) z.mark = -1; z.cand = -1; return false; }
+      const i = z.n++;
       if (i < 24) { z['rid' + i] = u.rid; z['ct' + i] = this.t; }
       z.lastT = this.t;
       if (z.mark === u.rid) z.mark = -1;
@@ -826,6 +840,7 @@
       u.out = true; this.markOut(u, EBS.KnockoutHunt.KIND[z.kind].how);
       m.active = false; m.vx = 0; m.vy = 0;
       this.emit('knockout', m.x, m.y, 2, u.rid);
+      return true;
     }
     /** Schanze (Finale F3 FINAL JUMP, finales.js): verdecktes Drehbuch. Wer das Tor vor dem Bogen (x = gx) passiert,
      *  bekommt in dieser Reihenfolge den nächsten Platz im Plan (p0 bis p3: 0 zu kurz, 1 knapp sicher, 2 weit). Auf dem
@@ -1582,7 +1597,7 @@
     hunter: EBS.KnockoutHunt ? EBS.KnockoutHunt.STATE : [],          // Jagd-Rennen (J1, levels/hunt.js)
   };
   const stateOf = (el) => {
-    const keys = STATE_KEYS[el.type];
+    const keys = STATE_KEYS[el.type] || el.keys;                    // el.keys: Baustein bringt seine Liste mit (J10 lavaev)
     if (!keys) { if (el.state || el.update) throw new Error(`Sichern: Baustein „${el.type}“ hat Zustand, aber keine Liste`); return {}; }
     const r = {}; for (const k of keys) if (k in el) r[k] = el[k]; return r;   // Drehkreuz: closedAt nur beim Parken
   };

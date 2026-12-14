@@ -3988,7 +3988,7 @@
     for (const t of tr) {
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (const [x, y] of t.pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-      const wall = t.kind === 'wall', i = wall ? -1 : k++;
+      const wall = t.kind === 'wall', i = wall ? -1 : t.cont ? k - 1 : k++;        // cont: zweites Stück eines geteilten Bodens
       if (x1 + 40 < v.x0 || x0 - 40 > v.x1 || y1 + 40 < v.y0 || y0 - 40 > v.y1) continue;
       if (wall) { neonTube(g, t.pts, t.w, NEON.wall, 0.55); continue; }
       neonTube(g, t.pts, t.w, t.pts[0][1] === top ? NEON.lm : i % 2 ? NEON.mg : NEON.cy);
@@ -3998,6 +3998,7 @@
    *  Klappen des Startregals, Tor vor dem Ausgang (verblasst beim Öffnen), Drehkreuz. */
   function neonElement(g, el, sim, rt) {
     const t = sim.t;
+    if (el.type === 'lavaev') { lavaEvents(g, el, sim); return; }
     if (el.type === 'area' && el.kind === 'blower') {
       const z = el.z || el, w = z.x1 - z.x0, h = z.y1 - z.y0, side = !!z.fx;
       if (side) {
@@ -4213,6 +4214,163 @@
   }
   /** Marke im Lava-Level: Die Markierte glüht rot und schwitzt (Tropfen fliegen seitlich weg). Kein Warnschild.
    *  Wie huntMark: k blendet ein, warn läuft von 0 bis 1 zum Fang hin. */
+  // ------------------------------------------------------------------ Mini-Ereignisse der Lava (J10 Nachbesserung)
+  // Alles aus dem Zustand des Bausteins lavaev und der Zeit (Seek-Regel). Kapseln sind Neon-Kapseln mit Blitz (Inhalt
+  // erst beim Aufnehmen: BOOST lime, SHIELD cyan, HEAVY magenta); bröckelnder Boden blinkt, zerfällt und baut sich wieder auf;
+  // Sprungpolster ist ein Lime-Federblech; Schild ist eine Blase um die Murmel, BOOST zieht Streifen, HEAVY trägt ein Gewicht.
+  const EVC = ['#b6ff3c', '#35e8ff', '#ff4fd8'];
+  /** Farbe eines Bodens wie in neonStage (Zählung der Böden ohne Fortsetzungsstücke). */
+  function neonFloorCol(sim, ti) {
+    const tr = sim.stage.tracks, floors = tr.filter((t) => t.kind !== 'wall'), top = floors.reduce((m, t) => Math.min(m, t.pts[0][1]), Infinity);
+    let k = 0;
+    for (let i = 0; i < ti; i++) if (tr[i].kind !== 'wall' && !tr[i].cont) k++;
+    return tr[ti].pts[0][1] === top ? NEON.lm : k % 2 ? NEON.mg : NEON.cy;
+  }
+  const evHash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+  function lavaEvents(g, el, sim) {
+    const t = sim.t, r = sim.r, E = el.EV;
+    // 1 · Bröckelnder Boden
+    el.segs.forEach((s, j) => {
+      const ua = el['ua' + j], uc = el['uc' + j], col = neonFloorCol(sim, s.ti), pts = [[s.x0, s.ya], [s.x1, s.yb]];
+      if (ua < 0 || t < ua) { neonTube(g, pts, 20, col); crackLines(g, s, 0.25, j); return; }
+      const w = t - ua;
+      if (w < E.warn) {                                    // Warnung: blinkt orange, Risse wachsen, zittert
+        const bl = 0.5 + 0.5 * Math.sin(w * TAU * 7), jx = Math.sin(w * 91) * 1.6;
+        g.save(); g.translate(jx, 0); neonTube(g, pts, 20, bl > 0.5 ? '#ff8a3c' : col); crackLines(g, s, 0.25 + 0.75 * w / E.warn, j); g.restore();
+        return;
+      }
+      const gone = w - E.warn;
+      // Bruchstücke fallen (sechs Stücke, je eigener Dreh aus festem Wert)
+      if (gone < 1.4) {
+        g.save();
+        for (let i = 0; i < 6; i++) {
+          const f = (i + 0.5) / 6, px = s.x0 + (s.x1 - s.x0) * f, py = s.ya + (s.yb - s.ya) * f, vx = (evHash(i, j) - 0.5) * 120;
+          const x = px + vx * gone, y = py + 0.5 * 1500 * gone * gone, a = (evHash(j, i) - 0.5) * 8 * gone, L = (s.x1 - s.x0) / 6 * 0.9;
+          g.globalAlpha = Math.max(0, 1 - gone / 1.4); g.save(); g.translate(x, y); g.rotate(a);
+          g.shadowColor = col; g.shadowBlur = 12; g.strokeStyle = col; g.lineWidth = 12; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(-L / 2, 0); g.lineTo(L / 2, 0); g.stroke(); g.restore();
+        }
+        g.restore();
+      }
+      // wieder da: baut sich von den Enden her auf (0,35 s)
+      if (uc >= 0 && t >= uc) {
+        const q = Math.min(1, (t - uc) / 0.35), mx = (s.x0 + s.x1) / 2, my = (s.ya + s.yb) / 2;
+        neonTube(g, [[s.x0, s.ya], [s.x0 + (mx - s.x0) * q, s.ya + (my - s.ya) * q]], 20, col, q);
+        neonTube(g, [[s.x1, s.yb], [s.x1 + (mx - s.x1) * q, s.yb + (my - s.yb) * q]], 20, col, q);
+      } else {                                            // offen: gestrichelte Kante als Hinweis
+        g.save(); g.setLineDash([8, 12]); g.strokeStyle = 'rgba(255,138,60,0.45)'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(s.x0, s.ya); g.lineTo(s.x1, s.yb); g.stroke(); g.restore();
+      }
+    });
+    // 2 · Sprungpolster (nur das aus dem Plan; die anderen Kandidaten bleiben unsichtbar)
+    const pl = el.plan(sim), P = el.pads[pl.pad];
+    if (P) {
+      const used = el.pr >= 0, k = used ? Math.min(1, (t - el.pt) / 0.25) : 0, sq = used ? Math.max(0, 1 - (t - el.pt) / 0.18) : 0;
+      g.save(); g.translate(P.x, P.y); g.rotate(P.a);
+      const w = 1.5 * r, hh = r * (0.55 + 0.35 * (used ? Math.min(1, (t - el.pt) / 0.12) : 0)) * (1 - 0.6 * sq);
+      g.globalAlpha = used ? 1 - 0.6 * k : 1;
+      g.strokeStyle = NEON.lm; g.shadowColor = NEON.lm; g.shadowBlur = used ? 8 : 16 + 8 * Math.sin(t * TAU * 1.5); g.lineWidth = 4; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(-w * 0.7, -6);
+      for (let i = 1; i <= 4; i++) g.lineTo((i % 2 ? -1 : 1) * w * 0.5, -6 - hh * i / 4);   // Feder im Zickzack
+      g.stroke();
+      g.lineWidth = 6; g.beginPath(); g.moveTo(-w, -6 - hh); g.lineTo(w, -6 - hh); g.stroke();
+      if (!used) {                                         // Pfeil nach oben, atmet
+        const b = 0.5 + 0.5 * Math.sin(t * TAU * 1.2);
+        g.lineWidth = 3; g.globalAlpha = 0.5 + 0.4 * b; g.beginPath();
+        g.moveTo(-r * 0.4, -hh - r * 0.6 - 6 * b); g.lineTo(0, -hh - r * 1.0 - 6 * b); g.lineTo(r * 0.4, -hh - r * 0.6 - 6 * b); g.stroke();
+      }
+      g.restore();
+    }
+    // 3 · Kapseln
+    for (let c = 0; c < 6; c++) {
+      const cs = el['cs' + c];
+      if (cs < 0 || t < cs) continue;
+      const ct = el['ct' + c], x = el['cx' + c], y = el['cy' + c], kind = el['ck' + c];
+      if (ct >= 0 && t >= ct) { capBurst(g, x, y, r, t - ct, EVC[kind]); continue; }
+      const age = t - cs;
+      if (age > E.life + 0.3) continue;
+      const pop = Math.min(1, age / E.pop), sc = pop < 1 ? 1.25 * Math.sin(pop * Math.PI / 2) - 0.25 * pop * pop + 0.25 * pop : 1;
+      const out = age > E.life ? 1 - (age - E.life) / 0.3 : 1;
+      capsule(g, x, y - r * 0.15 * Math.sin(t * TAU * 0.9 + c), r * 0.95 * sc, t + c * 0.37, out);
+    }
+  }
+  function crackLines(g, s, k, j) {
+    if (k <= 0) return;
+    g.save(); g.strokeStyle = `rgba(255,180,90,${(0.35 + 0.5 * k).toFixed(3)})`; g.lineWidth = 2; g.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const f = 0.15 + 0.7 * evHash(i + 3, j), x = s.x0 + (s.x1 - s.x0) * f, y = s.ya + (s.yb - s.ya) * f, L = 9 * k;
+      g.beginPath(); g.moveTo(x, y - L); g.lineTo(x + 3, y - L * 0.2); g.lineTo(x - 2, y + L * 0.3); g.lineTo(x + 2, y + L); g.stroke();
+    }
+    g.restore();
+  }
+  /** Kapsel: abgerundetes Sechseck in Weiß-Gold mit Blitz, Farbschimmer läuft durch alle drei Farben (Inhalt geheim). */
+  function capsule(g, x, y, R, t, a) {
+    const hue = EVC[Math.floor(((t * 1.5) % 3 + 3) % 3)];
+    g.save(); g.globalAlpha = a; g.translate(x, y);
+    const gl = g.createRadialGradient(0, 0, R * 0.3, 0, 0, R * 1.9);
+    gl.addColorStop(0, 'rgba(255,242,122,0.45)'); gl.addColorStop(1, 'rgba(255,242,122,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(0, 0, R * 1.9, 0, TAU); g.fill();
+    g.beginPath();
+    for (let i = 0; i < 6; i++) { const q = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](Math.cos(q) * R, Math.sin(q) * R); }
+    g.closePath(); g.fillStyle = 'rgba(20,16,50,0.92)'; g.fill();
+    g.shadowColor = hue; g.shadowBlur = 18; g.strokeStyle = hue; g.lineWidth = R * 0.14; g.lineJoin = 'round'; g.stroke();
+    g.shadowColor = NEON.hot; g.shadowBlur = 12; g.fillStyle = NEON.hot;               // Blitz
+    const s = R * 0.62;
+    g.beginPath(); g.moveTo(s * 0.15, -s); g.lineTo(-s * 0.45, s * 0.1); g.lineTo(-s * 0.02, s * 0.1); g.lineTo(-s * 0.2, s); g.lineTo(s * 0.45, -s * 0.15); g.lineTo(s * 0.02, -s * 0.15); g.closePath(); g.fill();
+    g.restore();
+  }
+  function capBurst(g, x, y, r, w, col) {
+    if (w > 0.5) return;
+    const q = w / 0.5;
+    g.save(); g.globalAlpha = 1 - q; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 16; g.lineWidth = 5 * (1 - q) + 1;
+    g.beginPath(); g.arc(x, y, r * (0.8 + 1.6 * q), 0, TAU); g.stroke();
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8, R0 = r * (0.9 + 1.2 * q), R1 = R0 + r * 0.5; g.beginPath(); g.moveTo(x + Math.cos(a) * R0, y + Math.sin(a) * R0); g.lineTo(x + Math.cos(a) * R1, y + Math.sin(a) * R1); g.stroke(); }
+    g.restore();
+  }
+  /** Nach den Murmeln: Schildblase, BOOST-Streifen, HEAVY-Gewicht, platzendes Schild. */
+  function lavaEvFront(g, el, sim) {
+    const t = sim.t, r = sim.r, E = el.EV;
+    for (let c = 0; c < 6; c++) {
+      const ct = el['ct' + c];
+      if (ct < 0 || t < ct) continue;
+      const u = sim.runners.find((q) => q.rid === el['cr' + c]);
+      if (!u || !u.pm.active) continue;
+      const m = u.pm, kind = el['ck' + c], w = t - ct;
+      if (kind === 0 && w < E.boost.T + 0.3 && !u.out) {          // BOOST: Streifen gegen die Fahrtrichtung
+        const v = Math.hypot(m.vx, m.vy) || 1, dx = -m.vx / v, dy = -m.vy / v, a = Math.min(1, w / 0.1) * Math.min(1, (E.boost.T + 0.3 - w) / 0.3);
+        g.save(); g.globalAlpha = a; g.strokeStyle = NEON.lm; g.shadowColor = NEON.lm; g.shadowBlur = 12; g.lineCap = 'round';
+        for (let i = -1; i <= 1; i++) {
+          const ox = -dy * i * r * 0.55, oy = dx * i * r * 0.55, ph = ((t * 4 + i * 0.3) % 1), L = r * (1.2 + 0.8 * ph);
+          g.lineWidth = 4 - Math.abs(i); g.beginPath(); g.moveTo(m.x + ox + dx * r * 1.1, m.y + oy + dy * r * 1.1); g.lineTo(m.x + ox + dx * (r * 1.1 + L), m.y + oy + dy * (r * 1.1 + L)); g.stroke();
+        }
+        g.restore();
+      } else if (kind === 2 && w < E.heavy.T && !u.out) {         // HEAVY: Gewicht über der Murmel, schwingt
+        const a = Math.min(1, w / 0.15) * Math.min(1, (E.heavy.T - w) / 0.3), sw = 0.18 * Math.sin(t * TAU * 1.3);
+        g.save(); g.globalAlpha = a; g.translate(m.x, m.y - r * 1.75); g.rotate(sw);
+        const s = r * 0.55;
+        g.fillStyle = 'rgba(40,10,40,0.95)'; g.strokeStyle = NEON.mg; g.shadowColor = NEON.mg; g.shadowBlur = 12; g.lineWidth = 3; g.lineJoin = 'round';
+        g.beginPath(); g.moveTo(-s * 0.55, -s * 0.5); g.lineTo(s * 0.55, -s * 0.5); g.lineTo(s * 0.9, s * 0.5); g.lineTo(-s * 0.9, s * 0.5); g.closePath(); g.fill(); g.stroke();
+        g.beginPath(); g.arc(0, -s * 0.75, s * 0.28, 0, TAU); g.stroke();
+        g.restore();
+        g.save(); g.globalAlpha = 0.7 * a; g.strokeStyle = NEON.mg; g.lineWidth = 2;   // kleine Druckstriche
+        for (let i = -1; i <= 1; i++) { const p = (t * 3 + i * 0.33) % 1; g.beginPath(); g.moveTo(m.x + i * r * 0.5, m.y - r * 1.25 + p * r * 0.2); g.lineTo(m.x + i * r * 0.5, m.y - r * 1.1 + p * r * 0.2); g.stroke(); }
+        g.restore();
+      } else if (kind === 1) {                                     // SHIELD: Blase bis zum Platzen
+        const cp = el['cp' + c];
+        if (cp >= 0 && t >= cp) { if (t - cp < 0.45) capBurst(g, m.x, m.y, r * 1.1, t - cp, NEON.cy); continue; }
+        if (u.out) continue;
+        const a = Math.min(1, w / 0.2), R = r * (1.35 + 0.05 * Math.sin(t * TAU * 1.4));
+        g.save(); g.globalAlpha = a;
+        const gl = g.createRadialGradient(m.x, m.y, r, m.x, m.y, R);
+        gl.addColorStop(0, 'rgba(53,232,255,0)'); gl.addColorStop(1, 'rgba(53,232,255,0.28)');
+        g.fillStyle = gl; g.beginPath(); g.arc(m.x, m.y, R, 0, TAU); g.fill();
+        g.strokeStyle = NEON.cy; g.shadowColor = NEON.cy; g.shadowBlur = 14; g.lineWidth = 3; g.beginPath(); g.arc(m.x, m.y, R, 0, TAU); g.stroke();
+        g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 3; g.beginPath(); g.arc(m.x, m.y, R * 0.8, -2.4, -1.7); g.stroke();
+        g.restore();
+      }
+    }
+  }
+
   function lavaMark(g, x, y, r, k, warn, t) {
     const p = 0.5 + 0.5 * Math.sin(t * TAU * (2 + 2 * warn));
     g.save(); g.globalAlpha = k; g.globalCompositeOperation = 'lighter';
@@ -5912,5 +6070,5 @@
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, iceFront, huntMark, huntAt, stormArt, stormMark, stormEdge, STORM,
     PAPER, paperSheet, paperDesk, paperElement, sparkList, sparkFlight, sparkHead, paperSpring, burnArt, burnFront, burnMark, burnTop,
-    NEON, neonStage, neonElement, neonExit, lavaWave, lavaHeat, lavaArt, lavaBombs, lavaFlight, lavaFront, lavaMark, bombHead };
+    NEON, neonStage, neonElement, neonExit, lavaWave, lavaHeat, lavaArt, lavaBombs, lavaFlight, lavaFront, lavaMark, bombHead, lavaEvents, lavaEvFront };
 })(typeof window !== 'undefined' ? window : globalThis);
