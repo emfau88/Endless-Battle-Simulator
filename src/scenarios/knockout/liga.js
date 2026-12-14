@@ -30,6 +30,7 @@
     // Jagd-Rennen (J1, levels/hunt.js): Wurm, Gewitterwolke, Schleim
     eaten: K('GOT EATEN', 'hunt'), zapped: K('ZAPPED', 'hunt'), slimed: K('SLIMED', 'hunt'),
     burned: K('BURNED', 'hunt'),                                     // Brandrand (J9, THE MAP IS BURNING)
+    melted: K('MELTED', 'hunt'),                                     // Lava (J10, THE LAVA IS RISING)
     // Glücksfach, Überleben, Rest
     door: K('WRONG DOOR', 'luck'), roulette: K('RED POCKET', 'luck'), arena: K('FELL OFF', 'arena'), stuck: K('GOT STUCK', 'other'),
   };

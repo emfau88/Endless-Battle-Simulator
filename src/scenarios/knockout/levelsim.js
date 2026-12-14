@@ -119,6 +119,9 @@
       // Gewitterwolke (J2): Die Unterkante steht von Anfang an edge d über der Höchsten im Startregal
       // Brandrand (J9) ebenso: die Linie steht über dem Startregal
       if (this.hunt && (this.hunt.kind === 'storm' || this.hunt.kind === 'burn')) this.hunter.ey = Math.min(...this.runners.map((u) => u.pm.y)) - this.hunt.edge * d;
+      // Lava (J10): die Linie steht von Anfang an edge d unter der Tiefsten im Startregal und steigt nur
+      // (ey0: Level gibt die Anfangshöhe vor, zum Beispiel unter dem Boden, auf den das Startregal fällt)
+      if (this.hunt && this.hunt.kind === 'lava') this.hunter.ey = this.hunt.ey0 !== undefined ? this.hunt.ey0 : Math.max(...this.runners.map((u) => u.pm.y)) + this.hunt.edge * d;
       this.leader = -1; this.leadChanges = 0; this.order = []; this.cut = Infinity; this.endAt = -1; this.noteLeader = -2; this.leaderSince = 0;
       this.winnerRt = 0; this.finalGap = -1; this.podium = null; this.podiumT = -1; this.podiumOn = false;
       // Einstieg (Langvideo, Plan 3): Die Kamera fliegt vom Ziel über das ganze Level zum Start. Die Welt steht dabei
@@ -690,6 +693,7 @@
       // storm: Jäger mit waagerechter Kante ey (Gewitterwolke J2, Brandrand J9)
       // duel (J9): Bis das Tor vor dem Ausgang aufgeht, plant das Gummiband nur bis auf duel Murmeln (das Duell)
       const ended = this.placeCount >= H.escape, need = alive - (H.duel && this.sec.hold && !this.holdOpen ? H.duel : H.escape), storm = H.kind === 'storm' || H.kind === 'burn';
+      const lava = H.kind === 'lava';                                         // J10: Linie von unten, steigt
       const byRid = (rid) => live.find((u) => u.rid === rid) || null;
       let mk = z.mark >= 0 ? byRid(z.mark) : null;
       if (z.mark >= 0 && !mk) { z.mark = -1; z.cand = -1; }
@@ -709,6 +713,8 @@
           // Ton (J2): weiches Grollen, wenn die Wolke sich eine aussucht (nur Klang, zählt nicht zum Zustand)
           // J9: leises Knistern, wenn das Feuer sich eine aussucht
           if (storm && this.tone !== 'classic') this.emit(H.kind === 'burn' ? 'cue_crackle' : 'cue_rumble', last.pm.x, z.ey, 0, last.rid);
+          // J10: tiefes, weiches Blubbern, wenn die Lava sich eine aussucht
+          if (lava && this.tone !== 'classic') this.emit('cue_bubble', last.pm.x, z.ey, 0, last.rid);
         }
         else if (last !== mk) {
           if (z.cand !== last.rid) { z.cand = last.rid; z.candT = t; }
@@ -731,6 +737,14 @@
         z.ev = ew > z.ev ? Math.min(ew, z.ev + H.acc * h) : Math.max(ew, z.ev - 2 * H.acc * h);
         z.ey += z.ev * h;
       }
+      // Lava (J10, Plan Abschnitt 13): waagerechte Kante edge d unter der Letzten; während der Marke steigt sie bis edgeHit d
+      // unter die Markierte. Sie fährt nur nach oben (sinkt nie), mit denselben Grenzen wie der Jäger.
+      if (lava) {
+        const ty = ended || need <= 0 ? z.ey : mk ? mk.pm.y + d * (H.edge * (1 - warnK) + H.edgeHit * warnK) : tail ? tail.pm.y + H.edge * d : z.ey;
+        const ew = Math.max(0, Math.min(H.vmax * (mk ? H.sprint : 1), (z.ey - ty) * 3));
+        z.ev = ew > z.ev ? Math.min(ew, z.ev + H.acc * h) : Math.max(ew, z.ev - 2 * H.acc * h);
+        z.ey -= z.ev * h;
+      }
       // Ende: der Rest im Abstand rest
       if (ended) {
         if (z.endT < 0) z.endT = t;
@@ -747,7 +761,8 @@
       for (const u of live) {
         if (u === lead) continue;
         // hinter dem Jäger: Wurm und Platzhalter auf der Ideallinie, Wolke über der Kante (Mitte der Murmel darüber)
-        if (storm ? u.pm.y >= z.ey : u.prog >= z.s - 0.5 * d) { u.hb = -1; continue; }
+        // Lava (J10): unter der Linie (Mitte der Murmel darunter)
+        if (lava ? u.pm.y <= z.ey : storm ? u.pm.y >= z.ey : u.prog >= z.s - 0.5 * d) { u.hb = -1; continue; }
         if (u.hb < 0) u.hb = t;
         if (t - u.hb >= H.behind - 1e-9 && t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(u); return; }
       }
@@ -779,9 +794,11 @@
           let s = Math.min(end - S.endGap * d, Math.max(lead.prog + 2 * d, lead.prog + v * S.warn + p.a * d));
           // nicht unter die Knöpfe rechts (xmax): dann ein Stück weiter vorn
           if (S.xmax) while (s < end - S.endGap * d && LV.pointAt(this.lv.path, s)[0] > S.xmax) s += d;
+          // Lavabomben (J10): nur auf einem Boden, nicht in einer Säule mit Aufwind (okAt aus dem Level)
+          if (S.okAt) while (s < end - S.endGap * d && !S.okAt(LV.pointAt(this.lv.path, s))) s += d;
           const [x, y] = LV.pointAt(this.lv.path, s), k = z.sk++;
           z['sa' + k] = t; z['sx' + k] = x; z['sy' + k] = y; z['sv' + k] = -1;
-          if (this.tone !== 'classic') this.emit('cue_crackle', x, y, 0, -1);
+          if (this.tone !== 'classic') this.emit(this.hunt.kind === 'lava' ? 'cue_bubble' : 'cue_crackle', x, y, 0, -1);
         }
       }
       // Brandlöcher
@@ -1344,6 +1361,19 @@
         let y = h * z <= sh ? (yt + yb) / 2 + (H / 2 - sy) / z : yt + (H / 2 - S.top) / z;
         if (ylo > -Infinity) y = Math.max(y, ylo + 2 * d - (H / 2 - S.bottom) / z);
         return { x, y, z, hold: true };
+      }
+      // Lava (J10, THE LAVA IS RISING): fester Zoom und feste Breite (der Schacht füllt das sichere Feld), die Kamera
+      // steigt mit der Lava: deren Kante steht bei edge der Bildhöhe knapp über der Schutzzone unten. Die Vorderste
+      // bleibt unter der Zone oben, solange die Unterste dabei über der Zone unten bleibt. Nur aus dem Zustand.
+      if (this.hunt && this.hunt.kind === 'lava' && cam && this.level.cam && this.level.cam.rise && this.hunter) {
+        const R = this.level.cam.rise, S = EBS.KnockoutHunt.SAFE, d = 2 * this.r, W = this.W, H = this.H, z = R.z;
+        const x = R.cx + (W / 2 - (W - S.right) / 2) / z;
+        let ya = Infinity, yb = -Infinity;
+        for (const u of this.runners) if (!u.out) { ya = Math.min(ya, u.pm.y); if (!u.finished) yb = Math.max(yb, u.pm.y); }
+        let y = this.hunter.ey - (R.edge - 0.5) * H / z;
+        if (ya < Infinity) y = Math.min(y, ya - 1.2 * d + (H / 2 - S.top) / z);
+        if (yb > -Infinity) y = Math.max(y, yb + 1.2 * d - (H / 2 - S.bottom) / z);
+        return { x, y, z, hold: true, lag: R.lag };
       }
       if (this.hunt && this.hunt.kind === 'storm' && this.winnerT < 0 && this.hunter) {
         const zw = this.level.cam ? this.level.cam.zmax : 1;

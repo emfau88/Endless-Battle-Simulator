@@ -3932,6 +3932,305 @@
     g.restore();
   }
 
+  // ---- Lava steigt (J10, THE LAVA IS RISING): dunkles Neon, Lava von unten. Plan Abschnitt 13, Vorlage lava() in
+  // docs/reference/buehnen-vorschau.js. Bahnen als Neonröhren (neonStage), Aufwind-Säulen mit steigenden Pfeilen,
+  // Lava mit Wellenkante, Schollen, Blasen und Funken (lavaArt), Fontäne beim Fang (lavaFront), Lavabomben aus dem
+  // Funkenflug-Zustand (lavaBombs, lavaFlight). Alles nur aus Zustand, Zeit t und hash (Seek-Regel).
+  const NEON = {
+    cy: '#35e8ff', mg: '#ff4fd8', lm: '#b6ff3c', wall: '#7b6cff', dark: 'rgba(10,14,40,0.92)',
+    hot: '#fff27a', jetT: 0.4, sinkT: 0.75, heat: 620,
+  };
+  LOOKS.neon = {
+    S: { vignette: 'rgba(2,2,14,0.6)', marbleShadow: 'rgba(0,0,0,0.25)' },
+    depth: [[0, '#050a1e'], [0.6, '#10092c'], [1, '#2a0714']], gold: 0,
+    // Ebene 1 (0,15-fach): Neonraster 90 E und ferne Lichter (Stadt in der Tiefe), die langsam atmen
+    far(g, v, t) {
+      g.strokeStyle = 'rgba(90,130,255,0.085)'; g.lineWidth = 2; g.beginPath();
+      for (let y = Math.floor(v.y0 / 90) * 90; y <= v.y1; y += 90) { g.moveTo(v.x0, y); g.lineTo(v.x1, y); }
+      for (let x = Math.floor(v.x0 / 90) * 90; x <= v.x1; x += 90) { g.moveTo(x, v.y0); g.lineTo(x, v.y1); }
+      g.stroke();
+      const cell = 230, c0 = Math.floor(v.x0 / cell) - 1, c1 = Math.floor(v.x1 / cell) + 1, r0 = Math.floor(v.y0 / cell) - 1, r1 = Math.floor(v.y1 / cell) + 1;
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const h = hash(c * 13 + 5, r * 7 + 3);
+        if (h > 0.45) continue;
+        const x = (c + hash(c, r + 50)) * cell, y = (r + hash(r, c + 70)) * cell, q = 2 + 3 * hash(c + 9, r);
+        const col = h < 0.15 ? '53,232,255' : h < 0.3 ? '255,79,216' : '182,255,60', a = 0.25 + 0.2 * Math.sin(t * (0.6 + h) + 9 * h);
+        const rg = g.createRadialGradient(x, y, 0, x, y, q * 6); rg.addColorStop(0, `rgba(${col},${a.toFixed(3)})`); rg.addColorStop(1, `rgba(${col},0)`);
+        g.fillStyle = rg; g.fillRect(x - q * 6, y - q * 6, q * 12, q * 12);
+      }
+    },
+    // Ebene 2 (0,5-fach): große Pfeile nach oben, alle 520 E, in zwei Spalten versetzt
+    mid(g, v) {
+      g.lineWidth = 34; g.lineJoin = 'miter'; g.lineCap = 'butt';
+      const sy = 520, r0 = Math.floor(v.y0 / sy) - 1, r1 = Math.ceil(v.y1 / sy) + 1;
+      for (let r = r0; r <= r1; r++) {
+        const x = 240 + 300 * (((r % 2) + 2) % 2), y = r * sy;
+        g.strokeStyle = 'rgba(70,220,255,0.075)'; g.beginPath(); g.moveTo(x - 240, y + 130); g.lineTo(x, y); g.lineTo(x + 240, y + 130); g.stroke();
+        g.strokeStyle = 'rgba(70,220,255,0.045)'; g.beginPath(); g.moveTo(x - 240, y + 260); g.lineTo(x, y + 130); g.lineTo(x + 240, y + 260); g.stroke();
+      }
+    },
+  };
+  LOOKS.neonHoch = LOOKS.neon;
+  /** Neonröhre entlang pts (Breite w wie die Bahn): Glühen in der Farbe, dunkler Kern, feine weiße Innenlinie. */
+  function neonTube(g, pts, w, col, a = 1) {
+    g.save(); g.globalAlpha = a; g.lineJoin = 'round'; g.lineCap = 'round';
+    const line = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); };
+    line(); g.shadowColor = col; g.shadowBlur = 26; g.strokeStyle = col; g.lineWidth = w; g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = Math.max(2, w - 7); g.stroke();
+    g.strokeStyle = NEON.dark; g.lineWidth = Math.max(1, w - 10); g.stroke();
+    g.restore();
+  }
+  /** Bahnen des Lava-Levels: Wände violett und blasser, Böden abwechselnd Cyan und Magenta, der Ausgang Lime. */
+  function neonStage(g, sim, v) {
+    const tr = sim.stage.tracks;
+    let k = 0;
+    const floors = tr.filter((t) => t.kind !== 'wall'), top = floors.reduce((m, t) => Math.min(m, t.pts[0][1]), Infinity);
+    for (const t of tr) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [x, y] of t.pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      const wall = t.kind === 'wall', i = wall ? -1 : k++;
+      if (x1 + 40 < v.x0 || x0 - 40 > v.x1 || y1 + 40 < v.y0 || y0 - 40 > v.y1) continue;
+      if (wall) { neonTube(g, t.pts, t.w, NEON.wall, 0.55); continue; }
+      neonTube(g, t.pts, t.w, t.pts[0][1] === top ? NEON.lm : i % 2 ? NEON.mg : NEON.cy);
+    }
+  }
+  /** Bewegte Teile und Zonen in Neon: Aufwind-Säulen (steigende Pfeile), Querstrom (Pfeile zur Seite),
+   *  Klappen des Startregals, Tor vor dem Ausgang (verblasst beim Öffnen), Drehkreuz. */
+  function neonElement(g, el, sim, rt) {
+    const t = sim.t;
+    if (el.type === 'area' && el.kind === 'blower') {
+      const z = el.z || el, w = z.x1 - z.x0, h = z.y1 - z.y0, side = !!z.fx;
+      if (side) {
+        const dir = z.fx > 0 ? 1 : -1, cy = (z.y0 + z.y1) / 2, n = Math.max(1, Math.floor(w / 70));
+        g.save(); g.strokeStyle = NEON.lm; g.shadowColor = NEON.lm; g.shadowBlur = 12; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
+        for (let i = 0; i < n; i++) {
+          const u = ((i / n + t * 0.9) % 1), x = dir > 0 ? z.x0 + u * w : z.x1 - u * w, a = Math.sin(Math.PI * u);
+          g.globalAlpha = 0.55 * a; g.beginPath(); g.moveTo(x - dir * 10, cy - 12); g.lineTo(x + dir * 4, cy); g.lineTo(x - dir * 10, cy + 12); g.stroke();
+        }
+        g.restore();
+        return;
+      }
+      g.save();
+      const cg = g.createLinearGradient(z.x0, 0, z.x1, 0);
+      cg.addColorStop(0, 'rgba(53,232,255,0)'); cg.addColorStop(0.5, 'rgba(53,232,255,0.10)'); cg.addColorStop(1, 'rgba(53,232,255,0)');
+      g.fillStyle = cg; g.fillRect(z.x0, z.y0, w, h);
+      // steigende Pfeile: Lage nur aus t (Abstand 150 E, 260 E/s)
+      g.beginPath(); g.rect(z.x0, z.y0, w, h); g.clip();
+      g.strokeStyle = NEON.cy; g.shadowColor = NEON.cy; g.shadowBlur = 10; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
+      const step = 150, off = (t * 260) % step, cx = (z.x0 + z.x1) / 2, hw = Math.min(22, w * 0.18);
+      for (let y = z.y1 + step - off; y > z.y0 - step; y -= step) {
+        const a = Math.max(0, Math.min(1, (z.y1 - y) / 120, (y - z.y0) / 160));
+        g.globalAlpha = 0.5 * a; g.beginPath(); g.moveTo(cx - hw, y + hw * 0.7); g.lineTo(cx, y); g.lineTo(cx + hw, y + hw * 0.7); g.stroke();
+      }
+      g.restore();
+      return;
+    }
+    if (el.type === 'gate' && el.kind === 'sprint') {
+      const f = el.frac(rt || 0);
+      if (f > 0.97) return;
+      for (const b of el.bodies) for (const s of b.shapes) neonTube(g, [[s.wax, s.way], [s.wbx, s.wby]], Math.max(10, 2 * s.rad), '#ff3b5c', 1 - f);
+      return;
+    }
+    if (el.type === 'gate' && el.kind === 'shelf') {
+      for (const b of el.bodies) for (const s of b.shapes) neonTube(g, [[s.wax, s.way], [s.wbx, s.wby]], Math.max(10, 2 * s.rad), NEON.mg);
+      return;
+    }
+    if (el.type === 'turnstile') {
+      for (const b of el.bodies) for (const s of b.shapes) neonTube(g, [[s.wax, s.way], [s.wbx, s.wby]], Math.max(10, 2 * s.rad), NEON.lm);
+      g.save(); g.shadowColor = NEON.lm; g.shadowBlur = 16; g.fillStyle = NEON.lm; g.beginPath(); g.arc(el.x, el.y, 13, 0, TAU); g.fill();
+      g.fillStyle = NEON.dark; g.beginPath(); g.arc(el.x, el.y, 6, 0, TAU); g.fill(); g.restore();
+    }
+  }
+  /** Ausgang (Ziellinie im Lava-Level): Neonrahmen mit Schild EXIT darüber, grün blinkend nach dem Sieg. */
+  function neonExit(g, f, sim) {
+    const x = f.ax, y0 = Math.min(f.ay, f.by), y1 = Math.max(f.ay, f.by), won = sim.winnerT >= 0;
+    const a = won ? 0.75 + 0.25 * Math.sin((sim.t - sim.winnerT) * TAU * 2.5) : 0.85 + 0.15 * Math.sin(sim.t * TAU * 0.8);
+    neonTube(g, [[x, y1 + 6], [x, y0 - 10]], 10, NEON.lm, a);
+    g.save(); g.globalAlpha = a; g.shadowColor = NEON.lm; g.shadowBlur = 22;
+    text(g, 'EXIT', x, y0 - 34, 46, { align: 'center', weight: 900, spacing: 4, color: NEON.lm, outline: true });
+    g.restore();
+  }
+  /** Kante der Lava über x zur Zeit t (Welt): ey plus zwei Wellen. */
+  const lavaWave = (ey, x, t) => ey + 11 * Math.sin(x / 92 + t * 1.4) + 6 * Math.sin(x / 37 - t * 2.3);
+  /** Hitze über der Lava (hinter den Murmeln, über den Bahnen). */
+  function lavaHeat(g, el, sim, v) {
+    const y = el.ey, hg = g.createLinearGradient(0, y - NEON.heat, 0, y);
+    hg.addColorStop(0, 'rgba(255,90,20,0)'); hg.addColorStop(1, 'rgba(255,90,20,0.42)');
+    g.fillStyle = hg; g.fillRect(v.x0, y - NEON.heat, v.x1 - v.x0, NEON.heat + 20);
+  }
+  /** Lava (nach den Bahnen, vor den Murmeln): Wellenkante, Verlauf, Schollen und Adern, Blasen, helle Kante, Funken. */
+  function lavaArt(g, el, sim, v) {
+    const t = sim.t, ey = el.ey, x0 = v.x0 - 20, x1 = v.x1 + 20;
+    if (ey - 30 > v.y1) return;
+    const W = (x) => lavaWave(ey, x, t), step = 12, xs = Math.floor(x0 / step) * step;
+    g.save();
+    g.beginPath(); g.moveTo(xs, v.y1 + 40); for (let x = xs; x <= x1 + step; x += step) g.lineTo(x, W(x)); g.lineTo(x1 + step, v.y1 + 40); g.closePath();
+    const lg = g.createLinearGradient(0, ey - 20, 0, ey + 460);
+    lg.addColorStop(0, NEON.hot); lg.addColorStop(0.05, '#ffb62a'); lg.addColorStop(0.24, '#f2600f'); lg.addColorStop(0.6, '#b0200a'); lg.addColorStop(1, '#4a0806');
+    g.fillStyle = lg; g.fill(); g.clip();
+    // Schollen treiben langsam zur Seite (Lage aus Zelle, Zeit und hash); helle Adern darüber
+    const cw = 260, c0 = Math.floor((x0 - 400) / cw), c1 = Math.ceil((x1 + 400) / cw);
+    for (let c = c0; c <= c1; c++) for (let j = 0; j < 3; j++) {
+      const h = hash(c * 5 + j, 41), dir = j % 2 ? 1 : -1, x = c * cw + cw * hash(c, j + 42) + dir * t * (6 + 8 * h), y = ey + 70 + j * 140 + 90 * hash(c, j + 43), q = 34 + 60 * hash(c, j + 44);
+      if (y - q > v.y1 || x + 2 * q < x0 || x - 2 * q > x1) continue;
+      g.fillStyle = `rgba(80,12,6,${(0.25 + 0.3 * h).toFixed(3)})`; g.beginPath(); g.ellipse(x, y, q * 1.7, q * 0.42, (hash(c, j + 45) - 0.5) * 0.3, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(255,220,110,0.5)'; g.lineWidth = 3; g.beginPath(); g.ellipse(x + 26, y - 22, q * 1.2, q * 0.2, 0, Math.PI, TAU); g.stroke();
+    }
+    // Blasen: wachsen an der Kante und platzen (Zyklus je Stelle, aus t)
+    const bw = 64, b0 = Math.floor(x0 / bw), b1 = Math.ceil(x1 / bw);
+    for (let c = b0; c <= b1; c++) {
+      const per = 1.1 + 1.3 * hash(c, 51), u = (t / per + hash(c, 52)) % 1, x = c * bw + bw * hash(c, 53), y = W(x) + 10 + 40 * hash(c, 54), q = (6 + 16 * hash(c, 55)) * Math.min(1, u * 1.4);
+      if (u > 0.85) { g.strokeStyle = `rgba(255,248,200,${(1 - (u - 0.85) / 0.15).toFixed(3)})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, q * (1 + 2 * (u - 0.85)), Math.PI * 1.05, Math.PI * 1.95); g.stroke(); continue; }
+      g.fillStyle = 'rgba(255,240,150,0.55)'; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill();
+      g.strokeStyle = '#fff8c8'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, q, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+    }
+    g.restore();
+    // helle Kante und Funken
+    g.save(); g.globalCompositeOperation = 'lighter'; g.shadowColor = '#ffae00'; g.shadowBlur = 40; g.strokeStyle = '#fff3b0'; g.lineWidth = 7;
+    g.beginPath(); for (let x = xs; x <= x1 + step; x += step) (x === xs ? g.moveTo(x, W(x)) : g.lineTo(x, W(x))); g.stroke();
+    g.shadowBlur = 10; g.lineCap = 'round';
+    const sw = 22, s0 = Math.floor(x0 / sw), s1 = Math.ceil(x1 / sw);
+    for (let c = s0; c <= s1; c++) {
+      const per = 0.9 + 1.4 * hash(c, 61), u = (t / per + hash(c, 62)) % 1, h2 = hash(c, 63), x = c * sw + sw * hash(c, 64) + (hash(c, 65) - 0.5) * 30 * u, y = W(x) - 6 - u * (60 + 420 * h2 * h2), l = 8 + 16 * hash(c, 66);
+      g.strokeStyle = `rgba(255,${160 + Math.round(80 * hash(c, 67))},70,${(0.9 * (1 - u)).toFixed(3)})`; g.lineWidth = 2 + 3 * hash(c, 68);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (hash(c, 69) - 0.5) * 8, y + l); g.stroke();
+    }
+    g.restore();
+  }
+  /** Lavabombe: Stelle (Vorwarnung) und Pfütze unter den Murmeln. Vorwarnung: rot blinkender Ring auf dem Boden, der
+   *  sich zusammenzieht; dann liegt life Sekunden glühende Lava dort, danach kühlt sie zu dunkler Kruste ab. */
+  function lavaBombs(g, el, sim) {
+    const t = sim.t;
+    for (const s of sparkList(sim, el)) {
+      const u = t - s.a, cx = s.x, cy = s.y + 0.7 * s.d, R = s.R;
+      if (u < 0) continue;
+      if (u < s.w) {
+        const k = u / s.w, on = Math.sin(t * TAU * (3 + 4 * k)) > -0.2 ? 1 : 0.35;
+        g.save(); g.shadowColor = '#ff3b3b'; g.shadowBlur = 18; g.strokeStyle = `rgba(255,70,70,${(0.9 * on).toFixed(3)})`; g.lineWidth = 5;
+        g.beginPath(); g.ellipse(cx, cy, R * (1.6 - 0.6 * k), R * (0.5 - 0.15 * k), 0, 0, TAU); g.stroke();
+        g.fillStyle = `rgba(255,60,40,${(0.18 * on + 0.2 * k).toFixed(3)})`; g.fill(); g.restore();
+        continue;
+      }
+      const v = u - s.w, live = v < s.l, cool = live ? 0 : Math.min(1, (v - s.l) / 1.0);
+      if (cool >= 1 && v - s.l > 2.5) continue;
+      const fade = live ? 1 : Math.max(0, 1 - (v - s.l - 1) / 1.5);
+      g.save(); g.globalAlpha = fade;
+      const pg = g.createRadialGradient(cx, cy - R * 0.2, 0, cx, cy, R * 1.25);
+      if (cool < 1) { pg.addColorStop(0, `rgba(255,242,122,${(1 - cool).toFixed(3)})`); pg.addColorStop(0.45, `rgba(242,96,15,${(1 - 0.6 * cool).toFixed(3)})`); }
+      else { pg.addColorStop(0, 'rgba(60,20,14,0.9)'); pg.addColorStop(0.45, 'rgba(50,16,12,0.85)'); }
+      pg.addColorStop(1, cool < 1 ? `rgba(120,20,8,${(0.9 - 0.5 * cool).toFixed(3)})` : 'rgba(30,10,8,0)');
+      g.fillStyle = pg; g.beginPath();
+      for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI, q = R * (1.2 + 0.08 * Math.sin(5 * a + t * 3 + s.k)); g.lineTo(cx - Math.cos(a) * q, cy - Math.sin(a) * q * 0.55); }
+      g.closePath(); g.fill();
+      if (live) {
+        g.globalCompositeOperation = 'lighter';
+        const gl = g.createRadialGradient(cx, cy, 0, cx, cy, R * 2.4); gl.addColorStop(0, 'rgba(255,140,30,0.45)'); gl.addColorStop(1, 'rgba(255,90,0,0)');
+        g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, R * 2.4, 0, TAU); g.fill();
+        for (let j = 0; j < 5; j++) {
+          const per = 0.5 + 0.4 * hash(s.k * 7 + j, 71), q = ((v / per) + hash(s.k, j + 72)) % 1, bx = cx + (hash(s.k * 3 + j, 73) - 0.5) * R * 1.8, by = cy - R * 0.3 - q * R * 1.4;
+          g.fillStyle = `rgba(255,220,120,${(0.9 * (1 - q)).toFixed(3)})`; g.beginPath(); g.arc(bx, by, 2.5 + 2 * hash(j, s.k), 0, TAU); g.fill();
+        }
+      }
+      g.restore();
+    }
+  }
+  /** Bogen der Lavabombe: aus der Lava (unter der Stelle) hoch über die Stelle und hinab. */
+  function bombArc(s, ey) {
+    const x0 = s.x + (hash(s.k, 31) - 0.5) * 300, y0 = Math.max(ey, s.y + 200), mx = (x0 + s.x) / 2, my = Math.min(y0, s.y) - 360 - 120 * hash(s.k, 32);
+    return (q) => { const a = (1 - q) * (1 - q), b = 2 * q * (1 - q), c = q * q; return [a * x0 + b * mx + c * s.x, a * y0 + b * my + c * (s.y + 0.7 * s.d)]; };
+  }
+  /** Kopf der Lavabombe zur Zeit t (Welt), bis zum Aufschlag; danach die Stelle selbst. */
+  function bombHead(s, ey, t) { const u = Math.min(1, (t - s.a) / s.w); return u < 0 ? null : bombArc(s, ey)(u * u * (3 - 2 * u) * 0.6 + u * 0.4); }
+  /** Lavabombe im Flug (über den Murmeln): glühender Klumpen mit dunkler Kruste und Schweif. */
+  function lavaFlight(g, el, sim) {
+    const t = sim.t;
+    for (const s of sparkList(sim, el)) {
+      const u = (t - s.a) / s.w;
+      if (u < 0 || u > 1) continue;
+      const at = bombArc(s, el.ey), q = u * u * (3 - 2 * u) * 0.6 + u * 0.4;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let j = 12; j >= 1; j--) {
+        const qj = q - 0.025 * j;
+        if (qj < 0) continue;
+        const [x, y] = at(qj), a = 0.55 * (1 - j / 13);
+        g.fillStyle = `rgba(255,${110 + 8 * (12 - j)},30,${a.toFixed(3)})`; g.beginPath(); g.arc(x + (hash(s.k * 17 + j, 33) - 0.5) * 8, y, 3 + 7 * (1 - j / 13), 0, TAU); g.fill();
+      }
+      const [hx, hy] = at(q), R = 0.42 * s.d, hg = g.createRadialGradient(hx, hy, 0, hx, hy, R * 2.6);
+      hg.addColorStop(0, 'rgba(255,200,80,0.8)'); hg.addColorStop(1, 'rgba(255,80,0,0)');
+      g.fillStyle = hg; g.beginPath(); g.arc(hx, hy, R * 2.6, 0, TAU); g.fill();
+      g.globalCompositeOperation = 'source-over';
+      const bg = g.createRadialGradient(hx - R * 0.3, hy - R * 0.3, 0, hx, hy, R);
+      bg.addColorStop(0, NEON.hot); bg.addColorStop(0.5, '#ff7a1a'); bg.addColorStop(1, '#8a1a08');
+      g.fillStyle = bg; g.beginPath(); g.arc(hx, hy, R, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(50,14,8,0.7)';
+      for (let j = 0; j < 3; j++) { const a = t * 6 + j * 2.1 + s.k; g.beginPath(); g.ellipse(hx + Math.cos(a) * R * 0.45, hy + Math.sin(a) * R * 0.45, R * 0.3, R * 0.18, a, 0, TAU); g.fill(); }
+      g.restore();
+    }
+  }
+  /** Nach den Murmeln: Fontäne aus der Lava zur Gefangenen; sie glüht auf, fällt in die Lava und versinkt. Ein Fang
+   *  durch eine Bombe zeigt keine Fontäne, die Murmel versinkt dort in der Pfütze. */
+  function lavaFront(g, el, sim) {
+    const t = sim.t, r = sim.r;
+    for (let i = 0; i < el.n && i < 24; i++) {
+      const ct = el['ct' + i], age = t - ct, rid = el['rid' + i];
+      if (age < 0 || age > NEON.jetT + NEON.sinkT + 0.3) continue;
+      const u = sim.runners.find((q) => q.rid === rid), M = sim.roster[rid];
+      if (!u || !M) continue;
+      const x = u.pm.x, y = u.pm.y, id = rid * 7 + i, bomb = sparkCatch(sim, el, ct, x, y), ys = lavaWave(el.ey, x, t);
+      // Fontäne: Säule von der Kante bis über die Murmel, wächst in 0,12 s, fällt dann in sich zusammen
+      if (!bomb && age < NEON.jetT + 0.25 && ys > y) {
+        const grow = Math.min(1, age / 0.12), fall = age < NEON.jetT ? 0 : (age - NEON.jetT) / 0.25, tip = ys + (y - r * 1.6 - ys) * grow * (1 - fall), wob = Math.sin(t * 30 + id) * 5;
+        g.save(); g.globalCompositeOperation = 'lighter';
+        for (const [sc, c0] of [[1.25, 'rgba(255,96,16,0.9)'], [0.6, 'rgba(255,242,150,0.95)']]) {
+          const w = r * sc, gr = g.createLinearGradient(x, ys, x, tip);
+          gr.addColorStop(0, c0); gr.addColorStop(1, 'rgba(255,160,40,0.55)'); g.fillStyle = gr;
+          g.beginPath(); g.moveTo(x - w * 1.3, ys + 6); g.quadraticCurveTo(x - w * 0.9 + wob, (ys + tip) / 2, x - w * 0.8, tip);
+          g.arc(x, tip, w * 0.8, Math.PI, 0); g.quadraticCurveTo(x + w * 0.9 + wob, (ys + tip) / 2, x + w * 1.3, ys + 6); g.closePath(); g.fill();
+        }
+        for (let j = 0; j < 9; j++) {                                 // Spritzer an der Spitze
+          const a = -Math.PI * (0.15 + 0.7 * hash(id, j)), d = r * (0.6 + 1.8 * hash(id, j + 9)) * Math.min(1, age / 0.25), q = Math.max(0, age - 0.05);
+          g.fillStyle = `rgba(255,${180 + Math.round(60 * hash(id, j + 3))},80,${Math.max(0, 0.9 - age * 1.4).toFixed(3)})`;
+          g.beginPath(); g.arc(x + Math.cos(a) * d, tip + Math.sin(a) * d + 900 * q * q, 3 + 4 * hash(id, j + 5), 0, TAU); g.fill();
+        }
+        const lg = g.createRadialGradient(x, y, 0, x, y, 280); lg.addColorStop(0, `rgba(255,150,40,${(0.5 * (1 - fall)).toFixed(3)})`); lg.addColorStop(1, 'rgba(255,120,30,0)');
+        g.fillStyle = lg; g.beginPath(); g.arc(x, y, 280, 0, TAU); g.fill();
+        g.restore();
+      }
+      // die Murmel: glüht, dann fällt sie (bei der Bombe sinkt sie an Ort und Stelle), oberhalb der Lava sichtbar
+      const k = Math.max(0, age - NEON.jetT * (bomb ? 0.2 : 1)), dy = bomb ? Math.min(2.2 * r, k * 3 * r) : 1600 * k * k, my = y + dy;
+      const surf = bomb ? y + 0.9 * r : Math.min(ys, lavaWave(el.ey, x, t));
+      if (my - r > surf) continue;
+      g.save(); g.beginPath(); g.rect(x - 3 * r, my - 4 * r, 6 * r, surf - (my - 4 * r)); g.clip();
+      g.shadowColor = '#ff7a00'; g.shadowBlur = 30; g.fillStyle = `rgba(255,140,30,${Math.min(0.9, 0.3 + age * 2).toFixed(3)})`; g.beginPath(); g.arc(x, my, r * 1.2, 0, TAU); g.fill();
+      g.shadowBlur = 0;
+      marble(g, x, my, r, M.name, M.color, 0, { noShadow: true, cm: M.cm, band: M.band, mood: 'fear', look: [0, 1], t, id: rid });
+      const hot = Math.min(0.75, age * 1.6);
+      g.globalAlpha = hot; g.globalCompositeOperation = 'source-atop';
+      const hg = g.createLinearGradient(0, my + r, 0, my - r); hg.addColorStop(0, '#ffb62a'); hg.addColorStop(1, 'rgba(255,90,20,0.3)');
+      g.fillStyle = hg; g.beginPath(); g.arc(x, my, r, 0, TAU); g.fill();
+      g.restore();
+    }
+  }
+  /** Marke im Lava-Level: Die Markierte glüht rot und schwitzt (Tropfen fliegen seitlich weg). Kein Warnschild.
+   *  Wie huntMark: k blendet ein, warn läuft von 0 bis 1 zum Fang hin. */
+  function lavaMark(g, x, y, r, k, warn, t) {
+    const p = 0.5 + 0.5 * Math.sin(t * TAU * (2 + 2 * warn));
+    g.save(); g.globalAlpha = k; g.globalCompositeOperation = 'lighter';
+    const R = r * (1.8 + 0.5 * warn), gl = g.createRadialGradient(x, y, r * 0.6, x, y, R);
+    gl.addColorStop(0, `rgba(255,40,30,${(0.35 + 0.35 * warn * p).toFixed(3)})`); gl.addColorStop(1, 'rgba(255,30,20,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = `rgba(255,70,60,${(0.55 + 0.4 * warn).toFixed(3)})`; g.lineWidth = r * 0.12; g.beginPath(); g.arc(x, y, r * 1.02, 0, TAU); g.stroke();
+    // Schweißtropfen: je Zyklus einer links und rechts, fliegen im Bogen weg und fallen
+    for (let j = 0; j < 4; j++) {
+      const per = 0.55 - 0.15 * warn, u = ((t / per) + j * 0.25) % 1, side = j % 2 ? 1 : -1, a0 = -Math.PI / 2 + side * 0.7;
+      const sx = x + Math.cos(a0) * r * 0.95 + side * u * r * 0.9, sy = y + Math.sin(a0) * r * 0.95 - u * r * 0.3 + u * u * r * 1.6, q = r * (0.16 - 0.06 * u);
+      g.fillStyle = `rgba(190,235,255,${(0.95 * (1 - u)).toFixed(3)})`;
+      g.beginPath(); g.moveTo(sx, sy - q * 1.8); g.quadraticCurveTo(sx + q, sy - q * 0.2, sx, sy + q); g.quadraticCurveTo(sx - q, sy - q * 0.2, sx, sy - q * 1.8); g.fill();
+    }
+    g.restore();
+  }
+
   /** Riesenschneeball (type 'chaser', skin 'snowball', Finale F1): Vor dem Start liegt er hinter einem Holzkeil, der
    *  beim Start wegkippt. Gefangene Murmeln stecken im Ball und drehen mit; der Ball wächst je Fang. Am Ende der Bahn
    *  zerplatzt er an der Wand zu einem Schneehaufen. Liest nur den Zustand (s, n, rid, a, startAt, endAt). */
@@ -5612,5 +5911,6 @@
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, iceFront, huntMark, huntAt, stormArt, stormMark, stormEdge, STORM,
-    PAPER, paperSheet, paperDesk, paperElement, sparkList, sparkFlight, sparkHead, paperSpring, burnArt, burnFront, burnMark, burnTop };
+    PAPER, paperSheet, paperDesk, paperElement, sparkList, sparkFlight, sparkHead, paperSpring, burnArt, burnFront, burnMark, burnTop,
+    NEON, neonStage, neonElement, neonExit, lavaWave, lavaHeat, lavaArt, lavaBombs, lavaFlight, lavaFront, lavaMark, bombHead };
 })(typeof window !== 'undefined' ? window : globalThis);

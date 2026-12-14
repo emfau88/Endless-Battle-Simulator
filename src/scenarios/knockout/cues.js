@@ -35,9 +35,12 @@
     // Brandrand (Jagd J9): leises Knistern, wenn das Feuer sich eine aussucht; weiches Auffauchen bei der Stichflamme
     cue_crackle: { label: 'Feuer knistert', samples: ['synth:liga-crackle'], gain: 0.13, semis: 0, detune: 0.3, minGap: 0.8 },
     cue_whoosh: { label: 'Stichflamme (Auffauchen)', samples: ['synth:liga-whoosh'], gain: 0.16, semis: 0, detune: 0.3, minGap: 0.3 },
+    // Lava (Jagd J10): tiefes, weiches Blubbern, wenn die Lava sich eine aussucht; weiches Zischen beim Fang (Fontäne)
+    cue_bubble: { label: 'Lava blubbert', samples: ['synth:liga-bubble'], gain: 0.15, semis: 0, detune: 0.3, minGap: 0.8 },
+    cue_hiss: { label: 'Lava zischt', samples: ['synth:liga-hiss'], gain: 0.14, semis: 0, detune: 0.3, minGap: 0.3 },
   };
   /** Aus-Grund → eigener Klang (zusätzlich zum weichen Plopp). Was hier fehlt, hat nur das Plopp. */
-  const OUT = { frozen: 'cue_freeze', ufo: 'cue_beam', knocked: 'cue_smash', hit: 'cue_smash', ice: 'cue_crack', space: 'cue_void', drain: 'cue_void', vacuum: 'cue_void', zapped: 'cue_zap', burned: 'cue_whoosh' };
+  const OUT = { frozen: 'cue_freeze', ufo: 'cue_beam', knocked: 'cue_smash', hit: 'cue_smash', ice: 'cue_crack', space: 'cue_void', drain: 'cue_void', vacuum: 'cue_void', zapped: 'cue_zap', burned: 'cue_whoosh', melted: 'cue_hiss' };
 
   /** Klang zu einer Meldung der Simulation, oder ''. */
   function cueOf(note) {

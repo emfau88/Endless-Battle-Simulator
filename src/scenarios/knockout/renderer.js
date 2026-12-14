@@ -271,14 +271,19 @@
       g.translate(W / 2, H / 2); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
       // Papier brennt (J9): Blatt mit Kritzelei statt der Kacheln, bewegte Teile in Tinte, darüber der Brandrand
       const paper = !!sim.level.paper, bz = sim.hunter && sim.hunter.kind === 'burn' ? sim.hunter : null;
-      if (paper) { A.paperDesk(g, v); g.drawImage(this.paperC || (this.paperC = A.paperSheet(sim, this.px)), 0, 0, sim.W, sim.H); }
+      // Lava steigt (J10): Bahnen als Neonröhren statt der Kacheln, Hitze über der Lava, die Lava vor den Murmeln
+      const lava = !!sim.level.lava, lz = sim.hunter && sim.hunter.kind === 'lava' ? sim.hunter : null;
+      if (lava) { if (lz) A.lavaHeat(g, lz, sim, v); A.neonStage(g, sim, v); }
+      else if (paper) { A.paperDesk(g, v); g.drawImage(this.paperC || (this.paperC = A.paperSheet(sim, this.px)), 0, 0, sim.W, sim.H); }
       else for (let iy = ty0; iy <= ty1; iy++) {
         for (let ix = tx0; ix <= tx1; ix++) {
           g.drawImage(this.tile(ix, iy), ix * TILE - BLEED, iy * TILE - BLEED, TILE + 2 * BLEED, TILE + 2 * BLEED);
         }
       }
-      if (st.finish && !paper) A.finishLine(g, st.finish, sim.T);
-      for (const el of st.elements) if (seen(el, v)) { if (paper) A.paperElement(g, el, rt); else A.drawElement(g, el, sim, rt, sim.t); }
+      if (st.finish && lava) A.neonExit(g, st.finish, sim);
+      else if (st.finish && !paper) A.finishLine(g, st.finish, sim.T);
+      for (const el of st.elements) if (seen(el, v)) { if (lava) A.neonElement(g, el, sim, rt); else if (paper) A.paperElement(g, el, rt); else A.drawElement(g, el, sim, rt, sim.t); }
+      if (lz) A.lavaBombs(g, lz, sim);
       for (const { t, b } of this.tramps) if (hit(b, v)) (paper ? A.paperSpring : A.tramp)(g, t, A.trampSquash(sim, t));
       if (paper && bz) A.burnArt(g, bz, sim);
       for (const sec of sim.sections) if (sec.sch && hit(sec.sch.box, v)) this.lamps(g, sec);
@@ -329,11 +334,12 @@
       // Gewitterwolke (J2): nach den Murmeln, im Bild gezeichnet (Kehrwert der Welt-Verschiebung), vor der Marke
       if (sz) { g.save(); g.translate(cam.x, cam.y); g.scale(1 / cam.z, 1 / cam.z); g.translate(-W / 2, -H / 2); A.stormArt(g, sz, sim); g.restore(); }
       if (paper && bz) { A.burnFront(g, bz, sim); A.sparkFlight(g, bz, sim); }                       // Stichflamme und Asche (J9), in der Welt
+      if (lz) { A.lavaArt(g, lz, sim, v); A.lavaFront(g, lz, sim); A.lavaFlight(g, lz, sim); }          // Lava, Fontäne, Bomben (J10)
       // Jagd-Rennen (J1): Ziel-Marke auf der Markierten; blendet nach dem Setzen oder Springen in 0,15 s ein
       const hz = sim.hunter;
       if (hz && hz.mark >= 0 && marks) {
         const u = runners.find((q) => q.rid === hz.mark);
-        if (u && u.pm.active && !u.out) (sz ? A.stormMark : bz ? A.burnMark : A.huntMark)(g, u.pm.x, u.pm.y, r, Math.min(1, (sim.t - hz.markT) / 0.15), Math.max(0, Math.min(1, 1 - (hz.next - sim.t) / sim.hunt.warn)), sim.t);
+        if (u && u.pm.active && !u.out) (sz ? A.stormMark : bz ? A.burnMark : lz ? A.lavaMark : A.huntMark)(g, u.pm.x, u.pm.y, r, Math.min(1, (sim.t - hz.markT) / 0.15), Math.max(0, Math.min(1, 1 - (hz.next - sim.t) / sim.hunt.warn)), sim.t);
       }
       if (sim.level.words) A.comicWords(g, sim, v, sim.level.words);   // J4 Comic-Wörter
       // Glitzern an der Ziellinie für jede, die gerade durch ist (nur im Finale; in den Schleusen heißt „finished“ drin)
@@ -655,7 +661,8 @@
     huntShort(g) {
       const sim = this.sim, W = sim.W, H = sim.H, cam = sim.cam, now = sim.t, z = sim.hunter, kind = EBS.KnockoutHunt.KIND[sim.hunt.kind];
       // burn (J9): Regelzeile im verkohlten Rand oben, Karten in Glut-Orange
-      const storm = sim.hunt.kind === 'storm', burn = sim.hunt.kind === 'burn', color = storm ? A.STORM.bolt : burn ? '#ffb347' : '#ffb36b', rule = sim.hook || kind.rule;
+      // lava (J10): Regelzeile wie beim Brand oben im sicheren Feld (drei Sekunden), Karten in Lava-Orange
+      const storm = sim.hunt.kind === 'storm', lava = sim.hunt.kind === 'lava', burn = sim.hunt.kind === 'burn' || lava, color = storm ? A.STORM.bolt : burn ? '#ffb347' : '#ffb36b', rule = sim.hook || kind.rule;
       // Schutzzone der Shorts (level.safe, KnockoutHunt.SAFE): Regelzeile, Karten und Sieg nur im sicheren Feld
       const SF = sim.level.safe ? EBS.KnockoutHunt.SAFE : { top: 0, bottom: 0, right: 0 }, sw = W - SF.right, mx = sw / 2, yMax = H - SF.bottom;
       const edge = storm ? A.stormEdge(sim, z) : { ys: 0, k: 1 }, top = storm ? Math.max(0, edge.ys) + 40 : burn ? Math.max(150, SF.top + 40) : H * 0.2;
@@ -663,7 +670,7 @@
       // 1 · Regelzeile: in der Wolke; blendet aus, wenn die Wolke aus dem Bild fährt
       if (sim.winnerT < 0) {
         const y = storm ? edge.ys - 300 * edge.k : burn ? Math.max(92, SF.top + 72) : H * 0.07, k = (storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1) * ((storm || burn) && z.t0 >= 0 ? Math.max(0, Math.min(1, (z.t0 + 3.2 - now) / 0.4)) : 1);   // in der Wolke nur die ersten drei Sekunden
-        if (k > 0) A.text(g, rule, mx, Math.max(70, y), burn ? 62 : 54, { align: 'center', weight: 900, spacing: 3, color: burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: sw * 0.92 });
+        if (k > 0) { if (lava) { g.save(); g.shadowColor = '#ff5a00'; g.shadowBlur = 30; } A.text(g, rule, mx, Math.max(70, y), burn ? 62 : 54, { align: 'center', weight: 900, spacing: 3, color: lava ? '#ffe28a' : burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: sw * 0.92 }); if (lava) g.restore(); }
       }
       const scr = (x, y) => [W / 2 + (x - cam.x) * cam.z, H / 2 + (y - cam.y) * cam.z];
       const placed = [], free = (b) => !placed.some((p) => b.x0 < p.x0 + p.w && p.x0 < b.x0 + b.w && b.y0 < p.y0 + p.h + 6 && p.y0 < b.y0 + b.h + 6);
@@ -675,7 +682,8 @@
         const [x, y] = scr(q.x, q.y), rise = 20 * Math.min(1, age / 0.4);
         let cx = Math.max(230, Math.min(sw - 230, x + (x > mx ? -150 : 150))), cy = Math.max(top + 30, Math.min(Math.min(H * 0.9, yMax - 50), y + 2.4 * sim.r * cam.z + 30 - rise));
         let b = this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, 0, true);
-        for (let n = 0; n < 6 && !free(b); n++) { cy += b.h + 8; b = this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, 0, true); }
+        // lava (J10): Die Fänge liegen knapp über der Zone unten, dort stapeln die Karten nach oben
+        for (let n = 0; n < 6 && !free(b); n++) { cy += (lava ? -1 : 1) * (b.h + 8); b = this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, 0, true); }
         placed.push(this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, k));
       }
       // 3 · Glück und Pech (SHORTCUT, BOUNCE, SPEED STRIP, STUCK IN GUM): kleine Karte mit Bild der Murmel, die zwei jüngsten
@@ -688,13 +696,13 @@
         placed.push(this.outTag(g, M, `${q.what}!`, x, sy, k, false, q.kind === 'bad' ? 'bad' : true));
       }
       // Funkenflug (J9): SPARK! über dem Brandloch, solange es brennt
-      if (burn && sim.winnerT < 0) for (const s of A.sparkList(sim, z)) {
+      if (burn && sim.winnerT < 0) for (const s of A.sparkList(sim, z)) {                    // lava: LAVA BOMB! links neben der Bombe (rechts oben steht im Finale EXIT)
         // ab dem Abflug bis kurz nach dem Aufschlag; fällt jemand hinein, übernimmt das BURNED-Schild
-        const v = now - s.a, end = s.w + 0.5;
+        const v = now - s.a, end = s.w + (lava ? 0.15 : 0.5);                 // lava: weg beim Aufschlag (Karten darunter)
         if (v < 0 || v > end || z['sv' + s.k] >= 0) continue;
         // das Wort reitet auf dem Funken (über dem Feld, weg von den BURNED-Schildern) und bleibt über der Stelle stehen
-        const [hx, hy] = A.sparkHead(s, now), [x, y] = scr(hx, hy), k = fade(v, 0.1, end - 0.4, 0.3);
-        A.text(g, 'SPARK!', Math.max(130, Math.min(sw - 130, x)), Math.max(top + 40, Math.min(yMax - 60, y - 2.6 * sim.r * cam.z)), 50, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#ffb347' });
+        const [hx, hy] = lava ? A.bombHead(s, z.ey, now) : A.sparkHead(s, now), [x, y] = scr(hx, hy), k = fade(v, 0.1, end - 0.4, 0.3);
+        A.text(g, lava ? 'LAVA BOMB!' : 'SPARK!', Math.max(lava ? 150 : 130, Math.min(sw - 130, lava ? x - 210 : x)), Math.max(top + 40, Math.min(yMax - 60, y - 2.6 * sim.r * cam.z)), 50, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#ffb347' });
       }
       // 4 · Sieg
       if (sim.winnerT >= 0 && sim.winner >= 0) {

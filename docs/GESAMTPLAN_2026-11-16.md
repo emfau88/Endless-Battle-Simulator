@@ -30,8 +30,9 @@ zuerst nur Shorts): J3 Wurm, J6 Short WORM TOWER, J5, J7; danach die langen Vide
 THE MAP IS BURNING, J10 THE LAVA IS RISING, J11 SNAKE PIT (Jagd-Plan, Abschnitt 13). **Erledigt:** J9 (Short THE MAP IS
 BURNING, Papier brennt ab, in Arbeit bis Stopp 5), nachgebessert am 13.12.: Kamera folgt dem Blatt, neue Schutzzone für
 alle Shorts (Jagd-Plan, Abschnitt 13); zweite Nachbesserung am 14.12.: Funkenflug und Duell am Tor, damit das Ende offen
-bleibt. **Läuft:** Stopp 5, das Urteil des Nutzers zu Bilderbogen mit Maske und Probe.
-**Offen:** J10, J11; Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
+bleibt. J10 (Short THE LAVA IS RISING, Neon, Lava steigt, Flucht nach oben über Aufwind-Säulen, in Arbeit bis Stopp 6)
+am 14.12. **Läuft:** Stopp 5 und Stopp 6, das Urteil des Nutzers zu Bilderbogen mit Maske und Probe.
+**Offen:** J11; Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;

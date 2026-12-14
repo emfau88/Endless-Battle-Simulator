@@ -945,3 +945,57 @@ test('Jagd (J9): THE MAP IS BURNING: Länge, erster Fang bis 3 s, Kamera folgt d
   for (let n = 0; e.phase !== 'end' && n < 60 * 40; n++) e.stepOnce();
   assert.equal(e.stateHash(), a.stateHash());
 });
+test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt mit, Fänge im sicheren Feld, Lavabomben, Duell am Tor, Laden gleich', () => {
+  const HK = EBS.KnockoutHunt, L = LEVELS.lavarise, S = HK.SAFE;
+  assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'lava'); assert.equal(L.rules.hunt.escape, 1);
+  assert.equal(L.sound, 'cues'); assert.ok(/in Arbeit/.test(L.menu)); assert.ok(L.lava && L.safe && L.cam.rise);
+  assert.equal(HK.KIND.lava.how, 'melted'); assert.equal(EBS.KnockoutCues.cueOf({ kind: 'out', how: 'melted' }), 'cue_hiss');
+  // Seed 162 (Seed-Suche J10): COBALT führt 5 s vor dem Ziel nicht; eine Lavabombe trifft die Führende, sechs Wechsel an der Spitze
+  const make = () => makeSim(EBS, { seed: 162, aspect: '9:16', params: { mode: 'level', levelId: 'lavarise', intro: 'off' } });
+  const a = make(), marked = new Set(), cues = new Set();
+  const scr = (x, y) => [(x - a.cam.x) * a.cam.z + 540, (y - a.cam.y) * a.cam.z + 960], safe = ([x, y]) => x > 0 && x < 1080 - S.right && y > S.top && y < 1920 - S.bottom;
+  let ey = a.hunter.ey, sank = 0, seen = 0, fast = 0, px = a.cam.x, py = a.cam.y, winSafe = null, outSafe = 0, outN = 0, lead = [];
+  for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) {
+    a.stepOnce();
+    if (a.hunter.ey > ey + 1e-9) sank++;
+    ey = a.hunter.ey;
+    if (Math.hypot(a.cam.x - px, a.cam.y - py) * a.cam.z / a.dt > 600) fast++;
+    px = a.cam.x; py = a.cam.y;
+    const live = a.runners.filter((u) => !u.out); if (live.length) lead.push([a.t, live.reduce((p, q) => (q.prog > p.prog ? q : p)).rid]);
+    if (a.winnerT >= 0 && winSafe === null) { const w = a.runners.find((u) => u.rid === a.winner); winSafe = safe(scr(w.pm.x, w.pm.y)); }
+    if (a.hunter.mark >= 0) marked.add(a.hunter.mark);
+    for (; seen < a.eventSeq; seen++) {
+      const ev = a.events[seen % a.events.length]; cues.add(ev.type);
+      if (ev.type === 'knockout') { outN++; if (safe([ev.x, ev.y])) outSafe++; }
+    }
+  }
+  const z = a.hunter;
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.ok(z.ct0 <= 3, `erster Fang ${z.ct0}`);
+  assert.equal(fast, 0, 'keine schnellen Schwenks'); assert.ok(a.cam.z * 2 * a.r >= 70 && a.cam.z * 2 * a.r <= 110, `Murmel ${a.cam.z * 2 * a.r} Bildpunkte`);
+  assert.ok(winSafe, 'Siegerin im sicheren Feld');
+  assert.equal(outN, 11); assert.equal(outSafe, outN, 'jeder Fang im sicheren Feld');
+  assert.equal(sank, 0, 'die Lava sinkt nie');
+  assert.equal(z.n, 11); assert.equal(a.runners.filter((u) => !u.out).length, 1);
+  assert.ok(a.notes.filter((q) => q.kind === 'out').every((q) => q.how === 'melted'));
+  assert.ok(marked.size >= 3, `Markierte ${marked.size}`);
+  assert.equal(a.roster[a.winner].name, 'COBALT');
+  const sv = [0, 1, 2, 3, 4, 5].map((k) => z['sv' + k]).filter((r) => r >= 0);
+  assert.ok(z.sk >= 3 && sv.length >= 1, `Bomben ${z.sk}, Opfer ${sv.length}`);
+  assert.ok(a.holdOpen, 'das Tor vor dem Ausgang hat geöffnet');
+  const at5 = lead.filter(([t]) => t <= a.winnerT - 5).pop();
+  assert.notEqual(at5[1], a.winner, 'die Siegerin führt 5 s vor dem Ziel nicht');
+  assert.ok(cues.has('cue_bubble'), 'Blubbern im Ton');
+  // Sichern nach dem vierten Fang und mitten im Bombenflug, in eine neue Simulation laden: gleiches Rennen, gleiche Lava
+  for (const stop of [(s) => s.hunter.n >= 4, (s) => s.hunter.sk >= 1 && s.t >= s.hunter.sa0 + 0.4]) {
+    const b = make();
+    while (!stop(b)) b.stepOnce();
+    const c = make(); c.loadState(b.saveState());
+    for (let n = 0; c.phase !== 'end' && n < 60 * 40; n++) c.stepOnce();
+    assert.equal(c.stateHash(), a.stateHash());
+    for (const k of HK.STATE) assert.equal(c.hunter[k], z[k], `Lava ${k}`);
+  }
+});
+

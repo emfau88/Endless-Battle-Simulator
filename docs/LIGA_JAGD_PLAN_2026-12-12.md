@@ -33,8 +33,8 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Erledigt** (12.12.2026), Probe-Level `jagd-probe` mit roter Linie; Messung und Abweichungen in Abschnitt 9 |
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
 | J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Erledigt** (13.12.2026), nachgebessert am selben Tag (Kamera folgt dem Blatt, Schutzzone der Shorts), wartet auf Stopp 5; Messung, Abweichungen und Seed in Abschnitt 13 |
-| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Offen**, als Nächstes nach Stopp 5, Abschnitt 13 |
-| J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Offen**, nach J10, Abschnitt 13 |
+| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Erledigt** (14.12.2026), wartet auf Stopp 6; Machbarkeit, Messung, Abweichungen und Seed 162 in Abschnitt 13 |
+| J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Offen**, nach Stopp 6, Abschnitt 13 |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, nach den neuen Bühnen |
 | J6 | Short WORM TOWER | **Offen**, nach J3 |
 | J5 | Glück, Pech und Gags rund um den Jäger, Ton | **Offen**, nach J6 |
@@ -558,6 +558,7 @@ die langen Videos J4, J4b, J8. Die Pakete stehen hier weiter in ihrer Nummernfol
 | 2 | nach J4 (rückt mit den langen Videos nach hinten) | Bilderbogen, 20-s-Probe WORM VALLEY | Weg zur Ziel-Länge (5 bis 10 min), Hindernisse unter dem Wurm |
 | 3 | nach J7 | Probe Schleim | Schleim ja oder nein |
 | 5 | nach J9 (erreicht am 13.12.2026) | Bilderbogen, 20-s-Probe THE MAP IS BURNING | Tempo, Brandrand, Marke, Ton; Export und Upload; Wurm danach als Turm oder auf neuer Bühne |
+| 6 | nach J10 (erreicht am 14.12.2026) | Bilderbogen mit Maske, 20-s-Probe THE LAVA IS RISING | Aufwind-Säulen statt Trampoline, Neon, Lava, Fontäne, Bomben, Ton; Export und Upload |
 
 Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit den Startwerten durchgebaut.
 
@@ -786,12 +787,88 @@ nicht, Laden mitten im Funkenflug). Seek-Probe Seed 8 bei 2,9, 11,6, 12,0, 12,3,
 
 ### J10 · Short THE LAVA IS RISING (Flucht nach oben)
 
-- **Idee:** Die Lava steigt von unten, die Murmeln springen über Trampoline und Plattformen nach oben. Dunkles
-  Bild mit Neon (`#35e8ff`, `#ff4fd8`, `#b6ff3c` auf `#050a1e`), Lava von `#fff27a` bis `#4a0806`. Vorlage `lava()`.
+- **Idee:** Die Lava steigt von unten, die Murmeln fliehen nach oben. Dunkles Bild mit Neon (`#35e8ff`, `#ff4fd8`,
+  `#b6ff3c` auf `#050a1e`), Lava von `#fff27a` bis `#4a0806`. Vorlage `lava()`.
 - **Regel:** `kind: 'lava'`, Aus-Grund `melted`; die Linie kommt von unten und steigt. Ziel ist oben.
-- **Offene Frage für den Bau:** Kommen die Murmeln mit unserer Physik zuverlässig nach oben (Trampoline, Aufzüge,
-  Kanonen)? Erst eine Messung mit einer kurzen Probe-Strecke, dann das Level.
 - **Abnahme** wie J9, danach Stopp 6.
+
+**Erledigt am 14.12.2026** (wartet auf Stopp 6). Level `lavarise` in `levels/lava.js` (Maße in `LAVA` an einer Stelle),
+in der Oberfläche „Jagd · The Lava Is Rising (Short, in Arbeit)“.
+
+**Schritt 1 · Machbarkeit (je 50 Läufe, 12 Murmeln, nur lokale Probe-Strecken unter `output/jagd-j10/`):**
+
+| Weg nach oben | erreichen die obere Linie | Anstöße, Hänger |
+|---|---|---|
+| Trampolin-Mulden links und rechts im Wechsel | im Mittel 5 von 12 in 50 s, nie alle | 17, 4 |
+| Trampolin-Gruben mit Viertelbogen | 0 von 12 in 50 s | 968, 70 |
+| **Aufwind-Säulen (bestehende Zone `blower`)** | **12 von 12 in 50 von 50**, die Letzte im Median nach 29,6 s | **0, 0** |
+
+Trampoline werfen die Murmeln zu ungleich: Sie fallen über mehrere Ebenen zurück, stauen sich in den Gruben, oder ein
+Haufen liegt auf dem Trampolin und dämpft den Stoß. Die Aufwind-Säule hebt dagegen jede Murmel gleich sicher. **Es
+brauchte kein neues Physik-Element:** Eine Säule mit Aufwind (`fy` 3400, höchstens 520 Einheiten je Sekunde) am tiefen
+Ende jeder Ebene trägt bis knapp über das hohe Ende der nächsten Ebene, dort schiebt ein Querstrom (`fx` 1400) auf den
+Boden hinüber. Die Ebenen liegen im Zickzack übereinander (Gefälle wechselt), neun Stück, 260 Einheiten Abstand.
+
+**Bau:**
+
+- **Strecke:** Startregal mit vier Klappen über der untersten Ebene, acht Ebenen mit Aufwind-Säulen an den Wänden, oben
+  der Ausgang: 7° Gefälle zum Tor (Wartebereich), dahinter 9° Sprint, ein Drehkreuz mit drei Armen (0,3 Umdrehungen je
+  Sekunde gegen die Laufrichtung) und EXIT bei 82 % des Bretts.
+- **Jäger `lava`** (Logik wie Wolke und Brand, nur von unten): Die Lava steht anfangs 1,6 Breiten unter dem untersten
+  Boden, steigt mit dem Gummiband auf `edge` 3,2 Breiten unter die Letzte und im Takt mit Sprint auf die Markierte zu;
+  sie sinkt nie. Wer unter der Kante ist, schmilzt sofort. „Letzte“ heißt die Unterste (kleinster Fortschritt).
+- **Glück und Pech: Lavabomben** (Funkenflug aus J9 wiederverwendet). Ab 46, 60 und 74 % des Wegs der Führenden spuckt die
+  Lava eine Bombe im Bogen vor die Führende, mit 50 % eine vierte beim Öffnen des Tors. Vorwarnung 0,8 s: rot blinkender
+  Ring auf dem Boden und `LAVA BOMB!` auf der Bombe. Dann 1,3 s eine glühende Pfütze; wer hineinrollt, ist `melted`.
+  Bomben landen nur auf Böden, nie in den Säulen (`okAt`).
+- **Duell am Tor** wie J9: Das Tor hält die Ersten, bis höchstens drei übrig sind und die Lava 0,45 s ruhig war,
+  spätestens 1,5 s nach der Ersten.
+- **Kamera** (`cam.rise`): fester Zoom 1,28 (Murmel 72 Bildpunkte), der Schacht steht links im sicheren Feld. Die Kamera
+  steigt mit der Lava: Ihre Kante steht bei 75 % der Bildhöhe, knapp über der Zone unten. Die Vorderste bleibt unter der
+  Zone oben, solange die Unterste über der Zone unten bleibt. Höchsttempo 0,3 Bildhöhen je Sekunde, Nachlauf 0,6 s.
+- **Bild:** neue Optik `neon` (Verlauf `#050a1e` bis `#2a0714`, Neonraster 90 Einheiten, ferne Lichter, große Pfeile nach
+  oben). Böden als Neonröhren (Cyan und Magenta im Wechsel, Ausgang Lime, weiße Innenlinie), Wände violett. Säulen mit
+  steigenden Pfeilen, Querstrom mit Pfeilen zur Seite. Lava mit Wellenkante, Schollen, Adern, Blasen, Funken und Hitze
+  darüber. Markierte: glüht rot und schwitzt (Tropfen), kein Warnschild. Fang: Fontäne aus der Lava zur Markierten, sie
+  glüht auf, fällt und versinkt; `NAME MELTED!`. Sieg `NAME ESCAPED!`. Regelzeile `THE LAVA IS RISING` 3 s oben.
+- **Ton:** `cue_bubble` (tiefes weiches Blubbern beim Markieren) und `cue_hiss` (weiches Zischen beim Fang), beide in
+  `lib/audio.mjs` erzeugt; keine Musik, kein Grundgeräusch.
+
+**Messung (50 Läufe, Seeds 1 bis 50):** Länge Median 22,53 s (20,32 bis 25,0), **50 von 50 zwischen 20 und 25 s**, erster
+Fang spätestens bei 2,85 s, genau eine Siegerin in 50 von 50, keine Anstöße, keine Hänger. **Die Führende 5 s vor dem
+Ziel gewinnt in 19 von 50.** Mindestens ein Führungswechsel in den letzten 4 s in 48 von 50. Bomben je Lauf im Median 4,
+in 33 Läufen schmilzt jemand in einer Pfütze, immer die Führende. Am Tor sind immer drei übrig.
+
+Kamera über 50 Läufe: 1 von 550 Fängen knapp in der Zone oben (Seed 2, Bild-y 168 statt über 180), alle anderen im
+sicheren Feld; keine Siegerin außerhalb; keine Fahrt über 600 Bildpunkte je Sekunde.
+
+**Seed-Suche (250 Läufe):** 246 zwischen 20 und 25 s (19,92 bis 26,5), genau eine Siegerin in 250, keine Anstöße. Die
+Führende 5 s vor dem Ziel gewinnt in 87, ein Wechsel in den letzten 4 s in 238. Kandidaten (Siegerin führt 5 s vorher
+nicht, Wechsel in den letzten 4 s, Bomben-Opfer): 102. **Empfohlen: Seed 162**, Länge 21,75 s. Elf Fänge ab 1,33 s, vier
+Bomben; die vierte fällt beim Öffnen des Tors. COCOA schmilzt bei 19,47 s, die führende GHOST rollt bei 19,68 s in die
+Pfütze, COBALT entkommt bei 20,52 s. Sechs Führungswechsel in den letzten 4 s.
+
+Geprüft: neuer Test in `test/knockout-liga.test.mjs` (Seed 162: Länge, erster Fang, ruhige Kamera, Murmel 70 bis 110
+Bildpunkte, alle Fänge und die Siegerin im sicheren Feld, Lava sinkt nie, Bomben-Opfer, Tor, Siegerin führt 5 s vorher
+nicht, Blubbern im Ton, Laden nach dem vierten Fang und mitten im Bombenflug); Liga-Tests 33 von 33. Seek-Probe Seed 162
+bei 2,5, 4,15 (Fontäne), 8,0, 19,17 (Bombe im Flug), 19,55 (Fontäne), 20,07 (Pfütze) und 21,0 s: Zustand und Bild
+gleich. `npm run golden`: identisch mit der Referenz. Bilderbogen mit Maske und Probe (20 s, 60 fps, mit Ton) liegen lokal
+in `output/jagd-j10/`.
+
+**Abweichungen vom Plan (Code gewinnt):**
+
+1. **Aufwind-Säulen statt Trampoline:** Die Machbarkeit oben zeigt, dass Trampoline nicht zuverlässig nach oben
+   tragen. Die Säulen sind der bestehende Baustein `blower`; es gibt keine neuen Physik-Elemente. Darum zeigt das Bild
+   keine Trampoline mit Flugbahnen wie die Vorlage, sondern Säulen mit steigenden Pfeilen.
+2. **Kein Höhenmesser:** Rechts liegt die Schutzzone, links ist kein Platz neben dem Schacht.
+3. **Lavabomben statt blinkender Plattformen oder Mischer:** Sie kommen aus dem Funkenflug von J9 (gleicher Zustand,
+   gleiche Vorwarnung), sind gut zu sehen und treffen fast immer die Führende. Dazu Tor und Drehkreuz am Ausgang.
+4. **Wartebereich 7° statt flach:** Bei 3° kroch die Letzte nach dem Öffnen langsam zum Tor, acht von 50 Läufen wurden
+   zu lang. Drehkreuz 0,3 statt 0,8 Umdrehungen je Sekunde (schneller warf es die Einzelne zurück).
+5. **`first` 2,4 s, Takt sonst wie STORM TOWER;** Startregal 200 Einheiten über der untersten Ebene, die Lava beginnt
+   unter dem Boden (sonst Fänge schon beim Fallen aus dem Regal).
+6. **Kamera mit fester Breite und festem Zoom**, sie steigt nur. Im Finale kann die Lava schneller steigen, als die
+   Kamera folgt; dann steht die Kante höher im Bild (sieht man in Seed 162 kurz vor dem Sieg).
 
 ### J11 · Short SNAKE PIT (Arena von oben)
 
