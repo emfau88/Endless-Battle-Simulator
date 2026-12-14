@@ -31,7 +31,7 @@ THE MAP IS BURNING, J10 THE LAVA IS RISING, J11 SNAKE PIT (Jagd-Plan, Abschnitt 
 BURNING, Papier brennt ab, in Arbeit bis Stopp 5), nachgebessert am 13.12.: Kamera folgt dem Blatt, neue Schutzzone für
 alle Shorts (Jagd-Plan, Abschnitt 13); zweite Nachbesserung am 14.12.: Funkenflug und Duell am Tor, damit das Ende offen
 bleibt. J10 (Short THE LAVA IS RISING, Neon, Lava steigt, Flucht nach oben über Aufwind-Säulen, in Arbeit bis Stopp 6)
-am 14.12., am selben Tag nachgebessert: ruhige Lava, Tempo-Kapseln BOOST/TURBO/ROCKET, Bröckelboden, Sprungpolster, PHEW!. **Läuft:** Stopp 5 und Stopp 6, das Urteil des Nutzers zu Bilderbogen mit Maske und Probe.
+am 14.12., am selben Tag nachgebessert: ruhige Lava, liegende Tempo-Kapseln BOOST/TURBO/ROCKET, Bröckelboden, Sprungpolster, PHEW!. **Läuft:** Stopp 5 und Stopp 6, das Urteil des Nutzers zu Bilderbogen mit Maske und Probe.
 **Offen:** J11; Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als

@@ -33,7 +33,7 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Erledigt** (12.12.2026), Probe-Level `jagd-probe` mit roter Linie; Messung und Abweichungen in Abschnitt 9 |
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
 | J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Erledigt** (13.12.2026), nachgebessert am selben Tag (Kamera folgt dem Blatt, Schutzzone der Shorts), wartet auf Stopp 5; Messung, Abweichungen und Seed in Abschnitt 13 |
-| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Erledigt** (14.12.2026), nachgebessert am 14.12. (ruhige Lava, Tempo-Kapseln und Mini-Ereignisse, Seed 78), wartet auf Stopp 6; Einzelheiten in Abschnitt 13 |
+| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Erledigt** (14.12.2026), nachgebessert am 14.12. (ruhige Lava, liegende Tempo-Kapseln und Mini-Ereignisse, Seed 59), wartet auf Stopp 6; Einzelheiten in Abschnitt 13 |
 | J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Offen**, nach Stopp 6, Abschnitt 13 |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, nach den neuen Bühnen |
 | J6 | Short WORM TOWER | **Offen**, nach J3 |
@@ -558,7 +558,7 @@ die langen Videos J4, J4b, J8. Die Pakete stehen hier weiter in ihrer Nummernfol
 | 2 | nach J4 (rückt mit den langen Videos nach hinten) | Bilderbogen, 20-s-Probe WORM VALLEY | Weg zur Ziel-Länge (5 bis 10 min), Hindernisse unter dem Wurm |
 | 3 | nach J7 | Probe Schleim | Schleim ja oder nein |
 | 5 | nach J9 (erreicht am 13.12.2026) | Bilderbogen, 20-s-Probe THE MAP IS BURNING | Tempo, Brandrand, Marke, Ton; Export und Upload; Wurm danach als Turm oder auf neuer Bühne |
-| 6 | nach J10 (erreicht am 14.12.2026) | Bilderbogen mit Maske, 20-s-Probe THE LAVA IS RISING (nach der Nachbesserung Seed 78) | Aufwind-Säulen statt Trampoline, Neon, ruhige Lava, Fontäne, Bomben, Tempo-Kapseln, Bröckelboden, Sprungpolster, PHEW!, Ton; Export und Upload |
+| 6 | nach J10 (erreicht am 14.12.2026) | Bilderbogen mit Maske, 20-s-Probe THE LAVA IS RISING (nach der Nachbesserung Seed 59) | Aufwind-Säulen statt Trampoline, Neon, ruhige Lava, Fontäne, Bomben, Tempo-Kapseln, Bröckelboden, Sprungpolster, PHEW!, Ton; Export und Upload |
 
 Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit den Startwerten durchgebaut.
 
@@ -909,6 +909,35 @@ Bröckeln und mitten im TURBO, Zustand des Bausteins gleich); Liga-Tests 33 von 
 9,0, 11,5, 12,8, 16,0 und 21,0 s: Zustand und Bild gleich. `LAVA BOMB!` rückt am linken Rand weiter ein (war
 angeschnitten). `npm run golden`: identisch mit der Referenz.
 Bilderbogen und Probe (20 s, 60 fps, mit Ton) lokal in `output/jagd-j10/`.
+
+**Vierte Fassung am 14.12.2026 (Urteil des Nutzers zur Probe mit Seed 78: „ich sehe nur eine einzige Tempo-Kapsel?“):**
+Bisher tauchte immer nur eine Kapsel zugleich direkt vor einer Murmel auf und war sofort weg. Jetzt:
+
+- **Kapseln liegen von Anfang an fest auf der Strecke**, Plätze und Arten aus dem Seed: auf den Ebenen 1 bis 7 je eine
+  oder zwei (auf den Bröckel-Ebenen nur vorne, auf der Polster-Ebene nur hinter dem Polster), zusammen 8 bis 12 je Lauf.
+  Im Bild liegen im Mittel drei bis vier; jede ist mindestens etwa 3,7 s zu sehen, bevor jemand sie nimmt.
+- **Größer und nach Art erkennbar:** Sechseck in Murmelgröße, Farbe und Zeichen je Art (BOOST grün ein Pfeil, TURBO
+  blau zwei Pfeile, ROCKET pink Rakete), schwebt und pulsiert. Neuer Name `lavaCapsule` (die alte Zeichenfunktion hieß
+  wie eine bestehende Funktion `capsule` für Metallteile und hätte deren Zeichnung in anderen Levels gestört; geprüft
+  am Uhrturm-Level im Bild).
+- **Zündet erst, wenn die drei Ersten vorbei sind** (`lock: 3`): bis dahin ruhiger und blasser, beim Zünden ein Blitz.
+  Messung (50 Läufe) der Führenden 5 s vorher, die gewinnt: ohne Sperre 27, Sperre für die Führende 26 bis 34, Sperre
+  für die drei Ersten 23 bis 26.
+- **Schub nur auf einem Boden, zur Säule hin, nicht kurz davor** (`brake` 2,5 d): Schub nach oben warf Murmeln über die
+  Wände (Hänger), Schub nach dem Vorzeichen des Tempos schob Abprallende zurück, Schub bis an die Säule ließ sie von der
+  Wand zurückprallen. Alle drei machten die Rennen langsamer statt schneller.
+- `LAVA BOMB!` steht jetzt ganz im Bild (Mitte mindestens 200 Bildpunkte vom Rand). Kamera: Lavakante bei 78 statt
+  75 Prozent der Bildhöhe (mehr ginge nur mit Fängen in der Zone unten oder mit mehr Zoom, dann ragt die Strecke unter
+  die Knöpfe rechts).
+
+**Messung (50 Läufe):** Länge Median 21,15 s (18,82 bis 28,17), 34 von 50 zwischen 20 und 25 s, keine Anstöße, keine
+Hänger, genau eine Siegerin. Die Führende 5 s vorher gewinnt in 26 von 50, ein Wechsel in den letzten 4 s in 45.
+Kamera: 3 von 550 Fängen knapp in der Zone oben. **Seed-Suche (260 Läufe):** 179 zwischen 20 und 25 s, Führende 5 s
+vorher gewinnt in 115. **Empfohlen: Seed 59**, Länge 20,95 s; zehn Kapseln, neun eingesammelt, in den ersten 15 s
+immer mindestens drei im Bild; fünf Wechsel an der Spitze in den letzten 4 s, eine Lavabombe trifft die Führende,
+ROSIE entkommt. Geprüft: Test J10 auf Seed 59 (dazu: 8 bis 12 Kapseln, immer mindestens zwei im Bild, mindestens
+vier eingesammelt, Laden mit gezündeter, noch liegender Kapsel); Liga-Tests 33 von 33; Seek-Probe Seed 59 bei 1,0,
+3,85, 6,25, 8,6, 11,45, 13,6, 18,0 und 20,3 s gleich; `npm run golden` identisch.
 
 **Geschmacksfragen für Stopp 6:** Kapseln groß genug, und sind BOOST, TURBO und ROCKET gut zu unterscheiden? Bröckelboden und Sprungpolster
 gut zu erkennen? Ist die Lava jetzt ruhig genug, oder soll sie noch gleichmäßiger (fester Takt) steigen? Eigene Klänge

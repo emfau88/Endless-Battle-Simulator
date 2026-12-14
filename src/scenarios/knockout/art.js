@@ -4281,17 +4281,13 @@
       }
       g.restore();
     }
-    // 3 · Kapseln
-    for (let c = 0; c < 6; c++) {
-      const cs = el['cs' + c];
-      if (cs < 0 || t < cs) continue;
-      const ct = el['ct' + c], x = el['cx' + c], y = el['cy' + c], kind = el['ck' + c];
-      if (ct >= 0 && t >= ct) { capBurst(g, x, y, r, t - ct, EVC[kind]); continue; }
-      const age = t - cs;
-      if (age > E.life + 0.3) continue;
-      const pop = Math.min(1, age / E.pop), sc = pop < 1 ? 1.25 * Math.sin(pop * Math.PI / 2) - 0.25 * pop * pop + 0.25 * pop : 1;
-      const out = age > E.life ? 1 - (age - E.life) / 0.3 : 1;
-      capsule(g, x, y - r * 0.15 * Math.sin(t * TAU * 0.9 + c), r * 0.95 * sc, t + c * 0.37, out);
+    // 3 · Kapseln: liegen fest (Plan), schweben; nach dem Aufnehmen ein Ring in ihrer Farbe
+    const C = pl.caps;
+    for (let c = 0; c < C.length; c++) {
+      const q = C[c], ct = el['ct' + c], ca = el['ca' + c];
+      if (ct >= 0 && t >= ct) { capBurst(g, q.x, q.y, r * 1.2, t - ct, EVC[q.kind]); continue; }
+      const on = ca >= 0 && t >= ca;
+      lavaCapsule(g, q.x, q.y - r * 0.35 - r * 0.12 * Math.sin(t * TAU * 0.8 + c * 1.7), r * 1.08, t + c * 0.37, q.kind, q.dir, on, on ? t - ca : 0);
     }
   }
   function crackLines(g, s, k, j) {
@@ -4303,22 +4299,38 @@
     }
     g.restore();
   }
-  /** Kapsel: abgerundetes Sechseck in Weiß-Gold mit Blitz, Farbschimmer läuft durch alle drei Farben (Inhalt geheim). */
-  function capsule(g, x, y, R, t, a) {
-    const hue = EVC[Math.floor(((t * 1.5) % 3 + 3) % 3)];
-    g.save(); g.globalAlpha = a; g.translate(x, y);
-    const gl = g.createRadialGradient(0, 0, R * 0.3, 0, 0, R * 1.9);
-    gl.addColorStop(0, 'rgba(255,242,122,0.45)'); gl.addColorStop(1, 'rgba(255,242,122,0)');
-    g.fillStyle = gl; g.beginPath(); g.arc(0, 0, R * 1.9, 0, TAU); g.fill();
+  /** Tempo-Kapsel (J10, vierte Fassung): Neon-Sechseck etwa in Murmelgröße, Farbe und Zeichen je Art (BOOST grün ein
+   *  Pfeil, TURBO blau zwei Pfeile, ROCKET pink Rakete), Pfeile in Fahrtrichtung dir. Schwebt und pulsiert; bevor sie
+   *  zündet (die Führende ist noch nicht vorbei), ruhiger und etwas blasser; beim Zünden ein kurzer Blitz. */
+  function lavaCapsule(g, x, y, R, t, kind, dir, on, onAge) {
+    const col = EVC[kind], p = 0.5 + 0.5 * Math.sin(t * TAU * (on ? 2.2 : 1.1));
+    g.save(); g.translate(x, y);
+    const gR = R * (on ? 2.0 + 0.35 * p : 1.6 + 0.15 * p), gl = g.createRadialGradient(0, 0, R * 0.4, 0, 0, gR);
+    gl.addColorStop(0, hexA(col, on ? 0.5 : 0.28)); gl.addColorStop(1, hexA(col, 0));
+    g.fillStyle = gl; g.beginPath(); g.arc(0, 0, gR, 0, TAU); g.fill();
+    const s = R * (on ? 1 + 0.07 * p : 0.96);
+    g.globalAlpha = on ? 1 : 0.78;
     g.beginPath();
-    for (let i = 0; i < 6; i++) { const q = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](Math.cos(q) * R, Math.sin(q) * R); }
-    g.closePath(); g.fillStyle = 'rgba(20,16,50,0.92)'; g.fill();
-    g.shadowColor = hue; g.shadowBlur = 18; g.strokeStyle = hue; g.lineWidth = R * 0.14; g.lineJoin = 'round'; g.stroke();
-    g.shadowColor = NEON.hot; g.shadowBlur = 12; g.fillStyle = NEON.hot;               // Blitz
-    const s = R * 0.62;
-    g.beginPath(); g.moveTo(s * 0.15, -s); g.lineTo(-s * 0.45, s * 0.1); g.lineTo(-s * 0.02, s * 0.1); g.lineTo(-s * 0.2, s); g.lineTo(s * 0.45, -s * 0.15); g.lineTo(s * 0.02, -s * 0.15); g.closePath(); g.fill();
+    for (let i = 0; i < 6; i++) { const q = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](Math.cos(q) * s, Math.sin(q) * s); }
+    g.closePath(); g.fillStyle = 'rgba(16,12,44,0.94)'; g.fill();
+    g.shadowColor = col; g.shadowBlur = on ? 22 : 10; g.strokeStyle = col; g.lineWidth = R * 0.16; g.lineJoin = 'round'; g.stroke();
+    // Zeichen in Farbe der Art, weißer Kern
+    g.shadowBlur = 10; g.lineCap = 'round'; g.lineJoin = 'round';
+    const a = R * 0.36, chev = (ox) => { g.beginPath(); g.moveTo(dir * (ox - a * 0.5), -a); g.lineTo(dir * (ox + a * 0.5), 0); g.lineTo(dir * (ox - a * 0.5), a); g.stroke(); };
+    for (const [w, c] of [[R * 0.22, col], [R * 0.09, '#ffffff']]) {
+      g.strokeStyle = c; g.lineWidth = w;
+      if (kind === 0) chev(0);
+      else if (kind === 1) { chev(-a * 0.55); chev(a * 0.55); }
+      else {                                                                          // Rakete schräg nach vorn oben
+        g.save(); g.rotate(dir > 0 ? -0.7 : 0.7);
+        g.beginPath(); g.moveTo(-a * 0.9 * dir, 0); g.lineTo(a * 0.6 * dir, 0); g.moveTo(a * 0.05 * dir, -a * 0.55); g.lineTo(a * 0.75 * dir, 0); g.lineTo(a * 0.05 * dir, a * 0.55); g.stroke();
+        g.restore();
+      }
+    }
     g.restore();
+    if (on && onAge < 0.35) capBurst(g, x, y, R, onAge * 1.4, col);                // Zünden: kurzer Blitz
   }
+  const hexA = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a.toFixed(3)})`;
   function capBurst(g, x, y, r, w, col) {
     if (w > 0.5) return;
     const q = w / 0.5;
@@ -4331,12 +4343,12 @@
    *  Magenta-Feuerschweif und Knall beim Abheben. Alles aus Aufnahmezeit, Lage und Tempo der Murmel. */
   function lavaEvFront(g, el, sim) {
     const t = sim.t, r = sim.r, E = el.EV, T = [E.boost.T, E.turbo.T, E.rocket.T + 0.5];
-    for (let c = 0; c < 6; c++) {
+    for (let c = 0, C = el.plan(sim).caps; c < C.length; c++) {
       const ct = el['ct' + c];
       if (ct < 0 || t < ct) continue;
       const u = sim.runners.find((q) => q.rid === el['cr' + c]);
       if (!u || !u.pm.active || u.out) continue;
-      const m = u.pm, kind = el['ck' + c], w = t - ct, D = T[kind];
+      const m = u.pm, kind = C[c].kind, w = t - ct, D = T[kind];
       if (w >= D + 0.3) continue;
       const v = Math.hypot(m.vx, m.vy) || 1, dx = -m.vx / v, dy = -m.vy / v, nx = -dy, ny = dx;
       const a = Math.min(1, w / 0.1) * Math.min(1, (D + 0.3 - w) / 0.3), col = EVC[kind];

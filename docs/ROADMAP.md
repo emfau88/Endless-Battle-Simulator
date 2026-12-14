@@ -162,9 +162,9 @@ Bedarf), dann Welle 3 (Anzeige und Fließband), Welle 4 (Strecken, zuerst CLOCKW
    Stopp 5: Passen bei THE MAP IS BURNING nach der Nachbesserung Kamerafahrt, Schutzzone und das Ende (Papierstreifen
    zwischen Schreibtisch oben und unten), dazu Tempo, Brandrand, Marke und Ton, und soll der ganze Short exportiert
    werden (Seed 8)? Soll die Schutzzone auch in STORM TOWER und den übrigen Liga-Shorts nachgezogen werden? Kommt der Wurm danach als Turm oder auf neuer Bühne?
-   Stopp 6: Passen bei THE LAVA IS RISING nach der Nachbesserung (ruhige Lava, Tempo-Kapseln BOOST, TURBO und ROCKET,
+   Stopp 6: Passen bei THE LAVA IS RISING nach der Nachbesserung (ruhige Lava, liegende Tempo-Kapseln BOOST, TURBO und ROCKET,
    Bröckelboden, Sprungpolster, PHEW!) Neon, Lava, Fontäne, Lavabomben, Kamera und Ton, und soll der ganze Short
-   exportiert werden (Seed 78)? Geschmacksfragen im [Plan](LIGA_JAGD_PLAN_2026-12-12.md), Abschnitt 13 (J10).
+   exportiert werden (Seed 59)? Geschmacksfragen im [Plan](LIGA_JAGD_PLAN_2026-12-12.md), Abschnitt 13 (J10).
 
 Getroffene Entscheidungen stehen im [CHANGELOG](CHANGELOG.md#entscheidungen).
 

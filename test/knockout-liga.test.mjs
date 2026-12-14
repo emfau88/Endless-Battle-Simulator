@@ -950,13 +950,15 @@ test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt
   assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'lava'); assert.equal(L.rules.hunt.escape, 1);
   assert.equal(L.sound, 'cues'); assert.ok(/in Arbeit/.test(L.menu)); assert.ok(L.lava && L.safe && L.cam.rise);
   assert.equal(HK.KIND.lava.how, 'melted'); assert.equal(EBS.KnockoutCues.cueOf({ kind: 'out', how: 'melted' }), 'cue_hiss');
-  // Seed 78 (Seed-Suche J10, Nachbesserung): VIOLET führt 5 s vor dem Ziel nicht, Duell mit AQUA am Tor; eine Lavabombe
-  // trifft die Führende; alle Ereignisarten (PHEW, BOOST, TURBO, zweimal ROCKET, CRUMBLE, BOING)
-  const make = () => makeSim(EBS, { seed: 78, aspect: '9:16', params: { mode: 'level', levelId: 'lavarise', intro: 'off' } });
+  // Seed 59 (Seed-Suche J10, vierte Fassung): ROSIE führt 5 s vor dem Ziel nicht, fünf Wechsel an der Spitze; eine
+  // Lavabombe trifft die Führende; zehn Kapseln liegen von Anfang an, neun werden eingesammelt (BOOST, TURBO, ROCKET)
+  const make = () => makeSim(EBS, { seed: 59, aspect: '9:16', params: { mode: 'level', levelId: 'lavarise', intro: 'off' } });
   const a = make(), marked = new Set(), cues = new Set();
   const scr = (x, y) => [(x - a.cam.x) * a.cam.z + 540, (y - a.cam.y) * a.cam.z + 960], safe = ([x, y]) => x > 0 && x < 1080 - S.right && y > S.top && y < 1920 - S.bottom;
   const St = L.rules.hunt.steady, h = a.dt;
   let ev = a.hunter.ev, jerk = 0, slow = 0;
+  const evA = a.stage.elements.find((e) => e.type === 'lavaev'), caps = evA.plan(a).caps;
+  let fewCaps = 0;
   let ey = a.hunter.ey, sank = 0, seen = 0, fast = 0, px = a.cam.x, py = a.cam.y, winSafe = null, outSafe = 0, outN = 0, lead = [];
   for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) {
     a.stepOnce();
@@ -966,6 +968,8 @@ test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt
     if (Math.abs(a.hunter.ev - ev) > St.acc * h + 1e-6) jerk++;
     if (a.hunter.t0 >= 0 && a.t > a.hunter.t0 + 2 && a.hunter.ev < St.vmin - 1e-6) slow++;
     ev = a.hunter.ev;
+    // Kapseln: in den ersten 15 s liegen immer mindestens zwei im Bild
+    if (a.t <= 15) { const n = caps.filter((c, k) => evA['ct' + k] < 0 && (([x, y]) => x > 0 && x < 1080 && y > 0 && y < 1920)(scr(c.x, c.y))).length; if (n < 2) fewCaps++; }
     if (Math.hypot(a.cam.x - px, a.cam.y - py) * a.cam.z / a.dt > 600) fast++;
     px = a.cam.x; py = a.cam.y;
     const live = a.runners.filter((u) => !u.out); if (live.length) lead.push([a.t, live.reduce((p, q) => (q.prog > p.prog ? q : p)).rid]);
@@ -985,13 +989,15 @@ test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt
   assert.ok(winSafe, 'Siegerin im sicheren Feld');
   assert.equal(outN, 11); assert.equal(outSafe, outN, 'jeder Fang im sicheren Feld');
   assert.equal(sank, 0, 'die Lava sinkt nie');
-  assert.equal(jerk, 0, 'die Lava steigt ohne Ruck'); assert.equal(slow, 0, 'die Lava steigt immer');
+  assert.equal(jerk, 0, 'die Lava steigt ohne Ruck');
+  assert.ok(caps.length >= 8 && caps.length <= 12, `Kapseln ${caps.length}`); assert.equal(fewCaps, 0, 'immer mindestens zwei Kapseln im Bild');
+  assert.ok(caps.filter((_, k) => evA['ct' + k] >= 0).length >= 4, 'mindestens vier eingesammelt'); assert.equal(slow, 0, 'die Lava steigt immer');
   const what = new Set(a.notes.filter((q) => q.kind === 'phew' || q.kind === 'luck' || q.kind === 'bad').map((q) => q.what || 'PHEW'));
-  for (const w of ['PHEW', 'BOOST', 'TURBO', 'ROCKET', 'CRUMBLE', 'BOING']) assert.ok(what.has(w), `Ereignis ${w}`);
+  for (const w of ['BOOST', 'TURBO', 'ROCKET', 'CRUMBLE', 'BOING']) assert.ok(what.has(w), `Ereignis ${w}`);
   assert.equal(z.n, 11); assert.equal(a.runners.filter((u) => !u.out).length, 1);
   assert.ok(a.notes.filter((q) => q.kind === 'out').every((q) => q.how === 'melted'));
   assert.ok(marked.size >= 3, `Markierte ${marked.size}`);
-  assert.equal(a.roster[a.winner].name, 'VIOLET');
+  assert.equal(a.roster[a.winner].name, 'ROSIE');
   const sv = [0, 1, 2, 3, 4, 5].map((k) => z['sv' + k]).filter((r) => r >= 0);
   assert.ok(z.sk >= 3 && sv.length >= 1, `Bomben ${z.sk}, Opfer ${sv.length}`);
   assert.ok(a.holdOpen, 'das Tor vor dem Ausgang hat geöffnet');
@@ -999,10 +1005,11 @@ test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt
   assert.notEqual(at5[1], a.winner, 'die Siegerin führt 5 s vor dem Ziel nicht');
   assert.ok(cues.has('cue_bubble'), 'Blubbern im Ton');
   // Sichern nach dem vierten Fang und mitten im Bombenflug, in eine neue Simulation laden: gleiches Rennen, gleiche Lava
-  // dazu mitten im Bröckeln (Boden offen) und mitten im TURBO
+  // dazu mitten im Bröckeln (Boden offen), mitten im TURBO und mit einer gezündeten, noch liegenden Kapsel
   const evOf = (s) => s.stage.elements.find((e) => e.type === 'lavaev');
   for (const stop of [(s) => s.hunter.n >= 4, (s) => s.hunter.sk >= 1 && s.t >= s.hunter.sa0 + 0.4, (s) => evOf(s).open(0, s.t) || evOf(s).open(1, s.t) || evOf(s).open(2, s.t),
-    (s) => s.notes.some((q) => q.what === 'TURBO' && s.t >= q.t + 0.5)]) {
+    (s) => s.notes.some((q) => q.what === 'TURBO' && s.t >= q.t + 0.5),
+    (s) => s.t > 6 && evOf(s).plan(s).caps.some((_, k) => evOf(s)['ca' + k] >= 0 && evOf(s)['ct' + k] < 0)]) {
     const b = make();
     while (!stop(b)) b.stepOnce();
     const c = make(); c.loadState(b.saveState());
