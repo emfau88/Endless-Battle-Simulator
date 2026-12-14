@@ -167,6 +167,10 @@ Bedarf), dann Welle 3 (Anzeige und Fließband), Welle 4 (Strecken, zuerst CLOCKW
    exportiert werden (Seed 59)? Geschmacksfragen im [Plan](LIGA_JAGD_PLAN_2026-12-12.md), Abschnitt 13 (J10).
    Stand 14.12.: Fassung 4 abgenommen, ganzer Export mit dem neuen Sound-Kit „Murmel“ liegt lokal vor; offen ist das
    Hörurteil zum Kit ([Bericht](MURMEL_SOUNDKIT_2026-12-14.md)) und ob weitere Murmel-Level das Kit bekommen.
+   Ton am 14.12. abgenommen. Neu am 14.12.: Kapseln verständlich (gesperrt grau mit Schloss, Aufploppen beim Scharfwerden,
+   Sog in die Murmel, Schein mit Restzeit-Ring, Karte in Kapselfarbe), nur Darstellung. Offen: Urteil zu Bilderbogen und
+   Probe; ob die Simulationsänderung gegen doppelte und verpuffende Kapseln kommt (neuer Seed, Plan Abschnitt 13); danach
+   neuer ganzer Export.
 
 Getroffene Entscheidungen stehen im [CHANGELOG](CHANGELOG.md#entscheidungen).
 

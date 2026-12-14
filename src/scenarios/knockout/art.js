@@ -4281,13 +4281,20 @@
       }
       g.restore();
     }
-    // 3 · Kapseln: liegen fest (Plan), schweben; nach dem Aufnehmen ein Ring in ihrer Farbe
+    // 3 · Kapseln: liegen fest (Plan). Gesperrt klein, grau, mit Schloss und ohne Puls; beim Scharfwerden (ca) ploppen
+    // sie auf und schweben dann pulsierend; beim Nehmen (ct) fliegen sie in 0,16 s in die Murmel und sind danach ganz weg
     const C = pl.caps;
     for (let c = 0; c < C.length; c++) {
-      const q = C[c], ct = el['ct' + c], ca = el['ca' + c];
-      if (ct >= 0 && t >= ct) { capBurst(g, q.x, q.y, r * 1.2, t - ct, EVC[q.kind]); continue; }
-      const on = ca >= 0 && t >= ca;
-      lavaCapsule(g, q.x, q.y - r * 0.35 - r * 0.12 * Math.sin(t * TAU * 0.8 + c * 1.7), r * 1.08, t + c * 0.37, q.kind, q.dir, on, on ? t - ca : 0);
+      const q = C[c], ct = el['ct' + c], ca = el['ca' + c], y0 = q.y - r * 0.35;
+      if (ct >= 0 && t >= ct) {
+        const w = t - ct, u = w < CAP_SUCK ? sim.runners.find((p) => p.rid === el['cr' + c]) : null;
+        if (!u) continue;
+        const e = w / CAP_SUCK, ee = e * e;
+        lavaCapsule(g, q.x + (u.pm.x - q.x) * ee, y0 + (u.pm.y - y0) * ee, r * 1.08 * (1 - 0.65 * e), t + c * 0.37, q.kind, q.dir, true, 9);
+        continue;
+      }
+      const on = ca >= 0 && t >= ca, bob = on ? r * 0.12 * Math.sin(t * TAU * 0.8 + c * 1.7) * Math.min(1, (t - ca) / 0.4) : 0;
+      lavaCapsule(g, q.x, y0 - bob, r * 1.08, t + c * 0.37, q.kind, q.dir, on, on ? t - ca : 0);
     }
   }
   function crackLines(g, s, k, j) {
@@ -4302,22 +4309,39 @@
   /** Tempo-Kapsel (J10, vierte Fassung): Neon-Sechseck etwa in Murmelgröße, Farbe und Zeichen je Art (BOOST grün ein
    *  Pfeil, TURBO blau zwei Pfeile, ROCKET pink Rakete), Pfeile in Fahrtrichtung dir. Schwebt und pulsiert; bevor sie
    *  zündet (die Führende ist noch nicht vorbei), ruhiger und etwas blasser; beim Zünden ein kurzer Blitz. */
+  // Kapsel (14.12., „für Zuschauer klar“): gesperrt LOCK_S der Größe, grau, Schloss; Aufploppen POP_T s; Sog CAP_SUCK s
+  const LOCK_S = 0.68, POP_T = 0.32, CAP_SUCK = 0.16;
   function lavaCapsule(g, x, y, R, t, kind, dir, on, onAge) {
-    const col = EVC[kind], p = 0.5 + 0.5 * Math.sin(t * TAU * (on ? 2.2 : 1.1));
+    if (!on) { lockedCapsule(g, x, y, R * LOCK_S, kind, dir); return; }
+    const col = EVC[kind], p = 0.5 + 0.5 * Math.sin(t * TAU * 2.2), a0 = onAge;
+    // Aufploppen: von der gesperrten Größe auf 1,35 und zurück auf 1; Puls blendet danach ein
+    const pop = a0 < 0.1 ? LOCK_S + (1.35 - LOCK_S) * (1 - (1 - a0 / 0.1) ** 2) : a0 < POP_T ? 1.35 - 0.35 * smooth((a0 - 0.1) / (POP_T - 0.1)) : 1;
+    const pk = Math.min(1, Math.max(0, (a0 - POP_T) / 0.3)), flash = Math.max(0, 1 - a0 / POP_T);
+    if (a0 < 0.55) { const q = a0 / 0.55; g.save(); g.globalAlpha = 1 - q; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 18; g.lineWidth = 7 * (1 - q) + 1.5; g.beginPath(); g.arc(x, y, R * (1.1 + 2.6 * q), 0, TAU); g.stroke(); g.restore(); }
     g.save(); g.translate(x, y);
-    const gR = R * (on ? 2.0 + 0.35 * p : 1.6 + 0.15 * p), gl = g.createRadialGradient(0, 0, R * 0.4, 0, 0, gR);
-    gl.addColorStop(0, hexA(col, on ? 0.5 : 0.28)); gl.addColorStop(1, hexA(col, 0));
+    const gR = R * (2.0 + 0.35 * p * pk + 1.2 * flash), gl = g.createRadialGradient(0, 0, R * 0.4, 0, 0, gR);
+    gl.addColorStop(0, hexA(col, 0.5 + 0.4 * flash)); gl.addColorStop(1, hexA(col, 0));
     g.fillStyle = gl; g.beginPath(); g.arc(0, 0, gR, 0, TAU); g.fill();
-    const s = R * (on ? 1 + 0.07 * p : 0.96);
-    g.globalAlpha = on ? 1 : 0.78;
-    g.beginPath();
-    for (let i = 0; i < 6; i++) { const q = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](Math.cos(q) * s, Math.sin(q) * s); }
-    g.closePath(); g.fillStyle = 'rgba(16,12,44,0.94)'; g.fill();
-    g.shadowColor = col; g.shadowBlur = on ? 22 : 10; g.strokeStyle = col; g.lineWidth = R * 0.16; g.lineJoin = 'round'; g.stroke();
-    // Zeichen in Farbe der Art, weißer Kern
-    g.shadowBlur = 10; g.lineCap = 'round'; g.lineJoin = 'round';
+    const s = R * pop * (1 + 0.07 * p * pk);
+    capHex(g, s); g.fillStyle = 'rgba(16,12,44,0.94)'; g.fill();
+    g.shadowColor = col; g.shadowBlur = 22; g.strokeStyle = col; g.lineWidth = R * 0.16 * pop; g.lineJoin = 'round'; g.stroke();
+    capSign(g, R * pop, kind, dir, [[R * 0.22 * pop, col], [R * 0.09 * pop, '#ffffff']]);
+    if (flash > 0) { g.globalAlpha = 0.7 * flash; capHex(g, s); g.fillStyle = '#ffffff'; g.fill(); }
+    g.restore();
+    if (a0 < 0.35) capBurst(g, x, y, R * 1.3, a0 * 1.3, col);                   // Zünden: Strahlen
+    if (a0 < POP_T) {                                                            // das Schloss springt ab
+      const q = a0 / POP_T;
+      g.save(); g.globalAlpha = 1 - q; g.translate(x + R * LOCK_S * 0.62 + R * 0.6 * q, y + R * LOCK_S * 0.5 - R * 1.6 * q + R * 2.4 * q * q); g.rotate(0.9 * q);
+      lockIcon(g, R * LOCK_S * 0.55); g.restore();
+    }
+  }
+  const smooth = (k) => { const q = Math.max(0, Math.min(1, k)); return q * q * (3 - 2 * q); };
+  function capHex(g, s) { g.beginPath(); for (let i = 0; i < 6; i++) { const q = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](Math.cos(q) * s, Math.sin(q) * s); } g.closePath(); }
+  /** Zeichen der Art (BOOST ein Pfeil, TURBO zwei, ROCKET Rakete), Pfeile in Fahrtrichtung dir; layers [Breite, Farbe]. */
+  function capSign(g, R, kind, dir, layers) {
+    g.lineCap = 'round'; g.lineJoin = 'round';
     const a = R * 0.36, chev = (ox) => { g.beginPath(); g.moveTo(dir * (ox - a * 0.5), -a); g.lineTo(dir * (ox + a * 0.5), 0); g.lineTo(dir * (ox - a * 0.5), a); g.stroke(); };
-    for (const [w, c] of [[R * 0.22, col], [R * 0.09, '#ffffff']]) {
+    for (const [w, c] of layers) {
       g.strokeStyle = c; g.lineWidth = w;
       if (kind === 0) chev(0);
       else if (kind === 1) { chev(-a * 0.55); chev(a * 0.55); }
@@ -4327,8 +4351,24 @@
         g.restore();
       }
     }
+  }
+  /** Gesperrte Kapsel: klein, grau, ohne Schein und Puls, Zeichen nur blass, kleines Schloss unten rechts. */
+  function lockedCapsule(g, x, y, R, kind, dir) {
+    g.save(); g.translate(x, y);
+    capHex(g, R); g.fillStyle = 'rgba(24,22,36,0.9)'; g.fill();
+    g.strokeStyle = '#7a7e94'; g.lineWidth = R * 0.16; g.lineJoin = 'round'; g.stroke();
+    capSign(g, R, kind, dir, [[R * 0.16, '#686c82']]);
+    g.translate(R * 0.62, R * 0.5); lockIcon(g, R * 0.55);
     g.restore();
-    if (on && onAge < 0.35) capBurst(g, x, y, R, onAge * 1.4, col);                // Zünden: kurzer Blitz
+  }
+  /** Schloss, Mitte (0, 0), Höhe etwa 2 S. */
+  function lockIcon(g, S) {
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.strokeStyle = 'rgba(10,8,20,0.9)'; g.lineWidth = S * 0.62; g.beginPath(); g.arc(0, -S * 0.2, S * 0.48, Math.PI, 0); g.stroke();
+    g.strokeStyle = '#cfd2de'; g.lineWidth = S * 0.26; g.beginPath(); g.arc(0, -S * 0.2, S * 0.48, Math.PI, 0); g.stroke();
+    g.fillStyle = 'rgba(10,8,20,0.9)'; g.beginPath(); g.roundRect(-S * 0.85, -S * 0.32, S * 1.7, S * 1.32, S * 0.28); g.fill();
+    g.fillStyle = '#cfd2de'; g.beginPath(); g.roundRect(-S * 0.7, -S * 0.18, S * 1.4, S * 1.04, S * 0.2); g.fill();
+    g.fillStyle = '#4a4d60'; g.beginPath(); g.arc(0, S * 0.28, S * 0.17, 0, TAU); g.fill();
   }
   const hexA = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a.toFixed(3)})`;
   function capBurst(g, x, y, r, w, col) {
@@ -4343,12 +4383,16 @@
    *  Magenta-Feuerschweif und Knall beim Abheben. Alles aus Aufnahmezeit, Lage und Tempo der Murmel. */
   function lavaEvFront(g, el, sim) {
     const t = sim.t, r = sim.r, E = el.EV, T = [E.boost.T, E.turbo.T, E.rocket.T + 0.5];
-    for (let c = 0, C = el.plan(sim).caps; c < C.length; c++) {
+    const C = el.plan(sim).caps;
+    for (let c = 0; c < C.length; c++) {
       const ct = el['ct' + c];
       if (ct < 0 || t < ct) continue;
       const u = sim.runners.find((q) => q.rid === el['cr' + c]);
       if (!u || !u.pm.active || u.out) continue;
       const m = u.pm, kind = C[c].kind, w = t - ct, D = T[kind];
+      // Schein für die ganze Wirkdauer: Hat dieselbe Murmel danach noch eine Kapsel genommen, zeigt nur die jüngste
+      const later = C.some((_, k) => k !== c && el['cr' + k] === el['cr' + c] && el['ct' + k] >= 0 && el['ct' + k] <= t && (el['ct' + k] > ct || (el['ct' + k] === ct && k > c)));
+      if (!later && w < D + 0.25) capAura(g, m, r, w, D, EVC[kind]);
       if (w >= D + 0.3) continue;
       const v = Math.hypot(m.vx, m.vy) || 1, dx = -m.vx / v, dy = -m.vy / v, nx = -dy, ny = dx;
       const a = Math.min(1, w / 0.1) * Math.min(1, (D + 0.3 - w) / 0.3), col = EVC[kind];
@@ -4371,6 +4415,32 @@
       }
       g.restore();
     }
+  }
+
+  /** Wirkung an der Murmel: Blitz beim Nehmen, Schein und Schweif in der Kapselfarbe, Ring mit der Restzeit (läuft im
+   *  Uhrzeigersinn leer). Nur aus Aufnahmezeit, Lage und Tempo (Seek-Regel). */
+  function capAura(g, m, r, w, D, col) {
+    const k = Math.min(1, w / 0.08) * Math.min(1, (D + 0.25 - w) / 0.25), v = Math.hypot(m.vx, m.vy);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    if (v > 60) {                                                                   // Schweif gegen die Fahrtrichtung
+      const dx = -m.vx / v, dy = -m.vy / v, nx = -dy, ny = dx, L = r * (1.5 + 3.5 * Math.min(1, v / 1100)), bx = m.x + dx * r * 0.75, by = m.y + dy * r * 0.75;
+      const tg = g.createLinearGradient(bx, by, bx + dx * L, by + dy * L);
+      tg.addColorStop(0, hexA(col, 0.55 * k)); tg.addColorStop(1, hexA(col, 0));
+      g.fillStyle = tg; g.beginPath(); g.moveTo(bx + nx * r * 0.7, by + ny * r * 0.7);
+      g.quadraticCurveTo(bx + dx * L * 0.5 + nx * r * 0.45, by + dy * L * 0.5 + ny * r * 0.45, bx + dx * L, by + dy * L);
+      g.quadraticCurveTo(bx + dx * L * 0.5 - nx * r * 0.45, by + dy * L * 0.5 - ny * r * 0.45, bx - nx * r * 0.7, by - ny * r * 0.7); g.closePath(); g.fill();
+    }
+    const fl = Math.max(0, 1 - w / 0.3), R = r * (1.9 + 1.3 * fl), gl = g.createRadialGradient(m.x, m.y, r * 0.98, m.x, m.y, R);
+    gl.addColorStop(0, hexA(col, (0.42 + 0.5 * fl) * k)); gl.addColorStop(1, hexA(col, 0));
+    g.fillStyle = gl; g.beginPath(); g.arc(m.x, m.y, R, 0, TAU); g.arc(m.x, m.y, r * 0.98, 0, TAU, true); g.fill();   // Ring: die Murmel bleibt frei
+    g.globalCompositeOperation = 'source-over';
+    if (w < 0.3) { const q = w / 0.3; g.globalAlpha = 1 - q; g.strokeStyle = '#ffffff'; g.lineWidth = 5 * (1 - q) + 1; g.beginPath(); g.arc(m.x, m.y, r * (1.05 + 0.9 * q), 0, TAU); g.stroke(); }
+    const left = Math.max(0, 1 - w / D);
+    if (left > 0) {
+      g.globalAlpha = k; g.lineCap = 'round'; g.strokeStyle = 'rgba(10,8,24,0.55)'; g.lineWidth = 7; g.beginPath(); g.arc(m.x, m.y, r * 1.38, 0, TAU); g.stroke();
+      g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.lineWidth = 4.5; g.beginPath(); g.arc(m.x, m.y, r * 1.38, -Math.PI / 2, -Math.PI / 2 + TAU * left); g.stroke();
+    }
+    g.restore();
   }
 
   function lavaMark(g, x, y, r, k, warn, t) {
@@ -6072,5 +6142,5 @@
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, iceFront, huntMark, huntAt, stormArt, stormMark, stormEdge, STORM,
     PAPER, paperSheet, paperDesk, paperElement, sparkList, sparkFlight, sparkHead, paperSpring, burnArt, burnFront, burnMark, burnTop,
-    NEON, neonStage, neonElement, neonExit, lavaWave, lavaHeat, lavaArt, lavaBombs, lavaFlight, lavaFront, lavaMark, bombHead, lavaEvents, lavaEvFront };
+    NEON, neonStage, neonElement, neonExit, lavaWave, lavaHeat, lavaArt, lavaBombs, lavaFlight, lavaFront, lavaMark, bombHead, lavaEvents, lavaEvFront, EVC, capColor: (what) => EVC[['BOOST', 'TURBO', 'ROCKET'].indexOf(what)] || null };
 })(typeof window !== 'undefined' ? window : globalThis);

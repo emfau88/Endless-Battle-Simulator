@@ -948,7 +948,45 @@ Siegerin und EXIT statt quer darüber (Seek-Probe bei 19,9, 20,5 und 20,9 s glei
 Sound-Kit „Murmel“ `marble-kit-v1` (32 Klänge aus Kenney-Aufnahmen und gedämpfter Synthese, eigenes festes
 Mischprofil, per Zeile `kit` im Level; [Bericht](MURMEL_SOUNDKIT_2026-12-14.md)), hier eingeschaltet: Jede Kapsel klingt
 nach ihrer Art, dazu Polster, Bröckeln, PHEW!, Lavabombe im Anflug und Einschlag, Konfetti. Ganzer Export (lokal,
-21,47 s, 60 fps, −23,8 LUFS, Begrenzer greift nicht ein). Offen: Hörurteil des Nutzers und die Freigabe zum Hochladen.
+21,47 s, 60 fps, −23,8 LUFS, Begrenzer greift nicht ein). Ton vom Nutzer abgenommen („ton passt“).
+
+**Kapseln verständlich (14.12.2026, Auftrag des Nutzers: man soll sehen, warum welche Murmel welche Kapsel bekommt):**
+Anlass war, dass Murmeln im Export über leuchtende Kapseln rollten und nichts geschah; Grund ist die Sperre (`lock: 3`,
+eine Kapsel zündet erst, wenn die drei Ersten vorbei sind). Umgesetzt als reine Darstellung (`art.js` lavaCapsule,
+capAura, `renderer.js` huntShort und outTag), Simulation, Seed 59, Ablauf, Messwerte und Ton unverändert:
+gesperrte Kapsel klein (68 %), grau, ohne Schein und Puls, mit kleinem Schloss; beim Scharfwerden (`ca`) ploppt sie in
+0,32 s über 135 % auf volle Größe und Farbe, mit weißem Blitz, Ring und Strahlen, das Schloss springt ab, danach Puls;
+beim Nehmen (`ct`) fliegt sie in 0,16 s in die Murmel und ist danach ganz weg (kein Ring mehr an der alten Stelle).
+Die Murmel trägt für die Wirkdauer (BOOST 1,1 s, TURBO 2,0 s, ROCKET 1,0 s) Schein, Schweif und einen Ring, der wie
+eine Uhr leer läuft, alles in der Kapselfarbe; beim Nehmen ein kurzer weißer Ring. Karte am Ort mit Bild und Namen,
+Rand und Wort in der Kapselfarbe (`TURBO!`); nimmt dieselbe Murmel binnen 0,6 s dieselbe Art noch einmal, wird daraus
+`DOUBLE TURBO!` statt einer zweiten Karte. Alles aus `ca`, `ct`, `cr` und `t` (Seek-Regel), kein Zufall.
+Geprüft: Zustand-Hash Seed 59 unverändert (d8cf4bfa am Ende), Seek-Probe bei 3,7, 3,9, 8,2, 8,6, 8,8, 9,8, 17,65 und
+17,8 s gleich, Liga-Tests (siehe CHANGELOG), Bilderbogen mit Maske (Karten im sicheren Feld), Probe 20 s (lokal).
+
+Kapseln mit wenig Wirkung in Seed 59 (gemessen mit einem Hilfsskript, Anteil der Wirkdauer mit echtem Schub):
+
+| Kapsel | genommen | von | Schub | in der Luft oder Säule | schon schneller als `v` |
+|---|---|---|---|---|---|
+| ROCKET, Boden 1 | 3,83 s | ROSIE | 10 % | 90 % | 0 % |
+| BOOST, Boden 2 | 6,22 s | SUNNY | 15 % | 82 % | 3 % |
+| TURBO, Boden 3 | 8,53 s | EMBER | 10 % | 90 % | 0 % |
+| TURBO, Boden 3 (zweite) | 8,72 s | EMBER | 1 % | 99 % | 0 % |
+| ROCKET, Boden 4 | 11,35 s | FERN | 3 % | 97 % | 0 % |
+| ROCKET, Boden 5 | 14,90 s | SUNNY | 22 % | 78 % | 0 % |
+| BOOST, Boden 6 | 14,45 s | FERN | 20 % | 80 % | 0 % |
+| TURBO, Boden 7 | 17,57 s | FERN | 21 % | 79 % | 0 % |
+| TURBO, Boden 7 (zweite) | 17,68 s | FERN | 6 % | 94 % | 0 % |
+
+Der Fall „schon schneller als `v`“ kommt praktisch nicht vor. Häufig ist dagegen: Der Schub wirkt nur auf einem Boden
+und endet 2,5 Durchmesser vor der Säule; die Böden sind kurz, also schiebt BOOST oder TURBO nur 0,1 bis 0,4 s, den Rest
+der Wirkdauer steigt die Murmel in der Säule. ROCKET wirkt trotzdem, weil der Satz beim Nehmen sofort gesetzt wird.
+Zweimal nimmt dieselbe Murmel zwei Kapseln kurz nacheinander (EMBER bei 8,53 und 8,72 s, FERN bei 17,57 und 17,68 s);
+die zweite bringt fast nichts. Vorschlag (Simulationsänderung, neuer Seed nötig, darum nicht umgesetzt): (1) wer
+eine wirkende Kapsel trägt, nimmt keine zweite, sie bleibt für die Nächste liegen; (2) BOOST und TURBO geben wie ROCKET
+beim Nehmen sofort einen Stoß in Bodenrichtung (etwa +350 und +500 Bildpunkte je Sekunde) statt eines langen Schubs,
+der meist in der Säule verpufft. Beides als Regelversion nur für `lavarise`, danach neue Messung über 50 Läufe und
+Seed-Suche.
 
 ### J11 · Short SNAKE PIT (Arena von oben)
 

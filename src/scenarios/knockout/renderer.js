@@ -466,7 +466,9 @@
     /** Aus-Meldung an der Stelle des Geschehens: Bild der Murmel, Name, Grund. (x, y) ist die Mitte der Unterkante.
      *  Gibt das Rechteck zurück (zum Stapeln). */
     outTag(g, M, reason, x, y, k, dry, luck) {
-      const W = this.sim.W, R = 27, pad = 14, s1 = 36, s2 = 22;
+      // luck als Farbe ('#rrggbb', Tempo-Kapsel der Lava): Rand und Grund in dieser Farbe, Grund etwas größer
+      const hue = typeof luck === 'string' && luck[0] === '#' ? luck : null;
+      const W = this.sim.W, R = 27, pad = 14, s1 = 36, s2 = hue ? 28 : 22;
       g.save();
       g.font = `900 ${s1}px ${A.S.font}`; if ('letterSpacing' in g) g.letterSpacing = '1px';
       const w1 = g.measureText(M.name).width;
@@ -479,13 +481,14 @@
       g.save(); g.globalAlpha = k;
       // luck: true = Glück (gold), 'bad' = Pech (rosa), sonst Aus (rot)
       const bad = luck === 'bad';
-      g.fillStyle = bad ? 'rgba(42,10,30,0.84)' : luck ? 'rgba(34,26,6,0.84)' : 'rgba(30,10,14,0.82)'; g.beginPath(); g.roundRect(x0, y0, w, h, h / 2); g.fill();
-      g.strokeStyle = bad ? 'rgba(255,143,199,0.95)' : luck ? 'rgba(255,214,102,0.95)' : 'rgba(255,128,112,0.9)'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = hue ? 'rgba(14,12,36,0.88)' : bad ? 'rgba(42,10,30,0.84)' : luck ? 'rgba(34,26,6,0.84)' : 'rgba(30,10,14,0.82)'; g.beginPath(); g.roundRect(x0, y0, w, h, h / 2); g.fill();
+      if (hue) { g.shadowColor = hue; g.shadowBlur = 14; }
+      g.strokeStyle = hue || (bad ? 'rgba(255,143,199,0.95)' : luck ? 'rgba(255,214,102,0.95)' : 'rgba(255,128,112,0.9)'); g.lineWidth = hue ? 4 : 3; g.stroke();
       g.restore();
       this.chip(g, M, x0 + pad + R - 4, y0 + h / 2, R, k, bad ? 'fear' : luck ? 'win' : 'out');
       const tx = x0 + pad + 2 * R + 8;
       A.text(g, M.name, tx, y0 + h / 2 - 1, s1, { weight: 900, spacing: 1, alpha: k });
-      A.text(g, reason, tx, y0 + h / 2 + s2 + 3, s2, { weight: 800, spacing: 2, alpha: k, color: luck === 'bad' ? '#ffb3da' : luck ? '#ffe08a' : '#ffb9ae' });
+      A.text(g, reason, tx, y0 + h / 2 + s2 + (hue ? 0 : 3), s2, { weight: hue ? 900 : 800, spacing: 2, alpha: k, color: hue || (luck === 'bad' ? '#ffb3da' : luck ? '#ffe08a' : '#ffb9ae') });
       return { x0, y0, w, h };
     }
     /** Viele auf einmal (Schleuse zu): schmale Zeile unter der Etappen-Karte, wo sonst STILL IN steht, mit OUT und den
@@ -688,13 +691,19 @@
         placed.push(this.huntTag(g, `${M.name} ${kind.word}!`, cx, cy, color, k));
       }
       // 3 · Glück und Pech (SHORTCUT, BOUNCE, SPEED STRIP, STUCK IN GUM): kleine Karte mit Bild der Murmel, die zwei jüngsten
-      const lp = sim.notes.filter((q) => (q.kind === 'luck' || q.kind === 'bad') && !q.back && now >= q.t && now - q.t < 1.8).slice(-2);
+      // lava (J10, 14.12.): Tempo-Kapseln in ihrer Farbe; nimmt dieselbe Murmel binnen 0,6 s dieselbe Art noch einmal,
+      // wird die erste Karte zu DOUBLE … und die zweite entfällt
+      const capCol = (q) => (lava && q.kind === 'luck' && A.capColor ? A.capColor(q.what) : null);
+      const twin = (q) => sim.notes.find((p) => p !== q && p.kind === 'luck' && p.rid === q.rid && p.what === q.what && capCol(p) && p.t > q.t - 0.6 && (p.t < q.t || (p.t === q.t && sim.notes.indexOf(p) < sim.notes.indexOf(q))));
+      const lp = sim.notes.filter((q) => (q.kind === 'luck' || q.kind === 'bad') && !q.back && now >= q.t && now - q.t < 1.8 && !(capCol(q) && twin(q))).slice(-2);
       for (const q of lp) {
+        const col = capCol(q), dbl = col && sim.notes.some((p) => p !== q && p.kind === 'luck' && p.rid === q.rid && p.what === q.what && p.t >= q.t && p.t < q.t + 0.6 && now >= p.t && twin(p) === q);
+        const label = `${dbl ? 'DOUBLE ' : ''}${q.what}!`;
         const age = now - q.t, k = fade(age, 0.12, 1.2, 0.45) * winFade, M = sim.roster[q.rid], [x, y] = scr(q.x, q.y);
         let sy = Math.max(top + 90, Math.min(Math.min(H * 0.86, yMax - 20), y - 1.6 * sim.r * cam.z - 26 * Math.min(1, age / 0.4)));
-        let b = this.outTag(g, M, `${q.what}!`, x, sy, k, true);
-        for (let n = 0; n < 6 && !free(b); n++) { sy += b.h + 8; b = this.outTag(g, M, `${q.what}!`, x, sy, k, true); }
-        placed.push(this.outTag(g, M, `${q.what}!`, x, sy, k, false, q.kind === 'bad' ? 'bad' : true));
+        let b = this.outTag(g, M, label, x, sy, k, true, col);
+        for (let n = 0; n < 6 && !free(b); n++) { sy += b.h + 8; b = this.outTag(g, M, label, x, sy, k, true, col); }
+        placed.push(this.outTag(g, M, label, x, sy, k, false, col || (q.kind === 'bad' ? 'bad' : true)));
       }
       // Funkenflug (J9): SPARK! über dem Brandloch, solange es brennt
       if (burn && sim.winnerT < 0) for (const s of A.sparkList(sim, z)) {                    // lava: LAVA BOMB! links neben der Bombe (rechts oben steht im Finale EXIT)
