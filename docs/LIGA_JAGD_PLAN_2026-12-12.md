@@ -34,7 +34,7 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
 | J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Erledigt** (13.12.2026), nachgebessert am selben Tag (Kamera folgt dem Blatt, Schutzzone der Shorts), wartet auf Stopp 5; Messung, Abweichungen und Seed in Abschnitt 13 |
 | J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Erledigt** (14.12.2026), nachgebessert am 14.12. (ruhige Lava, liegende Tempo-Kapseln und Mini-Ereignisse, Seed 59), Fassung 4 abgenommen; Sound-Kit „Murmel“ und ganzer Export mit Ton am 14.12.; Einzelheiten in Abschnitt 13 |
-| J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Offen**, nach Stopp 6, Abschnitt 13 |
+| J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Gebaut** (15.12.2026, in Arbeit bis Stopp 7): Draufsicht als eigener Baustein, Schlange, Seed 210; Einzelheiten in Abschnitt 13 |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, nach den neuen Bühnen |
 | J6 | Short WORM TOWER | **Offen**, nach J3 |
 | J5 | Glück, Pech und Gags rund um den Jäger, Ton | **Offen**, nach J6 |
@@ -1022,6 +1022,82 @@ für Regel 5 hatte dort den Siegernamen mit ersetzt; zurückgesetzt, die Liga-Da
 - **Größter Umbau:** eine Fläche ohne Schwerkraft und Murmeln, die von selbst fliehen. Das ist ein neuer Modus,
   kein neues Level. Vor dem Bau ein eigener kurzer Entwurf (Bewegung der Murmeln, Weg der Schlange, Seek-Regel).
 - **Abnahme** wie J9, danach Stopp 7.
+
+**Entwurf (15.12.2026, vor dem Bau):**
+
+- **Modus Draufsicht** als eigener Baustein `src/scenarios/knockout/levels/arena.js` (Simulation und Level) und
+  `levels/arena-art.js` (Zeichnung). Eingeschaltet nur vom Level `snakepit` über zwei Felder: `phys: { gravity: 0 }`
+  (die Welt rechnet ohne Schwerkraft) und `rules.hunt.own` (die allgemeine Jagd-Logik bleibt stehen, der Baustein
+  führt die Jagd selbst). Ohne diese Felder rechnet alles wie bisher; die Referenz-Hashes bleiben unberührt.
+- **Bühne:** Stadion-Oval mit Mauer, ganz im sicheren Feld (x 64 bis 900, y 198 bis 1478 bei 1080 × 1920, feste
+  Kamera mit Zoom 1). Darin drei Steinsäulen und drei Prallpilze (bestehende Physik: feste Kreise, Pilze mit Stoß).
+  Murmeln mit Radius 44 (88 Bildpunkte, Lava: rund 72).
+- **Bewegung der Murmeln:** keine Schwerkraft; jede Murmel bekommt je Schritt eine Kraft aus dem Zustand: Flucht vom
+  Kopf (stärker, je näher), Abstand vom Körper, weiches Wegdrücken von der Mauer, ein Bummeln aus Sinuswellen mit
+  festem Seed je Murmel, dazu Sandreibung. Säulen, Pilze, Mauer und Murmeln untereinander stoßen über die bestehende
+  Physik. Jede Murmel hat ein verdecktes Tempo zwischen 0,9 und 1,1 (Seed).
+- **Weg der Schlange:** kein Körper in der Physik. Der Kopf hat Lage, Richtung und Tempo und lenkt mit begrenzter
+  Drehrate zur Beute (Vorhalt nach deren Tempo), weicht Säulen und Mauer aus. Der Körper ist die Spur des Kopfes:
+  120 gespeicherte Punkte im Abstand von 14 Einheiten (einfache Felder am Baustein), gezeichnet bis zur aktuellen
+  Länge (300 plus 95 je Fang). Die Gefressenen sind Beulen, die vom Hals nach hinten wandern und dort liegen bleiben.
+- **Jagd-Regel hier:** „Letzte“ heißt die **Nächste zum Kopf**. Sie bekommt `warn` Sekunden vor dem Takt die Marke
+  (roter Ring, Ausrufezeichen, Angst, das Maul öffnet sich, je näher sie ist); kommt eine andere näher, springt die
+  Marke nach 0,15 s. Zum Takt schnappt der Kopf zu (Biss über höchstens 2,4 Durchmesser in 0,14 s), wenn die
+  Markierte in Reichweite ist, sonst jagt er weiter, bis sie es ist. Wer den Kopf berührt, ist sofort dran. Der Takt
+  ist ein Gummiband auf die Zeit: Restzeit bis 20,5 s geteilt durch die fälligen Fänge (begrenzt 1,2 bis 2,2 s).
+  Erster Fang bei 2,2 s. Gewonnen hat die letzte Übrige (`NAME SURVIVED!`).
+- **Glück und Pech:** (1) **Abtauchen:** zwei- bis dreimal je Lauf (Plan aus dem Seed) taucht die Schlange in den Sand,
+  ein Hügel wandert sichtbar unter dem Sand, und sie kommt neben einer anderen Murmel hoch, oft neben der, die am
+  sichersten aussah. (2) **Sandwirbel:** einmal je Lauf, 0,6 s Vorwarnung, dann zieht er 2,4 s Murmeln im Kreis.
+  (3) **Prallpilze** werfen Murmeln weg. (4) **Tempo-Kapseln** wie im Lava-Level: liegen grau und gesperrt, werden zu
+  festen Zeiten scharf, eine auf einmal; BOOST und TURBO stoßen sofort vom Kopf weg, Schein während der Wirkung.
+  (5) **OOPS!:** kommt der Kopf dem eigenen Körper nahe, zuckt die Schlange zurück und wird kurz langsam. (6) **PHEW!**,
+  wenn die Marke von einer Murmel wegspringt.
+- **Seek-Regel:** Kopf, Spur, Biss, Abtauchen, Wirbel und Kapseln stehen als einfache Felder am Baustein; der Plan
+  (Zeiten, Orte, Tempo je Murmel) kommt aus einem eigenen Seed-Strom und ist nicht Zustand. Körper, Beulen, Maul,
+  Zunge, Sandhügel und alle Effekte sind reine Funktionen aus Zustand und Zeit.
+
+**Ergebnis (15.12.2026, gebaut, in Arbeit bis Stopp 7):**
+
+- **Gebaut wie im Entwurf.** `levels/arena.js` (Bühne, Baustein `snakepit`, Level), `levels/arena-art.js`
+  (Sandgrube, Schlange, Optik `sand`). Eingriffe in den gemeinsamen Kern, alle nur wirksam mit den neuen Feldern:
+  `levelsim.js` reicht `phys` an die Welt durch und überspringt die allgemeine Jagd bei `hunt.own`; `renderer.js`
+  zeichnet bei `arena` die Grube statt Hintergrund und Kacheln und kennt die Jagd-Art `snake` (Regelzeile oben im
+  sicheren Feld, gelbe Karten, `OOPS!`, Siegerkarte über oder unter der Siegerin); `art.js` gibt Kapsel und Schein
+  aus J10 frei und zeichnet für `snake` keinen Platzhalter-Jäger; `hunt.js` kennt `snake` (`EATEN`).
+- **Kopf größer und mit Charakter** (Rückmeldung zur Vorschau): Kopf 1,18-fach, das Maul öffnet sich ab 5
+  Durchmessern immer weiter, ganz beim Biss, mit Zähnen und Zunge; Augen folgen der Beute, böse Brauen, nach dem Sieg
+  geschlossene, zufriedene Augen. Die Murmeln in der Nähe schauen den Kopf an, ganz nah haben sie Angst.
+- **Klänge** im Kit `marble-kit-v1`, am Ende angehängt (die 32 Dateien davor bitgleich): `mk1-hiss` (Marke),
+  `mk1-snap` (Biss), `mk1-gulp` (Fang), `mk1-dig` (Abtauchen), `mk1-burst` (Auftauchen), aus lokalen Kenney-Aufnahmen
+  (CC0) und Synthese; Wirbel mit dem vorhandenen `kit_whoosh`, Pech mit `cue_bad`. Nichts aus dem Netz.
+- **Abweichungen vom Entwurf:** Siegerkarte `NAME SURVIVES!` (statt `SURVIVED!`, passt zu den anderen Shorts);
+  Abtauchen im Mittel zweimal (Plan: zwei- bis dreimal); der Kopf startet unten in der Mitte, sein Körper liegt im
+  ersten Bild als Bogen ganz im Sand; der Sofort-Fang durch Berühren gilt erst ab 0,4 s vor dem ersten Takt (sonst
+  war ein Fang vor der Regelzeile möglich); nach dem Sieg wendet sich der Kopf satt von der Siegerin ab, damit sie
+  frei sichtbar bleibt.
+- **Messung, 50 Läufe (Seeds 1 bis 50):** Länge Median 21,7 s (18,8 bis 23,1), 47 von 50 zwischen 20 und 25 s;
+  erster Fang Median 2,28 s, höchstens 3,02 s; immer genau eine Übrige, Invarianten in 50 von 50; größte Lücke
+  zwischen zwei Fängen Median 2,8 s; **die Sicherste 5 s vor dem Ende gewinnt in 17 von 50**; Wechsel der Sichersten
+  in den letzten 4 s im Median zweimal, mindestens einmal in 38 von 50; Wirbel in 50 von 50, Kapseln genommen Median
+  4, 67-mal OOPS!, 39-mal PHEW!.
+- **Seed-Suche, 280 Läufe:** 266 zwischen 20 und 25 s, die Sicherste gewinnt in 82 (29 %). Gewählt **Seed 210**:
+  21,7 s (Sieg bei 20,72 s), erster Fang 2,3 s, drei Abtauchen, Wirbel, zwei TURBO, zwei BOOST, zweimal OOPS!,
+  PHEW! bei 8,1 und 19,9 s, Finale zu zweit oben in der Grube, **LIME überlebt** knapp neben dem letzten Biss.
+- **Geprüft:** neuer Liga-Test J11 (Seed 210: Kopf läuft ab dem ersten Bild, erster Fang bis 3 s, jeder Fang und die
+  Siegerin im sicheren Feld, Kopf ganz im Sand, mindestens drei Abtauchen, alle Ereignisarten, die Sicherste 5 s
+  vorher gewinnt nicht, Schlangen-Klänge, Laden nach dem vierten Fang, unter dem Sand, im Biss und im Wirbel gleich);
+  Sound-Kit-Test (Kit jetzt für `lavarise` und `snakepit`); ganze Liga-Testdatei 35 von 35 (vor dem Seed-Wechsel,
+  danach J11 und Sound-Kit erneut grün); `npm run golden` identisch; Seek-Probe Seed 210 bei 2,25, 2,35, 4,9, 9,5,
+  12,6, 16,4, 19,9, 20,72 und 21,6 s (Biss, Schlucken, unter dem Sand, Wirbel, Finale): Zustand und Bild gleich.
+  Bilderbogen mit und ohne Maske und Probe (20 s ab 2,6 s, 60 fps, mit Ton) lokal in `output/jagd-j11/`. Kein ganzer
+  Export, kein Upload, kein voller `npm test`.
+- **Grenzen:** Einer von 50 Läufen hat den ersten Fang bei 3,02 s; drei von 50 sind kürzer als 20 s (Seed 210 nicht).
+  Das Ende der Grube liegt oben dicht am sicheren Rand (Mauer bei y 198, Schutzzone bis 180). Der Ton ist nur
+  gerechnet, nicht vom Nutzer gehört.
+- **Geschmacksfragen für Stopp 7:** Kopf jetzt groß genug? Krone auf der Sichersten lassen? Gelbe Fang-Karten
+  `NAME EATEN!` oder lieber kleiner? Sollen die Beulen deutlicher sein (jetzt durchscheinende Murmeln im Körper)?
+  Sandspur beim Abtauchen lassen oder kürzer? Klänge Zischen, Schnappen, Schlucken: zu viel oder passend?
 
 **Reihenfolge (Vorgabe des Nutzers vom 13.12.2026):** J9, dann J10, dann J11. Wurm (J3, J6), Gags (J5) und Schleim
 (J7) rücken dahinter; ob der Wurm danach als Turm oder gleich auf einer neuen Bühne kommt, entscheidet der Nutzer

@@ -31,8 +31,8 @@ THE MAP IS BURNING, J10 THE LAVA IS RISING, J11 SNAKE PIT (Jagd-Plan, Abschnitt 
 BURNING, Papier brennt ab, in Arbeit bis Stopp 5), nachgebessert am 13.12.: Kamera folgt dem Blatt, neue Schutzzone für
 alle Shorts (Jagd-Plan, Abschnitt 13); zweite Nachbesserung am 14.12.: Funkenflug und Duell am Tor, damit das Ende offen
 bleibt. J10 (Short THE LAVA IS RISING, Neon, Lava steigt, Flucht nach oben über Aufwind-Säulen, in Arbeit bis Stopp 6)
-am 14.12., am selben Tag nachgebessert: ruhige Lava, liegende Tempo-Kapseln BOOST/TURBO/ROCKET, Bröckelboden, Sprungpolster, PHEW!; Fassung 4 abgenommen, neues Sound-Kit „Murmel“ (`marble-kit-v1`, per Schalter, zuerst nur Lava) und ganzer Export mit Ton; Ton abgenommen; Kapseln für Zuschauer verständlich gemacht (gesperrt, Scharfwerden, Einsammeln, Wirkung; nur Darstellung); Regel 5 (eine Kapsel auf einmal, BOOST und TURBO als Stoß), neuer Seed 96; am 15.12. abgenommen, exportiert und für Sonntag, 20.12., 17:00 geplant. **Läuft:** Stopp 5.
-**Offen:** J11; Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
+am 14.12., am selben Tag nachgebessert: ruhige Lava, liegende Tempo-Kapseln BOOST/TURBO/ROCKET, Bröckelboden, Sprungpolster, PHEW!; Fassung 4 abgenommen, neues Sound-Kit „Murmel“ (`marble-kit-v1`, per Schalter, zuerst nur Lava) und ganzer Export mit Ton; Ton abgenommen; Kapseln für Zuschauer verständlich gemacht (gesperrt, Scharfwerden, Einsammeln, Wirkung; nur Darstellung); Regel 5 (eine Kapsel auf einmal, BOOST und TURBO als Stoß), neuer Seed 96; am 15.12. abgenommen, exportiert und für Sonntag, 20.12., 17:00 geplant. J11 (Short SNAKE PIT, Draufsicht in eine Sandgrube, eine Schlange jagt, eigener Baustein, Seed 210, in Arbeit bis Stopp 7) am 15.12. gebaut. **Läuft:** Stopp 5 und Stopp 7 (Urteil zu Bilderbogen und Probe von SNAKE PIT).
+**Offen:** Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;

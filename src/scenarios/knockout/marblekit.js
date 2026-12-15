@@ -36,6 +36,12 @@
     kit_phew: { label: 'Knapp entkommen', ...S('mk1-phew', 0.2, { detune: 0.3, minGap: 1 }) },
     cue_back: { label: 'Rückkehr', ...S('mk1-phew', 0.2, { detune: 0.3, minGap: 1 }) },
     kit_whoosh: { label: 'Gefahr im Anflug (Whoosh)', ...S('mk1-whoosh', 0.2, { detune: 0.5, minGap: 0.4 }) },
+    // SNAKE PIT (J11): Schlange zischt, schnappt, schluckt, gräbt sich ein und taucht auf
+    kit_hiss: { label: 'Schlange zischt (Marke)', ...S('mk1-hiss', 0.14, { detune: 0.4, minGap: 0.8 }) },
+    kit_snap: { label: 'Schlange schnappt (Biss)', ...S('mk1-snap', 0.22, { detune: 0.4, minGap: 0.3 }) },
+    kit_gulp: { label: 'Schlange schluckt (Fang)', ...S('mk1-gulp', 0.22, { detune: 0.4, minGap: 0.4 }) },
+    kit_dig: { label: 'Schlange taucht in den Sand', ...S('mk1-dig', 0.2, { detune: 0.3, minGap: 1 }) },
+    kit_burst: { label: 'Schlange taucht auf', ...S('mk1-burst', 0.22, { detune: 0.3, minGap: 1 }) },
     cue_bubble: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },
     cue_rumble: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },
     cue_crackle: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },

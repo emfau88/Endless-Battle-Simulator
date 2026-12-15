@@ -201,6 +201,8 @@
     setSim(sim) { this.dispose(); this.sim = sim; this.prep(); }
     prep() {
       const sim = this.sim, st = sim.stage;
+      // SNAKE PIT (J11, Draufsicht): Zeichnung in levels/arena-art.js, meldet die Optik 'sand' an
+      if (sim.level.arena && EBS.KnockoutArenaArt) EBS.KnockoutArenaArt.install(A);
       this.px = this.scale * sim.cam.o.zmax;                         // Bildpunkte je Welt-Einheit in den Kacheln
       this.tracks = st.tracks.map((tr) => ({ tr, b: boxOf(tr.pts, tr.w * 2 + 24) }));
       this.pegBox = st.pegs.map((p) => ({ p, b: { x0: p.x - p.rad - 12, y0: p.y - p.rad - 12, x1: p.x + p.rad + 12, y1: p.y + p.rad + 12 } }));
@@ -216,7 +218,7 @@
       this.jails = (st.decor || []).filter((j) => j.kind === 'jail').map((j) => ({ j: js ? { ...j, style: js === 'plain' ? '' : js } : j, cache: {},
         b: { x0: j.x0 - 60, y0: Math.min(j.ya, j.yb) - 160, x1: j.x1 + 60, y1: Math.max(j.ja, j.jb) + 60 } }));
     }
-    dispose() { for (const c of this.tiles.values()) c.width = c.height = 1; this.tiles.clear(); if (this.paperC) { this.paperC.width = this.paperC.height = 1; this.paperC = null; } }
+    dispose() { for (const c of this.tiles.values()) c.width = c.height = 1; this.tiles.clear(); if (this.paperC) { this.paperC.width = this.paperC.height = 1; this.paperC = null; } if (this.arenaC) { this.arenaC.width = this.arenaC.height = 1; this.arenaC = null; } }
 
     /** Kachel (ix, iy): einmal gezeichnet, Inhalt hängt nur am Level. */
     tile(ix, iy) {
@@ -260,20 +262,25 @@
       const rate = sim.phase === 'race' ? sim.slowAt(sim.t) : 1, marks = sim.cfg.marks !== 'off';
       const v = CAM.view(cam, 2);
       const ty0 = Math.floor(v.y0 / TILE), ty1 = Math.floor(v.y1 / TILE), tx0 = Math.floor(v.x0 / TILE), tx1 = Math.floor(v.x1 / TILE);
+      // SNAKE PIT (J11): Draufsicht in die Sandgrube statt Hintergrund und Kacheln (levels/arena-art.js)
+      const arena = !!sim.level.arena && !!EBS.KnockoutArenaArt, AR = EBS.KnockoutArenaArt;
       // Hintergrund in drei Ebenen: Tiefenverlauf (Welt), Lichtflecken und Punkte (0,15-fach), Gerüst (0,5-fach)
-      g.save(); g.translate(W / 2, H / 2); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
-      A.levelDepth(g, v, sim.bounds.y1, sim.level.gold);
-      g.restore();
-      // Zeit t nur für die sanfte Bewegung der Themenwelten (Seek-Regel: Lage nur aus der Zeit)
-      this.layer(g, 0.15, (lv) => A.levelFar(g, lv, this.dotPat || (this.dotPat = A.dotPattern(g)), sim.t));
-      this.layer(g, 0.5, (lv) => A.scaffold(g, lv, sim.t));
+      if (!arena) {
+        g.save(); g.translate(W / 2, H / 2); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
+        A.levelDepth(g, v, sim.bounds.y1, sim.level.gold);
+        g.restore();
+        // Zeit t nur für die sanfte Bewegung der Themenwelten (Seek-Regel: Lage nur aus der Zeit)
+        this.layer(g, 0.15, (lv) => A.levelFar(g, lv, this.dotPat || (this.dotPat = A.dotPattern(g)), sim.t));
+        this.layer(g, 0.5, (lv) => A.scaffold(g, lv, sim.t));
+      }
       g.save();
       g.translate(W / 2, H / 2); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
       // Papier brennt (J9): Blatt mit Kritzelei statt der Kacheln, bewegte Teile in Tinte, darüber der Brandrand
       const paper = !!sim.level.paper, bz = sim.hunter && sim.hunter.kind === 'burn' ? sim.hunter : null;
       // Lava steigt (J10): Bahnen als Neonröhren statt der Kacheln, Hitze über der Lava, die Lava vor den Murmeln
       const lava = !!sim.level.lava, lz = sim.hunter && sim.hunter.kind === 'lava' ? sim.hunter : null;
-      if (lava) { if (lz) A.lavaHeat(g, lz, sim, v); A.neonStage(g, sim, v); }
+      if (arena) AR.back(g, sim, this);
+      else if (lava) { if (lz) A.lavaHeat(g, lz, sim, v); A.neonStage(g, sim, v); }
       else if (paper) { A.paperDesk(g, v); g.drawImage(this.paperC || (this.paperC = A.paperSheet(sim, this.px)), 0, 0, sim.W, sim.H); }
       else for (let iy = ty0; iy <= ty1; iy++) {
         for (let ix = tx0; ix <= tx1; ix++) {
@@ -324,17 +331,21 @@
         // Brandrand (J9): Wer nahe am Feuer ist, und die Markierte schauen ängstlich hinauf zur Kante
         const bf = !!bz && !u.out && !u.finished && racing && m.y - bz.ey < 4 * 2 * r;
         if ((bf || (hm && bz)) && !look) { const dx = (m.x < sim.W / 2 ? -0.25 : 0.25) * r, dy = A.burnTop(sim, bz, m.x) - m.y, dd = Math.hypot(dx, dy) || 1; look = [dx / dd, dy / dd]; }
+        // SNAKE PIT (J11): Wer dem Kopf nah ist, schaut ihn an; ganz nah hat sie Angst
+        const am = arena && !u.out && !u.finished && racing ? AR.mood(sim, u) : null;
+        if (am && !look) look = am.look;
         if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
         A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid,
           // Kader (L2): Augen mit Ausdruck aus dem Zustand des Rennens (Designbuch 6.8)
           cap: !!u.jailed && this.caps,                           // Sträflingsmütze im Uhrgehäuse-Gefängnis (J11)
-          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger || hm || sf || bf ? 'fear' : m.vy > 420 ? 'fall' : '') });
+          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger || hm || sf || bf || (am && am.fear) ? 'fear' : m.vy > 420 ? 'fall' : '') });
         if (ph >= 0 && !u.out) A.phew(g, m.x, m.y, r, ph);
       }
       // Gewitterwolke (J2): nach den Murmeln, im Bild gezeichnet (Kehrwert der Welt-Verschiebung), vor der Marke
       if (sz) { g.save(); g.translate(cam.x, cam.y); g.scale(1 / cam.z, 1 / cam.z); g.translate(-W / 2, -H / 2); A.stormArt(g, sz, sim); g.restore(); }
       if (paper && bz) { A.burnFront(g, bz, sim); A.sparkFlight(g, bz, sim); }                       // Stichflamme und Asche (J9), in der Welt
       if (lz) { A.lavaArt(g, lz, sim, v); A.lavaFront(g, lz, sim); A.lavaFlight(g, lz, sim); }          // Lava, Fontäne, Bomben (J10)
+      if (arena) AR.front(g, sim);                                                                       // Kopf, Schlucken, Sand (J11)
       if (lava) for (const el of st.elements) if (el.type === 'lavaev') A.lavaEvFront(g, el, sim);       // Schild, BOOST, HEAVY (J10)
       // Jagd-Rennen (J1): Ziel-Marke auf der Markierten; blendet nach dem Setzen oder Springen in 0,15 s ein
       const hz = sim.hunter;
@@ -666,15 +677,16 @@
       const sim = this.sim, W = sim.W, H = sim.H, cam = sim.cam, now = sim.t, z = sim.hunter, kind = EBS.KnockoutHunt.KIND[sim.hunt.kind];
       // burn (J9): Regelzeile im verkohlten Rand oben, Karten in Glut-Orange
       // lava (J10): Regelzeile wie beim Brand oben im sicheren Feld (drei Sekunden), Karten in Lava-Orange
-      const storm = sim.hunt.kind === 'storm', lava = sim.hunt.kind === 'lava', burn = sim.hunt.kind === 'burn' || lava, color = storm ? A.STORM.bolt : burn ? '#ffb347' : '#ffb36b', rule = sim.hook || kind.rule;
+      // snake (J11): Regelzeile oben im sicheren Feld wie beim Brand, Karten in Schlangen-Gelb
+      const storm = sim.hunt.kind === 'storm', lava = sim.hunt.kind === 'lava', burn = sim.hunt.kind === 'burn' || lava, snake = sim.hunt.kind === 'snake', color = storm ? A.STORM.bolt : burn ? '#ffb347' : snake ? '#ffd24a' : '#ffb36b', rule = sim.hook || kind.rule;
       // Schutzzone der Shorts (level.safe, KnockoutHunt.SAFE): Regelzeile, Karten und Sieg nur im sicheren Feld
       const SF = sim.level.safe ? EBS.KnockoutHunt.SAFE : { top: 0, bottom: 0, right: 0 }, sw = W - SF.right, mx = sw / 2, yMax = H - SF.bottom;
-      const edge = storm ? A.stormEdge(sim, z) : { ys: 0, k: 1 }, top = storm ? Math.max(0, edge.ys) + 40 : burn ? Math.max(150, SF.top + 40) : H * 0.2;
+      const edge = storm ? A.stormEdge(sim, z) : { ys: 0, k: 1 }, top = storm ? Math.max(0, edge.ys) + 40 : burn || snake ? Math.max(150, SF.top + 40) : H * 0.2;
       const winFade = sim.winnerT >= 0 ? Math.max(0, 1 - (now - sim.winnerT) / 0.3) : 1;
       // 1 · Regelzeile: in der Wolke; blendet aus, wenn die Wolke aus dem Bild fährt
       if (sim.winnerT < 0) {
-        const y = storm ? edge.ys - 300 * edge.k : burn ? Math.max(92, SF.top + 72) : H * 0.07, k = (storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1) * ((storm || burn) && z.t0 >= 0 ? Math.max(0, Math.min(1, (z.t0 + 3.2 - now) / 0.4)) : 1);   // in der Wolke nur die ersten drei Sekunden
-        if (k > 0) { if (lava) { g.save(); g.shadowColor = '#ff5a00'; g.shadowBlur = 30; } A.text(g, rule, mx, Math.max(70, y), burn ? 62 : 54, { align: 'center', weight: 900, spacing: 3, color: lava ? '#ffe28a' : burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: sw * 0.92 }); if (lava) g.restore(); }
+        const y = storm ? edge.ys - 300 * edge.k : burn || snake ? Math.max(92, SF.top + 72) : H * 0.07, k = (storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1) * ((storm || burn || snake) && z.t0 >= 0 ? Math.max(0, Math.min(1, (z.t0 + 3.2 - now) / 0.4)) : 1);   // in der Wolke nur die ersten drei Sekunden
+        if (k > 0) { if (lava) { g.save(); g.shadowColor = '#ff5a00'; g.shadowBlur = 30; } A.text(g, rule, mx, Math.max(70, y), burn ? 62 : snake ? 84 : 54, { align: 'center', weight: 900, spacing: snake ? 6 : 3, color: lava || snake ? '#ffe28a' : burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: sw * 0.92 }); if (lava) g.restore(); }
       }
       const scr = (x, y) => [W / 2 + (x - cam.x) * cam.z, H / 2 + (y - cam.y) * cam.z];
       const placed = [], free = (b) => !placed.some((p) => b.x0 < p.x0 + p.w && p.x0 < b.x0 + b.w && b.y0 < p.y0 + p.h + 6 && p.y0 < b.y0 + b.h + 6);
@@ -692,7 +704,13 @@
       }
       // 3 · Glück und Pech (SHORTCUT, BOUNCE, SPEED STRIP, STUCK IN GUM): kleine Karte mit Bild der Murmel, die zwei jüngsten
       // lava (J10, 14.12.): Tempo-Kapseln in ihrer Farbe
-      const capCol = (q) => (lava && q.kind === 'luck' && A.capColor ? A.capColor(q.what) : null);
+      const capCol = (q) => ((lava || snake) && q.kind === 'luck' && A.capColor ? A.capColor(q.what) : null);
+      // snake (J11): OOPS! über dem Kopf, wenn die Schlange sich fast selbst beißt
+      if (snake) for (const q of sim.notes) {
+        if (q.kind !== 'arena' || q.what !== 'oops' || now < q.t || now - q.t > 1.1) continue;
+        const [x, y] = scr(q.x, q.y), k = fade(now - q.t, 0.08, 0.7, 0.3) * winFade;
+        A.text(g, 'OOPS!', Math.max(150, Math.min(sw - 150, x)), Math.max(top + 40, Math.min(yMax - 60, y - 150 - 30 * Math.min(1, (now - q.t) / 0.4))), 64, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#b6ff3c' });
+      }
       const lp = sim.notes.filter((q) => (q.kind === 'luck' || q.kind === 'bad') && !q.back && now >= q.t && now - q.t < 1.8).slice(-2);
       for (const q of lp) {
         const col = capCol(q), label = `${q.what}!`;
@@ -715,8 +733,10 @@
       if (sim.winnerT >= 0 && sim.winner >= 0) {
         const k = fade(now - sim.winnerT, 0.2, 99, 0.3), win = (sim.level.show && sim.level.show.win) || 'ESCAPED!';
         // lava (J10): Karte über Siegerin und EXIT-Schild (sonst läge sie quer über dem Ausgang), im sicheren Feld
-        const wu = lava ? sim.runners.find((u) => u.rid === sim.winner) : null, wy = wu ? scr(wu.pm.x, wu.pm.y)[1] : 0;
-        A.text(g, `${sim.roster[sim.winner].name} ${win}`, mx, wu ? Math.max(SF.top + 90, wy - 420) : sim.level.safe ? (SF.top + yMax) / 2 - 40 : H * 0.42, 120, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#fff3c4', max: sw * 0.9 });
+        const wu = lava || snake ? sim.runners.find((u) => u.rid === sim.winner) : null, wy = wu ? scr(wu.pm.x, wu.pm.y)[1] : 0;
+        // snake (J11): über der Siegerin, liegt sie oben, darunter (immer im sicheren Feld)
+        const sy = snake ? (wy > (SF.top + yMax) / 2 - 100 ? Math.max(SF.top + 110, wy - 300) : Math.min(yMax - 110, wy + 330)) : 0;
+        A.text(g, `${sim.roster[sim.winner].name} ${win}`, mx, snake ? sy : wu ? Math.max(SF.top + 90, wy - 420) : sim.level.safe ? (SF.top + yMax) / 2 - 40 : H * 0.42, snake ? 110 : 120, { align: 'center', weight: 900, spacing: 2, outline: true, alpha: k, color: '#fff3c4', max: sw * 0.9 });
       }
     }
     /** Fang-Karte der Jagd (Stilbibel 4.1): dunkles Schild mit heller Schrift in der Farbe des Jägers, Mitte (x, y).

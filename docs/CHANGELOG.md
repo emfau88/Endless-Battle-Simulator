@@ -6,6 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
+| R49, Murmel-Liga, **Jagd-Rennen J11: Short SNAKE PIT (Arena von oben).** Neuer Modus Draufsicht als eigener Baustein (`levels/arena.js`, Zeichnung `levels/arena-art.js`), nur vom neuen Level `snakepit` eingeschaltet (`phys: { gravity: 0 }`, `rules.hunt.own`, `arena`): Sandgrube ohne Schwerkraft, zwölf Murmeln fliehen von selbst, eine Schlange jagt die Nächste (Marke, Biss, Sofort-Fang), wächst je Fang, Gefressene als Beulen; Abtauchen und Auftauchen, Sandwirbel, Prallpilze, Tempo-Kapseln wie J10, OOPS! und PHEW!. Großer Kopf mit Maul, das sich zur Beute öffnet. Fünf neue Klänge im Kit `marble-kit-v1` (hiss, snap, gulp, dig, burst; Kenney CC0 und Synthese, alte Dateien bitgleich). 50 Läufe: 47 zwischen 20 und 25 s, erster Fang Median 2,28 s, die Sicherste 5 s vor dem Ende gewinnt in 17. Seed-Suche über 280 Läufe, Seed 210 (LIME überlebt). Neuer Liga-Test, Seek-Probe gleich, Referenz-Hashes identisch | (dieser PR) | [Jagd-Plan, Abschnitt 13](LIGA_JAGD_PLAN_2026-12-12.md) |
 | R49, Murmel-Liga, **Jagd-Rennen J10: THE LAVA IS RISING abgenommen.** Ganzer Export Seed 96 (21,7 s, 60 fps), hochgeladen und für Sonntag, 20.12.2026, 17:00 geplant. Liga-Test K1 (PRIZE TOWER) korrigiert: Das Testskript für Regel 5 hatte dort den Siegernamen mit ersetzt. | (dieser PR) | [Jagd-Plan, Abschnitt 13](LIGA_JAGD_PLAN_2026-12-12.md) |
 
 ## 14.12.2026

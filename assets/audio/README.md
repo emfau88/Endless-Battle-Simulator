@@ -219,7 +219,7 @@ OGG Vorbis Stufe 3). Im Export liegen sie bei rund −33 LUFS; die Pegel je Welt
 
 ## Murmel-Kit · `marble-kit-v1` (14.12.2026)
 
-Wiederverwendbares Sound-Kit für Murmel-Level des Szenarios Marble Knockout: 32 Dateien `mk1-*.ogg` (48 kHz mono,
+Wiederverwendbares Sound-Kit für Murmel-Level des Szenarios Marble Knockout: 37 Dateien `mk1-*.ogg` (48 kHz mono,
 OGG Vorbis Stufe 7). Machart wie Marble Works: Eine echte Aufnahme ist der Körper (Stille abgeschnitten, harter
 Anschlag weich eingeblendet, Tiefpass 4. Ordnung zwischen 700 und 2800 Hz, Ende weich ausgeblendet), darüber liegen
 gedämpfte eigene Synthese-Schichten (abklingende Resonanzen, gleitende Töne, bandgefiltertes Rauschen aus festem
@@ -230,6 +230,12 @@ Zahlenstrom). Kein Hall, keine Musik.
 | [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) | CC0 1.0 | `marble-kit-source/` mit `KENNEY_IMPACT_LICENSE.txt` |
 | [Kenney Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | CC0 1.0 | `marble-kit-source/` mit `KENNEY_SCIFI_LICENSE.txt` |
 | Synthese in `scripts/build-marble-kit-audio.mjs` | eigenes Werk | – |
+
+Nachtrag 15.12.2026 (SNAKE PIT, J11): fünf Klänge am Ende angehängt, die 32 Dateien davor sind bitgleich geblieben:
+`mk1-hiss` (nur Synthese), `mk1-snap` (impactWood_light_002, impactSoft_medium_001), `mk1-gulp` (slime_000),
+`mk1-dig` (footstep_snow_001, footstep_grass_002), `mk1-burst` (footstep_snow_003, impactSoft_heavy_001), jeweils mit
+Synthese-Schichten. Neu kopiert aus dem lokalen Kenney-Ordner (Impact Sounds, CC0, `KENNEY_IMPACT_LICENSE.txt`):
+`footstep_snow_001.ogg`, `footstep_snow_003.ogg`, `footstep_grass_002.ogg`. Nichts aus dem Netz geladen.
 
 Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--check` (vergleicht die Prüfsummen in
 `MARBLE_KIT_AUDIO.json`; dort stehen je Datei Quellen samt Prüfsumme, Anteile, Tiefpass, Länge und Spitze). Die
