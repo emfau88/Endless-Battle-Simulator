@@ -209,6 +209,8 @@
       this.signBox = st.signs.map((s) => ({ s, b: { x0: s.x - 260, y0: s.y - s.h - s.size * 2.4, x1: s.x + 260, y1: s.y + 12 } }));
       this.pitBox = st.pits.map((p) => ({ p, b: { x0: p.x0 - 80, y0: p.y0 - 30, x1: p.x1 + 80, y1: p.y1 + 30 } }));
       this.holes = holesOf(st.pits);
+      // Fallgruben als Eisspalte (R50, spec.pitStyle 'ice'): nur Level mit dieser Zeile, die übrigen zeichnen wie bisher
+      if (sim.level.pitStyle) for (const h of this.holes) if (h.type === 'shaft' || h.type === 'chasm') h.style = sim.level.pitStyle;
       // Gefängnisse (R44): Rückwand in den Kacheln, Gitter vor den Murmeln; cache nimmt das feste Gitterbild auf
       // Trampoline (R7): jedes Bild neu (die Matte federt nach Stößen)
       this.tramps = (st.decor || []).filter((t) => t.kind === 'tramp').map((t) => ({ t, b: { x0: t.x - t.w / 2 - 30, y0: t.y - t.w / 2 - 30, x1: t.x + t.w / 2 + 30, y1: t.y + t.w / 2 + 40 } }));

@@ -1109,3 +1109,31 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   spec.kit = undefined;
   try { assert.equal(run(96, { levelId: 'lavarise' }, PORTRAIT).stateHash(), a.stateHash()); } finally { spec.kit = kit; }
 });
+
+test('Langvideo (R50): THE AVALANCHE im Winter: gleiche Strecke, Kader, Winterwelt, Kit auch bei zwei Rennen, läuft bis zur Siegerin, gleicher Seed gleicher Hash', () => {
+  const L = LEVELS['avalanche-winter'], A0 = LEVELS.avalanche;
+  // Strecke und Regeln unverändert (nur Feld, Quote, Welt, Ton und Anzeige sind anders)
+  assert.equal(L.sections, A0.sections); assert.deepEqual(L.rules, A0.rules); assert.deepEqual(L.bounds, A0.bounds); assert.deepEqual(L.cam, A0.cam);
+  assert.deepEqual([L.cast, L.look, L.kit, L.sound, L.pitStyle, L.hudLand, L.title], ['league24', 'snowday', 'marble-kit-v1', 'cues', 'ice', 'liga', 'THE AVALANCHE']);
+  assert.deepEqual(Array.from(L.quota), [22, 20, 18, 16, 14, 12, 11, 10, 8, 7, 6, 1]);
+  assert.ok(/in Arbeit/.test(L.menu) && menu().some(([id]) => id === 'avalanche-winter'));
+  assert.equal(A0.look, 'kamin'); assert.equal(LEVELS['bench-avalanche'].look, 'kamin');   // alte Fassungen bleiben, wie sie waren
+  // Ton: Kit auch im Ablauf mit zwei Rennen
+  const sc = loadKnockoutScenario().getScenario('knockout');
+  assert.equal(sc.audioForParams(sc.normalizeParams({ mode: 'level', levelId: 'avalanche-winter', series: 'two' })).mixProfile, 'marble-kit-v1');
+  // Ein Rennen mit Einstiegsflug (wie im Video) bis zur Siegerin, ohne Hänger
+  const go = (id, steps) => { const s = new Sim({ seed: 1, params: { mode: 'level', levelId: id, intro: 'on' }, world: LANDSCAPE }); for (let n = 0; n < steps; n++) s.stepOnce(); return s; };
+  const sim = new Sim({ seed: 1, params: { mode: 'level', levelId: 'avalanche-winter', intro: 'on' }, world: LANDSCAPE });
+  let h30 = '';
+  for (let n = 0; sim.phase !== 'end' && n < 60 * 600; n++) { if (n === 1800) h30 = sim.stateHash(); sim.stepOnce(); }
+  const s = sim.snapshot();
+  assert.ok(s.ended && s.winner, 'endet mit Siegerin');
+  assert.equal(sim.roster.length, 24); assert.ok(sim.roster.every((m) => m.cm));
+  assert.equal(sim.stats.stuck, 0);
+  assert.ok(sim.t > 140 && sim.t < 185, `Länge ${sim.t.toFixed(1)} s`);
+  // gleicher Seed, gleicher Hash
+  assert.equal(go('avalanche-winter', 1800).stateHash(), h30);
+  // dieselbe Strecke wie der Prüfstand: gleiche Bahnen, Stifte und Gruben (der Ablauf hängt auch an der Level-Kennung)
+  const geo = (id) => { const st = go(id, 0).stage; return JSON.stringify([st.tracks.map((t) => t.pts), st.pegs.map((q) => [q.x, q.y]), st.pits.map((q) => [q.x0, q.y0, q.x1, q.y1])]); };
+  assert.equal(geo('avalanche-winter'), geo('bench-avalanche'));
+});
