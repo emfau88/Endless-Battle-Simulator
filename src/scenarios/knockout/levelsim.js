@@ -62,7 +62,8 @@
       for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
       this.lineup = order;
       // Welt: alle Abschnitte in einem Physik-Kern
-      const bo = spec.bounds, d = 2 * this.r, wld = new P.World(PHYS);
+      // phys (J11 SNAKE PIT, Draufsicht): eigene Werte der Welt, etwa ohne Schwerkraft; ohne Angabe wie bisher
+      const bo = spec.bounds, d = 2 * this.r, wld = new P.World(spec.phys ? { ...PHYS, ...spec.phys } : PHYS);
       const b = new E.Builder(wld, { r: this.r, T: this.T, W: bo.x1, H: bo.y1, rng: new EBS.RNG(EBS.util.hashSeed(this.seed, 'level', spec.id)) });
       // Drehbuch: ein Seed je Abschnitt (params.script); ohne Eintrag oder mit 0 gilt der Grund-Seed (seit G6: So
       // lässt das Casting einen Abschnitt, der schon passt, wie ohne Drehbuch)
@@ -688,6 +689,8 @@
      *  Der Jäger selbst ist eine Stelle s auf der Ideallinie: keep d hinter der Letzten, beim Sprung zum Fang bis zur
      *  Markierten; er fährt nie zurück. Alles rechnet nur mit dem Zustand (reproduzierbar, sicherbar). */
     huntLogic(h) {
+      // own (J11 SNAKE PIT): Der Baustein des Levels führt die Jagd selbst (tick), hier läuft nichts
+      if (this.hunt.own) return;
       const z = this.hunter, H = this.hunt, t = this.t, d = 2 * this.r, end = this.sec.p1;
       const live = [];
       let alive = 0;

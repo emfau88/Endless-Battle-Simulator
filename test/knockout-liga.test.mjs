@@ -1031,6 +1031,59 @@ test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt
   }
 });
 
+test('Jagd (J11): SNAKE PIT: Draufsicht ohne Schwerkraft, Kopf läuft ab dem ersten Bild, erster Fang bis 3 s, Fänge und Siegerin im sicheren Feld, Abtauchen, Wirbel, Kapseln, OOPS und PHEW, Laden gleich', () => {
+  const HK = EBS.KnockoutHunt, L = LEVELS.snakepit, S = HK.SAFE, AR = EBS.KnockoutArena;
+  assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'snake'); assert.equal(L.rules.hunt.escape, 1);
+  assert.equal(L.kit, 'marble-kit-v1'); assert.equal(L.sound, 'cues'); assert.ok(L.arena && L.safe); assert.ok(/in Arbeit/.test(L.menu));
+  assert.equal(L.phys.gravity, 0); assert.equal(HK.KIND.snake.how, 'eaten');
+  // Seed 93 (Seed-Suche J11 nach dem Verkleinern, 280 Läufe): LIME überlebt, 5 s vor dem Ende ist eine andere am sichersten; BOOST kurz vor Schluss
+  const make = () => makeSim(EBS, { seed: 93, aspect: '9:16', params: { mode: 'level', levelId: 'snakepit', intro: 'off' } });
+  const a = make(), pit = (s) => s.stage.elements.find((e) => e.type === 'snakepit'), el = pit(a), cues = new Set();
+  const safe = ([x, y]) => x > 0 && x < 1080 - S.right && y > S.top && y < 1920 - S.bottom;
+  const hx0 = el.hx, hy0 = el.hy;
+  a.stepOnce(); a.stepOnce();   // Schritt 1 ist der Wechsel ready → race, ab Schritt 2 läuft der Kopf (nach 1/30 s)
+  assert.ok(Math.hypot(el.hx - hx0, el.hy - hy0) > 3, 'die Schlange bewegt sich ab dem ersten Bild');
+  let seen = 0, outN = 0, outSafe = 0, winSafe = null, lead = [], dove = 0, under = 0, out = 0;
+  for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) {
+    a.stepOnce();
+    if (a.hunter.t0 >= 0 && a.winnerT < 0) lead.push([a.t, a.leader]);
+    if (el.dv === 2) under++;
+    if (AR.wallDist(el.hx, el.hy).d < AR.CFG.head.R * 1.5 - 1e-6) out++;
+    if (a.winnerT >= 0 && winSafe === null) { const w = a.runners.find((u) => u.rid === a.winner); winSafe = safe([w.pm.x, w.pm.y]); }
+    for (; seen < a.eventSeq; seen++) {
+      const ev = a.events[seen % a.events.length]; cues.add(ev.type);
+      if (ev.type === 'knockout') { outN++; if (safe([ev.x, ev.y])) outSafe++; }
+    }
+  }
+  dove = a.notes.filter((q) => q.kind === 'arena' && q.what === 'dive').length;
+  const z = a.hunter;
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.ok(z.ct0 <= 3, `erster Fang ${z.ct0}`);
+  assert.equal(z.n, 11); assert.equal(el.nAte, 11, 'elf Beulen im Körper'); assert.equal(a.runners.filter((u) => !u.out).length, 1);
+  assert.ok(a.notes.filter((q) => q.kind === 'out').every((q) => q.how === 'eaten'));
+  assert.equal(a.roster[a.winner].name, 'LIME');
+  assert.ok(winSafe, 'Siegerin im sicheren Feld'); assert.equal(outN, 11); assert.equal(outSafe, outN, 'jeder Fang im sicheren Feld');
+  assert.equal(out, 0, 'der Kopf bleibt ganz im Sand');
+  assert.ok(dove >= 3 && under > 0, `Abtauchen ${dove}`);
+  const what = new Set(a.notes.map((q) => (q.kind === 'phew' ? 'PHEW' : q.kind === 'arena' ? q.what : q.what)).filter(Boolean));
+  for (const w of ['SAND WHIRL', 'BOOST', 'TURBO', 'oops', 'PHEW', 'dive']) assert.ok(what.has(w), `Ereignis ${w}`);
+  const at5 = lead.filter(([t]) => t <= a.winnerT - 5).pop();
+  assert.notEqual(at5[1], a.winner, 'die Siegerin ist 5 s vor dem Ende nicht die Sicherste');
+  for (const t of ['kit_hiss', 'kit_snap', 'kit_gulp', 'kit_dig', 'kit_burst', 'kit_whoosh', 'winner']) assert.ok(cues.has(t), t);
+  // Sichern nach dem vierten Fang, mitten unter dem Sand, mitten im Biss und im Wirbel: gleiches Rennen, gleicher Körper
+  for (const stop of [(s) => s.hunter.n >= 4, (s) => pit(s).dv === 2 && s.t > 5, (s) => pit(s).sk >= 0 && s.t > 8,
+    (s) => pit(s).wa >= 0 && s.t > pit(s).wa + 0.8]) {
+    const b = make();
+    while (!stop(b)) b.stepOnce();
+    const c = make(); c.loadState(b.saveState());
+    for (let n = 0; c.phase !== 'end' && n < 60 * 40; n++) c.stepOnce();
+    assert.equal(c.stateHash(), a.stateHash());
+    for (const k of HK.STATE) assert.equal(c.hunter[k], z[k], `Jäger ${k}`);
+    for (const k of el.keys) assert.equal(pit(c)[k], el[k], `Grube ${k}`);
+  }
+});
+
 
 test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt eigene Klänge, Rennen unverändert', () => {
   const K = EBS.MarbleKit, sc = loadKnockoutScenario().getScenario('knockout');
@@ -1040,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise']);
+  assert.deepEqual(kitLevels, ['lavarise', 'snakepit']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit

@@ -224,6 +224,26 @@ const SPECS = [
       });
       return [[x, 1]];
     } },
+  // ---- SNAKE PIT (J11): nur am Ende anhängen, damit die Dateien davor bitgleich bleiben -----------------------------
+  // Zischen (Schlange zielt): weiches, gedämpftes Rauschen, kein heller Sch-Laut
+  { name: 'hiss', label: 'Schlange zischt (Marke)', cut: 2600, sec: 0.55, peak: 0.36,
+    rec: [], syn: () => [[swish(0.55, 81, (t) => 1900 - 500 * t, 1.1, env.swell(0.08, 0.2, 0.55)), 0.7], [swish(0.55, 82, () => 700, 0.9, env.swell(0.1, 0.18, 0.55)), 0.3]] },
+  // Schnappen (Biss): dumpfer Holzklapp mit kurzem Körper
+  { name: 'snap', label: 'Schlange schnappt (Biss)', cut: 1600, sec: 0.3, peak: 0.5,
+    rec: [{ src: 'impactWood_light_002', k: 0.6, rate: 0.72, cut: 1400 }, { src: 'impactSoft_medium_001', k: 0.3, rate: 1.1, cut: 1000 }],
+    syn: () => [[modes(0.3, [[200, 1, 0.04], [420, 0.3, 0.025]]), 0.3]] },
+  // Schlucken: Gulp nach unten mit einer tiefen Blase
+  { name: 'gulp', label: 'Schlange schluckt (Fang)', cut: 1200, sec: 0.5, peak: 0.5,
+    rec: [{ src: 'slime_000', k: 0.25, rate: 0.7, cut: 900, attack: 0.02, release: 0.2 }],
+    syn: () => [[glide(0.5, (t) => 260 * Math.exp(-t / 0.1) + 85, env.pluck(0.13), [1, 0.15]), 0.6], [bubble(0.12, 110, 190), 0.3]] },
+  // Graben (Abtauchen): Sand rieselt, weich
+  { name: 'dig', label: 'Schlange taucht in den Sand', cut: 1500, sec: 0.7, peak: 0.42,
+    rec: [{ src: 'footstep_snow_001', k: 0.5, rate: 0.8, cut: 1300, attack: 0.03, release: 0.25 }, { src: 'footstep_grass_002', k: 0.35, rate: 0.7, cut: 1100, attack: 0.03, release: 0.25 }],
+    syn: () => [[swish(0.7, 91, (t) => 900 - 400 * t, 0.8, env.swell(0.1, 0.25, 0.7)), 0.35]] },
+  // Auftauchen: Sand spritzt, dumpfer Stoß
+  { name: 'burst', label: 'Schlange taucht auf', cut: 1400, sec: 0.6, peak: 0.48,
+    rec: [{ src: 'footstep_snow_003', k: 0.55, rate: 0.75, cut: 1200, attack: 0.01 }, { src: 'impactSoft_heavy_001', k: 0.35, rate: 0.85, cut: 900 }],
+    syn: () => [[swish(0.6, 92, (t) => 500 + 700 * Math.exp(-t / 0.15), 0.9, env.pluck(0.18)), 0.35]] },
 ];
 
 const version = ff(['-version']).toString().split(/\r?\n/)[0];

@@ -630,6 +630,119 @@
       "seconds": 1.5,
       "decodedPeak": 0.42671,
       "decodedRms": 0.064252
+    },
+    {
+      "name": "mk1-hiss",
+      "label": "Schlange zischt (Marke)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 2600,
+      "preEncodePcmSha256": "77787c80dc69f1b3309d2a727f8c4b3e3a78bd35193704958b4aaee33d384260",
+      "oggSha256": "19e68aa42deec25c48a094cd5ff5217f71657874b8d7a06a0b6df42cea8654ff",
+      "seconds": 0.5473,
+      "decodedPeak": 0.358806,
+      "decodedRms": 0.059451
+    },
+    {
+      "name": "mk1-snap",
+      "label": "Schlange schnappt (Biss)",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactWood_light_002.ogg",
+          "sourceSha256": "b183cf7a5bd783817e0e4b82af34ac6658fa1927049089dadc8b15c2ecc771dc",
+          "coefficient": 0.6,
+          "rate": 0.72,
+          "lowpassHz": 1400
+        },
+        {
+          "source": "marble-kit-source/impactSoft_medium_001.ogg",
+          "sourceSha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+          "coefficient": 0.3,
+          "rate": 1.1,
+          "lowpassHz": 1000
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1600,
+      "preEncodePcmSha256": "946c68314d97f5f73f2fd306f33660e59206c5f85850d7c26cb68bde22c93f1b",
+      "oggSha256": "ac246714b86df6249ce76ef22d2b220964d1b3b88c46ba6767dd7ffe17b91336",
+      "seconds": 0.2973,
+      "decodedPeak": 0.505775,
+      "decodedRms": 0.061087
+    },
+    {
+      "name": "mk1-gulp",
+      "label": "Schlange schluckt (Fang)",
+      "layers": [
+        {
+          "source": "marble-kit-source/slime_000.ogg",
+          "sourceSha256": "480ee82b690136ea9db6966a3c3033356b8274752795c4e37afd6b6defcfacff",
+          "coefficient": 0.25,
+          "rate": 0.7,
+          "lowpassHz": 900
+        }
+      ],
+      "synthLayers": 2,
+      "lowpassHz": 1200,
+      "preEncodePcmSha256": "8903d9086f5f4c183040ba6d10faf16c80d124ac6a8f5d050355ac64583d2eb0",
+      "oggSha256": "6dc3f6b099a58c82ba640bbcc68a8b1359eba050ba80721ddebb390490bb64aa",
+      "seconds": 0.4973,
+      "decodedPeak": 0.487888,
+      "decodedRms": 0.117043
+    },
+    {
+      "name": "mk1-dig",
+      "label": "Schlange taucht in den Sand",
+      "layers": [
+        {
+          "source": "marble-kit-source/footstep_snow_001.ogg",
+          "sourceSha256": "980fb9a1c9227aed7995067b0357f373053337f2416316db8ea0438418542fb4",
+          "coefficient": 0.5,
+          "rate": 0.8,
+          "lowpassHz": 1300
+        },
+        {
+          "source": "marble-kit-source/footstep_grass_002.ogg",
+          "sourceSha256": "73a520139f5be716a403bfe9c80e0e94d1e61d8e9de04a354b336392164b53dc",
+          "coefficient": 0.35,
+          "rate": 0.7,
+          "lowpassHz": 1100
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "d18e00014143b0a0dfb2539d0d6ca284a66860883eda0cd1cc7b64b1e1b8cf9d",
+      "oggSha256": "f2c4e0f77a0e36887101d3212bc72a9f794ea4eb8d05d43775eee6c35bffaf02",
+      "seconds": 0.6973,
+      "decodedPeak": 0.419539,
+      "decodedRms": 0.06024
+    },
+    {
+      "name": "mk1-burst",
+      "label": "Schlange taucht auf",
+      "layers": [
+        {
+          "source": "marble-kit-source/footstep_snow_003.ogg",
+          "sourceSha256": "68272e3f1cabcabd02d328fd344454d7c04cb58b5a86972fcdd858f845e3d007",
+          "coefficient": 0.55,
+          "rate": 0.75,
+          "lowpassHz": 1200
+        },
+        {
+          "source": "marble-kit-source/impactSoft_heavy_001.ogg",
+          "sourceSha256": "4d0096364ba9e46119d2ff6df493fdc101bd2e1efae061da5e5f77a53b3fdcb6",
+          "coefficient": 0.35,
+          "rate": 0.85,
+          "lowpassHz": 900
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1400,
+      "preEncodePcmSha256": "2fbf8ef21b423ded27c111cd343b1803f7d31009d87437e0f06d58f1ba46b97c",
+      "oggSha256": "0d1631344df4409ef6f86b5b4c28d91a0d976a2b65f074a974c48aa951070a16",
+      "seconds": 0.5973,
+      "decodedPeak": 0.468711,
+      "decodedRms": 0.063411
     }
   ]
 }

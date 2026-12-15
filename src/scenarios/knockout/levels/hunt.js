@@ -57,6 +57,8 @@
     burn: { rule: 'THE MAP IS BURNING', how: 'burned', word: 'BURNED' },
     // Lava (J10, Plan Abschnitt 13): Linie von unten, steigt; Short THE LAVA IS RISING in lava.js
     lava: { rule: 'THE LAVA IS RISING', how: 'melted', word: 'MELTED' },
+    // Schlange (J11, Plan Abschnitt 13): Draufsicht, Short SNAKE PIT in arena.js (führt die Jagd selbst, rules.hunt.own)
+    snake: { rule: 'SNAKE PIT', how: 'eaten', word: 'EATEN' },
   };
 
   /** Rampen des Hangs: i, Richtung dir (+1 nach rechts), Anfang (xa, ya) an der Wand, Ende (xb, yb) vor der Lücke,

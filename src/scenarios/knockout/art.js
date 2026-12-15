@@ -5634,7 +5634,7 @@
       case 'redbox': { redBoxArt(g, el, sim.r); return; }
       case 'freezer': { freezerArt(g, el, sim, rt); return; }
       case 'chaser': { snowballArt(g, el, sim); return; }
-      case 'hunter': { if (el.kind !== 'storm') hunterArt(g, el, sim); return; }   // die Wolke zeichnet der Renderer nach den Murmeln (stormArt)
+      case 'hunter': { if (el.kind !== 'storm' && el.kind !== 'snake') hunterArt(g, el, sim); return; }   // Wolke (stormArt) und Schlange (arena-art.js, J11) zeichnet der Renderer
       case 'claw': { clawMachine(g, el, sim); return; }
       case 'cupsf': { cupsFinalArt(g, el, sim, rt); return; }
       case 'doorf': { doorFinalArt(g, el, sim, rt); return; }
@@ -6141,5 +6141,5 @@
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
     levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, iceFront, huntMark, huntAt, stormArt, stormMark, stormEdge, STORM,
     PAPER, paperSheet, paperDesk, paperElement, sparkList, sparkFlight, sparkHead, paperSpring, burnArt, burnFront, burnMark, burnTop,
-    NEON, neonStage, neonElement, neonExit, lavaWave, lavaHeat, lavaArt, lavaBombs, lavaFlight, lavaFront, lavaMark, bombHead, lavaEvents, lavaEvFront, EVC, capColor: (what) => EVC[['BOOST', 'TURBO', 'ROCKET'].indexOf(what)] || null };
+    NEON, neonStage, neonElement, neonExit, lavaWave, lavaHeat, lavaArt, lavaBombs, lavaFlight, lavaFront, lavaMark, bombHead, lavaEvents, lavaEvFront, EVC, lavaCapsule, capAura, capColor: (what) => EVC[['BOOST', 'TURBO', 'ROCKET'].indexOf(what)] || null };
 })(typeof window !== 'undefined' ? window : globalThis);
