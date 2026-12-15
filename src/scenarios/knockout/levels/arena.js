@@ -39,14 +39,14 @@
   const CFG = {
     // Kopf: Radius R, Tempo v (ohne Marke), vHunt (mit Marke), Drehrate (rad/s), Biss-Reichweite reach (d) und -dauer,
     // Berühren: Abstand Kopf–Murmel unter R + touch·r
-    head: { R: 52, v: 290, vHunt: 450, late: 0.7, acc: 1300, turn: 3.6, turnHunt: 5.5, reach: 2.4, strikeT: 0.14, touch: 0.55, avoid: 70 },
+    head: { R: 44, v: 290, vHunt: 450, late: 0.7, acc: 1300, turn: 3.6, turnHunt: 5.5, reach: 2.4, strikeT: 0.14, touch: 0.55, avoid: 70 },
     // Körper: Länge len0 plus grow je Fang (Einheiten), Spur-Abstand gap, Ringgröße NB
-    body: { len0: 300, grow: 95, gap: 14 },
+    body: { len0: 255, grow: 81, gap: 14 },
     // Murmeln: Flucht acc (stärker, je näher; ab near d), Körper meiden (bodyR d), Mauer (wallR d), Bummeln, Sandreibung,
     // verdecktes Tempo je Murmel pers; under: Flucht vor dem Hügel beim Abtauchen (Anteil)
     flee: { acc: 1250, near: 6.5, body: 1100, bodyR: 1.5, wall: 1500, wallR: 1.0, wander: 300, drag: 3.0, pers: [0.9, 1.1], under: 0.35, calm: 0.3 },
     // Takt: der letzte Fang bei end s (Gummiband), Grenzen des Takts; dive: geschätzte Dauer je Abtauchen
-    beat: { end: 20.4, min: 1.2, max: 2.2, dive: 1.5 },
+    beat: { end: 20.8, min: 1.2, max: 2.2, dive: 1.5 },
     // Abtauchen nach Fang k (je Zeile eine Wahl aus dem Seed; die dritte Zeile nur mit Wahrscheinlichkeit p3), Verzögerung
     // nach dem Fang, Phasen down und up (s), Tempo unter dem Sand, höchstens maxT s darunter; safe: Anteil der Läufe, in
     // denen sie neben der auftaucht, die am sichersten aussieht (sonst eine andere, nie die Nächste); off: so weit daneben (d)
@@ -379,7 +379,7 @@
   function step(el, h, free) {
     const HC = CFG.head;
     el.hx += el.hdx * el.hv * h; el.hy += el.hdy * el.hv * h;
-    const wd = wallDist(el.hx, el.hy), m = HC.R * 1.15;   // gezeichnet ist der Kopf 1,18-fach: bleibt ganz im Sand
+    const wd = wallDist(el.hx, el.hy), m = HC.R * 1.5;   // gezeichnet ist der Kopf halb so breit wie 1,5 R: bleibt ganz im Sand
     if (wd.d < m) { el.hx += wd.nx * (m - wd.d); el.hy += wd.ny * (m - wd.d); }
     if (free) return;
     for (const [x, y, q] of OBST()) {

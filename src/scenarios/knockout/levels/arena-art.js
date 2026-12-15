@@ -2,9 +2,9 @@
  *
  * Draufsicht in eine Sandgrube (Vorlage arena() in docs/reference/buehnen-vorschau.js): dunkler Steinboden, Mauer als
  * Stadion-Oval, Sand mit Rechenspuren, Steinsäulen und rote Prallpilze. Die Schlange ist die Spur ihres Kopfes (Zustand
- * des Bausteins snakepit, levels/arena.js): Körper mit Rautenmuster, die Gefressenen als Beulen, durch die sie
- * schimmern. Der Kopf ist größer als in der Vorlage und hat Charakter: Augen folgen der Beute, Brauen, Zunge, und das
- * Maul öffnet sich, je näher die Markierte ist. Abtauchen: Loch mit Sandrand, ein Hügel wandert unter dem Sand.
+ * des Bausteins snakepit, levels/arena.js): geschlossene, rund schattierte Form mit Rückenflecken, die Gefressenen als
+ * Wölbungen, in denen sie angedeutet sind. Der Kopf ist ein Spaten mit Augen am Rand (Schlitzpupillen folgen der Beute),
+ * Brauen und Zunge; das Maul klappt vorn auf, je näher die Markierte ist. Abtauchen: Loch mit Sandrand, ein Hügel wandert unter dem Sand.
  *
  * Liest nur Zustand, Plan und Zeit (Seek-Regel); kosmetischer Zufall nur über A.hash. Wird vor art.js geladen; install(A)
  * ruft der Renderer beim Vorbereiten (meldet die Optik 'sand' an).
@@ -127,14 +127,54 @@
     const age = t - z['ct' + i], slot = L * (0.22 + 0.62 * (i + 0.5) / Math.max(n, 3));
     return 50 + (slot - 50) * smooth(age / 0.9);
   }
-  /** Halbe Breite des Körpers bei Bogenlänge s (Hals bis Schwanzspitze), mit Beulen. */
+  // Schlange (Variante A der Vorschau vom 15.12.2026, Wahl des Nutzers): 15 % kleiner als die erste Fassung (K), Körper als geschlossene,
+  // rund schattierte Form, Kopf als Spaten mit Augen am Rand und Schlitzpupillen; das Maul klappt vorn auf.
+  const K = 0.85;
+  const SNAKE = { base: '#3fb35f', light: '#8be08a', dark: '#163f25', rim: 'rgba(14,52,28,0.55)', mark: '#246b3c', head: '#45bb64', jaw: '#2f8a4a' };
   function widthAt(s, L, bumps, r) {
-    const f = s / Math.max(1, L);
-    let w = 44 - 6 * f;
-    if (f > 0.62) w *= Math.max(0.28, 1 - (f - 0.62) / 0.38 * 0.78);        // Schwanz läuft spitz aus
-    if (s < 60) w = 44 + (60 - s) / 60 * 8;                                  // Hals geht in den Kopf über
-    for (const b of bumps) { const q = (s - b) / (0.75 * r); w += 0.36 * r * Math.max(0, 1 - q * q); }
+    const W0 = 44 * K, f = s / Math.max(1, L);
+    let w = W0 * (1 - 0.1 * f);
+    if (f > 0.6) w *= Math.max(0.1, 1 - (f - 0.6) / 0.4 * 0.92);
+    if (s < 50) w *= 1 + (50 - s) / 50 * 0.12;
+    for (const b of bumps) { const q = (s - b) / (0.8 * r); w += 0.34 * r * Math.max(0, 1 - q * q) ** 1.5; }
     return w;
+  }
+  /** Mittellinie geglättet (Catmull-Rom, 3 Zwischenpunkte), je sichtbarem Stück. */
+  function dense(S) {
+    const out = [];
+    for (let i = 0; i < S.length - 1; i++) {
+      const p0 = S[Math.max(0, i - 1)], p1 = S[i], p2 = S[i + 1], p3 = S[Math.min(S.length - 1, i + 2)];
+      for (let k = 0; k < 3; k++) {
+        const u = k / 3, u2 = u * u, u3 = u2 * u;
+        const cr = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
+        out.push({ x: cr(p0.x, p1.x, p2.x, p3.x), y: cr(p0.y, p1.y, p2.y, p3.y), s: p1.s + (p2.s - p1.s) * u });
+      }
+    }
+    out.push({ x: S[S.length - 1].x, y: S[S.length - 1].y, s: S[S.length - 1].s });
+    return out;
+  }
+  function outline(g, D, L, bumps, r, grow) {
+    const n = D.length, left = [], right = [];
+    for (let i = 0; i < n; i++) {
+      const a = D[Math.max(0, i - 1)], b = D[Math.min(n - 1, i + 1)], tx = b.x - a.x, ty = b.y - a.y, tl = Math.hypot(tx, ty) || 1;
+      const nx = -ty / tl, ny = tx / tl, w = widthAt(D[i].s, L, bumps, r) + grow;
+      left.push([D[i].x + nx * w, D[i].y + ny * w]); right.push([D[i].x - nx * w, D[i].y - ny * w]);
+      D[i].nx = nx; D[i].ny = ny; D[i].w = w; D[i].ang = Math.atan2(ty, tx);
+    }
+    g.beginPath(); g.moveTo(left[0][0], left[0][1]);
+    for (const p of left) g.lineTo(p[0], p[1]);
+    const e = D[n - 1]; g.arc(e.x, e.y, e.w, e.ang - Math.PI / 2, e.ang + Math.PI / 2);   // Ende rund (Schwanz spitz durch die Breite)
+    for (let i = n - 1; i >= 0; i--) g.lineTo(right[i][0], right[i][1]);
+    const s0 = D[0]; g.arc(s0.x, s0.y, s0.w, s0.ang + Math.PI / 2, s0.ang + Math.PI * 1.5);
+    g.closePath();
+  }
+  function atD(D, s) {
+    if (s < D[0].s) return null;                                             // vor diesem Stück (Rest liegt unter dem Sand)
+    for (let i = 1; i < D.length; i++) if (D[i].s >= s) {
+      const a = D[i - 1], b = D[i], f = (s - a.s) / ((b.s - a.s) || 1);
+      return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, nx: a.nx, ny: a.ny, w: a.w + (b.w - a.w) * f, ang: Math.atan2(b.y - a.y, b.x - a.x) };
+    }
+    return null;
   }
 
   /** Hinter den Murmeln: Wirbel, Kapseln, Löcher, Hügel, Körper. */
@@ -207,58 +247,50 @@
     g.restore();
   }
 
-  /** Körper: Schatten, dunkle Kante, Grün, Glanz, Rauten, Beulen mit durchschimmernden Murmeln. */
   function body(g, pts, L, bumps, r, sim, z, el) {
-    const vis = [];
+    const P = SNAKE, segs = [];
     let seg = [];
-    for (let i = 0; i < pts.length; i++) { if (pts[i].u) { if (seg.length > 1) vis.push(seg); seg = []; } else seg.push(pts[i]); }
-    if (seg.length > 1) vis.push(seg);
-    // der Kopf selbst steht über dem Hals: Hals nur zeichnen, wenn er nicht unter dem Sand ist
-    const draw = (grow, dx, dy, col, skipHead) => {
-      g.strokeStyle = col; g.lineCap = 'round';
-      for (const S of vis) for (let i = 1; i < S.length; i++) {
-        const a = S[i - 1], b = S[i];
-        if (skipHead && b.s < 30) continue;
-        g.lineWidth = 2 * widthAt((a.s + b.s) / 2, L, bumps, r) + grow;
-        g.beginPath(); g.moveTo(a.x + dx, a.y + dy); g.lineTo(b.x + dx, b.y + dy); g.stroke();
+    for (const p of pts) { if (p.u) { if (seg.length > 1) segs.push(seg); seg = []; } else seg.push(p); }
+    if (seg.length > 1) segs.push(seg);
+    const Ds = segs.map(dense);
+    g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+    for (const D of Ds) { g.save(); g.translate(10, 14); outline(g, D, L, bumps, r, 2); g.fillStyle = 'rgba(60,34,8,0.26)'; g.fill(); g.restore(); }
+    for (const D of Ds) {
+      outline(g, D, L, bumps, r, 0);
+      g.save(); g.fillStyle = P.base; g.fill(); g.clip();
+      // Muster: dunkle Rückenflecken mit kleinem gelben Punkt dazwischen (Variante A der Vorschau vom 15.12.)
+      for (let s = 80; s < L - 20; s += 62) {
+        const p = atD(D, s); if (!p) continue;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.ang); g.fillStyle = P.mark;
+        g.beginPath(); g.ellipse(0, 0, 15 * K + p.w * 0.1, p.w * 0.72, 0, 0, TAU); g.fill();
+        g.fillStyle = '#f2d23a'; g.beginPath(); g.arc(31, 0, Math.max(2, p.w * 0.13), 0, TAU); g.fill();
+        g.restore();
       }
-    };
-    g.save();
-    draw(4, 14, 18, 'rgba(60,34,8,0.28)', false);
-    draw(10, 0, 0, COL.bodyDark, false);
-    draw(0, 0, 0, COL.body, false);
-    // Bauchlicht oben links
-    g.save(); g.globalAlpha = 0.9;
-    for (const S of vis) for (let i = 1; i < S.length; i += 1) {
-      const a = S[i - 1], b = S[i], w = widthAt((a.s + b.s) / 2, L, bumps, r);
-      g.strokeStyle = COL.bodyHi; g.lineWidth = w * 0.8; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(a.x - w * 0.28, a.y - w * 0.32); g.lineTo(b.x - w * 0.28, b.y - w * 0.32); g.stroke();
-    }
-    g.restore();
-    // Rauten auf dem Rücken, alle 70 Einheiten (fest auf der Spur: wandern mit dem Körper)
-    const at = (s) => { for (let i = 1; i < pts.length; i++) if (pts[i].s >= s) { const a = pts[i - 1], b = pts[i], f = (s - a.s) / ((b.s - a.s) || 1); return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, u: a.u || b.u, ang: Math.atan2(b.y - a.y, b.x - a.x) }; } return null; };
-    for (let s = 90; s < L - 30; s += 70) {
-      const p = at(s);
-      if (!p || p.u) continue;
-      const w = widthAt(s, L, [], r) * 0.95;
-      g.save(); g.translate(p.x, p.y); g.rotate(p.ang);
-      g.fillStyle = COL.diamond; g.strokeStyle = '#1e5a31'; g.lineWidth = 4;
-      g.beginPath(); g.moveTo(-w * 0.62, 0); g.lineTo(0, -w * 0.5); g.lineTo(w * 0.62, 0); g.lineTo(0, w * 0.5); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = '#1e5a31'; g.beginPath(); g.arc(0, 0, w * 0.14, 0, TAU); g.fill(); g.restore();
-    }
-    // Beulen: die Gefressenen schimmern durch (Farbe, Gesicht blass, grün überhaucht)
-    for (let i = 0; i < z.n && i < 24; i++) {
-      if (z['ct' + i] < 0 || sim.t < z['ct' + i]) continue;
-      const s = bumpAt(z, i, sim.t, L, z.n), p = at(s);
-      if (!p || p.u) continue;
-      const M = sim.roster[z['rid' + i]], q = r * 0.78;
-      g.save(); g.globalAlpha = 0.55;
-      A.marble(g, p.x, p.y, q, M.name, M.color, 0, { noShadow: true, cm: M.cm, mood: 'out', t: sim.t, id: z['rid' + i] });
-      g.globalAlpha = 0.38; g.fillStyle = COL.body; g.beginPath(); g.arc(p.x, p.y, q * 1.02, 0, TAU); g.fill();
-      g.globalAlpha = 0.6; g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, q * 0.92, Math.PI * 1.1, Math.PI * 1.6); g.stroke();
+      // Rundung: dunkler Rand innen, helles Band zur Lichtseite, Glanzlinie
+      g.strokeStyle = P.rim; g.lineWidth = 44 * K * 0.75; outline(g, D, L, bumps, r, 0); g.stroke();
+      g.globalAlpha = 0.35; g.strokeStyle = P.light;
+      g.lineWidth = 44 * K * 0.7;
+      g.beginPath(); D.forEach((p, i) => { const x = p.x - p.w * 0.22, y = p.y - p.w * 0.28; if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+      g.globalAlpha = 0.45; g.strokeStyle = '#ffffff'; g.lineWidth = 44 * K * 0.14;
+      g.beginPath(); D.forEach((p, i) => { const x = p.x - p.w * 0.38, y = p.y - p.w * 0.45; if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+      g.globalAlpha = 1;
+      // Beulen: Wölbung mit Licht und Schatten, die Murmel nur angedeutet
+      for (let i = 0; i < z.n && i < 24; i++) {
+        if (z['ct' + i] < 0 || sim.t < z['ct' + i]) continue;
+        const p = atD(D, bumpAt(z, i, sim.t, L, z.n)); if (!p) continue;
+        const M = sim.roster[z['rid' + i]], q = r * 0.72;
+        g.save(); g.globalAlpha = 0.3;
+        A.marble(g, p.x, p.y, q, M.name, M.color, 0, { noShadow: true, cm: M.cm, mood: 'out', t: sim.t, id: z['rid' + i] });
+        g.restore();
+        const hg = g.createRadialGradient(p.x - q * 0.4, p.y - q * 0.45, 2, p.x, p.y, q * 1.25);
+        hg.addColorStop(0, 'rgba(255,255,230,0.42)'); hg.addColorStop(0.55, 'rgba(255,255,230,0)'); hg.addColorStop(0.85, 'rgba(0,30,10,0)'); hg.addColorStop(1, 'rgba(0,30,10,0.32)');
+        g.fillStyle = hg; g.beginPath(); g.arc(p.x, p.y, q * 1.25, 0, TAU); g.fill();
+      }
       g.restore();
+      g.strokeStyle = P.dark; g.lineWidth = 5; outline(g, D, L, bumps, r, 0); g.stroke();
     }
     g.restore();
+    void el;
   }
 
   // ------------------------------------------------------------------ Kopf (vor den Murmeln)
@@ -330,95 +362,84 @@
     g.restore();
   }
 
-  /** Der Kopf: k Größe (Abtauchen), Maul offen je nach Nähe der Markierten, Augen folgen ihr, Zunge züngelt. */
+  /** Kopf von oben: Spatenform, Augen seitlich am Rand, Schlitzpupillen, Brauen; das Maul klappt vorn auf. */
   function head(g, el, sim, k) {
-    const t = sim.t, r = sim.r, z = sim.hunter, d = 2 * r, x = el.hx, y = el.hy;
+    const t = sim.t, r = sim.r, z = sim.hunter, d = 2 * r, x = el.hx, y = el.hy, P = SNAKE;
     const ang = Math.atan2(el.hdy, el.hdx);
     const mk = z.mark >= 0 ? sim.runners.find((u) => u.rid === z.mark && !u.out) : null;
     const strike = el.sk >= 0 ? sim.runners.find((u) => u.rid === el.sr) : null;
     const tgt = strike || mk;
-    // Maul: auf, je näher die Markierte (ab 5 d), beim Biss ganz auf; nach dem Schlucken kurz zu (Kauen)
     let open = 0;
-    if (tgt) { const l = Math.hypot(tgt.pm.x - x, tgt.pm.y - y); open = clamp(1 - (l - 1.2 * d) / (4 * d), 0, 1) * 0.85; }
-    if (strike) open = Math.min(1, 0.85 + (t - el.sk) / el.CFG.head.strikeT * 0.15);
+    if (tgt) { const l = Math.hypot(tgt.pm.x - x, tgt.pm.y - y); open = clamp(1 - (l - 1.2 * d) / (4 * d), 0, 1) * 0.8; }
+    if (strike) open = Math.min(1, 0.8 + (t - el.sk) / el.CFG.head.strikeT * 0.2);
     const ate = z.lastT >= 0 && t - z.lastT < 0.35 ? (t - z.lastT) / 0.35 : -1;
     if (ate >= 0) open = Math.max(0, open * smooth(ate));
     const won = sim.winnerT >= 0, oops = el.ot >= 0 && t - el.ot < 0.8 ? (t - el.ot) / 0.8 : -1;
-    // Blick: zur Beute (im Kopf-Rahmen), sonst geradeaus; nach dem Sieg satt
     let lx = 1, ly = 0;
     if (tgt) { const dx = tgt.pm.x - x, dy = tgt.pm.y - y, c = Math.cos(-ang), s = Math.sin(-ang), l = Math.hypot(dx, dy) || 1; lx = (dx * c - dy * s) / l; ly = (dx * s + dy * c) / l; }
-    const S = 1.18 * k, shake = oops >= 0 ? Math.sin(oops * 40) * 6 * (1 - oops) : 0;
-    g.save(); g.translate(x, y); g.rotate(ang + shake * 0.01); g.scale(S, S);
+    const S = 1.3 * K * k, shake = oops >= 0 ? Math.sin(oops * 40) * 6 * (1 - oops) : 0;
+    g.save(); g.translate(x, y); g.rotate(ang + shake * 0.01); g.scale(S, S); g.lineJoin = 'round'; g.lineCap = 'round';
+    const f = 1 - 0.32 * open;                                               // Oberkopf vorn verkürzt (hebt sich)
+    const shape = (fx0, w0) => {
+      const fx = fx0 * 1.14, w = w0 * 0.74;                                  // länger als breit: Spaten, kein Frosch
+      g.beginPath(); g.moveTo(-78, -44 * w);
+      g.bezierCurveTo(-46, -78 * w, 20 * fx, -80 * w, 62 * fx, -56 * w);
+      g.bezierCurveTo(92 * fx, -40 * w, 112 * fx, -20 * w, 112 * fx, 0);
+      g.bezierCurveTo(112 * fx, 20 * w, 92 * fx, 40 * w, 62 * fx, 56 * w);
+      g.bezierCurveTo(20 * fx, 80 * w, -46, 78 * w, -78, 44 * w);
+      g.quadraticCurveTo(-92, 0, -78, -44 * w); g.closePath();
+    };
     // Schatten
-    g.fillStyle = 'rgba(60,34,8,0.3)'; g.beginPath(); g.ellipse(14, 20, 92, 70, 0, 0, TAU); g.fill();
-    // Zunge (züngelt, wenn das Maul zu ist; bei offenem Maul liegt sie drin)
-    const fl = (t * 1.25 + el.nAte * 0.37) % 1;
-    if (open < 0.2 && !won && fl < 0.32) {
-      const e = Math.sin(Math.PI * fl / 0.32), L = 46 * e, wig = Math.sin(t * 50) * 5 * e;
-      g.strokeStyle = COL.tongue; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round';
-      g.beginPath(); g.moveTo(84, 0); g.lineTo(84 + L, wig); g.lineTo(84 + L + 18 * e, wig - 12 * e); g.moveTo(84 + L, wig); g.lineTo(84 + L + 18 * e, wig + 12 * e); g.stroke();
+    g.save(); g.translate(12, 16); shape(1 + 0.25 * open, 1); g.fillStyle = 'rgba(60,34,8,0.3)'; g.fill(); g.restore();
+    // Unterkiefer und Maul innen (nur offen)
+    if (open > 0.03) {
+      g.save(); g.translate(30 * open, 0); shape(1, 0.9); g.fillStyle = P.jaw; g.fill(); g.strokeStyle = P.dark; g.lineWidth = 6; g.stroke(); g.restore();
+      g.fillStyle = '#7a1426'; g.beginPath(); g.ellipse(92 * f + 12 * open, 0, 30 + 28 * open, 34 * open + 5, 0, 0, TAU); g.fill();
+      g.fillStyle = '#c23a52'; g.beginPath(); g.ellipse(82 * f + 14 * open, 0, 22 * open + 6, 11 * open + 3, 0, 0, TAU); g.fill();
+      g.fillStyle = '#fffaf0';                                                // kleine Zähne unten
+      for (const sg of [-1, 1]) for (const tx of [0.55, 0.8]) { const ax = 70 + 84 * tx * open, ay = sg * (30 - 20 * tx) * open; g.beginPath(); g.moveTo(ax - 5, ay); g.lineTo(ax + 5, ay); g.lineTo(ax, ay - sg * 9); g.closePath(); g.fill(); }
+    } else if (!won) {
+      const fl = (t * 1.25 + el.nAte * 0.37) % 1;
+      if (fl < 0.32) {
+        const e = Math.sin(Math.PI * fl / 0.32), Lt = 44 * e, wig = Math.sin(t * 50) * 5 * e;
+        g.strokeStyle = '#e0344a'; g.lineWidth = 7;
+        g.beginPath(); g.moveTo(124, 0); g.lineTo(124 + Lt, wig); g.lineTo(124 + Lt + 16 * e, wig - 11 * e); g.moveTo(124 + Lt, wig); g.lineTo(124 + Lt + 16 * e, wig + 11 * e); g.stroke();
+      }
     }
-    const a = open * 0.62;                                                     // halber Öffnungswinkel der Kiefer
-    // Maul innen (zwischen den Kiefern)
-    if (open > 0.02) {
-      g.fillStyle = COL.mouth; g.beginPath(); g.moveTo(-6, 0);
-      g.lineTo(-6 + Math.cos(-a) * 104, Math.sin(-a) * 104); g.quadraticCurveTo(110, 0, -6 + Math.cos(a) * 104, Math.sin(a) * 104); g.closePath(); g.fill();
-      g.fillStyle = '#c23a52'; g.beginPath(); g.ellipse(46, 0, 40 * open, 16 * open, 0, 0, TAU); g.fill();       // Zunge drin
-    }
-    // Kiefer: obere und untere Hälfte des Kopfs, je um a gedreht (Drehpunkt hinten)
-    for (const sg of [-1, 1]) {
-      g.save(); g.translate(-6, 0); g.rotate(sg * a); g.translate(6, 0);
-      jaw(g, sg, open);
-      g.restore();
-    }
-    // Schädel oben (Augen, Brauen) auf dem oberen Kiefer? Augen bleiben am Kopf (hinten), damit der Blick ruhig ist
-    eyes(g, lx, ly, open, won, oops >= 0, t, el);
-    g.restore();
-  }
-  /** Eine Kieferhälfte (sg −1 oben im Kopf-Rahmen, +1 unten): grüne Form mit Kante, Glanz, Nasenloch. */
-  function jaw(g, sg, open) {
-    g.beginPath();
-    g.moveTo(-74, 0);
-    g.quadraticCurveTo(-86, sg * 56, -58, sg * 66);
-    g.bezierCurveTo(-6, sg * 88, 66, sg * 70, 100, sg * 22);
-    g.quadraticCurveTo(110, sg * 6, 108, 0);
-    g.closePath();
-    g.fillStyle = COL.head; g.fill();
-    g.lineWidth = 7; g.strokeStyle = COL.bodyDark; g.lineJoin = 'round'; g.stroke();
+    // Oberkopf
+    shape(f, 1);
+    const hg = g.createRadialGradient(-6, -26, 10, 10, 0, 110); hg.addColorStop(0, P.light); hg.addColorStop(0.45, P.head); hg.addColorStop(1, P.jaw);
+    g.fillStyle = hg; g.fill();
     g.save(); g.clip();
-    g.fillStyle = 'rgba(190,255,170,0.22)'; g.beginPath(); g.ellipse(4, sg * 40, 80, 22, 0, 0, TAU); g.fill();
-    g.fillStyle = COL.diamond; g.beginPath(); g.moveTo(-60, 0); g.lineTo(-26, sg * 20); g.lineTo(8, 0); g.closePath(); g.fill();
+    // Kappe: dunkler Fleck auf dem Oberkopf
+    g.fillStyle = P.mark; g.beginPath(); g.moveTo(-70, 0); g.quadraticCurveTo(-30, -34, 20 * f, -14); g.lineTo(46 * f, 0); g.lineTo(20 * f, 14); g.quadraticCurveTo(-30, 34, -70, 0); g.fill();
+    g.globalAlpha = 0.5; g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.beginPath(); g.moveTo(-50, -48); g.quadraticCurveTo(10, -64, 56 * f, -42); g.stroke(); g.globalAlpha = 1;
     g.restore();
-    g.fillStyle = COL.bodyDark; g.beginPath(); g.ellipse(88, sg * 11, 4.5, 3.2, 0.3 * sg, 0, TAU); g.fill();     // Nasenloch
-    if (open > 0.05) {                                                       // zwei runde Fangzähne zur Mitte hin
-      g.fillStyle = COL.fang; g.strokeStyle = 'rgba(60,20,20,0.5)'; g.lineWidth = 2;
-      for (const fx of [84, 56]) { g.beginPath(); g.moveTo(fx - 8, sg * 2); g.quadraticCurveTo(fx, -sg * 20, fx + 8, sg * 2); g.closePath(); g.fill(); g.stroke(); }
+    shape(f, 1); g.strokeStyle = P.dark; g.lineWidth = 7; g.stroke();
+    // Fangzähne vorn am Oberkiefer (nur offen)
+    if (open > 0.05) {
+      g.fillStyle = '#fffaf0'; g.strokeStyle = 'rgba(60,20,20,0.6)'; g.lineWidth = 2.5;
+      for (const sg of [-1, 1]) { const fx = 112 * f, fy = sg * 15; g.beginPath(); g.moveTo(fx - 6, fy - 7); g.quadraticCurveTo(fx + 16 * open + 6, fy, fx - 6, fy + 7); g.closePath(); g.fill(); g.stroke(); }
     }
-    // Mundwinkel-Linie (zu: ein Lächeln)
-    if (open < 0.05) { g.strokeStyle = COL.bodyDark; g.lineWidth = 4; g.beginPath(); g.moveTo(108, 0); g.quadraticCurveTo(60, sg * 4, 30, sg * 16); g.stroke(); }
-  }
-  function eyes(g, lx, ly, open, won, oops, t, el) {
+    // Nasenlöcher
+    g.fillStyle = P.dark; for (const sg of [-1, 1]) { g.beginPath(); g.ellipse(112 * f, sg * 9, 5, 3.4, 0.4 * sg, 0, TAU); g.fill(); }
+    // Augen seitlich am Rand
     const blink = ((t * 0.37 + el.dn * 0.21) % 1) > 0.965;
     for (const sg of [-1, 1]) {
-      const ex = 22, ey = sg * 40;
-      // Augenwulst
-      g.fillStyle = COL.head; g.strokeStyle = COL.bodyDark; g.lineWidth = 6;
-      g.beginPath(); g.ellipse(ex, ey, 30, 26, 0, 0, TAU); g.fill(); g.stroke();
-      if (won || blink) {                                                     // satt: Augen zu, zufriedener Bogen
-        g.strokeStyle = COL.bodyDark; g.lineWidth = 6; g.lineCap = 'round';
-        g.beginPath(); g.arc(ex, ey + sg * (won ? -4 : 0), 15, won ? 0.2 : 0, won ? Math.PI - 0.2 : Math.PI); g.stroke();
-        continue;
-      }
-      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ex, ey, 24, 21, 0, 0, TAU); g.fill();
-      g.fillStyle = COL.iris; g.beginPath(); g.arc(ex + lx * 8, ey + ly * 7, 15, 0, TAU); g.fill();
-      g.strokeStyle = '#c98a10'; g.lineWidth = 2; g.stroke();
-      g.fillStyle = COL.pupil; g.beginPath(); g.ellipse(ex + lx * 11, ey + ly * 9, oops ? 6 : 4.5, oops ? 7 : 12, 0, 0, TAU); g.fill();
-      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ex + lx * 8 - 5, ey + ly * 7 - 6, 4, 0, TAU); g.fill();
-      // Braue: böse (innen tief) beim Jagen, hoch bei OOPS
-      const angry = clamp(0.35 + open, 0, 1), up = oops ? -10 : 0;
-      g.strokeStyle = COL.bodyDark; g.lineWidth = 8; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(ex - 22, ey + sg * (30 + up * 0.3)); g.lineTo(ex + 24, ey + sg * (22 - 14 * angry + up)); g.stroke();
+      const ex = 30, ey = sg * 44;
+      g.fillStyle = P.head; g.strokeStyle = P.dark; g.lineWidth = 6; g.beginPath(); g.arc(ex, ey, 24, 0, TAU); g.fill(); g.stroke();
+      if (won || blink) { g.strokeStyle = P.dark; g.lineWidth = 6; g.beginPath(); g.arc(ex, ey - sg * (won ? 3 : 0), 14, won ? 0.25 : 0, won ? Math.PI - 0.25 : Math.PI); g.stroke(); continue; }
+      g.fillStyle = '#fffef2'; g.beginPath(); g.arc(ex, ey, 19, 0, TAU); g.fill();
+      const ix = ex + lx * 6, iy = ey + ly * 6;
+      const ig = g.createRadialGradient(ix - 4, iy - 4, 2, ix, iy, 16); ig.addColorStop(0, '#fff3a0'); ig.addColorStop(1, '#e2a50f');
+      g.fillStyle = ig; g.beginPath(); g.arc(ix, iy, 13.5, 0, TAU); g.fill(); g.strokeStyle = '#a86e05'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#17141f'; g.beginPath(); g.ellipse(ix + lx * 3, iy + ly * 3, oops >= 0 ? 7 : 4.6, oops >= 0 ? 8 : 11, Math.atan2(ly, lx) + Math.PI / 2, 0, TAU); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ix - 5, iy - 6, 4.2, 0, TAU); g.fill();
+      const angry = clamp(0.35 + open, 0, 1), up = oops >= 0 ? -10 : 0;
+      g.strokeStyle = P.dark; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(ex - 20, ey - sg * (27 - up * 0.3)); g.lineTo(ex + 22, ey - sg * (25 - 8 * angry - up)); g.stroke();   // über dem Auge, vorn tiefer = böse
     }
+    g.restore();
   }
 
   // ------------------------------------------------------------------ Wirbel und Kapseln

@@ -1036,8 +1036,8 @@ test('Jagd (J11): SNAKE PIT: Draufsicht ohne Schwerkraft, Kopf läuft ab dem ers
   assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'snake'); assert.equal(L.rules.hunt.escape, 1);
   assert.equal(L.kit, 'marble-kit-v1'); assert.equal(L.sound, 'cues'); assert.ok(L.arena && L.safe); assert.ok(/in Arbeit/.test(L.menu));
   assert.equal(L.phys.gravity, 0); assert.equal(HK.KIND.snake.how, 'eaten');
-  // Seed 210 (Seed-Suche J11 über 280 Läufe): LIME überlebt, 5 s vor dem Ende ist eine andere am sichersten; PHEW kurz vor dem letzten Fang
-  const make = () => makeSim(EBS, { seed: 210, aspect: '9:16', params: { mode: 'level', levelId: 'snakepit', intro: 'off' } });
+  // Seed 93 (Seed-Suche J11 nach dem Verkleinern, 280 Läufe): LIME überlebt, 5 s vor dem Ende ist eine andere am sichersten; BOOST kurz vor Schluss
+  const make = () => makeSim(EBS, { seed: 93, aspect: '9:16', params: { mode: 'level', levelId: 'snakepit', intro: 'off' } });
   const a = make(), pit = (s) => s.stage.elements.find((e) => e.type === 'snakepit'), el = pit(a), cues = new Set();
   const safe = ([x, y]) => x > 0 && x < 1080 - S.right && y > S.top && y < 1920 - S.bottom;
   const hx0 = el.hx, hy0 = el.hy;
@@ -1048,7 +1048,7 @@ test('Jagd (J11): SNAKE PIT: Draufsicht ohne Schwerkraft, Kopf läuft ab dem ers
     a.stepOnce();
     if (a.hunter.t0 >= 0 && a.winnerT < 0) lead.push([a.t, a.leader]);
     if (el.dv === 2) under++;
-    if (AR.wallDist(el.hx, el.hy).d < AR.CFG.head.R * 1.15 - 1e-6) out++;
+    if (AR.wallDist(el.hx, el.hy).d < AR.CFG.head.R * 1.5 - 1e-6) out++;
     if (a.winnerT >= 0 && winSafe === null) { const w = a.runners.find((u) => u.rid === a.winner); winSafe = safe([w.pm.x, w.pm.y]); }
     for (; seen < a.eventSeq; seen++) {
       const ev = a.events[seen % a.events.length]; cues.add(ev.type);

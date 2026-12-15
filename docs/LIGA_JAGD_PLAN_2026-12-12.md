@@ -34,7 +34,7 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
 | J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Erledigt** (13.12.2026), nachgebessert am selben Tag (Kamera folgt dem Blatt, Schutzzone der Shorts), wartet auf Stopp 5; Messung, Abweichungen und Seed in Abschnitt 13 |
 | J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Erledigt** (14.12.2026), nachgebessert am 14.12. (ruhige Lava, liegende Tempo-Kapseln und Mini-Ereignisse, Seed 59), Fassung 4 abgenommen; Sound-Kit „Murmel“ und ganzer Export mit Ton am 14.12.; Einzelheiten in Abschnitt 13 |
-| J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Gebaut** (15.12.2026, in Arbeit bis Stopp 7): Draufsicht als eigener Baustein, Schlange, Seed 210; Einzelheiten in Abschnitt 13 |
+| J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Gebaut** (15.12.2026, in Arbeit bis Stopp 7): Draufsicht als eigener Baustein, Schlange; am selben Tag nachgebessert (neue Schlange, 15 % kleiner, Seed 93); Einzelheiten in Abschnitt 13 |
 | J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, nach den neuen Bühnen |
 | J6 | Short WORM TOWER | **Offen**, nach J3 |
 | J5 | Glück, Pech und Gags rund um den Jäger, Ton | **Offen**, nach J6 |
@@ -1098,6 +1098,30 @@ für Regel 5 hatte dort den Siegernamen mit ersetzt; zurückgesetzt, die Liga-Da
 - **Geschmacksfragen für Stopp 7:** Kopf jetzt groß genug? Krone auf der Sichersten lassen? Gelbe Fang-Karten
   `NAME EATEN!` oder lieber kleiner? Sollen die Beulen deutlicher sein (jetzt durchscheinende Murmeln im Körper)?
   Sandspur beim Abtauchen lassen oder kürzer? Klänge Zischen, Schnappen, Schlucken: zu viel oder passend?
+
+**Nachbesserung (15.12.2026, Urteil des Nutzers: Schlange optisch nicht hochwertig genug und rund 15 % zu groß):**
+
+- **Vorschau zuerst:** drei neu gezeichnete Varianten neben der alten (nur lokal, aus einer Kopie). Der Nutzer wählte
+  **A · Comic poliert**.
+- **Neue Zeichnung** in `levels/arena-art.js`: Der Körper ist eine geschlossene, geglättete Form (Catmull-Rom) mit
+  Schatten, dunklem Rand, hellem Rücken und Glanzlinie, dunklen Rückenflecken mit kleinem gelben Punkt und spitz
+  auslaufendem Schwanz. Die Gefressenen sind Wölbungen mit Licht und Schatten, die Murmel darin nur angedeutet. Der
+  Kopf ist ein Spaten, länger als breit, mit Augen am Rand, Schlitzpupillen, die der Beute folgen, Brauen über den
+  Augen und Zunge; das Maul klappt vorn auf (Oberkopf hebt sich, Unterkiefer schiebt vor, Zähne).
+- **15 % kleiner, auch in der Simulation:** Kopf-Radius 52 → 44, Startlänge 300 → 255, Wachstum je Fang 95 → 81,
+  Körperbreite 88 → 75; der Kopf hält 1,5 R Abstand zur Mauer (gezeichnet ist er breiter als R). Damit die Rennen nicht
+  kürzer werden, zielt das Gummiband auf 20,8 statt 20,4 s.
+- **Messung, 50 Läufe:** 48 zwischen 20 und 25 s (Median 22,1 s), erster Fang Median 2,28 s, höchstens 3,32 s (ein
+  Lauf: die Marke springt kurz vor dem ersten Biss), immer genau eine Übrige, die Sicherste 5 s vor dem Ende gewinnt
+  in 13 von 50.
+- **Seed-Suche, 280 Läufe:** 271 zwischen 20 und 25 s, die Sicherste gewinnt in 71 (25 %). Neu **Seed 93**: 22,3 s
+  (Sieg bei 20,83 s), erster Fang 2,3 s, drei Abtauchen, Wirbel, vier TURBO, BOOST für die spätere Siegerin bei 19 s,
+  zweimal OOPS!, zweimal PHEW!; **LIME überlebt**.
+- **Behoben:** Rückenflecken vor dem Anfang eines Körperstücks hinter einem Loch wurden falsch hochgerechnet
+  (Zeichenfehler bei der Seek-Probe gefunden).
+- **Geprüft:** Liga-Test J11 auf Seed 93 und Sound-Kit-Test grün; Seek-Probe Seed 93 bei 2,25, 2,35, 6,6, 10,5,
+  16,4, 19,0, 19,6, 20,83 und 21,6 s; Bilderbogen mit und ohne Maske und Probe (20 s, 60 fps, mit Ton) lokal in
+  `output/jagd-j11/`. Die Referenz-Hashes berührt die Änderung nicht (nur `snakepit`), `npm run golden` einmal.
 
 **Reihenfolge (Vorgabe des Nutzers vom 13.12.2026):** J9, dann J10, dann J11. Wurm (J3, J6), Gags (J5) und Schleim
 (J7) rücken dahinter; ob der Wurm danach als Turm oder gleich auf einer neuen Bühne kommt, entscheidet der Nutzer
