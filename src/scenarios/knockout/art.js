@@ -6210,17 +6210,24 @@
     // und darüber +N für die übrigen. Die alten Level (höchstens 20) zeichnen wie bisher.
     const cap = Math.floor((yBottom - yTop - 16) / (2 * r + 3)), hid = sim.roster.length > 20 ? Math.max(0, all.length - cap) : 0;
     const names = all.slice(hid);
-    g.beginPath(); g.roundRect(x - w / 2, yTop, w, yBottom - yTop, w / 2); g.fillStyle = T.glass; g.fill();
+    // Liga quer (R50, hudLand): dunkles Feld hinter Röhre und Namen, Schrift mit Rand (auf Schnee sonst kaum lesbar);
+    // Murmeln des Kaders mit Muster und Gesicht. Level ohne Kader (kein m.cm) zeichnen wie bisher.
+    const ll = !!(sim.level && sim.level.hudLand === 'liga');
+    if (ll && names.length) {
+      const yb = yBottom - 8 - r - (names.length - 1) * (2 * r + 3) - r - 10;
+      g.fillStyle = 'rgba(10,24,44,0.38)'; g.beginPath(); g.roundRect(x - w / 2 - 150, yb, 150 + w / 2, yBottom - yb, 18); g.fill();
+    }
+    g.beginPath(); g.roundRect(x - w / 2, yTop, w, yBottom - yTop, w / 2); g.fillStyle = ll ? 'rgba(20,40,70,0.45)' : T.glass; g.fill();
     names.forEach((m, i) => {
       const y = yBottom - 8 - r - i * (2 * r + 3);
-      marble(g, x, y, r, m.name, m.color, hash(i + hid, 9) * TAU, { noShadow: true, band: m.band });
-      text(g, m.name, x - w / 2 - 14, y + 8, 21, { align: 'right', color: S.sub, weight: 800, spacing: 1 });
+      marble(g, x, y, r, m.name, m.color, hash(i + hid, 9) * TAU, { noShadow: true, band: m.band, cm: m.cm, mood: m.cm ? 'out' : '' });
+      text(g, m.name, x - w / 2 - 14, y + 8, 21, { align: 'right', color: ll ? '#f4f8ff' : S.sub, weight: 800, spacing: 1, outline: ll });
     });
     g.lineWidth = 2.5; g.strokeStyle = T.edge; g.beginPath(); g.roundRect(x - w / 2, yTop, w, yBottom - yTop, w / 2); g.stroke();
     g.fillStyle = 'rgba(255,255,255,0.2)'; g.beginPath(); g.roundRect(x - w / 2 + 8, yTop + 18, 6, yBottom - yTop - 36, 3); g.fill();
     for (const y of [yTop - 9, yBottom - 9]) { g.fillStyle = T.cap; g.beginPath(); g.roundRect(x - w / 2 - 6, y, w + 12, 18, 6); g.fill(); }
-    text(g, 'OUT', x, yTop - 24, 30, { align: 'center', weight: 900, spacing: 2 });
-    if (hid) text(g, `+${hid}`, x, yTop - 60, 26, { align: 'center', weight: 900, spacing: 1, color: S.sub });
+    text(g, 'OUT', x, yTop - 24, 30, { align: 'center', weight: 900, spacing: 2, outline: ll });
+    if (hid) text(g, `+${hid}`, x, yTop - 60, 26, { align: 'center', weight: 900, spacing: 1, color: ll ? '#f4f8ff' : S.sub, outline: ll });
   }
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,

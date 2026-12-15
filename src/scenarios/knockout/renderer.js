@@ -9,6 +9,8 @@
   const EBS = global.EBS;
   const A = EBS.KnockoutArt;
   const TAU = Math.PI * 2;
+  /** Querformat-Anzeige der Liga (R50): nur für Level mit hudLand 'liga', sonst bleibt alles wie bisher. */
+  const landLiga = (sim) => !!(sim.level && sim.level.hudLand === 'liga') && sim.W > sim.H;
   const fade = (age, inn, hold, out) => (age < 0 ? 0 : age < inn ? age / inn : age < inn + hold ? 1 : age < inn + hold + out ? 1 - (age - inn - hold) / out : 0);
 
   class Painter {
@@ -124,9 +126,24 @@
     card(g, lines, k, small) {
       if (k <= 0) return;
       const sim = this.sim, W = sim.W, H = sim.H;
+      if (landLiga(sim)) { this.band(g, lines, k); return; }
       g.save(); g.globalAlpha = Math.min(1, k) * 0.55; g.fillStyle = '#000'; g.fillRect(0, H * 0.36, W, H * 0.24); g.restore();
       A.text(g, lines[0], W / 2, H * 0.47, small ? 84 : 76, { align: 'center', weight: 900, spacing: 3, alpha: Math.min(1, k) });
       if (lines[1]) A.text(g, lines[1], W / 2, H * 0.47 + 62, small ? 40 : 44, { align: 'center', weight: 800, spacing: 5, color: A.S.sub, alpha: Math.min(1, k) });
+    }
+
+    /** Querformat der Liga (R50, hudLand): Karte als schmales Band über der Streckenleiste statt quer über das Feld.
+     *  Oben stehen beim Start die Murmeln im Regal und bei der Fahrt das Feld; unten ist die Strecke meist leer. */
+    band(g, lines, k) {
+      const sim = this.sim, W = sim.W, H = sim.H, a = Math.min(1, k), cy = H - 150, h = lines[1] ? 104 : 74;
+      g.save(); g.globalAlpha = a;
+      const gr = g.createLinearGradient(0, 0, W, 0);
+      gr.addColorStop(0, 'rgba(12,28,52,0)'); gr.addColorStop(0.22, 'rgba(12,28,52,0.72)'); gr.addColorStop(0.78, 'rgba(12,28,52,0.72)'); gr.addColorStop(1, 'rgba(12,28,52,0)');
+      g.fillStyle = gr; g.fillRect(0, cy - h / 2, W, h);
+      g.restore();
+      const y1 = lines[1] ? cy - 4 : cy + 18;
+      A.text(g, lines[0], W / 2, y1, 52, { align: 'center', weight: 900, spacing: 3, alpha: a, outline: true, max: W * 0.8 });
+      if (lines[1]) A.text(g, lines[1], W / 2, cy + 38, 26, { align: 'center', weight: 800, spacing: 5, color: '#d6ecff', alpha: a, outline: true, max: W * 0.8 });
     }
 
     /** Podest; age: Sekunden seit dem Erscheinen (alter Ablauf: Phasenzeit, Gesamtlevel: seit podiumT). Zwei Rennen
@@ -250,7 +267,19 @@
     /** Eigene Optik des Levels (spec.look, R44 R4) nur für dieses Bild, danach wieder der Grundstil. */
     paint(g) {
       A.useLook(this.lookId());
-      try { this.paintLevel(g); } finally { A.useLook(null); }
+      const sim = this.sim, cam = sim.cam, still = this.startCam();
+      if (still) sim.cam = still;                                       // nur für dieses Bild, danach wieder die echte
+      try { this.paintLevel(g); } finally { sim.cam = cam; A.useLook(null); }
+    }
+    /** Querformat der Liga (R50): Im Einstieg zeigt das Bild statt des Flugs gleich den Start mit den Murmeln im Regal
+     *  (Einstellung am Ende des Flugs, die Welt steht im Flug still). Die Simulation fliegt weiter wie bisher, darum
+     *  bleibt das Rennen bitgleich. Nur im ersten Rennen (Rennen 2 fliegt hinter der Tabelle). */
+    startCam() {
+      const sim = this.sim;
+      if (sim.phase !== 'intro' || !sim.fly || !landLiga(sim) || (sim.labels && !sim.labels.intro)) return null;
+      const P = sim.fly.P[sim.fly.P.length - 1], c = { ...sim.cam, x: P[0], y: P[1], z: sim.level.cam && sim.level.cam.lockX ? sim.fly.ez : sim.cam.z };
+      EBS.KnockoutCamera.fit(c);
+      return c;
     }
     /** Optik: die Einstellung „Welt“ (cfg.look, Themenwelten) geht vor die des Levels; hochkant die eigene Fassung
      *  (…Hoch), wenn es eine gibt. Ein Wechsel startet neu (restart), die Kacheln entstehen dann frisch. */
@@ -756,6 +785,13 @@
       return { x0, y0, w, h };
     }
 
+    /** Liga quer (R50): weicher dunkler Saum hinter der Anzeige oben (Stufe links, Zahl rechts). */
+    topShade(g) {
+      const W = this.sim.W, gr = g.createLinearGradient(0, 0, 0, 170);
+      gr.addColorStop(0, 'rgba(10,24,44,0.42)'); gr.addColorStop(1, 'rgba(10,24,44,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, 170);
+    }
+
     levelOverlay(g) {
       const sim = this.sim, W = sim.W, H = sim.H, short = sim.format === 'short', sec = sim.sec, lv = sim.level;
       if (!this.hud || sim.cfg.display === 'off') return;
@@ -763,12 +799,14 @@
       const L = sim.labels || {};
       // Einstiegsflug: nur die Karte, keine Anzeige
       // titleInIntro (R44): erste Karte in der ersten Hälfte des Flugs, die zweite (Titel, Stufen) ab der Mitte bis zum Start
-      const both = lv.titleInIntro || sim.R.titleInIntro, half = sim.introT / 2;
+      const both = lv.titleInIntro || sim.R.titleInIntro, half = sim.introT / 2, ll = landLiga(sim);
       const readyCard = () => L.ready || [lv.title, sim.introT ? `${lv.stages || sim.sections.length} STAGES. ONE CHAMPION.` : `${sim.roster.length} MARBLES. ONLY THE FASTEST GO ON.`];
       if (sim.phase === 'intro') {
-        const first = L.intro || (both ? [`${sim.roster.length} MARBLES. ONE COURSE.`] : [`${sim.roster.length} MARBLES. ONE COURSE.`, 'ONLY THE FASTEST GO ON.']);
+        // Liga quer (R50): erste Zeile lädt zum Mitfiebern ein und steht schon im ersten Bild
+        const first = ll ? (L.intro ? [`${sim.roster.length} MARBLES. PICK YOURS.`, `${L.intro[0].replace(/^\d+ MARBLES\. /, '')} ${L.intro.slice(1).join(' ')}`.trim()] : [`${sim.roster.length} MARBLES. PICK YOURS.`])
+          : L.intro || (both ? [`${sim.roster.length} MARBLES. ONE COURSE.`] : [`${sim.roster.length} MARBLES. ONE COURSE.`, 'ONLY THE FASTEST GO ON.']);
         if (!both) this.card(g, first, fade(sim.phaseT, 0.6, sim.introT - 1.8, 0.8));
-        else if (sim.phaseT < half) this.card(g, first, fade(sim.phaseT, 0.4, half - 0.8, 0.35));
+        else if (sim.phaseT < half) this.card(g, first, ll ? fade(sim.phaseT + 0.01, 0.01, half - 0.4, 0.35) : fade(sim.phaseT, 0.4, half - 0.8, 0.35));
         else this.card(g, readyCard(), fade(sim.phaseT - half, 0.35, 99, 0));
         return;
       }
@@ -792,15 +830,21 @@
       } else {
         const no = sim.secNo + 1, n = lv.stages || sim.sections.length;
         if (sim.phase !== 'end' && !sec.placeholder && sim.winnerT < 0) {
-          A.text(g, `${L.tag || ''}STAGE ${no}/${n}`, 56, 80, 46, { weight: 900, spacing: 1 });
-          A.text(g, sec.title, 58, 122, 28, { weight: 800, spacing: 3, color: A.S.sub });
-          A.text(g, sec.fin ? `${alive} LEFT · ONE WINS` : `${alive} LEFT · TOP ${sim.keep}`, 1790, 80, 46, { weight: 900, align: 'right', spacing: 1 });
+          // Liga quer (R50): dunkler Saum oben und Schrift mit Rand, damit sie auf dem hellen Schnee lesbar bleibt
+          if (ll) this.topShade(g);
+          A.text(g, `${L.tag || ''}STAGE ${no}/${n}`, 56, 80, 46, { weight: 900, spacing: 1, outline: ll });
+          A.text(g, sec.title, 58, 122, 28, { weight: 800, spacing: 3, color: ll ? '#d6ecff' : A.S.sub, outline: ll });
+          A.text(g, sec.fin ? `${alive} LEFT · ONE WINS` : `${alive} LEFT · TOP ${sim.keep}`, 1790, 80, 46, { weight: 900, align: 'right', spacing: 1, outline: ll });
         }
         if (!podium) A.outTube(g, sim, 1856, 178, 1012, 56);
         if (sim.phase !== 'end' && !podium && sim.cfg.bar !== 'off') this.courseBar(g);
         // Nach dem Einstiegsflug steht dessen Satz schon im Bild; die Karte nennt dann Stufen und Ziel
         if (sim.phase === 'ready') this.card(g, readyCard(), both ? fade(sim.phaseT, 0, sim.R.ready - 0.5, 0.4) : fade(sim.phaseT + 0.3, 0.3, sim.R.ready - 0.9, 0.5));
         else if (!sec.placeholder && since >= 0 && since < 1.4) this.card(g, [`STAGE ${no}`, sec.title], fade(since, 0.1, 0.9, 0.4), true);
+        // Liga quer (R50): zur Hälfte des Rennens einmal die Einladung, eine neue Murmel zu wählen
+        else if (ll && sim.secNo === Math.floor(n / 2) && !sec.placeholder && sim.winnerT < 0 && since >= 1.6 && since < 5.2) {
+          this.card(g, ['YOUR MARBLE IS OUT?', 'PICK A NEW ONE'], fade(since - 1.6, 0.3, 2.8, 0.5));
+        }
       }
       const now = sim.t, outs = sim.notes.filter((x) => x.kind === 'out' && now - x.t < 2.0);
       if (outs.length) {
