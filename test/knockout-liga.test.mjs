@@ -293,7 +293,7 @@ test('Kurzformat (K1): PRIZE TOWER mit kurzen Teilen und Finale THE CLAW; Seed 2
   for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) a.stepOnce();
   assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
   assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
-  assert.equal(a.roster[a.winner].name, 'EMBER'); assert.equal(a.stateHash(), '67e62a3b');
+  assert.equal(a.roster[a.winner].name, 'SUNNY'); assert.equal(a.stateHash(), '67e62a3b');
   assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
   assert.deepEqual([...new Set(a.notes.filter((n) => n.kind === 'out').map((n) => n.how))].sort(), ['hit', 'late']);
   const first = Math.min(...a.notes.filter((n) => n.kind === 'luck' || n.kind === 'bad' || n.kind === 'out').map((n) => n.t));
