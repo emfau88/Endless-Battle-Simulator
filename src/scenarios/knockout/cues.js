@@ -28,9 +28,19 @@
     cue_smash: { label: 'Getroffen (dumpfer Schlag)', samples: ['synth:liga-thud'], gain: 0.2, semis: 0, detune: 0.5, minGap: 0.3 },
     cue_crack: { label: 'Eis bricht', samples: ['synth:liga-crack'], gain: 0.15, semis: 0, detune: 0.5, minGap: 0.3 },
     cue_void: { label: 'Ins Schwarze gezogen', samples: ['synth:liga-void'], gain: 0.16, semis: 0, detune: 0.3, minGap: 0.4 },
+    // Gewitterwolke (Jagd J2): weiches Grollen, wenn die Wolke sich eine aussucht; kurzes tiefes Brummen beim Blitz.
+    // Beides tief und ohne Höhen, leise gemischt (Hörurteil beim Nutzer, Stopp 1)
+    cue_rumble: { label: 'Wolke grollt', samples: ['synth:liga-rumble'], gain: 0.14, semis: 0, detune: 0.3, minGap: 0.8 },
+    cue_zap: { label: 'Blitz (tiefes Brummen)', samples: ['synth:liga-zap'], gain: 0.17, semis: 0, detune: 0.3, minGap: 0.3 },
+    // Brandrand (Jagd J9): leises Knistern, wenn das Feuer sich eine aussucht; weiches Auffauchen bei der Stichflamme
+    cue_crackle: { label: 'Feuer knistert', samples: ['synth:liga-crackle'], gain: 0.13, semis: 0, detune: 0.3, minGap: 0.8 },
+    cue_whoosh: { label: 'Stichflamme (Auffauchen)', samples: ['synth:liga-whoosh'], gain: 0.16, semis: 0, detune: 0.3, minGap: 0.3 },
+    // Lava (Jagd J10): tiefes, weiches Blubbern, wenn die Lava sich eine aussucht; weiches Zischen beim Fang (Fontäne)
+    cue_bubble: { label: 'Lava blubbert', samples: ['synth:liga-bubble'], gain: 0.15, semis: 0, detune: 0.3, minGap: 0.8 },
+    cue_hiss: { label: 'Lava zischt', samples: ['synth:liga-hiss'], gain: 0.14, semis: 0, detune: 0.3, minGap: 0.3 },
   };
   /** Aus-Grund → eigener Klang (zusätzlich zum weichen Plopp). Was hier fehlt, hat nur das Plopp. */
-  const OUT = { frozen: 'cue_freeze', ufo: 'cue_beam', knocked: 'cue_smash', hit: 'cue_smash', ice: 'cue_crack', space: 'cue_void', drain: 'cue_void', vacuum: 'cue_void' };
+  const OUT = { frozen: 'cue_freeze', ufo: 'cue_beam', knocked: 'cue_smash', hit: 'cue_smash', ice: 'cue_crack', space: 'cue_void', drain: 'cue_void', vacuum: 'cue_void', zapped: 'cue_zap', burned: 'cue_whoosh', melted: 'cue_hiss' };
 
   /** Klang zu einer Meldung der Simulation, oder ''. */
   function cueOf(note) {

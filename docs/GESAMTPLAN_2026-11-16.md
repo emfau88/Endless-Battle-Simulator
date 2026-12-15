@@ -21,7 +21,18 @@ die Videos aussehen und ablaufen, steht im [Designbuch](LIGA_DESIGNBUCH_2026-12-
 
 **Neu am 12.12.2026:** Für Jagd-Rennen (der Kader flieht vor Wurm, Gewitterwolke oder Schleim) gibt es einen eigenen
 [Plan](LIGA_JAGD_PLAN_2026-12-12.md) mit sechs Vorschaubildern. Er führt L9 des Masterplans aus; der Stand seiner
-Pakete J0 bis J8 steht dort in Abschnitt 0. Erledigt ist J0 (Vorschau und Plan), gebaut ist noch nichts.
+Pakete J0 bis J8 steht dort in Abschnitt 0. Erledigt sind J0 (Vorschau und Plan), J1 (Jagd-Regel, Zickzack-Strecke,
+Probe-Level mit Platzhalter-Jäger) und J2 (Gewitterwolke und Short STORM TOWER, in Arbeit bis Stopp 1; Wolke, Blitz und Marke nach Rückmeldung neu
+gezeichnet). Läuft: Stopp 1,
+das Urteil des Nutzers zu Bilderbogen und Probe. Offen in dieser Reihenfolge (Vorgabe des Nutzers vom 12.12.2026,
+zuerst nur Shorts): J3 Wurm, J6 Short WORM TOWER, J5, J7; danach die langen Videos J4, J4b, J8.
+**Neu am 13.12.2026:** Davor kommen drei neue Bühnen, damit sich die Shorts schon im ersten Bild unterscheiden: J9
+THE MAP IS BURNING, J10 THE LAVA IS RISING, J11 SNAKE PIT (Jagd-Plan, Abschnitt 13). **Erledigt:** J9 (Short THE MAP IS
+BURNING, Papier brennt ab, in Arbeit bis Stopp 5), nachgebessert am 13.12.: Kamera folgt dem Blatt, neue Schutzzone für
+alle Shorts (Jagd-Plan, Abschnitt 13); zweite Nachbesserung am 14.12.: Funkenflug und Duell am Tor, damit das Ende offen
+bleibt. J10 (Short THE LAVA IS RISING, Neon, Lava steigt, Flucht nach oben über Aufwind-Säulen, in Arbeit bis Stopp 6)
+am 14.12., am selben Tag nachgebessert: ruhige Lava, liegende Tempo-Kapseln BOOST/TURBO/ROCKET, Bröckelboden, Sprungpolster, PHEW!; Fassung 4 abgenommen, neues Sound-Kit „Murmel“ (`marble-kit-v1`, per Schalter, zuerst nur Lava) und ganzer Export mit Ton; Ton abgenommen; Kapseln für Zuschauer verständlich gemacht (gesperrt, Scharfwerden, Einsammeln, Wirkung; nur Darstellung); Regel 5 (eine Kapsel auf einmal, BOOST und TURBO als Stoß), neuer Seed 96; am 15.12. abgenommen, exportiert und für Sonntag, 20.12., 17:00 geplant. **Läuft:** Stopp 5.
+**Offen:** J11; Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;

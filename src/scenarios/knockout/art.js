@@ -3051,6 +3051,1415 @@
   }
   /** Eisstrahler und Eisblöcke (FREEZE RAY): Der Block zeigt die eingefrorene Murmel im Eis; bei der Freigabe schmilzt
    *  er zu einer Pfütze. Der Strahler an der Wand zielt mit einer gestrichelten Linie und blitzt im Takt. */
+  // ======================================================================= Jagd-Rennen (J1, levels/hunt.js)
+  /** Punkt und Richtung der Ideallinie bei s (für den Jäger). */
+  function huntAt(sim, s) {
+    const LV = EBS.KnockoutLevel, path = sim.lv.path, [x, y] = LV.pointAt(path, s), [ax, ay] = LV.pointAt(path, s - 6), [bx, by] = LV.pointAt(path, s + 6);
+    const l = Math.hypot(bx - ax, by - ay) || 1;
+    return [x, y, (bx - ax) / l, (by - ay) / l];
+  }
+  /** Platzhalter-Jäger (type 'hunter', J1): rote Linie quer zur Bahn an der Stelle s, dahinter ein roter Schleier.
+   *  Erscheint mit dem Start in 0,4 s. Dazu ein roter Ring, der sich an jeder Fangstelle 0,5 s lang weitet (aus den
+   *  Meldungen). Liest nur den Zustand (Seek-Regel). Wurm und Wolke ersetzen das ab J2. */
+  function hunterArt(g, el, sim) {
+    if (el.t0 < 0) return;
+    const d = 2 * sim.r, t = sim.t, k = Math.min(1, (t - el.t0) / 0.4), [x, y, ux, uy] = huntAt(sim, el.s);
+    const nx = -uy, ny = ux, L = 1.9 * d, pulse = 0.85 + 0.15 * Math.sin(t * TAU * 1.4);
+    g.save(); g.globalAlpha = k;
+    // Schleier hinter der Linie (gegen die Laufrichtung)
+    const sh = g.createLinearGradient(x, y, x - ux * 3 * d, y - uy * 3 * d);
+    sh.addColorStop(0, 'rgba(220,30,40,0.32)'); sh.addColorStop(1, 'rgba(220,30,40,0)');
+    g.fillStyle = sh; g.beginPath();
+    g.moveTo(x + nx * L, y + ny * L); g.lineTo(x - nx * L, y - ny * L);
+    g.lineTo(x - nx * L - ux * 3 * d, y - ny * L - uy * 3 * d); g.lineTo(x + nx * L - ux * 3 * d, y + ny * L - uy * 3 * d); g.closePath(); g.fill();
+    g.lineCap = 'round';
+    g.strokeStyle = `rgba(255,60,60,${(0.35 * pulse).toFixed(3)})`; g.lineWidth = 0.55 * d;
+    g.beginPath(); g.moveTo(x + nx * L, y + ny * L); g.lineTo(x - nx * L, y - ny * L); g.stroke();
+    g.strokeStyle = '#e8242c'; g.lineWidth = 0.2 * d; g.stroke();
+    g.strokeStyle = '#ffd0d0'; g.lineWidth = 0.06 * d; g.stroke();
+    g.restore();
+    const kinds = { eaten: 1, zapped: 1, slimed: 1 };
+    for (let i = sim.notes.length - 1; i >= 0; i--) {
+      const q = sim.notes[i], age = t - q.t;
+      if (age > 0.6) break;
+      if (q.kind !== 'out' || !kinds[q.how] || age < 0) continue;
+      const a = Math.min(1, age / 0.5);
+      g.save(); g.globalAlpha = 1 - a; g.strokeStyle = '#ff3b3b'; g.lineWidth = 0.12 * d * (1 - a) + 2;
+      g.beginPath(); g.arc(q.x, q.y, sim.r * (1 + 1.6 * a), 0, TAU); g.stroke(); g.restore();
+    }
+  }
+  /** Ziel-Marke (J1): roter Ring um die Markierte und ein Ausrufezeichen darüber. k blendet 0,15 s nach dem Setzen
+   *  ein; der Ring zieht sich zum Fang hin zusammen (warn 0 bis 1). */
+  function huntMark(g, x, y, r, k, warn, t) {
+    const p = 1 + 0.08 * Math.sin(t * TAU * 3), R = r * (1.75 - 0.35 * warn) * p;
+    g.save(); g.globalAlpha = k;
+    g.strokeStyle = 'rgba(40,0,0,0.45)'; g.lineWidth = 9; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.strokeStyle = '#ff3b3b'; g.lineWidth = 5; g.setLineDash([r * 0.55, r * 0.3]); g.lineDashOffset = -t * r * 2;
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.setLineDash([]);
+    g.restore();
+    text(g, '!', x, y - R - r * 0.25, r * 1.6, { align: 'center', weight: 900, color: '#ff3b3b', outline: true, alpha: k });
+  }
+
+  // ======================================================================= Gewitterwolke (J2, Stilbibel 4.3)
+  /** Farben und Maße der Wolke (Startwerte aus dem Plan, Abschnitt 4.3; Vorlage drawStorm in docs/reference/jagd-vorschau.js). */
+  const STORM = {
+    top: '#17142b', mid: '#3d3960', low: '#5d5a86', rim: '#8f8cb8', line: '#120f24',
+    hi: '#c6c3ec', deep: '#262243', iris: '#ffd83d', irisRim: '#c98a10',
+    bolt: '#ffe45c', boltCore: '#fffbe0', boltEdge: '#ff9a2e', glow: 'rgba(255,228,92,0.55)',
+    glowT: 0.25, sootT: 0.6, puffT: 0.35, boltT: 0.32, fear: 4,     // Getroffene: leuchtet, rußig, verpufft; Blitz; Angst (d unter der Kante)
+    sparkT: 0.5, scorchT: 2.4,                                      // Funken am Einschlag; Rußfleck auf der Bahn
+  };
+  /** Unterkante der Wolke im Bild (Bildpunkte) und Maßstab k (1 bei 1080 Punkten kurzer Seite). */
+  function stormEdge(sim, el) {
+    const cam = sim.cam, k = Math.min(sim.W, sim.H) / 1080;
+    return { ys: sim.H / 2 + (el.ey - cam.y) * cam.z, k, fx: sim.W * (sim.H > sim.W ? 0.5 : 0.4) };
+  }
+  /** Zickzack des Blitzes von (sx, sy) nach (bx, by): Knicke quer zur Richtung, Zahl und Ausschlag passend zur Länge;
+   *  Form fest je Fang (id). */
+  function boltPath(sx, sy, bx, by, k, id, seg = 62, sharp = 0.42) {
+    const dx = bx - sx, dy = by - sy, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, P = [[sx, sy]];
+    const n = Math.max(3, Math.min(9, Math.round(l / (seg * k)))), amp = sharp * l / n;
+    for (let i = 1; i < n; i++) {
+      const f = i / n, j = ((hash(id + 71, i) - 0.5) * 0.9 + (i % 2 ? 0.75 : -0.75)) * amp * (1 - 0.3 * f);
+      const fl = f + (hash(id + 13, i) - 0.5) * 0.3 / n;
+      P.push([sx + dx * fl + nx * j, sy + dy * fl + ny * j]);
+    }
+    P.push([bx, by]);
+    return P;
+  }
+  /** Blitz aus dicken Stücken, die zur Spitze schmaler werden (Breite w0 → w1): weicher Schein, orange Kante, gelber
+   *  Körper, weißer Kern. Kein dunkler Umriss, damit er leuchtet und nicht wie ein Aufkleber wirkt. */
+  function boltDraw(g, P, k, a, w0 = 26, w1 = 9) {
+    if (a <= 0) return;
+    const C = STORM, n = P.length - 1;
+    const pass = (s, color) => {
+      g.strokeStyle = color;
+      for (let i = 0; i < n; i++) {
+        g.lineWidth = Math.max(1, s * (w0 + (w1 - w0) * ((i + 0.5) / n)) * k);
+        g.beginPath(); g.moveTo(P[i][0], P[i][1]); g.lineTo(P[i + 1][0], P[i + 1][1]); g.stroke();
+      }
+    };
+    g.save(); g.globalAlpha = a; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.save(); g.globalCompositeOperation = 'lighter'; g.shadowColor = 'rgba(255,232,140,0.95)'; g.shadowBlur = 40 * k; pass(1.5, 'rgba(255,232,140,0.4)'); g.restore();
+    pass(1.36, C.boltEdge); pass(1, C.bolt); pass(0.42, C.boltCore);
+    g.restore();
+  }
+  /** Seitenäste des Blitzes an drei Knicken, dünner und kürzer. */
+  function boltBranches(g, P, k, a, id) {
+    const n = P.length - 1;
+    for (const [i, side] of [[1, 1], [2, -1], [4, 1], [6, -1]]) {
+      if (i >= n - 1) continue;
+      const [x, y] = P[i], [qx, qy] = P[i + 1], ang = Math.atan2(qy - y, qx - x) + side * (0.6 + 0.5 * hash(id, i + 40));
+      const len = (120 + 100 * hash(id + 5, i)) * k * (1 - 0.3 * i / n);
+      boltDraw(g, boltPath(x, y, x + Math.cos(ang) * len, y + Math.sin(ang) * len, k, id + i * 17, 44, 0.34), k, a * 0.9, 10, 3);
+    }
+  }
+  /** Ein Bausch mit eigenem Licht: hell oben links, dunkel am Rand unten rechts. */
+  function stormPuff(g, x, y, q, c0, c1, c2) {
+    const gr = g.createRadialGradient(x - q * 0.4, y - q * 0.48, q * 0.06, x - q * 0.08, y - q * 0.1, q * 1.1);
+    gr.addColorStop(0, c0); gr.addColorStop(0.52, c1); gr.addColorStop(1, c2);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill();
+  }
+  const stormArcs = (g, list, grow) => { for (const [x, y, q] of list) { g.moveTo(x + q + grow, y); g.arc(x, y, q + grow, 0, TAU); } };
+  /** Gewitterwolke (type 'hunter', kind 'storm'), im Bild gezeichnet (nach den Murmeln, vor der Marke): füllt alles über
+   *  der Kante el.ey mit drei Schichten runder Bäusche (jeder mit eigenem Licht, dunkle Unterseite, Fetzen am Rand),
+   *  das Gesicht wächst als Wolkenklumpen heraus und sieht die nächste Beute an; Regen darunter. Vor dem Fang lädt sich
+   *  die Wolke auf (Glimmen von innen, ein Vorblitz tastet sich zur Markierten). Zu jedem Fang (rid0…, ct0…) ein Blitz
+   *  mit Ästen, Einschlag mit Strahlen, Ring und Funken, Licht auf Murmeln und Bahn, danach ein Rußfleck. Die
+   *  Getroffene leuchtet, wird rußig mit Kreuz-Augen und verpufft. Reine Funktion aus Zustand und Zeit (Seek-Regel). */
+  function stormArt(g, el, sim) {
+    const C = STORM, t = sim.t, W = sim.W, H = sim.H, cam = sim.cam, r = sim.r * cam.z, seed = 4;
+    const { ys, k, fx } = stormEdge(sim, el), yl = ys - 22 * k;           // yl: Linie der Vorlage; die Bäusche reichen bis ys
+    const scr = (x, y) => [W / 2 + (x - cam.x) * cam.z, H / 2 + (y - cam.y) * cam.z];
+    // Blick: die Markierte, sonst die Letzte im Rennen
+    let prey = null;
+    const live = sim.runners.filter((u) => !u.out && !u.finished && u.pm.active);
+    if (el.mark >= 0) prey = live.find((u) => u.rid === el.mark) || null;
+    const marked = !!prey;
+    if (!prey && live.length) prey = live.reduce((a, b) => (b.prog < a.prog || (b.prog === a.prog && b.rid < a.rid) ? b : a));
+    const [px0, py0] = prey ? scr(prey.pm.x, prey.pm.y) : [fx, H];
+    // Aufladung vor dem Fang (0 bis 1) und kurzer Schein des neuesten Blitzes
+    const charge = marked && sim.hunt ? Math.max(0, Math.min(1, 1 - (el.next - t) / sim.hunt.warn)) : 0;
+    let flash = 0, flashX = fx;
+    for (let i = 0; i < el.n && i < 24; i++) {
+      const age = t - el['ct' + i]; if (age < 0 || age >= 0.2) continue;
+      const f = 1 - age / 0.2; if (f > flash) { flash = f; const u = sim.runners.find((q) => q.rid === el['rid' + i]); if (u) flashX = scr(u.pm.x, u.pm.y)[0]; }
+    }
+    // Rußflecken auf der Bahn (unter Murmeln und Wolke gedacht, darum zuerst): nur wenn die Getroffene auf der Bahn lag
+    for (let i = 0; i < el.n && i < 24; i++) {
+      const age = t - el['ct' + i]; if (age < 0.05 || age > C.scorchT) continue;
+      const u = sim.runners.find((q) => q.rid === el['rid' + i]); if (!u || !sim.lv || !sim.lv.path) continue;
+      const [qx, qy, ux, uy] = huntAt(sim, u.prog), d = Math.hypot(u.pm.x - qx, u.pm.y - qy);
+      if (d > 1.6 * sim.r) continue;
+      const nx = ux >= 0 ? -uy : uy, ny = Math.abs(ux);                               // Normale nach unten (zur Bahn)
+      const [x, y] = scr(u.pm.x + nx * sim.r * 0.98, u.pm.y + ny * sim.r * 0.98), a = Math.min(1, (age - 0.05) / 0.12) * Math.min(1, (C.scorchT - age) / 0.7);
+      g.save(); g.translate(x, y); g.rotate(Math.atan2(uy, ux)); g.globalAlpha = a;
+      const sg = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.7); sg.addColorStop(0, 'rgba(22,16,24,0.85)'); sg.addColorStop(0.55, 'rgba(22,16,24,0.5)'); sg.addColorStop(1, 'rgba(22,16,24,0)');
+      g.scale(1, 0.24); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, r * 1.7, 0, TAU); g.fill();
+      g.restore();
+      for (let j = 0; j < 4; j++) {                                    // Glut: glimmt kurz nach
+        const e = Math.max(0, 1 - (age - 0.1) / (0.5 + 0.5 * hash(i, j + 3))); if (e <= 0) continue;
+        const ox = (hash(i + 9, j) - 0.5) * 2.4 * r;
+        g.save(); g.globalAlpha = e * a; g.shadowColor = '#ff8a2a'; g.shadowBlur = 10 * k; g.fillStyle = '#ffb347';
+        g.beginPath(); g.arc(x + ox * ux, y + ox * uy, (2 + 2 * hash(j, i)) * k, 0, TAU); g.fill(); g.restore();
+      }
+    }
+    if (ys > -40) {
+      // Schatten unter der Wolke (dichter und tiefer als der Regen)
+      const sh = g.createLinearGradient(0, ys - 60 * k, 0, ys + 380 * k);
+      sh.addColorStop(0, 'rgba(18,14,44,0.58)'); sh.addColorStop(0.45, 'rgba(18,14,44,0.2)'); sh.addColorStop(1, 'rgba(18,14,44,0)');
+      g.fillStyle = sh; g.fillRect(0, ys - 60 * k, W, 440 * k);
+    }
+    g.save(); g.lineCap = 'round'; g.lineWidth = 2.5 * k;
+    const span = Math.max(0, H - Math.max(0, yl)), y0 = Math.max(0, yl);
+    for (const [a, from, to] of [[0.34, 0, 0.3], [0.2, 0.3, 1]]) {
+      g.strokeStyle = `rgba(200,220,255,${a})`; g.beginPath();
+      for (let i = 0; i < Math.round(W / (13 * k)); i++) {
+        const x = hash(seed, i) * W, u = (hash(i, seed + 5) + t * 620 / Math.max(1, span) + hash(i, 3)) % 1;
+        if (u < from || u >= to) continue;
+        const y = y0 + u * span, l = (16 + 20 * hash(i, 9)) * k;
+        g.moveTo(x, y); g.lineTo(x - 0.22 * l, y + l);
+      }
+      g.stroke();
+    }
+    g.restore();
+    if (ys > -40) {
+      const mkRow = (yy, rr, n, off, sway) => {
+        const list = [];
+        for (let i = 0; i <= n; i++) {
+          const h1 = hash(seed + off, i), h2 = hash(i, seed + off + 31);
+          list.push([W * (i / n) + (h1 - 0.5) * W / n * 0.5 + sway * k * Math.sin(t * 0.55 + i * 1.9), yy - rr * (0.25 + 0.35 * h2) + 5 * k * Math.sin(t * 1.3 + i), rr * (0.78 + 0.5 * h2)]);
+        }
+        return list;
+      };
+      const far = mkRow(yl - 175 * k, 140 * k, Math.round(W / (250 * k)), 23, 10);
+      const mid = mkRow(yl - 105 * k, 120 * k, Math.round(W / (190 * k)), 0, 5);
+      const front = mkRow(yl - 40 * k, 100 * k, Math.round(W / (165 * k)), 11, 0);
+      // Gesicht als Wolkenklumpen: großer Bausch, Höcker dahinter, Kragen aus Bäuschen davor
+      const fr = (H > W ? 185 : 150) * k, fy = yl - fr * 0.81;
+      const bumps = [[-0.93, -0.18, 0.4], [-0.64, -0.66, 0.45], [-0.1, -0.93, 0.46], [0.5, -0.78, 0.44], [0.92, -0.24, 0.4]].map(([a, b, q], i) => [fx + a * fr, fy + b * fr + 3 * k * Math.sin(t * 1.1 + i * 2.1), q * fr]);
+      const collar = [[-1.03, 0.52, 0.47], [1.04, 0.49, 0.49]].map(([a, b, q], i) => [fx + a * fr, fy + b * fr + 3 * k * Math.sin(t * 1.2 + i * 1.3), q * fr]);
+      const cloudPath = () => { g.beginPath(); g.rect(0, 0, W, Math.max(0, yl - 40 * k)); stormArcs(g, far, 0); stormArcs(g, mid, 0); stormArcs(g, front, 0); stormArcs(g, bumps, 0); stormArcs(g, collar, 0); g.moveTo(fx + fr, fy); g.arc(fx, fy, fr, 0, TAU); };
+      // Fetzen unter der Kante: machen den Rand weich und unruhig
+      for (let i = 0; i < Math.round(W / (60 * k)); i++) {
+        const x = hash(seed + 50, i) * W + 12 * k * Math.sin(t * 0.5 + i), y = ys + (-10 + 22 * hash(i, 77)) * k, q = (34 + 30 * hash(i, 78)) * k;
+        const wg = g.createRadialGradient(x, y, q * 0.15, x, y, q);
+        wg.addColorStop(0, 'rgba(46,42,80,0.6)'); wg.addColorStop(1, 'rgba(46,42,80,0)');
+        g.fillStyle = wg; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill();
+      }
+      // Grund der Wolke und drei Schichten: hinten hell und dunstig, vorn dunkel mit Umriss
+      const bg = g.createLinearGradient(0, yl - 520 * k, 0, yl - 40 * k);
+      bg.addColorStop(0, C.top); bg.addColorStop(1, C.deep);
+      g.fillStyle = bg; g.fillRect(0, 0, W, Math.max(0, yl - 40 * k));
+      const light = (list, a) => { g.save(); g.strokeStyle = `rgba(214,212,246,${a})`; g.lineWidth = 4.5 * k; g.lineCap = 'round'; for (const [x, y, q] of list) { g.beginPath(); g.arc(x, y, q * 0.8, Math.PI * 1.08, Math.PI * 1.46); g.stroke(); } g.restore(); };
+      const belly = (list, top, a) => {                                // dunkle Unterseite der Schicht
+        g.save(); g.beginPath(); stormArcs(g, list, 0); g.clip();
+        const bl = g.createLinearGradient(0, top, 0, ys + 10 * k); bl.addColorStop(0, 'rgba(16,12,36,0)'); bl.addColorStop(1, `rgba(16,12,36,${a})`);
+        g.fillStyle = bl; g.fillRect(0, top, W, ys + 20 * k - top); g.restore();
+      };
+      for (const [x, y, q] of far) stormPuff(g, x, y, q, '#8a87b6', '#5a5786', C.mid);
+      g.fillStyle = 'rgba(38,34,67,0.35)'; g.fillRect(0, 0, W, Math.max(0, yl - 150 * k));          // Dunst über der hinteren Reihe
+      g.fillStyle = C.line; g.beginPath(); stormArcs(g, mid, 4 * k); g.fill();
+      for (const [x, y, q] of mid) stormPuff(g, x, y, q, C.hi, C.rim, C.low);
+      light(mid, 0.34); belly(mid, yl - 150 * k, 0.38);
+      g.fillStyle = C.line; g.beginPath(); stormArcs(g, front, 5 * k); g.fill();
+      for (const [x, y, q] of front) stormPuff(g, x, y, q, C.rim, C.low, C.mid);
+      light(front, 0.3); belly(front, yl - 110 * k, 0.62);
+      // Glimmen beim Aufladen: tief in der Wolke über der Markierten, hinter dem Gesicht (das Gesicht bleibt klar)
+      if (charge > 0.05) {
+        const fl = 0.8 + 0.2 * Math.sin(t * 43) * Math.sin(t * 17 + 1), cx = Math.max(60 * k, Math.min(W - 60 * k, px0)), cy = ys - 120 * k, cr = 250 * k;
+        g.save(); g.beginPath(); g.rect(0, 0, W, Math.max(0, yl - 40 * k)); stormArcs(g, far, 0); stormArcs(g, mid, 0); stormArcs(g, front, 0); g.clip();
+        g.globalCompositeOperation = 'lighter';
+        const gl = g.createRadialGradient(cx, cy, 0, cx, cy, cr);
+        gl.addColorStop(0, `rgba(255,238,160,${(0.55 * charge * fl).toFixed(3)})`); gl.addColorStop(0.5, `rgba(214,190,255,${(0.18 * charge * fl).toFixed(3)})`); gl.addColorStop(1, 'rgba(214,190,255,0)');
+        g.fillStyle = gl; g.fillRect(cx - cr, cy - cr, 2 * cr, 2 * cr);
+        g.restore();
+      }
+      // Gesicht
+      g.fillStyle = C.line; g.beginPath(); stormArcs(g, bumps, 5 * k); g.moveTo(fx + fr + 5 * k, fy); g.arc(fx, fy, fr + 5 * k, 0, TAU); g.fill();
+      for (const [x, y, q] of bumps) stormPuff(g, x, y, q, C.hi, C.rim, C.low);
+      light(bumps, 0.36);
+      const fg = g.createRadialGradient(fx - fr * 0.36, fy - fr * 0.5, fr * 0.08, fx - fr * 0.05, fy - fr * 0.05, fr * 1.12);
+      fg.addColorStop(0, C.hi); fg.addColorStop(0.42, C.rim); fg.addColorStop(0.8, C.low); fg.addColorStop(1, C.mid);
+      g.fillStyle = fg; g.beginPath(); g.arc(fx, fy, fr, 0, TAU); g.fill();
+      g.save(); g.beginPath(); g.arc(fx, fy, fr, 0, TAU); g.clip();                                  // Kinn im Schatten, Glanz auf der Stirn
+      const ch = g.createLinearGradient(0, fy + fr * 0.2, 0, fy + fr); ch.addColorStop(0, 'rgba(16,12,36,0)'); ch.addColorStop(1, 'rgba(16,12,36,0.5)');
+      g.fillStyle = ch; g.fillRect(fx - fr, fy + fr * 0.2, 2 * fr, fr * 0.8);
+      g.fillStyle = 'rgba(255,255,255,0.16)'; g.beginPath(); g.ellipse(fx - fr * 0.42, fy - fr * 0.6, fr * 0.3, fr * 0.14, -0.5, 0, TAU); g.fill();
+      g.restore();
+      g.save(); g.strokeStyle = 'rgba(214,212,246,0.55)'; g.lineWidth = 5 * k; g.lineCap = 'round'; g.beginPath(); g.arc(fx, fy, fr * 0.9, Math.PI * 1.1, Math.PI * 1.42); g.stroke(); g.restore();
+      const tx = px0 - fx, ty = py0 - fy, tl = Math.hypot(tx, ty) || 1;
+      const blink = ((t * 0.23 + 0.4) % 1) < 0.025;                           // selten blinzeln, aus der Zeit
+      for (const s of [-1, 1]) {
+        const ex = fx + s * fr * 0.37, ey = fy + fr * 0.02, rx = fr * 0.25, ry = fr * 0.31;
+        // Augenhöhle, Augapfel, gelbe Iris (glüht beim Aufladen), Pupille, Glanz
+        g.fillStyle = 'rgba(16,12,36,0.45)'; g.beginPath(); g.ellipse(ex, ey + ry * 0.08, rx * 1.16, ry * 1.14, 0, 0, TAU); g.fill();
+        const wg = g.createLinearGradient(0, ey - ry, 0, ey + ry); wg.addColorStop(0, '#ffffff'); wg.addColorStop(1, '#d7dcf7');
+        g.fillStyle = wg; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, TAU); g.fill(); g.lineWidth = 5 * k; g.strokeStyle = C.line; g.stroke();
+        g.save(); g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, TAU); g.clip();
+        if (!blink) {
+          const px = ex + tx / tl * rx * 0.36, py = ey + ty / tl * ry * 0.34 + ry * 0.12, ir = fr * 0.15;
+          g.save(); g.shadowColor = C.bolt; g.shadowBlur = (8 + 30 * Math.max(charge, flash)) * k; g.fillStyle = C.iris; g.beginPath(); g.arc(px, py, ir, 0, TAU); g.fill(); g.restore();
+          g.lineWidth = 3.5 * k; g.strokeStyle = C.irisRim; g.beginPath(); g.arc(px, py, ir, 0, TAU); g.stroke();
+          g.fillStyle = C.top; g.beginPath(); g.arc(px, py, ir * (0.52 - 0.14 * charge), 0, TAU); g.fill();
+          g.fillStyle = '#ffffff'; g.beginPath(); g.arc(px - ir * 0.4, py - ir * 0.45, ir * 0.3, 0, TAU); g.fill();
+          g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.arc(px + ir * 0.42, py + ir * 0.4, ir * 0.13, 0, TAU); g.fill();
+        }
+        // Lid: schräg und böse, außen hoch, zur Mitte tief; beim Blinzeln zu
+        const lo = blink ? ry * 1.1 : -ry * 0.98, li = blink ? ry * 1.1 : -ry * (0.22 - 0.2 * flash);
+        g.fillStyle = C.low; g.beginPath(); g.moveTo(ex + s * rx * 1.3, ey + lo); g.lineTo(ex - s * rx * 1.3, ey + li); g.lineTo(ex - s * rx * 1.3, ey - ry * 1.3); g.lineTo(ex + s * rx * 1.3, ey - ry * 1.3); g.closePath(); g.fill();
+        g.lineWidth = 6 * k; g.strokeStyle = C.line; g.beginPath(); g.moveTo(ex + s * rx * 1.3, ey + lo); g.lineTo(ex - s * rx * 1.3, ey + li); g.stroke();
+        g.restore();
+        // Braue: dicker dunkler Wulst mit hellerem Kern
+        g.lineCap = 'round';
+        const b0 = [ex + s * rx * 1.28, ey - ry * 1.42], b1 = [ex - s * rx * 0.95, ey - ry * (0.62 - 0.2 * flash)];
+        g.lineWidth = fr * 0.15; g.strokeStyle = C.line; g.beginPath(); g.moveTo(b0[0], b0[1]); g.lineTo(b1[0], b1[1]); g.stroke();
+        g.lineWidth = fr * 0.075; g.strokeStyle = C.deep; g.beginPath(); g.moveTo(b0[0], b0[1]); g.lineTo(b1[0], b1[1]); g.stroke();
+      }
+      // Mund: schiefes Grinsen mit Zahnreihe im dunklen Maul; beim Blitz lacht er weit auf
+      const op = 1 + 0.9 * flash;
+      g.save(); g.translate(fx, fy + fr * 0.54);
+      const mouth = () => { g.beginPath(); g.moveTo(-fr * 0.4, -fr * 0.06); g.quadraticCurveTo(-fr * 0.02, fr * 0.36 * op, fr * 0.44, -fr * 0.14); g.quadraticCurveTo(fr * 0.02, fr * 0.06, -fr * 0.4, -fr * 0.06); g.closePath(); };
+      mouth(); g.fillStyle = '#1b1533'; g.fill();
+      g.save(); mouth(); g.clip();
+      g.fillStyle = '#fffdf2'; g.strokeStyle = '#cfc9b4'; g.lineWidth = 2 * k;
+      for (let i = 0; i < 6; i++) {                                    // Zähne hängen an der Oberlippe
+        const u = 0.1 + i * 0.16, a = 1 - u, x = a * a * -fr * 0.4 + 2 * a * u * fr * 0.02 + u * u * fr * 0.44, y = a * a * -fr * 0.06 + 2 * a * u * fr * 0.06 + u * u * -fr * 0.14;
+        g.beginPath(); g.roundRect(x - fr * 0.065, y - fr * 0.06, fr * 0.13, fr * (0.15 + 0.03 * op), fr * 0.03); g.fill(); g.stroke();
+      }
+      g.restore();
+      mouth(); g.lineWidth = 5.5 * k; g.lineJoin = 'round'; g.strokeStyle = C.line; g.stroke();
+      g.lineCap = 'round'; g.lineWidth = 5 * k; g.beginPath(); g.arc(fr * 0.47, -fr * 0.18, fr * 0.07, -0.3, 1.5); g.stroke();   // Grübchen
+      g.restore();
+      // Kragen: Bäusche vor Wange und Kinn, so wächst das Gesicht aus der Wolke
+      g.fillStyle = C.line; g.beginPath(); stormArcs(g, collar, 5 * k); g.fill();
+      for (const [x, y, q] of collar) stormPuff(g, x, y, q, C.rim, C.low, C.mid);
+      light(collar, 0.34); belly(collar, fy + fr * 0.2, 0.42);
+      // Wetterleuchten: beim Blitz leuchtet die ganze Wolke kurz auf
+      if (flash > 0) {
+        g.save(); cloudPath(); g.clip(); g.globalCompositeOperation = 'lighter';
+        const gl = g.createRadialGradient(flashX, ys - 60 * k, 0, flashX, ys - 60 * k, 620 * k);
+        gl.addColorStop(0, `rgba(255,246,200,${(0.55 * flash).toFixed(3)})`); gl.addColorStop(0.4, `rgba(200,186,255,${(0.2 * flash).toFixed(3)})`); gl.addColorStop(1, `rgba(170,160,240,${(0.05 * flash).toFixed(3)})`);
+        g.fillStyle = gl; g.fillRect(0, 0, W, H);
+        g.restore();
+      }
+      // Vorblitz: tastet sich von der Wolke zur Markierten, je näher der Fang, desto weiter (Form wechselt 20-mal je Sekunde)
+      if (charge > 0.12 && prey) {
+        const slot = Math.floor(t * 20), reach = 0.15 + 0.6 * charge * charge, sy = ys - 14 * k;
+        const ex = px0 + (hash(slot, 5) - 0.5) * 30 * k, ey = sy + (py0 - sy) * reach;
+        const P = boltPath(px0 + (hash(el.mark, 3) - 0.5) * 70 * k, sy, ex, ey, k, el.mark * 31 + (slot % 3), 40, 0.3);
+        g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
+        const a = (0.3 + 0.5 * charge) * (hash(slot, 1) < 0.25 ? 0.35 : 1);
+        g.strokeStyle = `rgba(206,190,255,${(0.5 * a).toFixed(3)})`; g.lineWidth = 9 * k; g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (const [x, y] of P) g.lineTo(x, y); g.stroke();
+        g.strokeStyle = `rgba(255,250,225,${a.toFixed(3)})`; g.lineWidth = 2.6 * k; g.stroke();
+        g.fillStyle = `rgba(255,250,225,${a.toFixed(3)})`; g.shadowColor = C.bolt; g.shadowBlur = 16 * k; g.beginPath(); g.arc(ex, ey, 4.5 * k, 0, TAU); g.fill();
+        g.restore();
+      }
+    }
+    // Getroffene (aus den Fängen): Blitz mit Ästen, Einschlag, Licht, Leuchten, Ruß mit Kreuz-Augen, Verpuffen
+    for (let i = 0; i < el.n && i < 24; i++) {
+      const age = t - el['ct' + i], rid = el['rid' + i];
+      if (age < 0 || age > C.sootT + C.puffT) continue;
+      const u = sim.runners.find((q) => q.rid === rid), M = sim.roster[rid];
+      if (!u || !M) continue;
+      const [x, y] = scr(u.pm.x, u.pm.y), id = rid * 7 + i;
+      if (age < C.sparkT) {
+        // Licht des Einschlags auf Bahn und Murmeln in der Nähe
+        const la = Math.max(0, 1 - age / 0.3);
+        if (la > 0) {
+          g.save(); g.globalCompositeOperation = 'lighter';
+          const lg = g.createRadialGradient(x, y, 0, x, y, 380 * k);
+          lg.addColorStop(0, `rgba(255,244,190,${(0.6 * la).toFixed(3)})`); lg.addColorStop(0.4, `rgba(255,226,120,${(0.22 * la).toFixed(3)})`); lg.addColorStop(1, 'rgba(255,226,120,0)');
+          g.fillStyle = lg; g.beginPath(); g.arc(x, y, 380 * k, 0, TAU); g.fill();
+          g.lineCap = 'round'; g.lineWidth = 5 * k;
+          for (const v of sim.runners) {                                // Lichtkante auf Nachbarn, zum Einschlag hin
+            if (v === u || !v.pm.active || v.out) continue;
+            const [mx, my] = scr(v.pm.x, v.pm.y), d = Math.hypot(mx - x, my - y); if (d > 440 * k || d < r) continue;
+            const ang = Math.atan2(y - my, x - mx);
+            g.strokeStyle = `rgba(255,246,200,${(0.9 * la * (1 - d / (440 * k))).toFixed(3)})`; g.beginPath(); g.arc(mx, my, r - 3 * k, ang - 0.85, ang + 0.85); g.stroke();
+          }
+          g.restore();
+        }
+      }
+      if (age < C.boltT) {
+        const from = Math.max(2 * r, Math.min(W - 2 * r, x + (x > fx ? 1 : -1) * 110 * k)), top = Math.min(ys - 24 * k, y - 150 * k);
+        // zwei Schläge kurz nacheinander, dann klingt der Kern aus
+        const a = age < 0.07 ? 1 : age < 0.1 ? 0.35 : age < 0.17 ? 0.95 : 1 - (age - 0.17) / (C.boltT - 0.17), thin = age < 0.17 ? 1 : 0.55;
+        const P = boltPath(from, top, x, y, k, id);
+        g.save(); g.globalCompositeOperation = 'lighter'; const eg = g.createRadialGradient(from, top, 0, from, top, 90 * k);
+        eg.addColorStop(0, `rgba(255,246,200,${(0.8 * a).toFixed(3)})`); eg.addColorStop(1, 'rgba(255,246,200,0)'); g.fillStyle = eg; g.beginPath(); g.arc(from, top, 90 * k, 0, TAU); g.fill(); g.restore();
+        if (age < 0.17) boltBranches(g, P, k, a, id);
+        boltDraw(g, P, k, a, 26 * thin, 9 * thin);
+      }
+      const puff = Math.max(0, (age - C.sootT) / C.puffT), rr = r * (1 - 0.85 * puff);
+      if (puff < 1) {
+        if (age < C.glowT) {                                            // leuchtet: heller Ring mit Schein
+          g.save(); g.shadowColor = C.bolt; g.shadowBlur = 26 * k; g.fillStyle = 'rgba(255,240,160,0.55)';
+          g.beginPath(); g.arc(x, y, r * 1.45, 0, TAU); g.fill(); g.restore();
+        }
+        marble(g, x, y, rr, M.name, M.color, 0, { noShadow: true, cm: M.cm, band: M.band, mood: 'zap', t, id: rid });
+        const soot = Math.min(1, Math.max(0, (age - 0.1) / 0.25));
+        if (soot > 0) {                                                 // Ruß: dunkle Flecken über der Murmel, die Augen bleiben sichtbar
+          g.save(); g.globalAlpha = 0.62 * soot; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.clip();
+          g.fillStyle = '#231d2c'; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); g.restore();
+          if (M.cm) castEyes(g, x, y, rr, { mood: 'zap', t }, '#231d2c');
+        }
+        if (age < C.glowT) { g.save(); g.lineWidth = 5 * k; g.strokeStyle = C.boltCore; g.shadowColor = C.bolt; g.shadowBlur = 22 * k; g.beginPath(); g.arc(x, y, rr + 4 * k, 0, TAU); g.stroke(); g.restore(); }
+        // Rauchfähnchen steigen auf
+        g.save(); g.fillStyle = 'rgba(90,86,104,0.55)';
+        for (let j = 0; j < 3; j++) { const a = Math.max(0, age - 0.15 - j * 0.08); if (a <= 0) continue; g.globalAlpha = Math.max(0, 0.7 - a * 0.9); g.beginPath(); g.arc(x + (j - 1) * r * 0.5, y - r - a * 90 * k, r * (0.2 + 0.5 * a), 0, TAU); g.fill(); }
+        g.restore();
+      }
+      if (puff > 0) {                                                   // Verpuffen: graue Wölkchen weiten sich und verblassen
+        g.save(); g.globalAlpha = Math.max(0, 1 - puff); g.fillStyle = '#c9c4d6'; g.strokeStyle = '#4a4560'; g.lineWidth = 3 * k;
+        for (let j = 0; j < 6; j++) { const a = j * TAU / 6 + hash(rid, j), d = r * (0.3 + 1.1 * puff); g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.45 - 0.2 * puff), 0, TAU); g.fill(); g.stroke(); }
+        g.restore();
+      }
+      // Einschlag: Strahlenkranz, Ring und Funken (über der Murmel)
+      if (age < 0.2) {
+        const e = age / 0.2, a = 1 - e * e;
+        g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y);
+        g.fillStyle = `rgba(255,250,225,${(0.95 * a).toFixed(3)})`;
+        for (let j = 0; j < 8; j++) {
+          const ang = j * TAU / 8 + hash(id, j + 20) * 0.6, len = r * (1.2 + 2.2 * hash(id + 3, j)) * (0.45 + 0.55 * Math.min(1, e * 3)), w = r * 0.3 * (1 - 0.6 * e);
+          g.save(); g.rotate(ang); g.beginPath(); g.moveTo(r * 0.7, -w); g.lineTo(r * 0.7 + len, 0); g.lineTo(r * 0.7, w); g.closePath(); g.fill(); g.restore();
+        }
+        g.strokeStyle = `rgba(255,240,170,${(0.9 * a).toFixed(3)})`; g.lineWidth = (7 - 5 * e) * k; g.beginPath(); g.arc(0, 0, r * (1.3 + 3.4 * e), 0, TAU); g.stroke();
+        g.restore();
+      }
+      if (age < C.sparkT) {
+        g.save(); g.lineCap = 'round';
+        for (let j = 0; j < 14; j++) {
+          const life = 0.28 + 0.22 * hash(id + 11, j); if (age > life) continue;
+          const ang = -Math.PI / 2 + (hash(id + 7, j) - 0.5) * 3.6, v = (300 + 420 * hash(id + 8, j)) * k, vx = Math.cos(ang) * v, vy = Math.sin(ang) * v, G = 1500 * k;
+          const sx = x + vx * age, sy = y + vy * age + 0.5 * G * age * age, dx = vx, dy = vy + G * age, dl = Math.hypot(dx, dy) || 1, f = 1 - age / life;
+          g.strokeStyle = `rgba(255,${Math.round(170 + 70 * f)},${Math.round(60 + 120 * f)},${f.toFixed(3)})`; g.lineWidth = (4.5 * f + 1.5) * k;
+          g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx - dx / dl * 16 * k * f, sy - dy / dl * 16 * k * f); g.stroke();
+        }
+        g.restore();
+      }
+    }
+    // Schein des Blitzes über dem ganzen Bild (kurz, weich; das meiste Licht sitzt jetzt am Einschlag und in der Wolke)
+    if (flash > 0) { g.save(); g.fillStyle = `rgba(255,250,225,${(0.09 * flash).toFixed(3)})`; g.fillRect(0, 0, W, H); g.restore(); }
+  }
+  /** Ziel-Marke der Gewitterwolke: Die Markierte lädt sich auf. Dünner gelber Schein, kleine Funkenbögen, die um die
+   *  Murmel springen (mehr und heller, je näher der Fang), darüber ein Blitz-Zeichen, das wächst. Weltkoordinaten wie
+   *  huntMark; k blendet 0,15 s nach dem Setzen ein, warn läuft von 0 bis 1. */
+  function stormMark(g, x, y, r, k, warn, t) {
+    const C = STORM, slot = Math.floor(t * 16), p = 0.5 + 0.5 * Math.sin(t * TAU * 3);
+    g.save(); g.globalAlpha = k; g.lineCap = 'round'; g.lineJoin = 'round';
+    // Schein und Ring: auch im Standbild sofort lesbar
+    const gl = g.createRadialGradient(x, y, 0, x, y, r * 2.3), ga = (0.34 + 0.3 * warn).toFixed(3);
+    gl.addColorStop(0, 'rgba(255,232,120,0)'); gl.addColorStop(0.43, 'rgba(255,232,120,0)'); gl.addColorStop(0.47, `rgba(255,232,120,${ga})`); gl.addColorStop(1, 'rgba(255,232,120,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 2.3, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(60,34,0,0.5)'; g.lineWidth = r * 0.2; g.beginPath(); g.arc(x, y, r * (1.36 + 0.05 * p), 0, TAU); g.stroke();
+    g.strokeStyle = C.bolt; g.lineWidth = r * 0.1; g.stroke();
+    // Funkenbögen: jeder springt 16-mal je Sekunde an eine neue Stelle
+    const n = 3 + Math.round(3 * warn);
+    for (let j = 0; j < n; j++) {
+      if (hash(slot, j + 9) > 0.6 + 0.4 * warn) continue;
+      const a0 = hash(slot, j) * TAU, da = 0.55 + 0.5 * hash(slot + 3, j), m = 5;
+      g.beginPath();
+      for (let q = 0; q <= m; q++) { const a = a0 + da * q / m, rad = r * (1.36 + (q % 2 ? 0.3 : -0.06) * (0.6 + 0.8 * hash(slot + q, j + 1))); const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad; if (q) g.lineTo(px, py); else g.moveTo(px, py); }
+      g.strokeStyle = 'rgba(255,170,40,0.85)'; g.lineWidth = r * 0.2; g.stroke();
+      g.strokeStyle = C.boltCore; g.lineWidth = r * 0.09; g.stroke();
+    }
+    // Blitz-Zeichen über der Murmel: wächst und wackelt, je näher der Fang
+    const s = r * (0.95 + 0.45 * warn) * (1 + 0.06 * p), by = y - r * 2.05 - s * 0.9 - r * 0.08 * Math.sin(t * TAU * 2.2);
+    g.translate(x, by); g.rotate(0.1 * Math.sin(t * 31) * warn);
+    const icon = () => { g.beginPath(); g.moveTo(0.18 * s, -0.95 * s); g.lineTo(-0.5 * s, 0.12 * s); g.lineTo(-0.06 * s, 0.12 * s); g.lineTo(-0.24 * s, 0.95 * s); g.lineTo(0.52 * s, -0.2 * s); g.lineTo(0.06 * s, -0.2 * s); g.closePath(); };
+    icon(); g.strokeStyle = '#3c2200'; g.lineWidth = r * 0.34; g.stroke();
+    g.save(); g.shadowColor = C.bolt; g.shadowBlur = r * (0.3 + 0.6 * warn); g.fillStyle = C.bolt; icon(); g.fill(); g.restore();
+    g.fillStyle = C.boltCore; g.save(); g.scale(0.5, 0.62); icon(); g.fill(); g.restore();
+    g.restore();
+  }
+
+  // ======================================================================= Papier brennt (J9, THE MAP IS BURNING)
+  // Plan Abschnitt 13, Vorlage paper() in docs/reference/buehnen-vorschau.js. Das Level ist eine Tinten-Kritzelei auf
+  // kariertem Papier (paperSheet: einmal je Level in eine Leinwand), bewegte Teile in Tinte (paperElement, paperSpring),
+  // darüber der Brandrand (burnArt: verkohlt, Brandsaum, glühende Kante, Flammen, Funken), nach den Murmeln Stichflamme
+  // und Asche (burnFront), auf der Markierten das Glimmen (burnMark). Alles ist eine reine Funktion aus Level, Zustand des
+  // Jägers (ey, n, rid, ct), Zeit t und hash (Seek-Regel); der Brand frisst im Bild zusätzlich von Seiten und Ecken
+  // herein (nur Darstellung). Gezeichnet wird in Weltkoordinaten (die Kamera steht fest, Welt = Bild).
+  const PAPER = {
+    paper0: '#f6eed8', paper1: '#eadfc2', grid: 'rgba(120,160,200,0.42)', step: 58, margin: 'rgba(220,80,80,0.5)',
+    ink: '#27324f', red: '#c2362b', font: '"Segoe Print", "Comic Sans MS", cursive', char: '#100b09', desk: '#3b281b',
+    edge: '255,120,24', core: '255,236,170', glow: '#ff4a00',
+    sheet: { x0: 22, y0: 118, x1: 1058, y1: 1906 },          // Blatt in der Welt; die Wände liegen bei 34 und 1046
+    top0: 150,                                                // obere Kante im ersten Bild: oben bleibt Platz für die Regelzeile
+    full: 22,                                                 // so viele Sekunden, bis Seiten und Ecken ganz angefressen sind
+    jetT: 0.34, sootT: 0.62, puffT: 0.42,                     // Stichflamme, Verkohlen, Zerfallen zu Asche
+  };
+  LOOKS.paper = {
+    S: { vignette: 'rgba(18,8,2,0.55)', marbleShadow: 'rgba(70,46,12,0.34)' },
+    depth: [[0, PAPER.char], [1, PAPER.char]], gold: 0, far() {}, mid() {},
+  };
+  /** Schreibtisch unter dem Blatt (J9, Kamera folgt dem Rest): dunkles Holz mit Maserung, Schatten des Blatts. Nur aus
+   *  Weltlage und hash (Seek-Regel); sichtbar vor allem in der Schutzzone unten und rechts. v: Ausschnitt der Welt. */
+  function paperDesk(g, v, bare) {
+    const sh = PAPER.sheet;
+    g.fillStyle = PAPER.desk; g.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+    g.save(); g.lineCap = 'round';
+    for (let i = Math.floor(v.y0 / 34); i <= Math.ceil(v.y1 / 34); i++) {
+      const y = i * 34 + 10 * hash(i, 81), a = 0.05 + 0.07 * hash(i, 82);
+      g.strokeStyle = `rgba(0,0,0,${a.toFixed(3)})`; g.lineWidth = 3 + 5 * hash(i, 83); g.beginPath();
+      for (let x = Math.floor(v.x0 / 60) * 60; x <= v.x1 + 60; x += 60) { const yy = y + 6 * Math.sin(x * 0.006 + 7 * hash(i, 84)); x === Math.floor(v.x0 / 60) * 60 ? g.moveTo(x, yy) : g.lineTo(x, yy); }
+      g.stroke();
+      if (i % 5 === 0) { g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(v.x0, i * 34); g.lineTo(v.x1, i * 34); g.stroke(); }
+    }
+    g.restore();
+    if (bare) return;
+    // weicher Schatten des Blatts auf dem Tisch
+    g.save(); g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 40; g.shadowOffsetY = 14; g.fillStyle = PAPER.desk;
+    g.fillRect(sh.x0, sh.y0, sh.x1 - sh.x0, sh.y1 - sh.y0); g.restore();
+  }
+  /** Weiches Rauschen längs einer Kante (fest, ohne Zeit): -1 bis 1. */
+  const edgeNoise = (x, s) => 0.5 * Math.sin(x * 0.011 + 1.3 + s) + 0.3 * Math.sin(x * 0.027 + 0.4 + 2.1 * s) + 0.2 * Math.sin(x * 0.061 + 2.1 + 3.3 * s);
+  /** Tintenstrich wie gezeichnet: zwei leicht versetzte Striche, die Lage des Zitterns hängt nur an den Punkten. */
+  function inkLine(g, pts, w = 9, col = PAPER.ink, wob = 4.5) {
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let pass = 0; pass < 2; pass++) {
+      g.beginPath();
+      pts.forEach(([x, y], i) => { const jx = (hash(i + pass * 7, Math.round(x)) - 0.5) * wob, jy = (hash(Math.round(y), i + pass * 3) - 0.5) * wob; i ? g.lineTo(x + jx, y + jy) : g.moveTo(x + jx, y + jy); });
+      g.strokeStyle = col; g.globalAlpha = pass ? 0.45 : 0.92; g.lineWidth = pass ? w * 0.45 : w; g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  /** Linie in n Stücke (für wackelige Tinte). */
+  const inkSeg = (x1, y1, x2, y2, step = 60) => { const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / step)); return Array.from({ length: n + 1 }, (_, i) => [x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]); };
+  const inkPoly = (pts, step) => { const out = []; for (let i = 0; i < pts.length - 1; i++) out.push(...inkSeg(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], step).slice(i ? 1 : 0)); return out; };
+  function inkWord(g, s, x, y, size, rot = 0, col = PAPER.ink) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.font = `700 ${size}px ${PAPER.font}`; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 0, 0); g.restore();
+  }
+  function inkStar(g, x, y, q) { const st = []; for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i * TAU / 10, rr = i % 2 ? q * 0.45 : q; st.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); } inkLine(g, st, 3.5); }
+  function inkArrow(g, pts, col = PAPER.ink, w = 4) {
+    inkLine(g, pts, w, col);
+    const [ax, ay] = pts[pts.length - 2], [bx, by] = pts[pts.length - 1], a = Math.atan2(by - ay, bx - ax), L = 18;
+    inkLine(g, [[bx - Math.cos(a - 0.5) * L, by - Math.sin(a - 0.5) * L], [bx, by], [bx - Math.cos(a + 0.5) * L, by - Math.sin(a + 0.5) * L]], w, col);
+  }
+  /** Brett in Tinte: Strich und kurze Schraffur darunter (auf der Seite, die von oben nicht berollt wird). */
+  function inkBoard(g, pts, T) {
+    inkLine(g, inkPoly(pts, 56), T * 0.62);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], L = Math.hypot(x2 - x1, y2 - y1), n = Math.floor(L / 26);
+      if (Math.abs(y2 - y1) > Math.abs(x2 - x1) * 1.4) continue;          // steile Stücke ohne Schraffur
+      for (let k = 1; k < n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n; inkLine(g, [[x, y + T * 0.45], [x - 12, y + T * 0.45 + 17]], 3.2, PAPER.ink, 2); }
+    }
+  }
+  /** Feste Kritzelei des Blatts in eine Leinwand (Welt-Ausschnitt des Blatts, px Bildpunkte je Welt-Einheit). Hängt nur
+   *  am Level (Kacheln wie bei den anderen Leveln, nur ein Stück). */
+  function paperSheet(sim, px) {
+    const P = PAPER, sh = P.sheet, st = sim.stage, K = EBS.KnockoutPaper, L = K ? K.PAPER : null, T = sim.T;
+    const c = document.createElement('canvas'); c.width = Math.ceil(sim.W * px); c.height = Math.ceil(sim.H * px);
+    const g = c.getContext('2d'); g.setTransform(px, 0, 0, px, 0, 0);
+    // Papier, Karos, Randlinie
+    const pg = g.createLinearGradient(0, 0, sim.W, sim.H); pg.addColorStop(0, P.paper0); pg.addColorStop(1, P.paper1);
+    g.fillStyle = pg; g.fillRect(sh.x0, sh.y0, sh.x1 - sh.x0, sh.y1 - sh.y0);
+    g.save(); g.beginPath(); g.rect(sh.x0, sh.y0, sh.x1 - sh.x0, sh.y1 - sh.y0); g.clip();
+    g.strokeStyle = P.grid; g.lineWidth = 2; g.beginPath();
+    for (let y = 150; y < sh.y1; y += P.step) { g.moveTo(sh.x0, y); g.lineTo(sh.x1, y); }
+    for (let x = 38; x < sh.x1; x += P.step) { g.moveTo(x, sh.y0); g.lineTo(x, sh.y1); }
+    g.stroke();
+    g.strokeStyle = P.margin; g.lineWidth = 3; g.beginPath(); g.moveTo(154, sh.y0); g.lineTo(154, sh.y1); g.stroke();
+    // leichte Flecken und Knicke im Papier (fest aus hash)
+    for (let i = 0; i < 9; i++) {
+      const x = sh.x0 + hash(i, 61) * (sh.x1 - sh.x0), y = sh.y0 + hash(i, 62) * (sh.y1 - sh.y0), q = 90 + 160 * hash(i, 63), rg = g.createRadialGradient(x, y, 0, x, y, q);
+      rg.addColorStop(0, `rgba(196,160,96,${(0.06 + 0.06 * hash(i, 64)).toFixed(3)})`); rg.addColorStop(1, 'rgba(196,160,96,0)'); g.fillStyle = rg; g.fillRect(x - q, y - q, 2 * q, 2 * q);
+    }
+    g.strokeStyle = 'rgba(150,120,70,0.16)'; g.lineWidth = 2; g.beginPath(); g.moveTo(sh.x0, 1010); g.lineTo(sh.x1, 990); g.stroke();
+    // Tintenklecks (WET INK, klebrig): Fleck mit Spritzern und Tropfen
+    for (const el of st.elements) {
+      if (el.type !== 'area' || el.kind !== 'sticky' || !el.surf) continue;
+      const [[ax, ay], [bx, by]] = el.surf, mx = (ax + bx) / 2, my = (ay + by) / 2 - 4, w = Math.abs(bx - ax) / 2, a = Math.atan2(by - ay, bx - ax);
+      g.save(); g.translate(mx, my); g.rotate(a);
+      g.fillStyle = 'rgba(28,38,78,0.88)'; g.beginPath();
+      for (let k = 0; k <= 28; k++) { const u = k / 28 * TAU, rr = 1 + 0.12 * Math.sin(5 * u + 1) + 0.08 * Math.sin(9 * u), ex = Math.cos(u) * w * rr, ey = Math.sin(u) * 22 * rr; k ? g.lineTo(ex, ey) : g.moveTo(ex, ey); }
+      g.closePath(); g.fill();
+      for (let k = 0; k < 9; k++) { const sx = (hash(k, 71) - 0.5) * 2.3 * w, sy = -26 - 30 * hash(k, 72), q = 4 + 9 * hash(k, 73); g.beginPath(); g.arc(sx, sy, q, 0, TAU); g.fill(); }
+      for (let k = 0; k < 4; k++) { const sx = (hash(k, 74) - 0.5) * 1.6 * w, len = 22 + 40 * hash(k, 75); g.fillRect(sx - 4, 12, 8, len); g.beginPath(); g.arc(sx, 12 + len, 7, 0, TAU); g.fill(); }
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.ellipse(-w * 0.3, -8, w * 0.28, 5, 0, 0, TAU); g.fill();
+      g.restore();
+      inkWord(g, 'wet ink!', mx, my - 92, 30, -0.06);
+      inkArrow(g, [[mx + 70, my - 80], [mx + 52, my - 54], [mx + 28, my - 38]], PAPER.ink, 3);
+    }
+    // Bretter, Schüssel, Trichter: alle Bahnstücke außer den Wänden am Blattrand
+    for (const tr of st.tracks) {
+      if (tr.kind === 'wall' && tr.pts.every(([x]) => x < 60 || x > sim.W - 60)) continue;
+      if (tr.kind === 'wall') { inkLine(g, inkPoly(tr.pts, 40), 7); continue; }
+      inkBoard(g, tr.pts, T);
+    }
+    // Nägel: Kreise mit Kreuz
+    for (const p of st.pegs) {
+      g.fillStyle = 'rgba(39,50,79,0.22)'; g.beginPath(); g.arc(p.x, p.y, p.rad + 2, 0, TAU); g.fill();
+      g.strokeStyle = P.ink; g.lineWidth = 4.5; g.beginPath(); g.arc(p.x + (hash(Math.round(p.x), 3) - 0.5) * 2, p.y, p.rad + 2, 0, TAU); g.stroke();
+      g.lineWidth = 2.2; g.beginPath(); g.moveTo(p.x - 4, p.y - 4); g.lineTo(p.x + 4, p.y + 4); g.moveTo(p.x + 4, p.y - 4); g.lineTo(p.x - 4, p.y + 4); g.stroke();
+    }
+    // Ziel: rote gestrichelte Linie, Fähnchen und EXIT
+    if (st.finish) {
+      // Linie nur bis 1,6 d über das Brett (die Lichtschranke ist höher, ragt im Bild sonst bis ans Brett darüber)
+      const f = st.finish, x = f.ax, y1 = Math.max(f.ay, f.by), y0 = y1 - 1.6 * 2 * sim.r;
+      g.save(); g.setLineDash([12, 9]); inkLine(g, [[x, y1 + 6], [x, y0]], 5, P.red, 2); g.restore();
+      g.fillStyle = 'rgba(194,54,43,0.75)'; g.beginPath(); g.moveTo(x, y0); g.lineTo(x - 44, y0 + 12); g.lineTo(x, y0 + 24); g.closePath(); g.fill();
+      inkWord(g, 'EXIT', x - 120, y0 + 4, 52, -0.04, P.red);
+      inkArrow(g, [[x - 66, y0 + 30], [x - 40, y0 + 48], [x - 14, y0 + 56]], P.red, 4);
+    }
+    // Drehkreuz: Pfeil im Bogen um die Nabe (zeigt die Drehrichtung)
+    for (const el of st.elements) {
+      if (el.type !== 'turnstile') continue;
+      const R = el.arm + 26, s = el.rps > 0 ? 1 : -1, a0 = -Math.PI / 2 - 1.1 * s, arcP = [];
+      for (let i = 0; i <= 12; i++) { const a = a0 + s * 1.7 * i / 12; arcP.push([el.x + Math.cos(a) * R, el.y + Math.sin(a) * R]); }
+      inkArrow(g, arcP, P.ink, 3.5);
+    }
+    // Wörter, Pfeile und Kritzeleien (nur an freien Stellen)
+    if (L) {
+      const sx = L.shelf.x0;
+      inkWord(g, 'START', 128, L.shelf.y - 34, 42, -0.08);
+      inkArrow(g, [[182, L.shelf.y - 8], [214, L.shelf.y + 12], [236, L.shelf.y + 34]], P.ink, 4);
+      void sx;
+      inkWord(g, 'RUN!!', 790, 1420, 50, 0.12, P.red);
+      inkWord(g, 'no way back', 300, 960, 32, -0.05);
+      inkArrow(g, [[300, 990], [300, 1040], [290, 1070]], P.ink, 3);
+      inkWord(g, 'boing', 250, 600, 28, 0.2);
+      for (const [x, y, q] of [[905, 1310, 20], [655, 1530, 16], [120, 1090, 18], [960, 380, 16], [430, 650, 14]]) inkStar(g, x, y, q);
+      // kleine Spirale und eine Zickzack-Linie am Rand, wie beim Telefonieren gemalt
+      const sp = []; for (let i = 0; i <= 40; i++) { const a = i * 0.42, rr = 3 + i * 0.75; sp.push([700 + Math.cos(a) * rr, 1590 + Math.sin(a) * rr]); } inkLine(g, sp, 3);
+      const zz = []; for (let i = 0; i <= 8; i++) zz.push([880 + i * 18, 1560 + (i % 2 ? 14 : 0)]); inkLine(g, zz, 3);
+    }
+    g.restore();
+    return c;
+  }
+  /** Bewegte Teile in Tinte: Klappen des Startregals, Drehkreuz (aus den Formen der Körper, wie in der Physik). */
+  function paperElement(g, el, rt) {
+    // Tor vor dem Ausgang (Duell): Tintenbalken, verschwindet beim Öffnen im Brett
+    if (el.type === 'gate' && el.kind === 'sprint') {
+      const f = el.frac(rt || 0);
+      if (f > 0.97) return;
+      g.save(); g.globalAlpha = 1 - f;
+      for (const b of el.bodies) for (const s of b.shapes) inkLine(g, inkSeg(s.wax, s.way, s.wbx, Math.min(s.wby, el.y - 6), 20), Math.max(7, s.rad * 1.4), PAPER.red);
+      g.restore();
+      return;
+    }
+    if (!(el.type === 'gate' && el.kind === 'shelf') && el.type !== 'turnstile') return;
+    for (const b of el.bodies) for (const s of b.shapes) inkLine(g, inkSeg(s.wax, s.way, s.wbx, s.wby, 40), Math.max(6, s.rad * 1.3));
+    if (el.type === 'turnstile') { g.fillStyle = PAPER.ink; g.beginPath(); g.arc(el.x, el.y, 12, 0, TAU); g.fill(); g.fillStyle = PAPER.paper0; g.beginPath(); g.arc(el.x, el.y, 4, 0, TAU); g.fill(); }
+  }
+  /** Feder (Trampolin) in Tinte: Brettchen auf einer Zickzack-Feder; sq drückt sie kurz zusammen. */
+  function paperSpring(g, t, sq) {
+    const c = Math.cos(t.a), s = Math.sin(t.a), nx = s, ny = -c, dip = 10 * sq;   // Normale nach oben
+    const ax = t.x - c * t.w / 2 + nx * -dip, ay = t.y - s * t.w / 2 + ny * -dip, bx = t.x + c * t.w / 2 + nx * -dip, by = t.y + s * t.w / 2 + ny * -dip;
+    const base = 64 - 18 * sq, bxm = t.x - nx * base, bym = t.y - ny * base;
+    for (const k of [-0.28, 0.28]) {
+      const px = t.x + c * t.w * k - nx * dip, py = t.y + s * t.w * k - ny * dip, qx = bxm + c * t.w * k * 0.8, qy = bym + s * t.w * k * 0.8, z = [];
+      for (let i = 0; i <= 8; i++) { const u = i / 8, w = (i % 2 ? 1 : -1) * 13 * (i && i < 8 ? 1 : 0); z.push([px + (qx - px) * u + c * w, py + (qy - py) * u + s * w]); }
+      inkLine(g, z, 4.5);
+    }
+    inkLine(g, inkSeg(bxm - c * t.w * 0.45, bym - s * t.w * 0.45, bxm + c * t.w * 0.45, bym + s * t.w * 0.45, 30), 7);
+    inkLine(g, inkSeg(ax, ay, bx, by, 30), 11);
+  }
+
+  /** Lage des Brandrands zur Zeit t: obere Kante, Seiten, unten. Alles aus ey, t und festen Rauschen (nur Bild). */
+  function burnShape(sim, el) {
+    const P = PAPER, sh = P.sheet, t = sim.t, k = Math.max(0, Math.min(1, t / P.full)), Y = Math.max(el.ey, P.top0);
+    const top = (x) => Y + 20 * edgeNoise(x, 0) + 70 * Math.exp(-(x - sh.x0) / 120) + 70 * Math.exp(-(sh.x1 - x) / 120);
+    // unten (Ausgang, dort liegen die Durchgekommenen an der Wand) frisst der Rand nur wenig herein
+    const low = (y) => Math.max(0, Math.min(1, (sh.y1 - 260 - y) / 400));
+    const side = (y, s) => Math.max(4, 10 + 18 * k + 10 * edgeNoise(y, s) + 110 * low(y) * Math.exp(-(y - Y) / 150) + 24 * k * Math.exp(-(sh.y1 - y) / 140));
+    const bot = (x) => sh.y1 - Math.max(3, 6 + 26 * k + 10 * edgeNoise(x, 9));
+    return { Y, top, side, bot, k };
+  }
+  /** Umriss des übrigen Papiers als Punkte mit festen Nummern (id) für Flammen und Funken. */
+  function burnOutline(sim, el) {
+    // Ecken ohne Stufen: oben und unten nur zwischen den Seitenkanten, die Seiten nur zwischen oberer und unterer Kante
+    const sh = PAPER.sheet, B = burnShape(sim, el), pts = [], j = (id, a) => (hash(id, 9) - 0.5) * a;
+    const xa = sh.x0 + B.side(B.top(sh.x0 + 60), 7), xb = sh.x1 - B.side(B.top(sh.x1 - 60), 3), ya = B.top(xa), yb = B.top(xb);
+    const xc = sh.x0 + B.side(B.bot(sh.x0 + 60), 7), xd = sh.x1 - B.side(B.bot(sh.x1 - 60), 3), yc = B.bot(xc), yd = B.bot(xd);
+    for (let i = 0, x = sh.x0; x <= sh.x1; i++, x += 16) if (x > xa && x < xb) pts.push([x, B.top(x) + j(1000 + i, 8), 1000 + i]);
+    for (let i = 0, y = 0; y < sh.y1; i++, y += 20) if (y > yb && y < yd) pts.push([sh.x1 - B.side(y, 3) + j(2000 + i, 6), y, 2000 + i]);
+    for (let i = Math.floor((sh.x1 - sh.x0) / 16); i >= 0; i--) { const x = sh.x0 + i * 16; if (x > xc && x < xd) pts.push([x, B.bot(x) + j(3000 + i, 5), 3000 + i]); }
+    for (let i = Math.floor(sh.y1 / 20); i >= 0; i--) { const y = i * 20; if (y > ya && y < yc) pts.push([sh.x0 + B.side(y, 7) + j(4000 + i, 6), y, 4000 + i]); }
+    return { pts, B };
+  }
+  const outlinePath = (g, pts) => { g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); };
+
+  /** Brandrand über Blatt und Kritzelei, unter den Murmeln. */
+  function burnArt(g, el, sim) {
+    const P = PAPER, t = sim.t, W = sim.W, H = sim.H, { pts, B } = burnOutline(sim, el);
+    // 1 · Verkohlt: alles außerhalb des Umrisses, mit Glutflecken, die langsam atmen
+    g.save();
+    g.beginPath(); g.rect(-60, -60, W + 120, H + 120); outlinePath(g, pts);
+    g.fillStyle = P.char; g.fill('evenodd');
+    g.clip('evenodd');
+    // Weit über der Kante ist das Papier zu Asche zerfallen: dort liegt der Schreibtisch frei, mit Ascheflecken;
+    // nahe der Kante bleibt es verkohlt (Übergang 140 bis 420 über der Kante, nur aus Y und hash)
+    const yd = B.Y - 140;
+    if (yd > -60) {
+      paperDesk(g, { x0: -60, y0: -60, x1: W + 60, y1: yd }, true);
+      for (let i = 0; i < 16; i++) {
+        const x = hash(i, 91) * W, y = hash(i, 92) * (yd + 60) - 60, rx = 40 + 90 * hash(i, 93), ry = rx * (0.3 + 0.3 * hash(i, 94));
+        g.fillStyle = `rgba(150,140,132,${(0.08 + 0.1 * hash(i, 95)).toFixed(3)})`; g.beginPath(); g.ellipse(x, y, rx, ry, 3 * hash(i, 96), 0, TAU); g.fill();
+      }
+      const cg = g.createLinearGradient(0, B.Y - 420, 0, yd);
+      cg.addColorStop(0, 'rgba(16,11,9,0)'); cg.addColorStop(1, P.char);
+      g.fillStyle = cg; g.fillRect(-60, B.Y - 420, W + 120, yd - B.Y + 420);
+    }
+    for (let i = 0; i < 30; i++) {
+      const x = hash(i, 1) * W, y = hash(i, 2) * H, q = 100 + 220 * hash(i, 3), a = (0.1 + 0.14 * hash(i, 4)) * (0.8 + 0.2 * Math.sin(t * (0.9 + hash(i, 5)) + 6 * hash(i, 6)));
+      const gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, `rgba(120,34,8,${a.toFixed(3)})`); gr.addColorStop(1, 'rgba(120,34,8,0)'); g.fillStyle = gr; g.fillRect(x - q, y - q, 2 * q, 2 * q);
+    }
+    // Rauch zieht langsam durch das Verkohlte (füllt die leere Fläche über der Kante; Lage aus Zeit und hash)
+    for (let i = 0; i < 9; i++) {
+      const per = 9 + 6 * hash(i, 81), u = (t / per + hash(i, 82)) % 1, x = W * (0.1 + 0.8 * hash(i, 83)) + 80 * Math.sin(t * 0.3 + 5 * hash(i, 84)), y = B.Y - 60 - u * 1100, q = 160 + 140 * hash(i, 85);
+      const a = 0.16 * Math.sin(Math.PI * u), sg = g.createRadialGradient(x, y, 0, x, y, q);
+      sg.addColorStop(0, `rgba(92,80,74,${a.toFixed(3)})`); sg.addColorStop(1, 'rgba(92,80,74,0)'); g.fillStyle = sg; g.fillRect(x - q, y - q, 2 * q, 2 * q);
+    }
+    // Glutpunkte in der Asche nahe der Kante
+    for (let i = 0; i < 40; i++) {
+      const p = pts[Math.floor(hash(i, 51) * pts.length)], up = 14 + 70 * hash(i, 52), fl = 0.5 + 0.5 * Math.sin(t * (2 + 3 * hash(i, 53)) + 7 * hash(i, 54));
+      const x = p[0] + (hash(i, 55) - 0.5) * 50, y = p[2] < 2000 ? p[1] - up : p[1];
+      const xx = p[2] >= 2000 && p[2] < 3000 ? p[0] + up : p[2] >= 4000 ? p[0] - up : x, yy = p[2] >= 3000 && p[2] < 4000 ? p[1] + up * 0.5 : y;
+      g.fillStyle = `rgba(255,${Math.round(90 + 80 * fl)},30,${(0.25 + 0.5 * fl).toFixed(3)})`; g.beginPath(); g.arc(xx, yy, 1.5 + 2.5 * hash(i, 56), 0, TAU); g.fill();
+    }
+    g.restore();
+    // 2 · Brandsaum innen: braun bis schwarz in vier weichen Stufen
+    g.save(); g.beginPath(); outlinePath(g, pts); g.clip();
+    g.lineJoin = 'round';
+    for (const [w, col, bl] of [[210, 'rgba(150,96,34,0.26)', 30], [110, 'rgba(110,58,16,0.46)', 16], [50, 'rgba(52,24,8,0.78)', 7], [18, '#150c07', 2]]) {
+      g.filter = `blur(${bl}px)`; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); outlinePath(g, pts); g.stroke();
+    }
+    g.filter = 'none';
+    g.restore();
+    // Brandlöcher der Funken (J9, zweite Nachbesserung)
+    sparkHoles(g, el, sim);
+    // 3 · Glühende Kante und Flammen, Funkenflug
+    const fl = 0.85 + 0.15 * Math.sin(t * 9.3) * Math.sin(t * 5.1 + 1);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); outlinePath(g, pts);
+    g.shadowColor = P.glow; g.shadowBlur = 24; g.strokeStyle = `rgba(${P.edge},${(0.8 * fl).toFixed(3)})`; g.lineWidth = 8; g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = `rgba(${P.core},${(0.85 * fl).toFixed(3)})`; g.lineWidth = 2.5; g.stroke();
+    for (const [x, y, id] of pts) {
+      const h = hash(id, 21), topEdge = id < 2000, bottom = id >= 3000 && id < 4000;
+      if (h < (topEdge ? 0.42 : bottom ? 0.82 : 0.66)) continue;
+      const ph = 9 * hash(id, 24), sp = 6 + 6 * hash(id, 25), flick = 0.72 + 0.2 * Math.sin(t * sp + ph) + 0.08 * Math.sin(t * 2.3 * sp + 2 * ph);
+      const s = (topEdge ? 30 + 70 * hash(id, 22) : bottom ? 14 + 24 * hash(id, 22) : 22 + 46 * hash(id, 22)) * flick;
+      const lean = (hash(id, 23) - 0.5) * 0.8 + 0.18 * Math.sin(t * 2.1 + ph);
+      const flame = (sc, c0, c1) => {
+        const gr = g.createLinearGradient(x, y + 6, x, y - s * sc); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr;
+        g.beginPath(); g.moveTo(x - s * 0.34 * sc, y + 6); g.quadraticCurveTo(x - s * 0.4 * sc, y - s * 0.45 * sc, x + lean * s * sc, y - s * sc);
+        g.quadraticCurveTo(x + s * 0.4 * sc, y - s * 0.4 * sc, x + s * 0.34 * sc, y + 6); g.closePath(); g.fill();
+      };
+      flame(1, 'rgba(255,110,20,0.78)', 'rgba(255,60,0,0)'); flame(0.58, 'rgba(255,230,120,0.9)', 'rgba(255,170,40,0)');
+    }
+    // Funken: steigen von der oberen Kante auf (je Funke ein fester Kreislauf aus Zeit und hash)
+    const sh = P.sheet;
+    for (let i = 0; i < 80; i++) {
+      const per = 1.2 + 1.1 * hash(i, 40), u = (t / per + hash(i, 41)) % 1, x0 = sh.x0 + (sh.x1 - sh.x0) * hash(i, 31), y0 = B.top(x0);
+      const up = u * (60 + 380 * hash(i, 32)), x = x0 + (hash(i, 35) - 0.5) * 110 * u + 14 * Math.sin(t * 3 + 6 * hash(i, 36)), y = y0 - up, q = (1.4 + 3 * hash(i, 33)) * (1 - 0.5 * u);
+      g.fillStyle = `rgba(255,${150 + Math.round(90 * hash(i, 34))},60,${(0.9 * (1 - u)).toFixed(3)})`; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+  /** Funkenflug (J9, zweite Nachbesserung): Funken aus dem Zustand am Jäger (sa Abschuss, sx/sy Ziel auf der Ideallinie)
+   *  und der Regel (warn, life, R). Reine Funktionen aus Zustand, Zeit und hash (Seek-Regel). */
+  function sparkList(sim, el) {
+    const S = sim.hunt && sim.hunt.spark, out = [];
+    if (!S || !(el.sk > 0)) return out;
+    for (let k = 0; k < el.sk; k++) { const a = el['sa' + k]; if (a >= 0) out.push({ k, a, x: el['sx' + k], y: el['sy' + k], w: S.warn, l: S.life, R: S.R * 2 * sim.r, d: 2 * sim.r }); }
+    return out;
+  }
+  /** Fang durch ein Brandloch? (Dann keine Stichflamme von der Kante.) */
+  function sparkCatch(sim, el, ct, x, y) {
+    for (const s of sparkList(sim, el)) {
+      const dx = x - s.x, dy = y - s.y;
+      if (ct >= s.a + s.w - 1e-6 && ct <= s.a + s.w + s.l + 1e-6 && dx * dx + dy * dy <= s.R * s.R * 1.05) return true;
+    }
+    return false;
+  }
+  /** Brandlöcher (über dem Blatt, unter den Murmeln): erst glimmt die Stelle und wird braun, dann ein Loch mit
+   *  Glutrand und kleinen Flammen, danach bleibt ein verkohlter Fleck. */
+  function sparkHoles(g, el, sim) {
+    const t = sim.t, P = PAPER;
+    for (const s of sparkList(sim, el)) {
+      const u = t - s.a;
+      if (u < 0.2 * s.w) continue;
+      const cx = s.x, cy = s.y + 0.7 * s.d, R = s.R;
+      if (u < s.w) {
+        // Vorwarnung: brauner Fleck wächst, in der Mitte glimmt es
+        const k = (u - 0.2 * s.w) / (0.8 * s.w), pulse = 0.6 + 0.4 * Math.sin(t * 15 + s.k);
+        const bg = g.createRadialGradient(cx, cy, 0, cx, cy, R * (0.45 + 0.6 * k));
+        bg.addColorStop(0, `rgba(96,48,14,${(0.35 + 0.45 * k).toFixed(3)})`); bg.addColorStop(0.7, `rgba(150,92,34,${(0.25 * k).toFixed(3)})`); bg.addColorStop(1, 'rgba(150,92,34,0)');
+        g.fillStyle = bg; g.beginPath(); g.ellipse(cx, cy, R * (0.45 + 0.6 * k), R * (0.3 + 0.4 * k), 0, 0, TAU); g.fill();
+        g.save(); g.globalCompositeOperation = 'lighter';
+        const eg = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.6);
+        eg.addColorStop(0, `rgba(255,170,50,${(0.25 + 0.6 * k * pulse).toFixed(3)})`); eg.addColorStop(1, 'rgba(255,90,0,0)');
+        g.fillStyle = eg; g.beginPath(); g.arc(cx, cy, R * 0.6, 0, TAU); g.fill();
+        g.restore();
+        continue;
+      }
+      const v = u - s.w, live = v < s.l;
+      // Loch: verkohlt, das Brett fehlt dort
+      const after = live ? 0 : Math.min(1, (v - s.l) / 1.2), rr = R * (0.95 - 0.15 * after);
+      const hg = g.createRadialGradient(cx, cy, rr * 0.55, cx, cy, rr * 1.25);
+      hg.addColorStop(0, live ? P.char : `rgba(34,18,9,${(0.9 - 0.25 * after).toFixed(3)})`); hg.addColorStop(0.75, live ? 'rgba(40,18,6,0.95)' : 'rgba(60,32,12,0.55)'); hg.addColorStop(1, 'rgba(90,50,16,0)');
+      g.fillStyle = hg; g.beginPath(); g.ellipse(cx, cy, rr * 1.25, rr * 1.05, 0, 0, TAU); g.fill();
+      const glow = live ? Math.min(1, v / 0.08) * (v > s.l - 0.25 ? (s.l - v) / 0.25 : 1) : Math.max(0, 1 - (v - s.l) / 1.5) * 0.4;
+      if (glow > 0) {
+        g.save(); g.globalCompositeOperation = 'lighter';
+        g.shadowColor = P.glow; g.shadowBlur = 18; g.strokeStyle = `rgba(${P.edge},${(0.85 * glow).toFixed(3)})`; g.lineWidth = 6;
+        g.beginPath();
+        for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, q = rr * (1 + 0.1 * Math.sin(5 * a + s.k)); i ? g.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.85) : g.moveTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.85); }
+        g.closePath(); g.stroke(); g.shadowBlur = 0;
+        if (live) for (let j = 0; j < 7; j++) {
+          const a = -Math.PI + j / 6 * Math.PI, bx = cx + Math.cos(a) * rr, by = cy + Math.sin(a) * rr * 0.85;
+          const hgt = rr * (0.5 + 0.5 * hash(s.k * 11 + j, 41)) * (0.75 + 0.25 * Math.sin(t * 14 + j * 1.7)) * glow;
+          const fg = g.createLinearGradient(bx, by, bx, by - hgt); fg.addColorStop(0, 'rgba(255,214,120,0.9)'); fg.addColorStop(1, 'rgba(255,80,0,0)');
+          g.fillStyle = fg; g.beginPath(); g.moveTo(bx - 7, by); g.quadraticCurveTo(bx - 4, by - hgt * 0.6, bx + 2 * Math.sin(t * 9 + j), by - hgt); g.quadraticCurveTo(bx + 5, by - hgt * 0.5, bx + 7, by); g.closePath(); g.fill();
+        }
+        g.restore();
+      }
+    }
+  }
+  /** Bogen des Funkens: Punkt bei Anteil q (0 Abflug im Feuer, 1 Aufschlag) und Anteil zur Zeit t. */
+  function sparkArc(s) {
+    const x0 = s.x + (hash(s.k, 31) - 0.5) * 260, y0 = s.y - 420 - 160 * hash(s.k, 32), mx = (x0 + s.x) / 2, my = Math.min(y0, s.y) - 200;
+    return (q) => { const a = (1 - q) * (1 - q), b = 2 * q * (1 - q), c = q * q; return [a * x0 + b * mx + c * s.x, a * y0 + b * my + c * (s.y + 0.7 * s.d)]; };
+  }
+  const sparkQ = (u) => u * u * (3 - 2 * u) * 0.6 + u * 0.4;
+  /** Kopf des Funkens zur Zeit t (Welt), bis zum Aufschlag; danach die Stelle selbst. */
+  function sparkHead(s, t) { const u = Math.min(1, (t - s.a) / s.w); return u < 0 ? null : sparkArc(s)(sparkQ(u)); }
+  /** Funke im Flug (über den Murmeln): aus dem Feuer im Bogen zur Stelle, mit Schweif. */
+  function sparkFlight(g, el, sim) {
+    const t = sim.t;
+    for (const s of sparkList(sim, el)) {
+      const u = (t - s.a) / s.w;
+      if (u < 0 || u > 1) continue;
+      const at = sparkArc(s), q = sparkQ(u);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let j = 12; j >= 1; j--) {
+        const qj = q - 0.022 * j;
+        if (qj < 0) continue;
+        const [x, y] = at(qj), a = 0.5 * (1 - j / 13);
+        g.fillStyle = `rgba(255,${120 + 8 * (12 - j)},40,${a.toFixed(3)})`; g.beginPath(); g.arc(x + (hash(s.k * 17 + j, 33) - 0.5) * 6, y, 2 + 5 * (1 - j / 13), 0, TAU); g.fill();
+      }
+      const [hx, hy] = at(q), hg = g.createRadialGradient(hx, hy, 0, hx, hy, 34);
+      hg.addColorStop(0, 'rgba(255,240,190,1)'); hg.addColorStop(0.25, 'rgba(255,170,60,0.85)'); hg.addColorStop(1, 'rgba(255,90,0,0)');
+      g.fillStyle = hg; g.beginPath(); g.arc(hx, hy, 34, 0, TAU); g.fill();
+      g.restore();
+    }
+  }
+  /** Brandkante über der Stelle x (für Stichflamme und Blick der Murmeln). */
+  function burnTop(sim, el, x) { return burnShape(sim, el).top(x); }
+  /** Nach den Murmeln: Stichflamme zur Gefangenen, sie glüht, verkohlt und zerfällt zu Asche. */
+  function burnFront(g, el, sim) {
+    const P = PAPER, t = sim.t, r = sim.r, B = burnShape(sim, el);
+    for (let i = 0; i < el.n && i < 24; i++) {
+      const age = t - el['ct' + i], rid = el['rid' + i];
+      if (age < 0 || age > P.sootT + P.puffT) continue;
+      const u = sim.runners.find((q) => q.rid === rid), M = sim.roster[rid];
+      if (!u || !M) continue;
+      const x = u.pm.x, y = u.pm.y, id = rid * 7 + i, ys = Math.min(B.top(x) + 4, y - r * 0.5);
+      // Stichflamme: Zunge von der Kante bis zur Murmel, wächst in 0,1 s heran und wird dann dünner (nicht im Brandloch)
+      if (age < P.jetT && !sparkCatch(sim, el, el['ct' + i], x, y)) {
+        const grow = Math.min(1, age / 0.1), fade = age < 0.16 ? 1 : 1 - (age - 0.16) / (P.jetT - 0.16), tip = ys + (y - ys) * grow, wob = Math.sin(t * 40 + id) * 6;
+        g.save(); g.globalCompositeOperation = 'lighter';
+        for (const [sc, c0, c1] of [[1, `rgba(255,96,16,${(0.85 * fade).toFixed(3)})`, 'rgba(255,60,0,0)'], [0.55, `rgba(255,232,140,${(0.95 * fade).toFixed(3)})`, 'rgba(255,180,60,0)']]) {
+          const w = r * 1.15 * sc, gr = g.createLinearGradient(x, tip + r, x, ys - 30);
+          gr.addColorStop(0, c0); gr.addColorStop(0.75, c0); gr.addColorStop(1, c1); g.fillStyle = gr;
+          g.beginPath(); g.moveTo(x - w * 0.5 + wob, ys - 30); g.quadraticCurveTo(x - w * 1.2, (ys + tip) / 2, x - w, tip);
+          g.arc(x, tip, w, Math.PI, 0, true); g.quadraticCurveTo(x + w * 1.2, (ys + tip) / 2, x + w * 0.5 + wob, ys - 30); g.closePath(); g.fill();
+        }
+        const lg = g.createRadialGradient(x, y, 0, x, y, 260); lg.addColorStop(0, `rgba(255,170,60,${(0.5 * fade).toFixed(3)})`); lg.addColorStop(1, 'rgba(255,140,40,0)');
+        g.fillStyle = lg; g.beginPath(); g.arc(x, y, 260, 0, TAU); g.fill();
+        g.restore();
+      }
+      // die Murmel: glüht, verkohlt, Kreuz-Augen; dann zerfällt sie in Asche, die aufsteigt
+      const puff = Math.max(0, (age - P.sootT) / P.puffT), rr = r * (1 - 0.8 * puff);
+      if (puff < 1) {
+        const glow = Math.max(0, 1 - age / 0.4);
+        if (glow > 0) { g.save(); g.shadowColor = '#ff6a00'; g.shadowBlur = 30; g.fillStyle = `rgba(255,150,40,${(0.7 * glow).toFixed(3)})`; g.beginPath(); g.arc(x, y, r * 1.3, 0, TAU); g.fill(); g.restore(); }
+        marble(g, x, y, rr, M.name, M.color, 0, { noShadow: true, cm: M.cm, band: M.band, mood: 'zap', t, id: rid });
+        const soot = Math.min(1, Math.max(0, (age - 0.08) / 0.3));
+        if (soot > 0) {
+          g.save(); g.globalAlpha = 0.7 * soot; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.clip();
+          g.fillStyle = '#1c120c'; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); g.restore();
+          if (M.cm) castEyes(g, x, y, rr, { mood: 'zap', t }, '#1c120c');
+        }
+        // kleine Flammen auf der Murmel
+        if (age < P.sootT) {
+          const f = 1 - age / P.sootT;
+          g.save(); g.globalCompositeOperation = 'lighter';
+          for (let j = 0; j < 5; j++) {
+            const a = -Math.PI / 2 + (j - 2) * 0.55, bx = x + Math.cos(a) * rr * 0.8, by = y + Math.sin(a) * rr * 0.8, hgt = rr * (0.7 + 0.6 * hash(id, j)) * (0.8 + 0.2 * Math.sin(t * 13 + j * 2)) * f;
+            const gr = g.createLinearGradient(bx, by, bx, by - hgt); gr.addColorStop(0, 'rgba(255,200,90,0.9)'); gr.addColorStop(1, 'rgba(255,80,0,0)'); g.fillStyle = gr;
+            g.beginPath(); g.moveTo(bx - rr * 0.2, by); g.quadraticCurveTo(bx, by - hgt * 0.4, bx + Math.sin(t * 7 + j) * 4, by - hgt); g.quadraticCurveTo(bx + rr * 0.1, by - hgt * 0.4, bx + rr * 0.2, by); g.fill();
+          }
+          g.restore();
+        }
+        g.save(); g.fillStyle = 'rgba(70,62,58,0.5)';                    // Rauch steigt auf
+        for (let j = 0; j < 3; j++) { const a = Math.max(0, age - 0.12 - j * 0.08); if (a <= 0) continue; g.globalAlpha = Math.max(0, 0.7 - a * 0.9); g.beginPath(); g.arc(x + (j - 1) * r * 0.45 + Math.sin(a * 6 + j) * 6, y - r - a * 110, r * (0.22 + 0.55 * a), 0, TAU); g.fill(); }
+        g.restore();
+      }
+      if (puff > 0) {                                                   // Asche: dunkle Flocken mit Glut, steigen und verwehen
+        g.save(); g.globalAlpha = Math.max(0, 1 - puff);
+        for (let j = 0; j < 12; j++) {
+          const a = hash(id, j + 30) * TAU, d = r * (0.2 + 1.3 * puff * hash(id, j + 31)), fx = x + Math.cos(a) * d, fy = y + Math.sin(a) * d * 0.6 - puff * 70 * (0.5 + hash(id, j + 32));
+          g.fillStyle = j % 3 ? '#2a2420' : '#ff8a2a'; g.beginPath(); g.ellipse(fx, fy, r * 0.16, r * 0.1, a, 0, TAU); g.fill();
+        }
+        g.restore();
+      }
+    }
+  }
+  /** Marke im Papier-Level: Die Markierte glimmt (oranger Schein, Glutpunkte), aus ihr steigt ein Rauchfaden. Wie
+   *  huntMark: k blendet ein, warn läuft von 0 bis 1 zum Fang hin. */
+  function burnMark(g, x, y, r, k, warn, t) {
+    const p = 0.5 + 0.5 * Math.sin(t * TAU * 2.4), slot = Math.floor(t * 12);
+    g.save(); g.globalAlpha = k;
+    // Rauchfaden: weiche graue Kringel, die sich nach oben schlängeln
+    for (let j = 0; j < 9; j++) {
+      const u = ((t * 0.9 + j / 9) % 1), yy = y - r * (0.9 + (2.2 + 1.6 * warn) * u), xx = x + Math.sin(u * 7 + t * 2.5) * r * 0.35 * u;
+      g.fillStyle = `rgba(80,70,66,${((0.34 + 0.2 * warn) * (1 - u)).toFixed(3)})`; g.beginPath(); g.arc(xx, yy, r * (0.14 + 0.32 * u), 0, TAU); g.fill();
+    }
+    g.globalCompositeOperation = 'lighter';
+    const R = r * (1.9 + 0.4 * warn), gl = g.createRadialGradient(x, y, r * 0.5, x, y, R);
+    gl.addColorStop(0, `rgba(255,120,30,${(0.3 + 0.35 * warn).toFixed(3)})`); gl.addColorStop(0.55, `rgba(255,90,10,${(0.2 + 0.25 * warn) * (0.8 + 0.2 * p)})`); gl.addColorStop(1, 'rgba(255,80,0,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+    // Glutrand unten an der Murmel und Glutpunkte, die aufblitzen
+    g.strokeStyle = `rgba(255,150,50,${(0.45 + 0.45 * warn).toFixed(3)})`; g.lineWidth = r * 0.14; g.beginPath(); g.arc(x, y, r * 0.98, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+    const n = 3 + Math.round(5 * warn);
+    for (let j = 0; j < n; j++) {
+      const a = hash(slot, j) * TAU, rr = r * (0.55 + 0.45 * hash(slot, j + 5)), q = r * (0.06 + 0.06 * hash(slot, j + 9));
+      g.fillStyle = 'rgba(255,214,120,0.9)'; g.beginPath(); g.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, q, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+
+  // ---- Lava steigt (J10, THE LAVA IS RISING): dunkles Neon, Lava von unten. Plan Abschnitt 13, Vorlage lava() in
+  // docs/reference/buehnen-vorschau.js. Bahnen als Neonröhren (neonStage), Aufwind-Säulen mit steigenden Pfeilen,
+  // Lava mit Wellenkante, Schollen, Blasen und Funken (lavaArt), Fontäne beim Fang (lavaFront), Lavabomben aus dem
+  // Funkenflug-Zustand (lavaBombs, lavaFlight). Alles nur aus Zustand, Zeit t und hash (Seek-Regel).
+  const NEON = {
+    cy: '#35e8ff', mg: '#ff4fd8', lm: '#b6ff3c', wall: '#7b6cff', dark: 'rgba(10,14,40,0.92)',
+    hot: '#fff27a', jetT: 0.4, sinkT: 0.75, heat: 620,
+  };
+  LOOKS.neon = {
+    S: { vignette: 'rgba(2,2,14,0.6)', marbleShadow: 'rgba(0,0,0,0.25)' },
+    depth: [[0, '#050a1e'], [0.6, '#10092c'], [1, '#2a0714']], gold: 0,
+    // Ebene 1 (0,15-fach): Neonraster 90 E und ferne Lichter (Stadt in der Tiefe), die langsam atmen
+    far(g, v, t) {
+      g.strokeStyle = 'rgba(90,130,255,0.085)'; g.lineWidth = 2; g.beginPath();
+      for (let y = Math.floor(v.y0 / 90) * 90; y <= v.y1; y += 90) { g.moveTo(v.x0, y); g.lineTo(v.x1, y); }
+      for (let x = Math.floor(v.x0 / 90) * 90; x <= v.x1; x += 90) { g.moveTo(x, v.y0); g.lineTo(x, v.y1); }
+      g.stroke();
+      const cell = 230, c0 = Math.floor(v.x0 / cell) - 1, c1 = Math.floor(v.x1 / cell) + 1, r0 = Math.floor(v.y0 / cell) - 1, r1 = Math.floor(v.y1 / cell) + 1;
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const h = hash(c * 13 + 5, r * 7 + 3);
+        if (h > 0.45) continue;
+        const x = (c + hash(c, r + 50)) * cell, y = (r + hash(r, c + 70)) * cell, q = 2 + 3 * hash(c + 9, r);
+        const col = h < 0.15 ? '53,232,255' : h < 0.3 ? '255,79,216' : '182,255,60', a = 0.25 + 0.2 * Math.sin(t * (0.6 + h) + 9 * h);
+        const rg = g.createRadialGradient(x, y, 0, x, y, q * 6); rg.addColorStop(0, `rgba(${col},${a.toFixed(3)})`); rg.addColorStop(1, `rgba(${col},0)`);
+        g.fillStyle = rg; g.fillRect(x - q * 6, y - q * 6, q * 12, q * 12);
+      }
+    },
+    // Ebene 2 (0,5-fach): große Pfeile nach oben, alle 520 E, in zwei Spalten versetzt
+    mid(g, v) {
+      g.lineWidth = 34; g.lineJoin = 'miter'; g.lineCap = 'butt';
+      const sy = 520, r0 = Math.floor(v.y0 / sy) - 1, r1 = Math.ceil(v.y1 / sy) + 1;
+      for (let r = r0; r <= r1; r++) {
+        const x = 240 + 300 * (((r % 2) + 2) % 2), y = r * sy;
+        g.strokeStyle = 'rgba(70,220,255,0.075)'; g.beginPath(); g.moveTo(x - 240, y + 130); g.lineTo(x, y); g.lineTo(x + 240, y + 130); g.stroke();
+        g.strokeStyle = 'rgba(70,220,255,0.045)'; g.beginPath(); g.moveTo(x - 240, y + 260); g.lineTo(x, y + 130); g.lineTo(x + 240, y + 260); g.stroke();
+      }
+    },
+  };
+  LOOKS.neonHoch = LOOKS.neon;
+  /** Neonröhre entlang pts (Breite w wie die Bahn): Glühen in der Farbe, dunkler Kern, feine weiße Innenlinie. */
+  function neonTube(g, pts, w, col, a = 1) {
+    g.save(); g.globalAlpha = a; g.lineJoin = 'round'; g.lineCap = 'round';
+    const line = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); };
+    line(); g.shadowColor = col; g.shadowBlur = 26; g.strokeStyle = col; g.lineWidth = w; g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = Math.max(2, w - 7); g.stroke();
+    g.strokeStyle = NEON.dark; g.lineWidth = Math.max(1, w - 10); g.stroke();
+    g.restore();
+  }
+  /** Bahnen des Lava-Levels: Wände violett und blasser, Böden abwechselnd Cyan und Magenta, der Ausgang Lime. */
+  function neonStage(g, sim, v) {
+    const tr = sim.stage.tracks;
+    let k = 0;
+    const floors = tr.filter((t) => t.kind !== 'wall'), top = floors.reduce((m, t) => Math.min(m, t.pts[0][1]), Infinity);
+    for (const t of tr) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [x, y] of t.pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      const wall = t.kind === 'wall', i = wall ? -1 : t.cont ? k - 1 : k++;        // cont: zweites Stück eines geteilten Bodens
+      if (x1 + 40 < v.x0 || x0 - 40 > v.x1 || y1 + 40 < v.y0 || y0 - 40 > v.y1) continue;
+      if (wall) { neonTube(g, t.pts, t.w, NEON.wall, 0.55); continue; }
+      neonTube(g, t.pts, t.w, t.pts[0][1] === top ? NEON.lm : i % 2 ? NEON.mg : NEON.cy);
+    }
+  }
+  /** Bewegte Teile und Zonen in Neon: Aufwind-Säulen (steigende Pfeile), Querstrom (Pfeile zur Seite),
+   *  Klappen des Startregals, Tor vor dem Ausgang (verblasst beim Öffnen), Drehkreuz. */
+  function neonElement(g, el, sim, rt) {
+    const t = sim.t;
+    if (el.type === 'lavaev') { lavaEvents(g, el, sim); return; }
+    if (el.type === 'area' && el.kind === 'blower') {
+      const z = el.z || el, w = z.x1 - z.x0, h = z.y1 - z.y0, side = !!z.fx;
+      if (side) {
+        const dir = z.fx > 0 ? 1 : -1, cy = (z.y0 + z.y1) / 2, n = Math.max(1, Math.floor(w / 70));
+        g.save(); g.strokeStyle = NEON.lm; g.shadowColor = NEON.lm; g.shadowBlur = 12; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
+        for (let i = 0; i < n; i++) {
+          const u = ((i / n + t * 0.9) % 1), x = dir > 0 ? z.x0 + u * w : z.x1 - u * w, a = Math.sin(Math.PI * u);
+          g.globalAlpha = 0.55 * a; g.beginPath(); g.moveTo(x - dir * 10, cy - 12); g.lineTo(x + dir * 4, cy); g.lineTo(x - dir * 10, cy + 12); g.stroke();
+        }
+        g.restore();
+        return;
+      }
+      g.save();
+      const cg = g.createLinearGradient(z.x0, 0, z.x1, 0);
+      cg.addColorStop(0, 'rgba(53,232,255,0)'); cg.addColorStop(0.5, 'rgba(53,232,255,0.10)'); cg.addColorStop(1, 'rgba(53,232,255,0)');
+      g.fillStyle = cg; g.fillRect(z.x0, z.y0, w, h);
+      // steigende Pfeile: Lage nur aus t (Abstand 150 E, 260 E/s)
+      g.beginPath(); g.rect(z.x0, z.y0, w, h); g.clip();
+      g.strokeStyle = NEON.cy; g.shadowColor = NEON.cy; g.shadowBlur = 10; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
+      const step = 150, off = (t * 260) % step, cx = (z.x0 + z.x1) / 2, hw = Math.min(22, w * 0.18);
+      for (let y = z.y1 + step - off; y > z.y0 - step; y -= step) {
+        const a = Math.max(0, Math.min(1, (z.y1 - y) / 120, (y - z.y0) / 160));
+        g.globalAlpha = 0.5 * a; g.beginPath(); g.moveTo(cx - hw, y + hw * 0.7); g.lineTo(cx, y); g.lineTo(cx + hw, y + hw * 0.7); g.stroke();
+      }
+      g.restore();
+      return;
+    }
+    if (el.type === 'gate' && el.kind === 'sprint') {
+      const f = el.frac(rt || 0);
+      if (f > 0.97) return;
+      for (const b of el.bodies) for (const s of b.shapes) neonTube(g, [[s.wax, s.way], [s.wbx, s.wby]], Math.max(10, 2 * s.rad), '#ff3b5c', 1 - f);
+      return;
+    }
+    if (el.type === 'gate' && el.kind === 'shelf') {
+      for (const b of el.bodies) for (const s of b.shapes) neonTube(g, [[s.wax, s.way], [s.wbx, s.wby]], Math.max(10, 2 * s.rad), NEON.mg);
+      return;
+    }
+    if (el.type === 'turnstile') {
+      for (const b of el.bodies) for (const s of b.shapes) neonTube(g, [[s.wax, s.way], [s.wbx, s.wby]], Math.max(10, 2 * s.rad), NEON.lm);
+      g.save(); g.shadowColor = NEON.lm; g.shadowBlur = 16; g.fillStyle = NEON.lm; g.beginPath(); g.arc(el.x, el.y, 13, 0, TAU); g.fill();
+      g.fillStyle = NEON.dark; g.beginPath(); g.arc(el.x, el.y, 6, 0, TAU); g.fill(); g.restore();
+    }
+  }
+  /** Ausgang (Ziellinie im Lava-Level): Neonrahmen mit Schild EXIT darüber, grün blinkend nach dem Sieg. */
+  function neonExit(g, f, sim) {
+    const x = f.ax, y0 = Math.min(f.ay, f.by), y1 = Math.max(f.ay, f.by), won = sim.winnerT >= 0;
+    const a = won ? 0.75 + 0.25 * Math.sin((sim.t - sim.winnerT) * TAU * 2.5) : 0.85 + 0.15 * Math.sin(sim.t * TAU * 0.8);
+    neonTube(g, [[x, y1 + 6], [x, y0 - 10]], 10, NEON.lm, a);
+    g.save(); g.globalAlpha = a; g.shadowColor = NEON.lm; g.shadowBlur = 22;
+    text(g, 'EXIT', x, y0 - 34, 46, { align: 'center', weight: 900, spacing: 4, color: NEON.lm, outline: true });
+    g.restore();
+  }
+  /** Kante der Lava über x zur Zeit t (Welt): ey plus zwei Wellen. */
+  const lavaWave = (ey, x, t) => ey + 11 * Math.sin(x / 92 + t * 1.4) + 6 * Math.sin(x / 37 - t * 2.3);
+  /** Hitze über der Lava (hinter den Murmeln, über den Bahnen). */
+  function lavaHeat(g, el, sim, v) {
+    const y = el.ey, hg = g.createLinearGradient(0, y - NEON.heat, 0, y);
+    hg.addColorStop(0, 'rgba(255,90,20,0)'); hg.addColorStop(1, 'rgba(255,90,20,0.42)');
+    g.fillStyle = hg; g.fillRect(v.x0, y - NEON.heat, v.x1 - v.x0, NEON.heat + 20);
+  }
+  /** Lava (nach den Bahnen, vor den Murmeln): Wellenkante, Verlauf, Schollen und Adern, Blasen, helle Kante, Funken. */
+  function lavaArt(g, el, sim, v) {
+    const t = sim.t, ey = el.ey, x0 = v.x0 - 20, x1 = v.x1 + 20;
+    if (ey - 30 > v.y1) return;
+    const W = (x) => lavaWave(ey, x, t), step = 12, xs = Math.floor(x0 / step) * step;
+    g.save();
+    g.beginPath(); g.moveTo(xs, v.y1 + 40); for (let x = xs; x <= x1 + step; x += step) g.lineTo(x, W(x)); g.lineTo(x1 + step, v.y1 + 40); g.closePath();
+    const lg = g.createLinearGradient(0, ey - 20, 0, ey + 460);
+    lg.addColorStop(0, NEON.hot); lg.addColorStop(0.05, '#ffb62a'); lg.addColorStop(0.24, '#f2600f'); lg.addColorStop(0.6, '#b0200a'); lg.addColorStop(1, '#4a0806');
+    g.fillStyle = lg; g.fill(); g.clip();
+    // Schollen treiben langsam zur Seite (Lage aus Zelle, Zeit und hash); helle Adern darüber
+    const cw = 260, c0 = Math.floor((x0 - 400) / cw), c1 = Math.ceil((x1 + 400) / cw);
+    for (let c = c0; c <= c1; c++) for (let j = 0; j < 3; j++) {
+      const h = hash(c * 5 + j, 41), dir = j % 2 ? 1 : -1, x = c * cw + cw * hash(c, j + 42) + dir * t * (6 + 8 * h), y = ey + 70 + j * 140 + 90 * hash(c, j + 43), q = 34 + 60 * hash(c, j + 44);
+      if (y - q > v.y1 || x + 2 * q < x0 || x - 2 * q > x1) continue;
+      g.fillStyle = `rgba(80,12,6,${(0.25 + 0.3 * h).toFixed(3)})`; g.beginPath(); g.ellipse(x, y, q * 1.7, q * 0.42, (hash(c, j + 45) - 0.5) * 0.3, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(255,220,110,0.5)'; g.lineWidth = 3; g.beginPath(); g.ellipse(x + 26, y - 22, q * 1.2, q * 0.2, 0, Math.PI, TAU); g.stroke();
+    }
+    // Blasen: wachsen an der Kante und platzen (Zyklus je Stelle, aus t)
+    const bw = 64, b0 = Math.floor(x0 / bw), b1 = Math.ceil(x1 / bw);
+    for (let c = b0; c <= b1; c++) {
+      const per = 1.1 + 1.3 * hash(c, 51), u = (t / per + hash(c, 52)) % 1, x = c * bw + bw * hash(c, 53), y = W(x) + 10 + 40 * hash(c, 54), q = (6 + 16 * hash(c, 55)) * Math.min(1, u * 1.4);
+      if (u > 0.85) { g.strokeStyle = `rgba(255,248,200,${(1 - (u - 0.85) / 0.15).toFixed(3)})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, q * (1 + 2 * (u - 0.85)), Math.PI * 1.05, Math.PI * 1.95); g.stroke(); continue; }
+      g.fillStyle = 'rgba(255,240,150,0.55)'; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill();
+      g.strokeStyle = '#fff8c8'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, q, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+    }
+    g.restore();
+    // helle Kante und Funken
+    g.save(); g.globalCompositeOperation = 'lighter'; g.shadowColor = '#ffae00'; g.shadowBlur = 40; g.strokeStyle = '#fff3b0'; g.lineWidth = 7;
+    g.beginPath(); for (let x = xs; x <= x1 + step; x += step) (x === xs ? g.moveTo(x, W(x)) : g.lineTo(x, W(x))); g.stroke();
+    g.shadowBlur = 10; g.lineCap = 'round';
+    const sw = 22, s0 = Math.floor(x0 / sw), s1 = Math.ceil(x1 / sw);
+    for (let c = s0; c <= s1; c++) {
+      const per = 0.9 + 1.4 * hash(c, 61), u = (t / per + hash(c, 62)) % 1, h2 = hash(c, 63), x = c * sw + sw * hash(c, 64) + (hash(c, 65) - 0.5) * 30 * u, y = W(x) - 6 - u * (60 + 420 * h2 * h2), l = 8 + 16 * hash(c, 66);
+      g.strokeStyle = `rgba(255,${160 + Math.round(80 * hash(c, 67))},70,${(0.9 * (1 - u)).toFixed(3)})`; g.lineWidth = 2 + 3 * hash(c, 68);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (hash(c, 69) - 0.5) * 8, y + l); g.stroke();
+    }
+    g.restore();
+  }
+  /** Lavabombe: Stelle (Vorwarnung) und Pfütze unter den Murmeln. Vorwarnung: rot blinkender Ring auf dem Boden, der
+   *  sich zusammenzieht; dann liegt life Sekunden glühende Lava dort, danach kühlt sie zu dunkler Kruste ab. */
+  function lavaBombs(g, el, sim) {
+    const t = sim.t;
+    for (const s of sparkList(sim, el)) {
+      const u = t - s.a, cx = s.x, cy = s.y + 0.7 * s.d, R = s.R;
+      if (u < 0) continue;
+      if (u < s.w) {
+        const k = u / s.w, on = Math.sin(t * TAU * (3 + 4 * k)) > -0.2 ? 1 : 0.35;
+        g.save(); g.shadowColor = '#ff3b3b'; g.shadowBlur = 18; g.strokeStyle = `rgba(255,70,70,${(0.9 * on).toFixed(3)})`; g.lineWidth = 5;
+        g.beginPath(); g.ellipse(cx, cy, R * (1.6 - 0.6 * k), R * (0.5 - 0.15 * k), 0, 0, TAU); g.stroke();
+        g.fillStyle = `rgba(255,60,40,${(0.18 * on + 0.2 * k).toFixed(3)})`; g.fill(); g.restore();
+        continue;
+      }
+      const v = u - s.w, live = v < s.l, cool = live ? 0 : Math.min(1, (v - s.l) / 1.0);
+      if (cool >= 1 && v - s.l > 2.5) continue;
+      const fade = live ? 1 : Math.max(0, 1 - (v - s.l - 1) / 1.5);
+      g.save(); g.globalAlpha = fade;
+      const pg = g.createRadialGradient(cx, cy - R * 0.2, 0, cx, cy, R * 1.25);
+      if (cool < 1) { pg.addColorStop(0, `rgba(255,242,122,${(1 - cool).toFixed(3)})`); pg.addColorStop(0.45, `rgba(242,96,15,${(1 - 0.6 * cool).toFixed(3)})`); }
+      else { pg.addColorStop(0, 'rgba(60,20,14,0.9)'); pg.addColorStop(0.45, 'rgba(50,16,12,0.85)'); }
+      pg.addColorStop(1, cool < 1 ? `rgba(120,20,8,${(0.9 - 0.5 * cool).toFixed(3)})` : 'rgba(30,10,8,0)');
+      g.fillStyle = pg; g.beginPath();
+      for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI, q = R * (1.2 + 0.08 * Math.sin(5 * a + t * 3 + s.k)); g.lineTo(cx - Math.cos(a) * q, cy - Math.sin(a) * q * 0.55); }
+      g.closePath(); g.fill();
+      if (live) {
+        g.globalCompositeOperation = 'lighter';
+        const gl = g.createRadialGradient(cx, cy, 0, cx, cy, R * 2.4); gl.addColorStop(0, 'rgba(255,140,30,0.45)'); gl.addColorStop(1, 'rgba(255,90,0,0)');
+        g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, R * 2.4, 0, TAU); g.fill();
+        for (let j = 0; j < 5; j++) {
+          const per = 0.5 + 0.4 * hash(s.k * 7 + j, 71), q = ((v / per) + hash(s.k, j + 72)) % 1, bx = cx + (hash(s.k * 3 + j, 73) - 0.5) * R * 1.8, by = cy - R * 0.3 - q * R * 1.4;
+          g.fillStyle = `rgba(255,220,120,${(0.9 * (1 - q)).toFixed(3)})`; g.beginPath(); g.arc(bx, by, 2.5 + 2 * hash(j, s.k), 0, TAU); g.fill();
+        }
+      }
+      g.restore();
+    }
+  }
+  /** Bogen der Lavabombe: aus der Lava (unter der Stelle) hoch über die Stelle und hinab. */
+  function bombArc(s, ey) {
+    const x0 = s.x + (hash(s.k, 31) - 0.5) * 300, y0 = Math.max(ey, s.y + 200), mx = (x0 + s.x) / 2, my = Math.min(y0, s.y) - 360 - 120 * hash(s.k, 32);
+    return (q) => { const a = (1 - q) * (1 - q), b = 2 * q * (1 - q), c = q * q; return [a * x0 + b * mx + c * s.x, a * y0 + b * my + c * (s.y + 0.7 * s.d)]; };
+  }
+  /** Kopf der Lavabombe zur Zeit t (Welt), bis zum Aufschlag; danach die Stelle selbst. */
+  function bombHead(s, ey, t) { const u = Math.min(1, (t - s.a) / s.w); return u < 0 ? null : bombArc(s, ey)(u * u * (3 - 2 * u) * 0.6 + u * 0.4); }
+  /** Lavabombe im Flug (über den Murmeln): glühender Klumpen mit dunkler Kruste und Schweif. */
+  function lavaFlight(g, el, sim) {
+    const t = sim.t;
+    for (const s of sparkList(sim, el)) {
+      const u = (t - s.a) / s.w;
+      if (u < 0 || u > 1) continue;
+      const at = bombArc(s, el.ey), q = u * u * (3 - 2 * u) * 0.6 + u * 0.4;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let j = 12; j >= 1; j--) {
+        const qj = q - 0.025 * j;
+        if (qj < 0) continue;
+        const [x, y] = at(qj), a = 0.55 * (1 - j / 13);
+        g.fillStyle = `rgba(255,${110 + 8 * (12 - j)},30,${a.toFixed(3)})`; g.beginPath(); g.arc(x + (hash(s.k * 17 + j, 33) - 0.5) * 8, y, 3 + 7 * (1 - j / 13), 0, TAU); g.fill();
+      }
+      const [hx, hy] = at(q), R = 0.42 * s.d, hg = g.createRadialGradient(hx, hy, 0, hx, hy, R * 2.6);
+      hg.addColorStop(0, 'rgba(255,200,80,0.8)'); hg.addColorStop(1, 'rgba(255,80,0,0)');
+      g.fillStyle = hg; g.beginPath(); g.arc(hx, hy, R * 2.6, 0, TAU); g.fill();
+      g.globalCompositeOperation = 'source-over';
+      const bg = g.createRadialGradient(hx - R * 0.3, hy - R * 0.3, 0, hx, hy, R);
+      bg.addColorStop(0, NEON.hot); bg.addColorStop(0.5, '#ff7a1a'); bg.addColorStop(1, '#8a1a08');
+      g.fillStyle = bg; g.beginPath(); g.arc(hx, hy, R, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(50,14,8,0.7)';
+      for (let j = 0; j < 3; j++) { const a = t * 6 + j * 2.1 + s.k; g.beginPath(); g.ellipse(hx + Math.cos(a) * R * 0.45, hy + Math.sin(a) * R * 0.45, R * 0.3, R * 0.18, a, 0, TAU); g.fill(); }
+      g.restore();
+    }
+  }
+  /** Nach den Murmeln: Fontäne aus der Lava zur Gefangenen; sie glüht auf, fällt in die Lava und versinkt. Ein Fang
+   *  durch eine Bombe zeigt keine Fontäne, die Murmel versinkt dort in der Pfütze. */
+  function lavaFront(g, el, sim) {
+    const t = sim.t, r = sim.r;
+    for (let i = 0; i < el.n && i < 24; i++) {
+      const ct = el['ct' + i], age = t - ct, rid = el['rid' + i];
+      if (age < 0 || age > NEON.jetT + NEON.sinkT + 0.3) continue;
+      const u = sim.runners.find((q) => q.rid === rid), M = sim.roster[rid];
+      if (!u || !M) continue;
+      const x = u.pm.x, y = u.pm.y, id = rid * 7 + i, bomb = sparkCatch(sim, el, ct, x, y), ys = lavaWave(el.ey, x, t);
+      // Fontäne: Säule von der Kante bis über die Murmel, wächst in 0,12 s, fällt dann in sich zusammen
+      if (!bomb && age < NEON.jetT + 0.25 && ys > y) {
+        const grow = Math.min(1, age / 0.12), fall = age < NEON.jetT ? 0 : (age - NEON.jetT) / 0.25, tip = ys + (y - r * 1.6 - ys) * grow * (1 - fall), wob = Math.sin(t * 30 + id) * 5;
+        g.save(); g.globalCompositeOperation = 'lighter';
+        for (const [sc, c0] of [[1.25, 'rgba(255,96,16,0.9)'], [0.6, 'rgba(255,242,150,0.95)']]) {
+          const w = r * sc, gr = g.createLinearGradient(x, ys, x, tip);
+          gr.addColorStop(0, c0); gr.addColorStop(1, 'rgba(255,160,40,0.55)'); g.fillStyle = gr;
+          g.beginPath(); g.moveTo(x - w * 1.3, ys + 6); g.quadraticCurveTo(x - w * 0.9 + wob, (ys + tip) / 2, x - w * 0.8, tip);
+          g.arc(x, tip, w * 0.8, Math.PI, 0); g.quadraticCurveTo(x + w * 0.9 + wob, (ys + tip) / 2, x + w * 1.3, ys + 6); g.closePath(); g.fill();
+        }
+        for (let j = 0; j < 9; j++) {                                 // Spritzer an der Spitze
+          const a = -Math.PI * (0.15 + 0.7 * hash(id, j)), d = r * (0.6 + 1.8 * hash(id, j + 9)) * Math.min(1, age / 0.25), q = Math.max(0, age - 0.05);
+          g.fillStyle = `rgba(255,${180 + Math.round(60 * hash(id, j + 3))},80,${Math.max(0, 0.9 - age * 1.4).toFixed(3)})`;
+          g.beginPath(); g.arc(x + Math.cos(a) * d, tip + Math.sin(a) * d + 900 * q * q, 3 + 4 * hash(id, j + 5), 0, TAU); g.fill();
+        }
+        const lg = g.createRadialGradient(x, y, 0, x, y, 280); lg.addColorStop(0, `rgba(255,150,40,${(0.5 * (1 - fall)).toFixed(3)})`); lg.addColorStop(1, 'rgba(255,120,30,0)');
+        g.fillStyle = lg; g.beginPath(); g.arc(x, y, 280, 0, TAU); g.fill();
+        g.restore();
+      }
+      // die Murmel: glüht, dann fällt sie (bei der Bombe sinkt sie an Ort und Stelle), oberhalb der Lava sichtbar
+      const k = Math.max(0, age - NEON.jetT * (bomb ? 0.2 : 1)), dy = bomb ? Math.min(2.2 * r, k * 3 * r) : 1600 * k * k, my = y + dy;
+      const surf = bomb ? y + 0.9 * r : Math.min(ys, lavaWave(el.ey, x, t));
+      if (my - r > surf) continue;
+      g.save(); g.beginPath(); g.rect(x - 3 * r, my - 4 * r, 6 * r, surf - (my - 4 * r)); g.clip();
+      g.shadowColor = '#ff7a00'; g.shadowBlur = 30; g.fillStyle = `rgba(255,140,30,${Math.min(0.9, 0.3 + age * 2).toFixed(3)})`; g.beginPath(); g.arc(x, my, r * 1.2, 0, TAU); g.fill();
+      g.shadowBlur = 0;
+      marble(g, x, my, r, M.name, M.color, 0, { noShadow: true, cm: M.cm, band: M.band, mood: 'fear', look: [0, 1], t, id: rid });
+      const hot = Math.min(0.75, age * 1.6);
+      g.globalAlpha = hot; g.globalCompositeOperation = 'source-atop';
+      const hg = g.createLinearGradient(0, my + r, 0, my - r); hg.addColorStop(0, '#ffb62a'); hg.addColorStop(1, 'rgba(255,90,20,0.3)');
+      g.fillStyle = hg; g.beginPath(); g.arc(x, my, r, 0, TAU); g.fill();
+      g.restore();
+    }
+  }
+  /** Marke im Lava-Level: Die Markierte glüht rot und schwitzt (Tropfen fliegen seitlich weg). Kein Warnschild.
+   *  Wie huntMark: k blendet ein, warn läuft von 0 bis 1 zum Fang hin. */
+  // ------------------------------------------------------------------ Mini-Ereignisse der Lava (J10 Nachbesserung)
+  // Alles aus dem Zustand des Bausteins lavaev und der Zeit (Seek-Regel). Kapseln sind Neon-Kapseln mit Blitz (Inhalt
+  // erst beim Aufnehmen: BOOST lime, TURBO cyan, ROCKET magenta); bröckelnder Boden blinkt, zerfällt und baut sich wieder auf;
+  // Sprungpolster ist ein Lime-Federblech; die Tempo-Spuren zeichnet lavaEvFront.
+  const EVC = ['#b6ff3c', '#35e8ff', '#ff4fd8'];
+  /** Farbe eines Bodens wie in neonStage (Zählung der Böden ohne Fortsetzungsstücke). */
+  function neonFloorCol(sim, ti) {
+    const tr = sim.stage.tracks, floors = tr.filter((t) => t.kind !== 'wall'), top = floors.reduce((m, t) => Math.min(m, t.pts[0][1]), Infinity);
+    let k = 0;
+    for (let i = 0; i < ti; i++) if (tr[i].kind !== 'wall' && !tr[i].cont) k++;
+    return tr[ti].pts[0][1] === top ? NEON.lm : k % 2 ? NEON.mg : NEON.cy;
+  }
+  const evHash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+  function lavaEvents(g, el, sim) {
+    const t = sim.t, r = sim.r, E = el.EV;
+    // 1 · Bröckelnder Boden
+    el.segs.forEach((s, j) => {
+      const ua = el['ua' + j], uc = el['uc' + j], col = neonFloorCol(sim, s.ti), pts = [[s.x0, s.ya], [s.x1, s.yb]];
+      if (ua < 0 || t < ua) { neonTube(g, pts, 20, col); crackLines(g, s, 0.25, j); return; }
+      const w = t - ua;
+      if (w < E.warn) {                                    // Warnung: blinkt orange, Risse wachsen, zittert
+        const bl = 0.5 + 0.5 * Math.sin(w * TAU * 7), jx = Math.sin(w * 91) * 1.6;
+        g.save(); g.translate(jx, 0); neonTube(g, pts, 20, bl > 0.5 ? '#ff8a3c' : col); crackLines(g, s, 0.25 + 0.75 * w / E.warn, j); g.restore();
+        return;
+      }
+      const gone = w - E.warn;
+      // Bruchstücke fallen (sechs Stücke, je eigener Dreh aus festem Wert)
+      if (gone < 1.4) {
+        g.save();
+        for (let i = 0; i < 6; i++) {
+          const f = (i + 0.5) / 6, px = s.x0 + (s.x1 - s.x0) * f, py = s.ya + (s.yb - s.ya) * f, vx = (evHash(i, j) - 0.5) * 120;
+          const x = px + vx * gone, y = py + 0.5 * 1500 * gone * gone, a = (evHash(j, i) - 0.5) * 8 * gone, L = (s.x1 - s.x0) / 6 * 0.9;
+          g.globalAlpha = Math.max(0, 1 - gone / 1.4); g.save(); g.translate(x, y); g.rotate(a);
+          g.shadowColor = col; g.shadowBlur = 12; g.strokeStyle = col; g.lineWidth = 12; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(-L / 2, 0); g.lineTo(L / 2, 0); g.stroke(); g.restore();
+        }
+        g.restore();
+      }
+      // wieder da: baut sich von den Enden her auf (0,35 s)
+      if (uc >= 0 && t >= uc) {
+        const q = Math.min(1, (t - uc) / 0.35), mx = (s.x0 + s.x1) / 2, my = (s.ya + s.yb) / 2;
+        neonTube(g, [[s.x0, s.ya], [s.x0 + (mx - s.x0) * q, s.ya + (my - s.ya) * q]], 20, col, q);
+        neonTube(g, [[s.x1, s.yb], [s.x1 + (mx - s.x1) * q, s.yb + (my - s.yb) * q]], 20, col, q);
+      } else {                                            // offen: gestrichelte Kante als Hinweis
+        g.save(); g.setLineDash([8, 12]); g.strokeStyle = 'rgba(255,138,60,0.45)'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(s.x0, s.ya); g.lineTo(s.x1, s.yb); g.stroke(); g.restore();
+      }
+    });
+    // 2 · Sprungpolster (nur das aus dem Plan; die anderen Kandidaten bleiben unsichtbar)
+    const pl = el.plan(sim), P = el.pads[pl.pad];
+    if (P) {
+      const used = el.pr >= 0, k = used ? Math.min(1, (t - el.pt) / 0.25) : 0, sq = used ? Math.max(0, 1 - (t - el.pt) / 0.18) : 0;
+      g.save(); g.translate(P.x, P.y); g.rotate(P.a);
+      const w = 1.5 * r, hh = r * (0.55 + 0.35 * (used ? Math.min(1, (t - el.pt) / 0.12) : 0)) * (1 - 0.6 * sq);
+      g.globalAlpha = used ? 1 - 0.6 * k : 1;
+      g.strokeStyle = NEON.lm; g.shadowColor = NEON.lm; g.shadowBlur = used ? 8 : 16 + 8 * Math.sin(t * TAU * 1.5); g.lineWidth = 4; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(-w * 0.7, -6);
+      for (let i = 1; i <= 4; i++) g.lineTo((i % 2 ? -1 : 1) * w * 0.5, -6 - hh * i / 4);   // Feder im Zickzack
+      g.stroke();
+      g.lineWidth = 6; g.beginPath(); g.moveTo(-w, -6 - hh); g.lineTo(w, -6 - hh); g.stroke();
+      if (!used) {                                         // Pfeil nach oben, atmet
+        const b = 0.5 + 0.5 * Math.sin(t * TAU * 1.2);
+        g.lineWidth = 3; g.globalAlpha = 0.5 + 0.4 * b; g.beginPath();
+        g.moveTo(-r * 0.4, -hh - r * 0.6 - 6 * b); g.lineTo(0, -hh - r * 1.0 - 6 * b); g.lineTo(r * 0.4, -hh - r * 0.6 - 6 * b); g.stroke();
+      }
+      g.restore();
+    }
+    // 3 · Kapseln: liegen fest (Plan). Gesperrt klein, grau, mit Schloss und ohne Puls; beim Scharfwerden (ca) ploppen
+    // sie auf und schweben dann pulsierend; beim Nehmen (ct) fliegen sie in 0,16 s in die Murmel und sind danach ganz weg
+    const C = pl.caps;
+    for (let c = 0; c < C.length; c++) {
+      const q = C[c], ct = el['ct' + c], ca = el['ca' + c], y0 = q.y - r * 0.35;
+      if (ct >= 0 && t >= ct) {
+        const w = t - ct, u = w < CAP_SUCK ? sim.runners.find((p) => p.rid === el['cr' + c]) : null;
+        if (!u) continue;
+        const e = w / CAP_SUCK, ee = e * e;
+        lavaCapsule(g, q.x + (u.pm.x - q.x) * ee, y0 + (u.pm.y - y0) * ee, r * 1.08 * (1 - 0.65 * e), t + c * 0.37, q.kind, q.dir, true, 9);
+        continue;
+      }
+      const on = ca >= 0 && t >= ca, bob = on ? r * 0.12 * Math.sin(t * TAU * 0.8 + c * 1.7) * Math.min(1, (t - ca) / 0.4) : 0;
+      lavaCapsule(g, q.x, y0 - bob, r * 1.08, t + c * 0.37, q.kind, q.dir, on, on ? t - ca : 0);
+    }
+  }
+  function crackLines(g, s, k, j) {
+    if (k <= 0) return;
+    g.save(); g.strokeStyle = `rgba(255,180,90,${(0.35 + 0.5 * k).toFixed(3)})`; g.lineWidth = 2; g.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const f = 0.15 + 0.7 * evHash(i + 3, j), x = s.x0 + (s.x1 - s.x0) * f, y = s.ya + (s.yb - s.ya) * f, L = 9 * k;
+      g.beginPath(); g.moveTo(x, y - L); g.lineTo(x + 3, y - L * 0.2); g.lineTo(x - 2, y + L * 0.3); g.lineTo(x + 2, y + L); g.stroke();
+    }
+    g.restore();
+  }
+  /** Tempo-Kapsel (J10, vierte Fassung): Neon-Sechseck etwa in Murmelgröße, Farbe und Zeichen je Art (BOOST grün ein
+   *  Pfeil, TURBO blau zwei Pfeile, ROCKET pink Rakete), Pfeile in Fahrtrichtung dir. Schwebt und pulsiert; bevor sie
+   *  zündet (die Führende ist noch nicht vorbei), ruhiger und etwas blasser; beim Zünden ein kurzer Blitz. */
+  // Kapsel (14.12., „für Zuschauer klar“): gesperrt LOCK_S der Größe, grau, Schloss; Aufploppen POP_T s; Sog CAP_SUCK s
+  const LOCK_S = 0.68, POP_T = 0.32, CAP_SUCK = 0.16;
+  function lavaCapsule(g, x, y, R, t, kind, dir, on, onAge) {
+    if (!on) { lockedCapsule(g, x, y, R * LOCK_S, kind, dir); return; }
+    const col = EVC[kind], p = 0.5 + 0.5 * Math.sin(t * TAU * 2.2), a0 = onAge;
+    // Aufploppen: von der gesperrten Größe auf 1,35 und zurück auf 1; Puls blendet danach ein
+    const pop = a0 < 0.1 ? LOCK_S + (1.35 - LOCK_S) * (1 - (1 - a0 / 0.1) ** 2) : a0 < POP_T ? 1.35 - 0.35 * smooth((a0 - 0.1) / (POP_T - 0.1)) : 1;
+    const pk = Math.min(1, Math.max(0, (a0 - POP_T) / 0.3)), flash = Math.max(0, 1 - a0 / POP_T);
+    if (a0 < 0.55) { const q = a0 / 0.55; g.save(); g.globalAlpha = 1 - q; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 18; g.lineWidth = 7 * (1 - q) + 1.5; g.beginPath(); g.arc(x, y, R * (1.1 + 2.6 * q), 0, TAU); g.stroke(); g.restore(); }
+    g.save(); g.translate(x, y);
+    const gR = R * (2.0 + 0.35 * p * pk + 1.2 * flash), gl = g.createRadialGradient(0, 0, R * 0.4, 0, 0, gR);
+    gl.addColorStop(0, hexA(col, 0.5 + 0.4 * flash)); gl.addColorStop(1, hexA(col, 0));
+    g.fillStyle = gl; g.beginPath(); g.arc(0, 0, gR, 0, TAU); g.fill();
+    const s = R * pop * (1 + 0.07 * p * pk);
+    capHex(g, s); g.fillStyle = 'rgba(16,12,44,0.94)'; g.fill();
+    g.shadowColor = col; g.shadowBlur = 22; g.strokeStyle = col; g.lineWidth = R * 0.16 * pop; g.lineJoin = 'round'; g.stroke();
+    capSign(g, R * pop, kind, dir, [[R * 0.22 * pop, col], [R * 0.09 * pop, '#ffffff']]);
+    if (flash > 0) { g.globalAlpha = 0.7 * flash; capHex(g, s); g.fillStyle = '#ffffff'; g.fill(); }
+    g.restore();
+    if (a0 < 0.35) capBurst(g, x, y, R * 1.3, a0 * 1.3, col);                   // Zünden: Strahlen
+    if (a0 < POP_T) {                                                            // das Schloss springt ab
+      const q = a0 / POP_T;
+      g.save(); g.globalAlpha = 1 - q; g.translate(x + R * LOCK_S * 0.66 + R * 0.6 * q, y + R * LOCK_S * 0.52 - R * 1.6 * q + R * 2.4 * q * q); g.rotate(0.9 * q);
+      lockIcon(g, R * LOCK_S * 0.78); g.restore();
+    }
+  }
+  const smooth = (k) => { const q = Math.max(0, Math.min(1, k)); return q * q * (3 - 2 * q); };
+  function capHex(g, s) { g.beginPath(); for (let i = 0; i < 6; i++) { const q = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](Math.cos(q) * s, Math.sin(q) * s); } g.closePath(); }
+  /** Zeichen der Art (BOOST ein Pfeil, TURBO zwei, ROCKET Rakete), Pfeile in Fahrtrichtung dir; layers [Breite, Farbe]. */
+  function capSign(g, R, kind, dir, layers) {
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const a = R * 0.36, chev = (ox) => { g.beginPath(); g.moveTo(dir * (ox - a * 0.5), -a); g.lineTo(dir * (ox + a * 0.5), 0); g.lineTo(dir * (ox - a * 0.5), a); g.stroke(); };
+    for (const [w, c] of layers) {
+      g.strokeStyle = c; g.lineWidth = w;
+      if (kind === 0) chev(0);
+      else if (kind === 1) { chev(-a * 0.55); chev(a * 0.55); }
+      else {                                                                          // Rakete schräg nach vorn oben
+        g.save(); g.rotate(dir > 0 ? -0.7 : 0.7);
+        g.beginPath(); g.moveTo(-a * 0.9 * dir, 0); g.lineTo(a * 0.6 * dir, 0); g.moveTo(a * 0.05 * dir, -a * 0.55); g.lineTo(a * 0.75 * dir, 0); g.lineTo(a * 0.05 * dir, a * 0.55); g.stroke();
+        g.restore();
+      }
+    }
+  }
+  /** Gesperrte Kapsel: klein, grau, ohne Schein und Puls, Zeichen nur blass, kleines Schloss unten rechts. */
+  function lockedCapsule(g, x, y, R, kind, dir) {
+    g.save(); g.translate(x, y);
+    capHex(g, R); g.fillStyle = 'rgba(24,22,36,0.9)'; g.fill();
+    g.strokeStyle = '#7a7e94'; g.lineWidth = R * 0.16; g.lineJoin = 'round'; g.stroke();
+    capSign(g, R, kind, dir, [[R * 0.16, '#686c82']]);
+    g.translate(R * 0.66, R * 0.52); lockIcon(g, R * 0.78);
+    g.restore();
+  }
+  /** Schloss, Mitte (0, 0), Höhe etwa 2 S. */
+  function lockIcon(g, S) {
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.strokeStyle = 'rgba(10,8,20,0.9)'; g.lineWidth = S * 0.62; g.beginPath(); g.arc(0, -S * 0.2, S * 0.48, Math.PI, 0); g.stroke();
+    g.strokeStyle = '#cfd2de'; g.lineWidth = S * 0.26; g.beginPath(); g.arc(0, -S * 0.2, S * 0.48, Math.PI, 0); g.stroke();
+    g.fillStyle = 'rgba(10,8,20,0.9)'; g.beginPath(); g.roundRect(-S * 0.85, -S * 0.32, S * 1.7, S * 1.32, S * 0.28); g.fill();
+    g.fillStyle = '#cfd2de'; g.beginPath(); g.roundRect(-S * 0.7, -S * 0.18, S * 1.4, S * 1.04, S * 0.2); g.fill();
+    g.fillStyle = '#4a4d60'; g.beginPath(); g.arc(0, S * 0.28, S * 0.17, 0, TAU); g.fill();
+  }
+  const hexA = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a.toFixed(3)})`;
+  function capBurst(g, x, y, r, w, col) {
+    if (w > 0.5) return;
+    const q = w / 0.5;
+    g.save(); g.globalAlpha = 1 - q; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 16; g.lineWidth = 5 * (1 - q) + 1;
+    g.beginPath(); g.arc(x, y, r * (0.8 + 1.6 * q), 0, TAU); g.stroke();
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8, R0 = r * (0.9 + 1.2 * q), R1 = R0 + r * 0.5; g.beginPath(); g.moveTo(x + Math.cos(a) * R0, y + Math.sin(a) * R0); g.lineTo(x + Math.cos(a) * R1, y + Math.sin(a) * R1); g.stroke(); }
+    g.restore();
+  }
+  /** Nach den Murmeln: Tempo-Spuren je Kapsel. BOOST Lime-Streifen, TURBO lange Cyan-Streifen mit Flamme, ROCKET
+   *  Magenta-Feuerschweif und Knall beim Abheben. Alles aus Aufnahmezeit, Lage und Tempo der Murmel. */
+  function lavaEvFront(g, el, sim) {
+    const t = sim.t, r = sim.r, E = el.EV, T = [E.boost.T, E.turbo.T, E.rocket.T + 0.5];
+    const C = el.plan(sim).caps;
+    for (let c = 0; c < C.length; c++) {
+      const ct = el['ct' + c];
+      if (ct < 0 || t < ct) continue;
+      const u = sim.runners.find((q) => q.rid === el['cr' + c]);
+      if (!u || !u.pm.active || u.out) continue;
+      const m = u.pm, kind = C[c].kind, w = t - ct, D = T[kind];
+      // Schein für die Wirkdauer (Regel 5: eine Kapsel auf einmal, also nie zwei Scheine an einer Murmel)
+      if (w < D + 0.25) capAura(g, m, r, w, D, EVC[kind]);
+      if (w >= D + 0.3) continue;
+      const v = Math.hypot(m.vx, m.vy) || 1, dx = -m.vx / v, dy = -m.vy / v, nx = -dy, ny = dx;
+      const a = Math.min(1, w / 0.1) * Math.min(1, (D + 0.3 - w) / 0.3), col = EVC[kind];
+      g.save(); g.lineCap = 'round';
+      if (w < 0.4) capBurst(g, m.x, m.y, r * (kind === 1 ? 1.25 : 1.1), w * 1.25, col);   // Knall beim Stoß und Abheben
+      if (kind >= 1) {                                                                 // Flamme hinter der Murmel
+        const L = r * (kind === 2 ? 2.6 : 1.8) * (0.85 + 0.15 * Math.sin(t * TAU * 9)), bx = m.x + dx * r * 0.7, by = m.y + dy * r * 0.7;
+        const fg = g.createLinearGradient(bx, by, bx + dx * L, by + dy * L);
+        fg.addColorStop(0, 'rgba(255,242,122,0.95)'); fg.addColorStop(0.4, kind === 2 ? 'rgba(255,79,216,0.8)' : 'rgba(255,140,40,0.8)'); fg.addColorStop(1, 'rgba(255,60,20,0)');
+        g.globalAlpha = a; g.fillStyle = fg; g.beginPath();
+        g.moveTo(bx + nx * r * 0.55, by + ny * r * 0.55); g.quadraticCurveTo(bx + dx * L * 0.5 + nx * r * 0.4, by + dy * L * 0.5 + ny * r * 0.4, bx + dx * L, by + dy * L);
+        g.quadraticCurveTo(bx + dx * L * 0.5 - nx * r * 0.4, by + dy * L * 0.5 - ny * r * 0.4, bx - nx * r * 0.55, by - ny * r * 0.55); g.closePath(); g.fill();
+      }
+      g.globalAlpha = a; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 12;
+      const n = kind === 1 ? 2 : 1, len = kind === 1 ? 1.8 : 1.2;
+      for (let i = -n; i <= n; i++) {
+        if (kind >= 1 && i === 0) continue;                                            // die Mitte gehört der Flamme
+        const ox = nx * i * r * 0.5, oy = ny * i * r * 0.5, ph = (t * 4 + i * 0.3 + 5) % 1, L = r * (len + 0.8 * ph);
+        g.lineWidth = 4 - 0.8 * Math.abs(i); g.beginPath(); g.moveTo(m.x + ox + dx * r * 1.1, m.y + oy + dy * r * 1.1); g.lineTo(m.x + ox + dx * (r * 1.1 + L), m.y + oy + dy * (r * 1.1 + L)); g.stroke();
+      }
+      g.restore();
+    }
+  }
+
+  /** Wirkung an der Murmel: Blitz beim Nehmen, Schein und Schweif in der Kapselfarbe, Ring mit der Restzeit (läuft im
+   *  Uhrzeigersinn leer). Nur aus Aufnahmezeit, Lage und Tempo (Seek-Regel). */
+  function capAura(g, m, r, w, D, col) {
+    const k = Math.min(1, w / 0.08) * Math.min(1, (D + 0.25 - w) / 0.25), v = Math.hypot(m.vx, m.vy);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    if (v > 60) {                                                                   // Schweif gegen die Fahrtrichtung
+      const dx = -m.vx / v, dy = -m.vy / v, nx = -dy, ny = dx, L = r * (1.5 + 3.5 * Math.min(1, v / 1100)), bx = m.x + dx * r * 0.75, by = m.y + dy * r * 0.75;
+      const tg = g.createLinearGradient(bx, by, bx + dx * L, by + dy * L);
+      tg.addColorStop(0, hexA(col, 0.55 * k)); tg.addColorStop(1, hexA(col, 0));
+      g.fillStyle = tg; g.beginPath(); g.moveTo(bx + nx * r * 0.7, by + ny * r * 0.7);
+      g.quadraticCurveTo(bx + dx * L * 0.5 + nx * r * 0.45, by + dy * L * 0.5 + ny * r * 0.45, bx + dx * L, by + dy * L);
+      g.quadraticCurveTo(bx + dx * L * 0.5 - nx * r * 0.45, by + dy * L * 0.5 - ny * r * 0.45, bx - nx * r * 0.7, by - ny * r * 0.7); g.closePath(); g.fill();
+    }
+    const fl = Math.max(0, 1 - w / 0.3), R = r * (1.9 + 1.3 * fl), gl = g.createRadialGradient(m.x, m.y, r * 0.98, m.x, m.y, R);
+    gl.addColorStop(0, hexA(col, (0.42 + 0.5 * fl) * k)); gl.addColorStop(1, hexA(col, 0));
+    g.fillStyle = gl; g.beginPath(); g.arc(m.x, m.y, R, 0, TAU); g.arc(m.x, m.y, r * 0.98, 0, TAU, true); g.fill();   // Ring: die Murmel bleibt frei
+    g.globalCompositeOperation = 'source-over';
+    if (w < 0.3) { const q = w / 0.3; g.globalAlpha = 1 - q; g.strokeStyle = '#ffffff'; g.lineWidth = 5 * (1 - q) + 1; g.beginPath(); g.arc(m.x, m.y, r * (1.05 + 0.9 * q), 0, TAU); g.stroke(); }
+    const left = Math.max(0, 1 - w / D);
+    if (left > 0) {
+      g.globalAlpha = k; g.lineCap = 'round'; g.strokeStyle = 'rgba(10,8,24,0.55)'; g.lineWidth = 7; g.beginPath(); g.arc(m.x, m.y, r * 1.38, 0, TAU); g.stroke();
+      g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.lineWidth = 4.5; g.beginPath(); g.arc(m.x, m.y, r * 1.38, -Math.PI / 2, -Math.PI / 2 + TAU * left); g.stroke();
+    }
+    g.restore();
+  }
+
+  function lavaMark(g, x, y, r, k, warn, t) {
+    const p = 0.5 + 0.5 * Math.sin(t * TAU * (2 + 2 * warn));
+    g.save(); g.globalAlpha = k; g.globalCompositeOperation = 'lighter';
+    const R = r * (1.8 + 0.5 * warn), gl = g.createRadialGradient(x, y, r * 0.6, x, y, R);
+    gl.addColorStop(0, `rgba(255,40,30,${(0.35 + 0.35 * warn * p).toFixed(3)})`); gl.addColorStop(1, 'rgba(255,30,20,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = `rgba(255,70,60,${(0.55 + 0.4 * warn).toFixed(3)})`; g.lineWidth = r * 0.12; g.beginPath(); g.arc(x, y, r * 1.02, 0, TAU); g.stroke();
+    // Schweißtropfen: je Zyklus einer links und rechts, fliegen im Bogen weg und fallen
+    for (let j = 0; j < 4; j++) {
+      const per = 0.55 - 0.15 * warn, u = ((t / per) + j * 0.25) % 1, side = j % 2 ? 1 : -1, a0 = -Math.PI / 2 + side * 0.7;
+      const sx = x + Math.cos(a0) * r * 0.95 + side * u * r * 0.9, sy = y + Math.sin(a0) * r * 0.95 - u * r * 0.3 + u * u * r * 1.6, q = r * (0.16 - 0.06 * u);
+      g.fillStyle = `rgba(190,235,255,${(0.95 * (1 - u)).toFixed(3)})`;
+      g.beginPath(); g.moveTo(sx, sy - q * 1.8); g.quadraticCurveTo(sx + q, sy - q * 0.2, sx, sy + q); g.quadraticCurveTo(sx - q, sy - q * 0.2, sx, sy - q * 1.8); g.fill();
+    }
+    g.restore();
+  }
+
   /** Riesenschneeball (type 'chaser', skin 'snowball', Finale F1): Vor dem Start liegt er hinter einem Holzkeil, der
    *  beim Start wegkippt. Gefangene Murmeln stecken im Ball und drehen mit; der Ball wächst je Fang. Am Ende der Bahn
    *  zerplatzt er an der Wand zu einem Schneehaufen. Liest nur den Zustand (s, n, rid, a, startAt, endAt). */
@@ -4225,6 +5634,7 @@
       case 'redbox': { redBoxArt(g, el, sim.r); return; }
       case 'freezer': { freezerArt(g, el, sim, rt); return; }
       case 'chaser': { snowballArt(g, el, sim); return; }
+      case 'hunter': { if (el.kind !== 'storm') hunterArt(g, el, sim); return; }   // die Wolke zeichnet der Renderer nach den Murmeln (stormArt)
       case 'claw': { clawMachine(g, el, sim); return; }
       case 'cupsf': { cupsFinalArt(g, el, sim, rt); return; }
       case 'doorf': { doorFinalArt(g, el, sim, rt); return; }
@@ -4451,7 +5861,7 @@
     const big = mood === 'fall' ? 1.18 : mood === 'fear' ? 1.1 : 1, tiny = mood === 'fall' || mood === 'fear';
     const ex = r * 0.34, ey = -r * 0.14, rx = r * 0.27 * big, ry = r * 0.33 * big;
     const lwE = Math.max(1, r * 0.06), lwL = Math.max(1.4, r * 0.1), lid = mixA(base, '#ffffff', 0.62);
-    const closed = blink || mood === 'hit' || mood === 'win' || mood === 'out';
+    const closed = blink || mood === 'hit' || mood === 'win' || mood === 'out' || mood === 'zap';
     g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
     for (const s of [-1, 1]) {
       const cx = x + s * ex + lx * r * 0.06, cy = y + ey + ly * r * 0.05;
@@ -4460,6 +5870,9 @@
       g.fillStyle = closed ? lid : '#ffffff'; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill();
       if (blink) { g.beginPath(); g.moveTo(cx - rx * 0.8, cy); g.lineTo(cx + rx * 0.8, cy); line(Math.max(1.2, r * 0.08)); }
       else if (mood === 'hit') { g.beginPath(); g.moveTo(cx + s * rx * 0.55, cy - ry * 0.5); g.lineTo(cx - s * rx * 0.5, cy); g.lineTo(cx + s * rx * 0.55, cy + ry * 0.5); line(lwL); }
+      else if (mood === 'zap') {                                         // vom Blitz getroffen (J2): Kreuz-Augen
+        g.beginPath(); g.moveTo(cx - rx * 0.55, cy - ry * 0.45); g.lineTo(cx + rx * 0.55, cy + ry * 0.45); g.moveTo(cx + rx * 0.55, cy - ry * 0.45); g.lineTo(cx - rx * 0.55, cy + ry * 0.45); line(lwL);
+      }
       else if (mood === 'win') { g.beginPath(); g.arc(cx, cy + ry * 0.38, rx * 0.72, Math.PI * 1.14, Math.PI * 1.86); line(lwL); }
       else if (mood === 'out') { g.beginPath(); g.arc(cx, cy - ry * 0.4, rx * 0.72, Math.PI * 0.16, Math.PI * 0.84); line(lwL); }
       else if (mood === 'dizzy') {
@@ -4726,5 +6139,7 @@
   }
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,
-    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, iceFront };
+    levelBackground, levelDepth, levelFar, dotPattern, scaffold, pit, peg, sign, hole, clawFront, cupsFront, doorFront, iceFront, huntMark, huntAt, stormArt, stormMark, stormEdge, STORM,
+    PAPER, paperSheet, paperDesk, paperElement, sparkList, sparkFlight, sparkHead, paperSpring, burnArt, burnFront, burnMark, burnTop,
+    NEON, neonStage, neonElement, neonExit, lavaWave, lavaHeat, lavaArt, lavaBombs, lavaFlight, lavaFront, lavaMark, bombHead, lavaEvents, lavaEvFront, EVC, capColor: (what) => EVC[['BOOST', 'TURBO', 'ROCKET'].indexOf(what)] || null };
 })(typeof window !== 'undefined' ? window : globalThis);

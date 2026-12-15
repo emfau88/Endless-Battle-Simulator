@@ -802,3 +802,257 @@ test('Ton für Shorts (Fahrplan P1): Klänge zu Meldungen und Grundgeräusch nur
     { cfg: { params: sc.normalizeParams({ mode: 'level', levelId: 'sp-probe' }), video: { aspect: '9:16', volume: {} } } });
   assert.equal(plan.events[3].gain, 1); assert.equal(plan.events.filter((d) => d.gain > 0).length, 3);
 });
+
+test('Jagd (J1): Probe-Strecke in beiden Formaten, genau escape am Ausgang, Abstand der Fänge; Laden mitten in der Jagd bleibt gleich', () => {
+  const HK = EBS.KnockoutHunt;
+  assert.equal(EBS.KnockoutLiga.OUT_KINDS.eaten.fam, 'hunt'); assert.equal(EBS.KnockoutLiga.OUT_KINDS.zapped.fam, 'hunt');
+  assert.equal(EBS.KnockoutLiga.OUT_KINDS.slimed.fam, 'hunt');
+  assert.ok(/in Arbeit/.test(LEVELS['jagd-probe'].menu)); assert.ok(menu().some(([id]) => id === 'jagd-probe'));
+  assert.equal(resolve({ levelId: 'jagd-probe' }, true).id, 'jagd-probe-hoch');
+  assert.equal(resolve({ levelId: 'jagd-probe-hoch' }, false).id, 'jagd-probe');
+  assert.deepEqual(Array.from(HK.STATE).filter((k) => !/^(rid|ct|sa|sx|sy|sv)\d+$|^sk$/.test(k)).length, 16);
+  for (const [aspect, levelId, seed] of [['9:16', 'jagd-probe-hoch', 1], ['16:9', 'jagd-probe', 1]]) {
+    const make = () => makeSim(EBS, { seed, aspect, params: { mode: 'level', levelId: 'jagd-probe', intro: 'off' } });
+    const a = make(); let left = -1, winT = -1;
+    assert.equal(a.level.id, levelId); assert.ok(a.hunter && a.hunt);
+    for (let n = 0; a.phase !== 'end' && n < 60 * 300; n++) {
+      a.stepOnce();
+      if (left < 0 && a.winnerT >= 0) { left = a.runners.filter((u) => !u.out).length; winT = a.t; }
+    }
+    assert.ok(a.snapshot().ended && a.checkInvariants().ok, aspect); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+    assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+    const H = a.hunt, z = a.hunter;
+    assert.equal(left, H.escape, `${aspect}: genau ${H.escape} am Ausgang`);
+    const ct = []; for (let i = 0; i < z.n; i++) ct.push(z['ct' + i]);
+    const hunt = ct.filter((t) => t < winT - 1e-9);
+    for (let i = 1; i < hunt.length; i++) assert.ok(hunt[i] - hunt[i - 1] >= H.gapMin - 1e-9, `${aspect}: Abstand ${hunt[i] - hunt[i - 1]}`);
+    const outs = a.notes.filter((n) => n.kind === 'out');
+    assert.ok(outs.length > 0 && outs.every((n) => n.how === 'eaten'), `${aspect}: Aus-Grund eaten`);
+    assert.ok(![...Array(z.n).keys()].some((i) => z['rid' + i] === a.winner), 'die Siegerin wird nie gefressen');
+    // Sichern nach dem ersten Fang, in eine neue Simulation laden: gleiches Rennen, gleicher Jäger
+    const b = make();
+    while (!(b.hunter.n === 1)) b.stepOnce();
+    const c = make(); c.loadState(b.saveState());
+    for (let n = 0; c.phase !== 'end' && n < 60 * 300; n++) c.stepOnce();
+    assert.equal(c.stateHash(), a.stateHash(), `${aspect}: Laden gleich`);
+    for (const k of HK.STATE) assert.equal(c.hunter[k], z[k], `${aspect}: Jäger ${k}`);
+  }
+  // Alte Level kennen keinen Jäger
+  const old = run(3, { levelId: 'clocktower' }, PORTRAIT);
+  assert.equal(old.hunt, null); assert.equal(old.hunter, null);
+});
+
+test('Jagd (J2): Gewitterwolke und STORM TOWER: Länge, erster Fang, Kante steigt nie, Marke springt, Laden gleich', () => {
+  const HK = EBS.KnockoutHunt, L = LEVELS.stormtower;
+  assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'storm'); assert.equal(L.rules.hunt.escape, 1);
+  assert.deepEqual([L.rules.hunt.first, L.rules.hunt.beat], [3.5, 1.8]); assert.equal(L.sound, 'cues'); assert.ok(/in Arbeit/.test(L.menu));
+  for (const room of ['shortcut', 'alley', 'gum', 'bounce', 'speed']) assert.ok(HK.STORM_ROOMS.includes(room), room);
+  assert.equal(EBS.KnockoutCues.cueOf({ kind: 'out', how: 'zapped' }), 'cue_zap');
+  // Seed 164 (Seed-Suche J2): Die Marke springt viermal, die Siegerin COCOA war vorher markiert
+  const make = () => makeSim(EBS, { seed: 164, aspect: '9:16', params: { mode: 'level', levelId: 'stormtower', intro: 'off' } });
+  const a = make(), marked = new Set(), cues = new Set();
+  let ey = a.hunter.ey, rose = 0, seen = 0;
+  for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) {
+    a.stepOnce();
+    if (a.hunter.ey < ey - 1e-9) rose++;
+    ey = a.hunter.ey;
+    if (a.hunter.mark >= 0) marked.add(a.hunter.mark);
+    for (; seen < a.eventSeq; seen++) cues.add(a.events[seen % a.events.length].type);
+  }
+  const z = a.hunter;
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.ok(z.ct0 < 4, `erster Fang ${z.ct0}`);
+  assert.equal(rose, 0, 'die Kante steigt nie');
+  assert.equal(z.n, 11); assert.equal(a.runners.filter((u) => !u.out).length, 1);
+  assert.ok(a.notes.filter((q) => q.kind === 'out').every((q) => q.how === 'zapped'));
+  assert.ok(z.jumps >= 2 && marked.has(a.winner), `Sprünge ${z.jumps}, Siegerin markiert ${marked.has(a.winner)}`);
+  assert.equal(a.roster[a.winner].name, 'COCOA');
+  assert.ok(cues.has('cue_rumble') && cues.has('cue_zap'), 'Grollen und Blitz im Ton');
+  // Sichern nach dem dritten Fang, in eine neue Simulation laden: gleiches Rennen, gleiche Wolke
+  const b = make();
+  while (b.hunter.n < 3) b.stepOnce();
+  const c = make(); c.loadState(b.saveState());
+  for (let n = 0; c.phase !== 'end' && n < 60 * 40; n++) c.stepOnce();
+  assert.equal(c.stateHash(), a.stateHash());
+  for (const k of HK.STATE) assert.equal(c.hunter[k], z[k], `Wolke ${k}`);
+  // Die Probe-Strecke nimmt die Wolke auch quer (Jäger wählbar)
+  const q = makeSim(EBS, { seed: 2, aspect: '16:9', params: { mode: 'level', levelId: 'jagd-probe', intro: 'off', hunter: 'storm' } });
+  for (let n = 0; q.phase !== 'end' && n < 60 * 120; n++) q.stepOnce();
+  assert.ok(q.snapshot().ended && q.hunter.n > 0 && q.notes.filter((x) => x.kind === 'out').every((x) => x.how === 'zapped'));
+});
+
+test('Jagd (J9): THE MAP IS BURNING: Länge, erster Fang bis 3 s, Kamera folgt dem Blatt (Schutzzone), Funkenflug, Duell am Tor, Laden gleich', () => {
+  const HK = EBS.KnockoutHunt, L = LEVELS.papermap, S = HK.SAFE;
+  assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'burn'); assert.equal(L.rules.hunt.escape, 1);
+  assert.equal(L.sound, 'cues'); assert.ok(/in Arbeit/.test(L.menu)); assert.ok(L.paper && L.safe && L.cam.follow);
+  assert.deepEqual({ ...S }, { top: 180, bottom: 420, right: 150 });
+  assert.equal(HK.KIND.burn.how, 'burned'); assert.equal(EBS.KnockoutCues.cueOf({ kind: 'out', how: 'burned' }), 'cue_whoosh');
+  // Seed 8 (Seed-Suche J9, zweite Nachbesserung): drei Funken; am Tor trifft einer die führende RUBY, LIME führt 5 s vor
+  // dem Ziel nicht und entkommt, ROSIE verbrennt im selben Augenblick
+  const make = () => makeSim(EBS, { seed: 8, aspect: '9:16', params: { mode: 'level', levelId: 'papermap', intro: 'off' } });
+  const a = make(), marked = new Set(), cues = new Set();
+  // Erstes Bild: das ganze Blatt
+  assert.deepEqual([a.cam.x, a.cam.y, a.cam.z], [540, 960, 1]);
+  const scr = (x, y) => [(x - a.cam.x) * a.cam.z + 540, (y - a.cam.y) * a.cam.z + 960], safe = ([x, y]) => x > 0 && x < 1080 - S.right && y > S.top && y < 1920 - S.bottom;
+  let ey = a.hunter.ey, rose = 0, seen = 0, fast = 0, zmax = 0, px = a.cam.x, py = a.cam.y, winSafe = null, holdZ = 0, lead = [];
+  for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) {
+    a.stepOnce();
+    if (a.hunter.ey < ey - 1e-9) rose++;
+    ey = a.hunter.ey;
+    // ruhige Kamera: höchstens 600 Bildpunkte je Sekunde, Murmel höchstens 110 Bildpunkte groß
+    if (Math.hypot(a.cam.x - px, a.cam.y - py) * a.cam.z / a.dt > 600) fast++;
+    px = a.cam.x; py = a.cam.y; zmax = Math.max(zmax, a.cam.z);
+    if (a.holdT >= 0 && a.winnerT < 0) holdZ = Math.max(holdZ, a.cam.z);
+    const live = a.runners.filter((u) => !u.out); if (live.length) lead.push([a.t, live.reduce((p, q) => (q.prog > p.prog ? q : p)).rid]);
+    if (a.winnerT >= 0 && winSafe === null) { const w = a.runners.find((u) => u.rid === a.winner); winSafe = safe(scr(w.pm.x, w.pm.y)); }
+    if (a.hunter.mark >= 0) marked.add(a.hunter.mark);
+    for (; seen < a.eventSeq; seen++) cues.add(a.events[seen % a.events.length].type);
+  }
+  const z = a.hunter;
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.ok(z.ct0 <= 3, `erster Fang ${z.ct0}`);
+  assert.equal(fast, 0, 'keine schnellen Schwenks'); assert.ok(zmax > 1.3 && zmax * 2 * a.r <= 110 + 1e-6, `Zoom ${zmax}`);
+  assert.ok(winSafe, 'Siegerin im sicheren Feld');
+  assert.equal(rose, 0, 'die Brandkante steigt nie');
+  assert.equal(z.n, 11); assert.equal(a.runners.filter((u) => !u.out).length, 1);
+  assert.ok(a.notes.filter((q) => q.kind === 'out').every((q) => q.how === 'burned'));
+  assert.ok(z.jumps >= 2 && marked.size >= 3, `Sprünge ${z.jumps}, Markierte ${marked.size}`);
+  assert.equal(a.roster[a.winner].name, 'LIME');
+  // Funkenflug: drei Funken, einer am Tor (Duell), die Führende fällt ins Brandloch
+  const sv = [0, 1, 2, 3, 4, 5].map((k) => z['sv' + k]).filter((r) => r >= 0);
+  assert.ok(z.sk >= 3 && sv.length >= 1, `Funken ${z.sk}, Opfer ${sv.length}`);
+  assert.ok(a.holdOpen, 'das Tor vor dem Ausgang hat geöffnet');
+  const at5 = lead.filter(([t]) => t <= a.winnerT - 5).pop();
+  assert.notEqual(at5[1], a.winner, 'die Siegerin führt 5 s vor dem Ziel nicht');
+  // Duell: das Bild zoomt schon vor dem Sieg heran (erste Fassung: erst beim Sieg)
+  assert.ok(holdZ > 1.25, `Zoom im Duell ${holdZ}`);
+  assert.ok(cues.has('cue_crackle') && cues.has('cue_whoosh'), 'Knistern und Auffauchen im Ton');
+  // Sichern nach dem vierten Fang, in eine neue Simulation laden: gleiches Rennen, gleicher Brandrand
+  const b = make();
+  while (b.hunter.n < 4) b.stepOnce();
+  const c = make(); c.loadState(b.saveState());
+  for (let n = 0; c.phase !== 'end' && n < 60 * 40; n++) c.stepOnce();
+  assert.equal(c.stateHash(), a.stateHash());
+  for (const k of HK.STATE) assert.equal(c.hunter[k], z[k], `Brandrand ${k}`);
+  // Sichern mitten im Funkenflug (0,4 s nach dem ersten Abflug): gleiches Rennen
+  const d = make();
+  while (!(d.hunter.sk >= 1 && d.t >= d.hunter.sa0 + 0.4)) d.stepOnce();
+  const e = make(); e.loadState(d.saveState());
+  for (let n = 0; e.phase !== 'end' && n < 60 * 40; n++) e.stepOnce();
+  assert.equal(e.stateHash(), a.stateHash());
+});
+test('Jagd (J10): THE LAVA IS RISING: Länge, erster Fang bis 3 s, Kamera steigt mit, Fänge im sicheren Feld, Lavabomben, ruhige Lava, Mini-Ereignisse, Duell am Tor, Laden gleich', () => {
+  const HK = EBS.KnockoutHunt, L = LEVELS.lavarise, S = HK.SAFE;
+  assert.equal(L.format, 'short'); assert.equal(L.castN, 12); assert.equal(L.rules.hunt.kind, 'lava'); assert.equal(L.rules.hunt.escape, 1);
+  assert.equal(L.sound, 'cues'); assert.ok(/in Arbeit/.test(L.menu)); assert.ok(L.lava && L.safe && L.cam.rise);
+  assert.equal(HK.KIND.lava.how, 'melted'); assert.equal(EBS.KnockoutCues.cueOf({ kind: 'out', how: 'melted' }), 'cue_hiss');
+  // Seed 96 (Seed-Suche J10, Regel 5 vom 14.12.: eine Kapsel auf einmal, BOOST und TURBO als Stoß): 5 s vor dem Ziel
+  // führt VIOLET, EMBER gewinnt; eine Lavabombe trifft die Führende; elf Kapseln liegen von Anfang an, acht werden
+  // eingesammelt, jede mit kräftigem Stoß
+  const make = () => makeSim(EBS, { seed: 96, aspect: '9:16', params: { mode: 'level', levelId: 'lavarise', intro: 'off' } });
+  const a = make(), marked = new Set(), cues = new Set();
+  const scr = (x, y) => [(x - a.cam.x) * a.cam.z + 540, (y - a.cam.y) * a.cam.z + 960], safe = ([x, y]) => x > 0 && x < 1080 - S.right && y > S.top && y < 1920 - S.bottom;
+  const St = L.rules.hunt.steady, h = a.dt;
+  let ev = a.hunter.ev, jerk = 0, slow = 0;
+  const evA = a.stage.elements.find((e) => e.type === 'lavaev'), caps = evA.plan(a).caps;
+  let fewCaps = 0, twice = 0; const kicks = [], seenCap = [], glow = (k) => [EBS.KnockoutLava.EV.boost.T, EBS.KnockoutLava.EV.turbo.T, EBS.KnockoutLava.EV.rocket.T + 0.5][k];
+  let ey = a.hunter.ey, sank = 0, seen = 0, fast = 0, px = a.cam.x, py = a.cam.y, winSafe = null, outSafe = 0, outN = 0, lead = [];
+  for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) {
+    const v0 = new Map(a.runners.map((u) => [u.rid, u.pm.vx]));
+    a.stepOnce();
+    // Regel 5: Stoß beim Nehmen (BOOST und TURBO mindestens 300 schneller in Bodenrichtung); nie zwei wirkende Kapseln
+    caps.forEach((c, k) => {
+      if (evA['ct' + k] < 0 || seenCap[k]) return;
+      seenCap[k] = 1; const u = a.runners.find((q) => q.rid === evA['cr' + k]);
+      kicks.push([c.kind, c.dir * (u.pm.vx - v0.get(u.rid))]);
+      if (caps.some((q, j) => j !== k && evA['cr' + j] === u.rid && evA['ct' + j] >= 0 && evA['ct' + j] < evA['ct' + k] && evA['ct' + k] - evA['ct' + j] < glow(q.kind))) twice++;
+    });
+    if (a.hunter.ey > ey + 1e-9) sank++;
+    ey = a.hunter.ey;
+    // ruhige Lava: Tempo ändert sich je Schritt höchstens um acc·h und fällt nach dem Anlaufen nie unter vmin
+    if (Math.abs(a.hunter.ev - ev) > St.acc * h + 1e-6) jerk++;
+    if (a.hunter.t0 >= 0 && a.t > a.hunter.t0 + 2 && a.hunter.ev < St.vmin - 1e-6) slow++;
+    ev = a.hunter.ev;
+    // Kapseln: in den ersten 15 s liegen immer mindestens zwei im Bild
+    if (a.t <= 15) { const n = caps.filter((c, k) => evA['ct' + k] < 0 && (([x, y]) => x > 0 && x < 1080 && y > 0 && y < 1920)(scr(c.x, c.y))).length; if (n < 2) fewCaps++; }
+    if (Math.hypot(a.cam.x - px, a.cam.y - py) * a.cam.z / a.dt > 600) fast++;
+    px = a.cam.x; py = a.cam.y;
+    const live = a.runners.filter((u) => !u.out); if (live.length) lead.push([a.t, live.reduce((p, q) => (q.prog > p.prog ? q : p)).rid]);
+    if (a.winnerT >= 0 && winSafe === null) { const w = a.runners.find((u) => u.rid === a.winner); winSafe = safe(scr(w.pm.x, w.pm.y)); }
+    if (a.hunter.mark >= 0) marked.add(a.hunter.mark);
+    for (; seen < a.eventSeq; seen++) {
+      const ev = a.events[seen % a.events.length]; cues.add(ev.type);
+      if (ev.type === 'knockout') { outN++; if (safe([ev.x, ev.y])) outSafe++; }
+    }
+  }
+  const z = a.hunter;
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Schubs');
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`);
+  assert.ok(z.ct0 <= 3, `erster Fang ${z.ct0}`);
+  assert.equal(fast, 0, 'keine schnellen Schwenks'); assert.ok(a.cam.z * 2 * a.r >= 70 && a.cam.z * 2 * a.r <= 110, `Murmel ${a.cam.z * 2 * a.r} Bildpunkte`);
+  assert.ok(winSafe, 'Siegerin im sicheren Feld');
+  assert.equal(outN, 11); assert.equal(outSafe, outN, 'jeder Fang im sicheren Feld');
+  assert.equal(sank, 0, 'die Lava sinkt nie');
+  assert.equal(jerk, 0, 'die Lava steigt ohne Ruck');
+  assert.ok(caps.length >= 8 && caps.length <= 12, `Kapseln ${caps.length}`); assert.equal(fewCaps, 0, 'immer mindestens zwei Kapseln im Bild');
+  assert.ok(caps.filter((_, k) => evA['ct' + k] >= 0).length >= 4, 'mindestens vier eingesammelt');
+  assert.equal(twice, 0, 'nie zwei wirkende Kapseln an einer Murmel');
+  for (const [kind, dv] of kicks) if (kind < 2) assert.ok(dv >= 300, `Stoß ${dv}`); assert.equal(slow, 0, 'die Lava steigt immer');
+  const what = new Set(a.notes.filter((q) => q.kind === 'phew' || q.kind === 'luck' || q.kind === 'bad').map((q) => q.what || 'PHEW'));
+  for (const w of ['BOOST', 'TURBO', 'ROCKET', 'CRUMBLE', 'BOING']) assert.ok(what.has(w), `Ereignis ${w}`);
+  assert.equal(z.n, 11); assert.equal(a.runners.filter((u) => !u.out).length, 1);
+  assert.ok(a.notes.filter((q) => q.kind === 'out').every((q) => q.how === 'melted'));
+  assert.ok(marked.size >= 3, `Markierte ${marked.size}`);
+  assert.equal(a.roster[a.winner].name, 'EMBER');
+  const sv = [0, 1, 2, 3, 4, 5].map((k) => z['sv' + k]).filter((r) => r >= 0);
+  assert.ok(z.sk >= 3 && sv.length >= 1, `Bomben ${z.sk}, Opfer ${sv.length}`);
+  assert.ok(a.holdOpen, 'das Tor vor dem Ausgang hat geöffnet');
+  const at5 = lead.filter(([t]) => t <= a.winnerT - 5).pop();
+  assert.notEqual(at5[1], a.winner, 'die Siegerin führt 5 s vor dem Ziel nicht');
+  assert.ok(cues.has('cue_bubble'), 'Blubbern im Ton');
+  // Sichern nach dem vierten Fang und mitten im Bombenflug, in eine neue Simulation laden: gleiches Rennen, gleiche Lava
+  // dazu mitten im Bröckeln (Boden offen), mitten im TURBO und mit einer gezündeten, noch liegenden Kapsel
+  const evOf = (s) => s.stage.elements.find((e) => e.type === 'lavaev');
+  for (const stop of [(s) => s.hunter.n >= 4, (s) => s.hunter.sk >= 1 && s.t >= s.hunter.sa0 + 0.4, (s) => evOf(s).open(0, s.t) || evOf(s).open(1, s.t) || evOf(s).open(2, s.t),
+    (s) => s.notes.some((q) => q.what === 'TURBO' && s.t >= q.t + 0.5),
+    (s) => s.t > 6 && evOf(s).plan(s).caps.some((_, k) => evOf(s)['ca' + k] >= 0 && evOf(s)['ct' + k] < 0)]) {
+    const b = make();
+    while (!stop(b)) b.stepOnce();
+    const c = make(); c.loadState(b.saveState());
+    for (let n = 0; c.phase !== 'end' && n < 60 * 40; n++) c.stepOnce();
+    assert.equal(c.stateHash(), a.stateHash());
+    for (const k of HK.STATE) assert.equal(c.hunter[k], z[k], `Lava ${k}`);
+    for (const k of evOf(a).keys) assert.equal(evOf(c)[k], evOf(a)[k], `Ereignis ${k}`);
+  }
+});
+
+
+test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt eigene Klänge, Rennen unverändert', () => {
+  const K = EBS.MarbleKit, sc = loadKnockoutScenario().getScenario('knockout');
+  for (const [type, def] of Object.entries(K.EVENTS)) for (const s of def.samples) {
+    if (s.startsWith('synth:')) assert.ok(synthSample(s).length > 0, type);
+    else assert.ok(existsSync(join(AUDIO_DIR, s + '.ogg')), `${type}: ${s}.ogg fehlt`);
+  }
+  // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
+  const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
+  assert.deepEqual(kitLevels, ['lavarise']);
+  assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
+  assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
+  // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
+  const types = new Set(), a = new Sim({ seed: 96, params: { mode: 'level', levelId: 'lavarise', intro: 'off' }, world: PORTRAIT });
+  let seq = 0;
+  for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) { a.stepOnce(); for (; seq < a.eventSeq; seq++) types.add(a.events[seq % a.events.length].type); }
+  for (const t of ['kit_pickup', 'kit_boost', 'kit_turbo', 'kit_rocket', 'kit_spring', 'kit_crumble', 'kit_whoosh', 'kit_thud', 'kit_confetti', 'winner', 'cue_hiss'])
+    assert.ok(types.has(t), t);
+  // was bisher klang, klingt auch im Kit (stage u. ä. waren schon immer stumm)
+  const old = sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).events;
+  for (const t of types) assert.ok(K.EVENTS[t] || !old[t], `${t} ohne Klang im Kit`);
+  const spec = LEVELS.lavarise, kit = spec.kit;
+  spec.kit = undefined;
+  try { assert.equal(run(96, { levelId: 'lavarise' }, PORTRAIT).stateHash(), a.stateHash()); } finally { spec.kit = kit; }
+});

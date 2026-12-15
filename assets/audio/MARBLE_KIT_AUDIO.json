@@ -1,0 +1,635 @@
+{
+  "kit": "marble-kit-v1",
+  "profile": "marble-kit-v1",
+  "sampleRate": 48000,
+  "license": "CC0-1.0",
+  "sources": [
+    "https://kenney.nl/assets/impact-sounds",
+    "https://kenney.nl/assets/sci-fi-sounds"
+  ],
+  "note": "Kenney recordings (CC0) as body: silence trimmed, soft fade-in removes the hard attack, 4th-order low-pass, soft fade-out; mixed with damped original synthesis layers (resonances, glides, band-passed noise from a fixed xorshift stream). Amplitude coefficients after equal RMS. No reverb.",
+  "tool": "ffmpeg version N-121425-g0bc54cddb1-20251013 Copyright (c) 2000-2025 the FFmpeg developers",
+  "samples": [
+    {
+      "name": "mk1-hit-light-0",
+      "label": "Murmel trifft Bahn (leicht)",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactWood_light_000.ogg",
+          "sourceSha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+          "coefficient": 0.84,
+          "rate": 0.9,
+          "lowpassHz": 1900
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1900,
+      "preEncodePcmSha256": "d935e2429692146e46cf3c8e03a20df510c5be1fb13e46800616c4f6e04d9100",
+      "oggSha256": "5d2623fe77c01a10503d9bed047d78258a41aa116940114431d3ab63524884e7",
+      "seconds": 0.2373,
+      "decodedPeak": 0.502189,
+      "decodedRms": 0.069542
+    },
+    {
+      "name": "mk1-hit-light-1",
+      "label": "Murmel trifft Bahn (leicht)",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactWood_light_002.ogg",
+          "sourceSha256": "b183cf7a5bd783817e0e4b82af34ac6658fa1927049089dadc8b15c2ecc771dc",
+          "coefficient": 0.84,
+          "rate": 0.846,
+          "lowpassHz": 1900
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1900,
+      "preEncodePcmSha256": "554ab2dbeb20701549a6effd6bf6d9015d9efe3fb6372b7678bb96b2e4a6338b",
+      "oggSha256": "410a57dd1bf11b98e48bffd8b1593527a8f598e0447fe3f3c2f76f319b68702e",
+      "seconds": 0.2373,
+      "decodedPeak": 0.496723,
+      "decodedRms": 0.0637
+    },
+    {
+      "name": "mk1-hit-light-2",
+      "label": "Murmel trifft Bahn (leicht)",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactPlank_medium_000.ogg",
+          "sourceSha256": "8403cd7a043f0391574c88c55dd205743725b5363d2407f6de145f201690b68f",
+          "coefficient": 0.84,
+          "rate": 0.9540000000000001,
+          "lowpassHz": 1900
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1900,
+      "preEncodePcmSha256": "81c0f87b681e578d8144af7ceba497a8e4cd9594d220460afbf9f75ec4cc1b82",
+      "oggSha256": "001185d738a720fef8d022294747f891cf263a93f8b19a6abf5dbd1257d7f033",
+      "seconds": 0.2373,
+      "decodedPeak": 0.498505,
+      "decodedRms": 0.071725
+    },
+    {
+      "name": "mk1-hit-mid-0",
+      "label": "Murmel trifft Bahn (mittel)",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactWood_medium_002.ogg",
+          "sourceSha256": "3f3f1917428b828f733a963167833c707bf88296ff158e1559c57c5cb813d799",
+          "coefficient": 0.82,
+          "rate": 0.88,
+          "lowpassHz": 1500
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "cfbed088042bb4848c02656a886326c10776627e450a2d6ad46cf5c035e86456",
+      "oggSha256": "0ff1554e4117a6472a4a8e60dc1c5710c79d3084d091cbb17ccacf338c7a4bd4",
+      "seconds": 0.2973,
+      "decodedPeak": 0.520167,
+      "decodedRms": 0.057942
+    },
+    {
+      "name": "mk1-hit-mid-1",
+      "label": "Murmel trifft Bahn (mittel)",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactSoft_heavy_001.ogg",
+          "sourceSha256": "4d0096364ba9e46119d2ff6df493fdc101bd2e1efae061da5e5f77a53b3fdcb6",
+          "coefficient": 0.82,
+          "rate": 0.8096,
+          "lowpassHz": 1500
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "98a40e1bf7c2f7ae03265f375717b45cafc5736eeb5d2a13165b1145fdb8bef0",
+      "oggSha256": "89c891eb3484da36ccabdb472d8284c20b10885e8f149c924b02e51c1d941a33",
+      "seconds": 0.2973,
+      "decodedPeak": 0.519136,
+      "decodedRms": 0.113776
+    },
+    {
+      "name": "mk1-marble-0",
+      "label": "Murmel trifft Murmel",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactGlass_light_001.ogg",
+          "sourceSha256": "05e513fbd42829060eb37855f8c3866722ec5c39a8937c9bfde518cc609effa2",
+          "coefficient": 0.8,
+          "rate": 0.78,
+          "lowpassHz": 2000
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 2000,
+      "preEncodePcmSha256": "201b046b3e8835348a3fea94141718798bac4ce621e06ba6c6b93b5e4ac1b4e7",
+      "oggSha256": "3bf9fca458c7db64e3e7a705284d732e4f444faf388c60d278c346e0f21ec9df",
+      "seconds": 0.2573,
+      "decodedPeak": 0.477632,
+      "decodedRms": 0.058127
+    },
+    {
+      "name": "mk1-marble-1",
+      "label": "Murmel trifft Murmel",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactGlass_light_002.ogg",
+          "sourceSha256": "710db7451bb7857b9140dfe6afe4621ea2188ad65eda3919c569d1bb285b933d",
+          "coefficient": 0.8,
+          "rate": 0.8190000000000001,
+          "lowpassHz": 2000
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 2000,
+      "preEncodePcmSha256": "402bcd2db61d9dcb6413d29a484956cb8e7e65b376ed4063d33d1b83e81aed02",
+      "oggSha256": "de724a4369152b862050b17b946a4f1d67e290d492c626f57d157eb792aa9ec4",
+      "seconds": 0.2573,
+      "decodedPeak": 0.477277,
+      "decodedRms": 0.062602
+    },
+    {
+      "name": "mk1-marble-2",
+      "label": "Murmel trifft Murmel",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactGlass_medium_002.ogg",
+          "sourceSha256": "48616f22c95589ed9fe55babf0fd012721d7b2ef1b9e85c2ad6408a2cd7c164f",
+          "coefficient": 0.8,
+          "rate": 0.741,
+          "lowpassHz": 2000
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 2000,
+      "preEncodePcmSha256": "266d61e8b194623bade36a48d9b3dd55e301a68d1dd05f777b60870076e78cef",
+      "oggSha256": "b6d5b78351c0275a466cad0d8d3a0da0611ccfea9aafd7b0e4a3335443c83374",
+      "seconds": 0.2573,
+      "decodedPeak": 0.484582,
+      "decodedRms": 0.07964
+    },
+    {
+      "name": "mk1-roll-0",
+      "label": "Rollen kurz",
+      "layers": [
+        {
+          "source": "marble-kit-source/footstep_concrete_001.ogg",
+          "sourceSha256": "507a75eb19b897087855a3be3cf11a12d7fa37d143ad535eeebe0b8031c7325d",
+          "coefficient": 0.35,
+          "rate": 0.6,
+          "lowpassHz": 700
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 900,
+      "preEncodePcmSha256": "01c60f0de8b70079d369a01a12d97e5d9c7b5dbd316d32123f7e5ab964a99f72",
+      "oggSha256": "fe082958d46ca2c59e1e80c95ef2e76fc61cee86146e056e44b9aeab64365ebf",
+      "seconds": 0.4973,
+      "decodedPeak": 0.421629,
+      "decodedRms": 0.081815
+    },
+    {
+      "name": "mk1-roll-1",
+      "label": "Rollen kurz",
+      "layers": [
+        {
+          "source": "marble-kit-source/footstep_concrete_002.ogg",
+          "sourceSha256": "b21fa546d74941196b25da8a20b7010abd8c05c4fcf93545d1f344e66a664e13",
+          "coefficient": 0.35,
+          "rate": 0.6,
+          "lowpassHz": 700
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 900,
+      "preEncodePcmSha256": "765f918da4b296a25086879384413fc9e18954f43a954af0ec419500f7fd7a8c",
+      "oggSha256": "484017332bbf14c62d3b7fb51dcc0adf9f659f038d830e72b7c04f846bd9ea31",
+      "seconds": 0.4973,
+      "decodedPeak": 0.395666,
+      "decodedRms": 0.072055
+    },
+    {
+      "name": "mk1-spring-0",
+      "label": "Absprung/Feder",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactSoft_medium_001.ogg",
+          "sourceSha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+          "coefficient": 0.4,
+          "rate": 0.9,
+          "lowpassHz": 1200
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1600,
+      "preEncodePcmSha256": "685f1c231a68e3d24626f9f6ecfdb2ffe125c5142905e19e5e344a5ebe09e3b3",
+      "oggSha256": "38a5764ee1305de3ad6b03e5bf2a7b4b04c5f1a902c405695d2345e39287bb2f",
+      "seconds": 0.5473,
+      "decodedPeak": 0.5003,
+      "decodedRms": 0.097918
+    },
+    {
+      "name": "mk1-spring-1",
+      "label": "Absprung/Feder",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactSoft_medium_001.ogg",
+          "sourceSha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+          "coefficient": 0.4,
+          "rate": 0.96,
+          "lowpassHz": 1200
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1600,
+      "preEncodePcmSha256": "ef1ce05a5970dcfbddbaa968530daa071fff68e4de6ceadbafe1a430859c2a72",
+      "oggSha256": "fc9efbe49ef3cd2531f85b90cb40bf39092ae383e23c6654f3dd76f2aae194fe",
+      "seconds": 0.5473,
+      "decodedPeak": 0.497149,
+      "decodedRms": 0.088641
+    },
+    {
+      "name": "mk1-boost",
+      "label": "Schub klein (BOOST)",
+      "layers": [
+        {
+          "source": "marble-kit-source/thrusterFire_001.ogg",
+          "sourceSha256": "924636edc923fe4aab5829b69dc5dc1c5d659dec5739865434dabee752a3bb79",
+          "coefficient": 0.42,
+          "rate": 0.85,
+          "lowpassHz": 1100
+        }
+      ],
+      "synthLayers": 2,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "3f5259e2630579f73125887e0b02d188353bf73c0caf7ebfa6bd63d01b0a8bf1",
+      "oggSha256": "43d6dc0fb341d9d987590922b2d00f1a2924b260ef738da533c0e92851e7bcd1",
+      "seconds": 0.5973,
+      "decodedPeak": 0.480143,
+      "decodedRms": 0.1012
+    },
+    {
+      "name": "mk1-turbo",
+      "label": "Schub groß (TURBO)",
+      "layers": [
+        {
+          "source": "marble-kit-source/thrusterFire_003.ogg",
+          "sourceSha256": "04f558ca5abf30788e49ed4370289dfd7e38c7f054d2ea35c2a013210374f1e5",
+          "coefficient": 0.45,
+          "rate": 0.8,
+          "lowpassHz": 1000
+        }
+      ],
+      "synthLayers": 2,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "71a761c72e1bd07d90433ddf733a43f56fea38b86b30170c0fb1aee55f2a26b1",
+      "oggSha256": "eff1506075574b8829f04f9a818fb20adf4c0e70211fb57459b3eacfd7f36b85",
+      "seconds": 0.9473,
+      "decodedPeak": 0.508193,
+      "decodedRms": 0.11914
+    },
+    {
+      "name": "mk1-rocket",
+      "label": "Schub Rakete (ROCKET)",
+      "layers": [
+        {
+          "source": "marble-kit-source/spaceEngineLow_000.ogg",
+          "sourceSha256": "d7deee8d7217ce63aab802ad7365a59cacfd243392dc1bd03b0a9d454aa494df",
+          "coefficient": 0.4,
+          "rate": 0.85,
+          "lowpassHz": 900
+        },
+        {
+          "source": "marble-kit-source/lowFrequency_explosion_001.ogg",
+          "sourceSha256": "cdda50600a4928f2f1b8371224d53c171ac799c1cf2c30b11999508985250b3b",
+          "coefficient": 0.25,
+          "rate": 1.1,
+          "lowpassHz": 600
+        }
+      ],
+      "synthLayers": 2,
+      "lowpassHz": 1300,
+      "preEncodePcmSha256": "bda7ea4b1b8183c44bdba8819fc15bc7cb0538d3bc9c89cb2c6cce85fbe188a6",
+      "oggSha256": "c58a4c5339aab58772d273ba03683bde3ae566ad87efe95f77b69913ce06a76a",
+      "seconds": 1.25,
+      "decodedPeak": 0.555806,
+      "decodedRms": 0.11934
+    },
+    {
+      "name": "mk1-pickup-0",
+      "label": "Einsammeln",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactGlass_light_001.ogg",
+          "sourceSha256": "05e513fbd42829060eb37855f8c3866722ec5c39a8937c9bfde518cc609effa2",
+          "coefficient": 0.12,
+          "rate": 0.7,
+          "lowpassHz": 1800
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 2600,
+      "preEncodePcmSha256": "73d651a85bb5b422d5b8509e43102711f757744ae792992608ba301f75f34f5f",
+      "oggSha256": "1eed775402f8ecdc8f78fab284ad88fb2c1a91de0e65623c1f2148a90b2aefe0",
+      "seconds": 0.5973,
+      "decodedPeak": 0.45333,
+      "decodedRms": 0.116243
+    },
+    {
+      "name": "mk1-pickup-1",
+      "label": "Einsammeln",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactGlass_light_001.ogg",
+          "sourceSha256": "05e513fbd42829060eb37855f8c3866722ec5c39a8937c9bfde518cc609effa2",
+          "coefficient": 0.12,
+          "rate": 0.7,
+          "lowpassHz": 1800
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 2600,
+      "preEncodePcmSha256": "d56959fae479d709bdc2b3a6ba6e268217e7728e95b2d646ffe8158648d4a637",
+      "oggSha256": "73f41aa3872852c2735d8dde918b5d472bd5b6da43e7db6ea4f119f4f575b74f",
+      "seconds": 0.5973,
+      "decodedPeak": 0.447698,
+      "decodedRms": 0.112795
+    },
+    {
+      "name": "mk1-warn",
+      "label": "Warnung/Marke",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactWood_medium_002.ogg",
+          "sourceSha256": "3f3f1917428b828f733a963167833c707bf88296ff158e1559c57c5cb813d799",
+          "coefficient": 0.35,
+          "rate": 0.7,
+          "lowpassHz": 1100
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1400,
+      "preEncodePcmSha256": "86335cf75c440a9229e1ea06f21c87d1b0476ca072f9ec1e939a4c9f006f16b6",
+      "oggSha256": "2c0836cb87392c84028e4ae14bf266d74a09a75bcb786f5f20a5536734a6214b",
+      "seconds": 0.5973,
+      "decodedPeak": 0.450884,
+      "decodedRms": 0.070937
+    },
+    {
+      "name": "mk1-bad",
+      "label": "Pech",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactSoft_medium_001.ogg",
+          "sourceSha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+          "coefficient": 0.3,
+          "rate": 0.8,
+          "lowpassHz": 900
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1300,
+      "preEncodePcmSha256": "5a0b5aa438a82199e99e7c8af2044636f28deda6c129a699c6b88f9454e7b5fe",
+      "oggSha256": "311fc01888341909f71554e57bfc4c198ef4be1729e3cb65c8edc2cf54801db0",
+      "seconds": 0.5973,
+      "decodedPeak": 0.447289,
+      "decodedRms": 0.115038
+    },
+    {
+      "name": "mk1-out",
+      "label": "Ausscheiden (weich)",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactSoft_medium_001.ogg",
+          "sourceSha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+          "coefficient": 0.45,
+          "rate": 0.75,
+          "lowpassHz": 800
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1100,
+      "preEncodePcmSha256": "a97ed9d9d3721c4d9265f6a4335b4662e1ed4b65aa2c5ae945841b4df4d010b4",
+      "oggSha256": "8e0c25fd0cfc6f1508e7dbdee74dc3219c24d6e6aff8cb63ae53a6ea5d0c07a8",
+      "seconds": 0.4473,
+      "decodedPeak": 0.504052,
+      "decodedRms": 0.089888
+    },
+    {
+      "name": "mk1-melt",
+      "label": "Ausscheiden: Schmelzen",
+      "layers": [
+        {
+          "source": "marble-kit-source/slime_000.ogg",
+          "sourceSha256": "480ee82b690136ea9db6966a3c3033356b8274752795c4e37afd6b6defcfacff",
+          "coefficient": 0.4,
+          "rate": 0.85,
+          "lowpassHz": 1500
+        }
+      ],
+      "synthLayers": 2,
+      "lowpassHz": 2200,
+      "preEncodePcmSha256": "c48607534e35c64f7e1563e76a045f0d43d6e768a9ba19cd871aba514d80f9de",
+      "oggSha256": "3a9b1851c5d752493194b5037d4bce46aa548766df1f36cc2cfb216aa6f6bb76",
+      "seconds": 0.9973,
+      "decodedPeak": 0.450959,
+      "decodedRms": 0.032153
+    },
+    {
+      "name": "mk1-burn",
+      "label": "Ausscheiden: Verbrennen",
+      "layers": [
+        {
+          "source": "marble-kit-source/lowFrequency_explosion_000.ogg",
+          "sourceSha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+          "coefficient": 0.45,
+          "rate": 1,
+          "lowpassHz": 900
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1400,
+      "preEncodePcmSha256": "03271f18b257d3ddcea450fb2961e18f50ed278e51731042b88127237a26b867",
+      "oggSha256": "0f3241dcfecb23023a862e132884514bb26323b2de562e2258730f14ec1d1124",
+      "seconds": 0.8973,
+      "decodedPeak": 0.505208,
+      "decodedRms": 0.094849
+    },
+    {
+      "name": "mk1-zap",
+      "label": "Ausscheiden: Stromschlag",
+      "layers": [
+        {
+          "source": "marble-kit-source/forceField_001.ogg",
+          "sourceSha256": "5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90",
+          "coefficient": 0.35,
+          "rate": 0.8,
+          "lowpassHz": 1000
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1200,
+      "preEncodePcmSha256": "f1fb9581a48a7e634344eecbf2506605f3c5da0568ba2bee11254b7ee4a8a8b3",
+      "oggSha256": "fa67d025b73644a36090d2fc5531794d0ef1e8b84e0967dcb43a5461f23627c1",
+      "seconds": 0.5973,
+      "decodedPeak": 0.453546,
+      "decodedRms": 0.094957
+    },
+    {
+      "name": "mk1-whoosh",
+      "label": "Gefahr im Anflug (Whoosh)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1800,
+      "preEncodePcmSha256": "921d46c8fffffb84ac2a7719f8fdc1792b0790284c9cc415d0cb64d32610ad0d",
+      "oggSha256": "d1006a0f81a45682113e272be5448ecc030a82946960520e3e52185db424713c",
+      "seconds": 0.8473,
+      "decodedPeak": 0.413074,
+      "decodedRms": 0.073206
+    },
+    {
+      "name": "mk1-thud",
+      "label": "Einschlag dumpf",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactPunch_heavy_000.ogg",
+          "sourceSha256": "b33a8f14068aec24ec69ba85e5e87fdc41228975f6a1a3e44a6e7d6fc3d9f8d8",
+          "coefficient": 0.5,
+          "rate": 0.75,
+          "lowpassHz": 700
+        },
+        {
+          "source": "marble-kit-source/lowFrequency_explosion_001.ogg",
+          "sourceSha256": "cdda50600a4928f2f1b8371224d53c171ac799c1cf2c30b11999508985250b3b",
+          "coefficient": 0.2,
+          "rate": 1.2,
+          "lowpassHz": 500
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 800,
+      "preEncodePcmSha256": "27318756909a2db3707e444154c0fdbc8b42943339354e5a31f33764c2782153",
+      "oggSha256": "cd1b7fddf380d8196ee1f132f85c96aa2f400450be5d8f7cca8e300188045692",
+      "seconds": 0.5973,
+      "decodedPeak": 0.565288,
+      "decodedRms": 0.109228
+    },
+    {
+      "name": "mk1-crumble",
+      "label": "Boden bricht",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactMining_001.ogg",
+          "sourceSha256": "61235a18de3f3d92118235398222dbf51d448f1be70b1c8bc962b10b86f2d9c6",
+          "coefficient": 0.4,
+          "rate": 0.75,
+          "lowpassHz": 1300
+        },
+        {
+          "source": "marble-kit-source/explosionCrunch_002.ogg",
+          "sourceSha256": "be2b8ddc62e4a24c91e2e77793de98549ce216faf2f323a917e7d6f34321ff97",
+          "coefficient": 0.3,
+          "rate": 0.85,
+          "lowpassHz": 1000
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1400,
+      "preEncodePcmSha256": "d2618ca4586721b2a551e71bd28d30125bf999f83187b8ac654fc440ffda1586",
+      "oggSha256": "c89b3263dd49f2e0c3bc06f79c9cc80f4a3c63f8e01d71fb6ba564c9f9d8ddc7",
+      "seconds": 0.8973,
+      "decodedPeak": 0.490762,
+      "decodedRms": 0.059947
+    },
+    {
+      "name": "mk1-gate-0",
+      "label": "Tor/Drehkreuz",
+      "layers": [
+        {
+          "source": "marble-kit-source/impactPlank_medium_001.ogg",
+          "sourceSha256": "d7c304319f8beac616231b62041fa8da74045b62d7155965516efb9b19303df4",
+          "coefficient": 0.7,
+          "rate": 0.85,
+          "lowpassHz": 1400
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "2178b11f861f41f56578d5cb85c261f44740aa619f8df4810aeafde74cf9a112",
+      "oggSha256": "94945ccf31cc71d96010b2e6ab46e0776fa930beab78b6af14431519ac76ce54",
+      "seconds": 0.3973,
+      "decodedPeak": 0.502993,
+      "decodedRms": 0.080123
+    },
+    {
+      "name": "mk1-gate-1",
+      "label": "Tor/Drehkreuz",
+      "layers": [
+        {
+          "source": "marble-kit-source/doorClose_000.ogg",
+          "sourceSha256": "c9134651ebbd7c016f90393aee495ff8120bd343bb7569b689a7506987ebd6c2",
+          "coefficient": 0.7,
+          "rate": 0.9,
+          "lowpassHz": 1400
+        }
+      ],
+      "synthLayers": 1,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "83423f1a49cd12fb052863c7fb116736ebc2e3e2fee780bdfa67de79ca7a163c",
+      "oggSha256": "3f0f14cae07f91e7524db96df22d0b0fd281848b2c319e97a744e4125bf4c388",
+      "seconds": 0.3973,
+      "decodedPeak": 0.482383,
+      "decodedRms": 0.077059
+    },
+    {
+      "name": "mk1-phew",
+      "label": "Knapp entkommen",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 2200,
+      "preEncodePcmSha256": "7d92c0aad2cda8e62b0ed1561df3a05e477689952bc79a331a64cfb47b1dd711",
+      "oggSha256": "e145af6f2bd8840ce74e89ba21e9de031a462d3b34f855698d885cedaf0da7a5",
+      "seconds": 0.8973,
+      "decodedPeak": 0.410295,
+      "decodedRms": 0.066551
+    },
+    {
+      "name": "mk1-finish",
+      "label": "Ziel",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 2400,
+      "preEncodePcmSha256": "15cb67f77b7544a36bf1b28578668e58b2266c92d9071199bcc3d28b1b4fd6bb",
+      "oggSha256": "f2113b64ea654316f4f89a29237767b1bf04dedf39a2e3c63c1732f1c38ab38e",
+      "seconds": 0.5973,
+      "decodedPeak": 0.44985,
+      "decodedRms": 0.138672
+    },
+    {
+      "name": "mk1-win",
+      "label": "Sieg (Akkord-Schimmer)",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 2800,
+      "preEncodePcmSha256": "db2921d71ae60f0f190a726ac0cdb4646abcff4f328f27b55d9c86bb8dd0b855",
+      "oggSha256": "0a16c30328641e87dd927b372a079efe7de85864a68d4640320c4eb8e2c070bc",
+      "seconds": 2.6,
+      "decodedPeak": 0.505407,
+      "decodedRms": 0.12025
+    },
+    {
+      "name": "mk1-confetti",
+      "label": "Konfetti-Plopp",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 1800,
+      "preEncodePcmSha256": "e61299b7b8d9ff2f416a7c84c5aa00ae5ac03e33b3d6a2970b2c51a6acf51d0f",
+      "oggSha256": "e6fdf4d925700a9fabfb75ba58f71ef65a5d8c631e9ca1e7f3f85e9081a4650c",
+      "seconds": 1.5,
+      "decodedPeak": 0.42671,
+      "decodedRms": 0.064252
+    }
+  ]
+}

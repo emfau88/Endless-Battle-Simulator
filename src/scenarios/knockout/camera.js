@@ -41,10 +41,10 @@
 
   /** Ein Schritt: Brennpunkt (fx, fy), Wunsch-Zoom fz, Videozeit dt. hold: Ruhezone aus (fester Bildausschnitt,
    *  zum Beispiel Halt auf der Schleuse oder Fassung „Abschnitte“). lag: Nachlauf für diesen Schritt (sonst o.lag). */
-  function update(cam, fx, fy, fz, dt, hold, lag) {
+  function update(cam, fx, fy, fz, dt, hold, lag, zrate) {
     const o = cam.o, W = cam.W, H = cam.H;
-    // 3. Zoom
-    const zt = clamp(fz, o.zmin, o.zmax), dzmax = o.zrate * dt;
+    // 3. Zoom (zrate: Tempo für diesen Schritt, sonst o.zrate)
+    const zt = clamp(fz, o.zmin, o.zmax), dzmax = (zrate || o.zrate) * dt;
     let dz = (zt - cam.z) * 2 * dt;
     dz = clamp(dz, -dzmax, dzmax);
     cam.z += dz;

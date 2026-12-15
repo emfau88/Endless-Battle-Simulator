@@ -3,7 +3,17 @@
 **Status:** Entwurf. Paket J0 (Vorschau der drei Jäger) ist erledigt. Rückmeldung des Nutzers vom 12.12.2026: Die
 Bilder gefallen, nur der Wurmkopf sollte hochwertiger sein; er ist am selben Tag neu gezeichnet (Abschnitt 4.2).
 Ziel-Längen laut Nutzer (12.12.2026): Shorts 20 bis 25 s, WORM VALLEY 5 bis 10 Minuten (Abschnitt 3).
-Offen an **Stopp 0**: Urteil zum neuen Kopf und Wahl des ersten Jägers. Am Simulator ist noch nichts gebaut.
+Offen an **Stopp 0**: Urteil zum neuen Kopf und Wahl des ersten Jägers. **J1 ist gebaut (12.12.2026):** Jagd-Regel,
+Zickzack-Strecke und Probe-Level `jagd-probe` mit einem Platzhalter-Jäger (rote Linie); Abweichungen in Abschnitt 9.
+**J2 ist gebaut (12.12.2026):** Gewitterwolke und der Short STORM TOWER; Messung und Abweichungen in Abschnitt 9. Nach
+der Rückmeldung des Nutzers („optisch eine Nummer hochwertiger“) sind Wolke, Blitz und Marke am selben Tag neu
+gezeichnet (Abschnitt 4.3). Es
+wartet **Stopp 1** (Bilderbogen und Probe von 20 s). **Neu am 13.12.2026:** Der Nutzer will Shorts, die sich schon im
+ersten Bild unterscheiden; drei neue Bühnen (Papier brennt, Lava steigt, Arena von oben) stehen in Abschnitt 13,
+zuerst wird das Papier gebaut (J9). **J9 ist gebaut (13.12.2026):** Short THE MAP IS BURNING mit dem Brandrand;
+Messung, Abweichungen und empfohlener Seed in Abschnitt 13. **Nachbesserung nach dem Urteil des Nutzers (13.12.2026):** Die Kamera folgt dem Rest des Blatts, und neu gilt die **Schutzzone für alle Shorts** (Abschnitt 13). **Zweite Nachbesserung (14.12.2026):** Funkenflug als Glückselement und ein Duell am Tor vor dem Ausgang, damit das Ende offen bleibt (Abschnitt 13). Es wartet erneut **Stopp 5** (Bilderbogen mit Maske und Probe von 20 s). **Neue Reihenfolge (Vorgabe des Nutzers vom 12.12.2026: zuerst
+zählt nur das Short-Format):** nach J2 kommen J3 (Wurm) und J6 (Short WORM TOWER), dann J5; die langen Videos (J4,
+J4b, J8) rücken dahinter.
 
 **Anlass (Nutzer, 12.12.2026):** Lange Videos, dazu Shorts, in denen der bekannte Kader **gejagt** wird, etwa von einem
 fressenden Wurm oder einer Wolke, und immer weniger Murmeln übrig bleiben.
@@ -20,15 +30,21 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
 | Paket | Inhalt | Stand |
 |---|---|---|
 | J0 | Vorschau der drei Jäger, je 16:9 und 9:16 | **Erledigt** (12.12.2026), Abschnitt 4; Wurmkopf nach Rückmeldung neu gezeichnet |
-| J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Offen** |
-| J2 | Gewitterwolke, erster Short STORM TOWER | **Offen** |
-| J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen** |
-| J4 | WORM VALLEY (16:9): Runde 1 mit zwölf Räumen, Messung, Seed-Suche | **Offen** |
-| J4b | WORM VALLEY auf 5 bis 10 min: Runden 2 und 3 mit neuen Räumen, Gesamtwertung, Übergänge | **Offen** (nach Stopp 2) |
-| J5 | Glück, Pech und Gags rund um den Jäger, Ton | **Offen** |
-| J6 | Short WORM TOWER | **Offen** |
+| J1 | Kern: Jagd-Regel, Zickzack-Strecke, Kamera aufs Feldende, Anzeige | **Erledigt** (12.12.2026), Probe-Level `jagd-probe` mit roter Linie; Messung und Abweichungen in Abschnitt 9 |
+| J2 | Gewitterwolke, erster Short STORM TOWER | **Erledigt** (12.12.2026), wartet auf Stopp 1; Messung und Abweichungen in Abschnitt 9; Wolke, Blitz und Marke nach Rückmeldung neu gezeichnet |
+| J9 | Short THE MAP IS BURNING: Level als Kritzelei auf Papier, das abbrennt | **Erledigt** (13.12.2026), nachgebessert am selben Tag (Kamera folgt dem Blatt, Schutzzone der Shorts), wartet auf Stopp 5; Messung, Abweichungen und Seed in Abschnitt 13 |
+| J10 | Short THE LAVA IS RISING: Flucht nach oben, Neon | **Erledigt** (14.12.2026), nachgebessert am 14.12. (ruhige Lava, liegende Tempo-Kapseln und Mini-Ereignisse, Seed 59), Fassung 4 abgenommen; Sound-Kit „Murmel“ und ganzer Export mit Ton am 14.12.; Einzelheiten in Abschnitt 13 |
+| J11 | Short SNAKE PIT: Arena von oben mit Schlange | **Offen**, nach Stopp 6, Abschnitt 13 |
+| J3 | Wurm: Lauf auf der Bahn, Sprung, Darstellung | **Offen**, nach den neuen Bühnen |
+| J6 | Short WORM TOWER | **Offen**, nach J3 |
+| J5 | Glück, Pech und Gags rund um den Jäger, Ton | **Offen**, nach J6 |
 | J7 | Schleim-Murmeln (INFECTION) | **Offen** |
-| J8 | Dach „3 HUNTERS, 1 SURVIVOR“ und Serie mit neuer Optik | **Offen** |
+| J4 | WORM VALLEY (16:9): Runde 1 mit zwölf Räumen, Messung, Seed-Suche | **Offen**, nach hinten gerückt |
+| J4b | WORM VALLEY auf 5 bis 10 min: Runden 2 und 3 mit neuen Räumen, Gesamtwertung, Übergänge | **Offen**, nach hinten gerückt (nach Stopp 2) |
+| J8 | Dach „3 HUNTERS, 1 SURVIVOR“ und Serie mit neuer Optik | **Offen**, nach hinten gerückt |
+
+Die Tabelle steht in der Reihenfolge der Arbeit. Vorgabe des Nutzers vom 12.12.2026: Zuerst zählt nur das
+Short-Format; die langen Videos (J4, J4b, J8) kommen danach. J7 (Schleim, zuerst als Short) bleibt nach J5.
 
 ## 1 · Kurzfassung
 
@@ -39,7 +55,8 @@ Drei Zustände: **Erledigt**, **Läuft**, **Offen**. Wird im selben Pull Request
    Querformat nutzen denselben Baustein. Die Länge einer Jagd kommt aus Feld und Takt; das lange Video bekommt
    seine Länge über mehrere Runden (Abschnitt 3).
 3. **Reihenfolge:** Kern und Strecke, dann die Wolke als Short (kleinster Aufwand, prüft alles Gemeinsame), dann der
-   Wurm als erstes langes Video, dann Wurm-Short, Schleim und das Dach mit drei Jägern.
+   Wurm und gleich der Wurm-Short, dann Glück, Pech und Gags, dann der Schleim. Die langen Videos (WORM VALLEY und
+   das Dach mit drei Jägern) rücken dahinter: Vorgabe des Nutzers vom 12.12.2026, zuerst zählt nur das Short-Format.
 4. **Alte Videos bleiben gleich.** Alles Neue hängt an neuen Leveln und neuen Bausteinen. Die Referenz-Hashes ändern
    sich nicht.
 
@@ -163,12 +180,28 @@ Der Körper liegt auf der Bahn (Unterkante bleibt gleich, Beulen heben sich nach
 |---|---|
 | Wolke oben, Mitte, unten, Rand | `#17142b`, `#3d3960`, `#5d5a86`, `#8f8cb8` |
 | Kontur | `#120f24` |
-| Blitz, Kern | `#ffe45c`, `#fffbe0` |
+| Licht auf den Bäuschen, tiefer Schatten | `#c6c3ec`, `#262243` |
+| Blitz, Kern, Kante | `#ffe45c`, `#fffbe0`, `#ff9a2e` |
+| Iris der Augen | `#ffd83d` |
 | Unterkante im Bild | 20 % der Höhe im Hochformat, 30 % im Querformat |
 
-Zwei Reihen runder Bäusche über die ganze Breite, ein großes Gesicht, Regen darunter. Der Blitz ist ein dicker
-Zacken mit hellem Kern und Schein; die Getroffene bekommt Kreuz-Augen und einen hellen Ring. Regelzeile und Zähler
-stehen **in** der Wolke, damit das Rennen frei bleibt.
+Stand nach dem Nachschliff vom 12.12.2026 (Vorher-Nachher-Bogen lokal unter `output/jagd-optik/`):
+
+- **Wolke:** drei Reihen runder Bäusche über die ganze Breite, jeder mit eigenem Licht oben links und dunkler
+  Unterseite; weiche Fetzen an der Kante, Regen und Schatten darunter. Das Gesicht wächst als Wolkenklumpen heraus
+  (Höcker dahinter, zwei Bäusche vor den Wangen), mit gelben Augen, schrägen Lidern, dicken Brauen und Zahnreihe. Beim
+  Blitz lacht es auf.
+- **Aufladung statt Warnschild:** Die Markierte bekommt einen gelben Ring mit springenden Funken und ein
+  Blitz-Zeichen (`stormMark`), sie schaut zur Wolke hinauf. Von der Kante tastet sich ein dünner Vorblitz heran, und
+  die Wolke glimmt hinter dem Gesicht. Die übrigen Jäger behalten die rote Marke (`huntMark`).
+- **Blitz:** kommt aus der Wolke über der Getroffenen, dicke Stücke, die zur Spitze schmaler werden, orange Kante
+  statt dunklem Umriss, Seitenäste, zwei Schläge kurz nacheinander. Am Einschlag Strahlen, Ring und Funken, eine
+  Lichtkante auf den Nachbarn, danach ein Rußfleck auf der Bahn. Der Schein über das ganze Bild ist kleiner als vorher.
+- **Regelzeile:** steht in der Wolke und blendet drei Sekunden nach dem Auftritt des Jägers aus; Zähler und Karten
+  bleiben wie bisher.
+
+Alles ist eine reine Funktion aus Zustand und Zeit (Funken und Vorblitz wechseln ihre Form in festen Zeitschritten aus
+`hash`), also seek-fest.
 
 ### 4.4 Schleim-Murmeln
 
@@ -206,7 +239,7 @@ Runde.
 **Ablauf eines Takts**
 
 1. **Marke.** `warn` Sekunden vor dem Fang bekommt die **Letzte** (kleinster Fortschritt auf der Ideallinie) die
-   Marke: roter Ring, Ausrufezeichen, Angst-Blick. Die Marke wird in jedem Schritt neu vergeben. Überholt die
+   Marke: roter Ring, Ausrufezeichen, Angst-Blick (bei der Wolke stattdessen die Aufladung aus Abschnitt 4.3). Die Marke wird in jedem Schritt neu vergeben. Überholt die
    Markierte in letzter Sekunde, springt die Marke auf die neue Letzte. Das ist der Kern der Spannung.
 2. **Fang.** Zum Takt holt der Jäger die Markierte: Der Wurm schnellt vor, die Wolke blitzt.
 3. **Sofort-Fang.** Wer **hinter dem Jäger** landet (hinter dem Wurmkopf, über der Wolkenkante), ist sofort dran,
@@ -368,7 +401,8 @@ Nicht alles auf einmal: J5 baut zuerst `SPAT OUT!`, `BONK!` und `BURP!`. Der Res
 ## 9 · Pakete
 
 Ein Paket ist ein Commit. Nach jedem Paket: betroffene Testdatei, einmal `npm run golden`, Stand in Abschnitt 0
-nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm zuerst (dann J3 vor J2).
+nachziehen. Reihenfolge seit dem 12.12.2026 (Vorgabe des Nutzers: zuerst nur Shorts): J1, J2, J3, J6, J5, J7, danach
+die langen Videos J4, J4b, J8. Die Pakete stehen hier weiter in ihrer Nummernfolge.
 
 ### J1 · Kern und Probe-Strecke
 
@@ -379,6 +413,32 @@ nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm z
 - **Abnahme:** 50 Läufe je Format ohne Hänger und ohne Anstoß. Am Ausgang sind in 90 % der Läufe genau `escape`
   Murmeln übrig. Kein Fang dichter als `gapMin` auf den vorigen. Referenz-Hashes unverändert. Sichern und Laden
   mitten im Rennen ergibt denselben Endstand. Neuer Test in `test/knockout-liga.test.mjs`.
+- **Ergebnis (12.12.2026):** Je 50 Läufe der Probe-Strecke (Seeds 1 bis 50, sieben Murmeln, vier Räume START,
+  TURNSTILES, BUMPER ALLEY, EXIT):
+
+  | Format | genau `escape` am Ausgang | Länge (Median, Spanne) | Ausgang erreicht (Median) | Fänge vor dem Ausgang | kleinster Abstand | Anstöße, Hänger |
+  |---|---|---|---|---|---|---|
+  | 9:16 (`escape` 1) | 50 von 50 | 12,0 s (11,0 bis 13,1) | 10,8 s | 6 | 1,08 s (`gapMin` 0,9) | 0, 0 |
+  | 16:9 (`escape` 3) | 49 von 50 | 34,1 s (32,9 bis 35,2) | 22,8 s | 4 | 3,3 s (`gapMin` 1,5) | 0, 0 |
+
+  Im Querformat kommt die restliche Zeit vom Podest. Sichern und Laden nach dem ersten Fang ergibt denselben
+  Endstand (Test). Die Siegerin wird nie gefressen. Alte Level haben keinen Jäger (`sim.hunt` ist leer).
+- **Abweichungen vom Plan (Code gewinnt):**
+  1. **Feld auf der Probe-Strecke nur sieben Murmeln.** Vier Räume tragen bei den Startwerten aus Abschnitt 5 (Takt
+     1,8 s bzw. 5,5 s) nur rund sechs Fänge; mit zwölf oder 24 Murmeln kam kein Lauf mit genau `escape` an. Die
+     Regelwerte bleiben wie im Plan. Folge für J2: Ein Short mit zwölf Murmeln braucht rund 22 s Strecke, vier Räume
+     geben rund 10 s; STORM TOWER braucht also etwa neun Räume oder langsamere Räume.
+  2. **Gummiband zielt auf 70 % der Reststrecke** (verdeckter Wert `fit` 0,7 statt Ankunft am Ausgang). So bleibt
+     Puffer, falls die Führende schneller wird. Mit 0,85 lag die Quote im Hochformat gleich, im Querformat schlechter.
+  3. **Prallpilze hängen in der Fallzone unter dem Loch** (2,1 bis 2,9 Murmeldurchmesser über der Bahn), nicht auf
+     der Bahn. Auf der Bahn hielten sie das ganze Feld auf.
+  4. **Startregal:** Die Stifte sitzen eine Klappenbreite plus 1,5 Durchmesser unter dem Regal, sonst klemmen
+     Murmeln zwischen hängender Klappe und Stift.
+  5. **Der Takt zählt ab Rennstart**, nicht ab Bild 0 (`first` 8 s heißt im Querformat erster Fang bei 9,5 s).
+  6. **Ende:** Erreichen `escape` Murmeln den Ausgang, holt der Jäger den Rest im Abstand `rest` (0,35 s); wer danach
+     über die Linie rollt, gilt als gefangen. Diese Aufräum-Fänge zählen nicht zur Abstandsregel.
+  7. **Langes Video:** Die Grenze `stageLimit` (90 s) würde eine Jagd über zwei Minuten abbrechen; für J4 anheben.
+     Zwölf Räume ergeben nach dieser Messung deutlich weniger als die geplanten 118 s.
 
 ### J2 · Gewitterwolke und Short STORM TOWER
 
@@ -387,6 +447,55 @@ nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm z
 - **Abnahme:** 50 Läufe, alle zwischen 20 und 25 s, Median 22 s. Erster Fang vor 4 s. Seek-Probe ohne Abweichung.
   Seed-Suche über 250 Läufe: Die Marke springt mindestens zweimal, und die Siegerin war vorher einmal markiert.
 - **Stopp 1:** Bilderbogen und Probe-Ausschnitt von 20 s an den Nutzer. Urteil zu Tempo, Marke, Ton.
+- **Ergebnis (12.12.2026):** Level `stormtower` (STORM TOWER, 9:16, 12 Murmeln, `escape` 1, Welt Märchenwald mit
+  Regen), in der Oberfläche „Jagd · Storm Tower (Short, in Arbeit)“. Neun Räume: START, SHORTCUT, BUMPER ALLEY, GUM
+  PATCH, SPEED STRIP, TURNSTILES, BOUNCE, BUMPER ALLEY, EXIT; Neigung 11,4°. Takt wie im Plan (`first` 3,5 s,
+  `beat` 1,8 s, `warn` 0,7 s, `gapMin` 0,9 s).
+
+  | Messung | 50 Läufe (Seeds 1 bis 50) | Seed-Suche (Seeds 1 bis 250) |
+  |---|---|---|
+  | Länge | Median 22,5 s (21,7 bis 23,8), 50 von 50 in 20 bis 25 s | Median 22,65 s (20,1 bis 24,4), 250 von 250 in 20 bis 25 s |
+  | Sieg | Median 21,3 s | Median 21,4 s |
+  | erster Fang | immer bei 3,95 s (0,4 s Bereitschaft + 3,5 s) | ebenso |
+  | Fänge vor dem Sieg | 11 (genau eine am Ausgang in 50 von 50) | 11 in 250 von 250 |
+  | Takt (Gummiband) | im Mittel 1,57 s, kleinster Abstand 1,08 s | ebenso |
+  | Anstöße, Hänger | 0, 0 | 0, 0 |
+  | Glück und Pech | SHORTCUT, BOUNCE, SPEED STRIP (Glück), STUCK IN GUM (Pech) in jedem Lauf | in 250 von 250 |
+  | Marke springt mindestens zweimal | | 81 von 250 |
+  | dazu war die Siegerin vorher markiert | | 2 von 250: Seeds 115 und **164** |
+
+  **Empfohlener Seed: 164** (23,0 s). Die Marke springt viermal; COCOA wird bei 19,1 s markiert, rollt in letzter
+  Sekunde vorbei, die Marke springt auf COBALT, der Blitz trifft COBALT bei 19,8 s, COCOA entkommt bei 21,8 s
+  (`COCOA ESCAPED!`). Seed 115: COBALT gewinnt, zwei Sprünge, 23,4 s.
+
+  Seek-Probe (`node scripts/knockout-seek.mjs --levelId stormtower --seed 164`) bei 3,98, 9,62, 16,5, 19,3, 19,85 und
+  22,4 s, also auch mitten im Blitz: Zustand und Bild gleich. Neuer Test in `test/knockout-liga.test.mjs`.
+- **Abweichungen vom Plan (Code gewinnt):**
+  1. **Neun statt sechs Räume, Neigung 11,4° statt 11°.** Wie in J1 gemessen, tragen wenige Räume zu wenig Zeit. Mit
+     11° lag der Median bei 22,9 s und einzelne Läufe über 25 s.
+  2. **SHORTCUT gleich nach dem Start.** An sechster Stelle (wie zuerst gebaut) war die Siegerin in 250 Läufen kein
+     einziges Mal vorher markiert: Wer hinten liegt, holt so spät nichts mehr auf. Früh fallen gerade die Langsamen in
+     die Lücke und kommen nach vorn.
+  3. **BUMPER ALLEY als eigener Raum `alley`:** die drei Pilze 0,55 Durchmesser weiter von der Wand. Im Raum `bumpers`
+     aus J1 bleibt zwischen Wand und erstem Pilz nur gut ein Durchmesser; in einem Versuch klemmte dort eine Murmel und
+     hüpfte ohne Ende. `bumpers` und die Probe-Strecke bleiben unverändert.
+  4. **Das Gummiband drückt den Takt** im Mittel auf 1,57 s statt 1,8 s (Grenze 1,08 s), gegen Ende auch länger (bis
+     2,9 s). So ist am Ausgang in allen Läufen genau eine übrig. Die Regelwerte bleiben wie im Plan.
+  5. **Wolke im Bild, Kamera an der Kante.** Die Kante liegt in der Welt (`ey`, Tempo `ev`), gezeichnet wird die Wolke
+     im Bild über die volle Breite. Die Kamera folgt der Kante ab dem ersten Bild ohne Ruhezone, darum hat der Turm
+     über dem Startregal 560 Einheiten Platz (Weltgrenze oben −560). Ist keiner mehr fällig oder die Siegerin durch,
+     bleibt die Kante stehen; vorher sank sie der Siegerin nach und lag über der Siegerkarte.
+  6. **Eigene Short-Anzeige der Jagd** (`huntShort` im Renderer): Regelzeile in der Wolke, Fang-Karte unter der
+     Getroffenen, höchstens zwei kleine Karten für Glück und Pech, Siegerkarte. Sie gilt auch für `jagd-probe` im
+     Hochformat (vorher die Liga-Anzeige).
+  7. **Angst:** Murmeln bis 4 Durchmesser unter der Kante schauen ängstlich zum Gesicht der Wolke hinauf; dazu ein
+     neuer Blick `zap` (Kreuz-Augen) für Getroffene.
+  8. **Ton:** zwei neue erzeugte Klänge, keine Dateien: `cue_rumble` (weiches, tiefes Grollen, wenn die Marke gesetzt
+     wird) und `cue_zap` (kurzes tiefes Brummen beim Blitz, über den Aus-Grund `zapped`). Dazu das bisherige weiche
+     Plopp beim Aus. Keine Musik, kein Grundgeräusch (`tone: cues`).
+  9. **Optik-Nachschliff (12.12.2026, Rückmeldung des Nutzers):** Wolke, Blitz und Marke neu gezeichnet, siehe
+     Abschnitt 4.3. Nur Darstellung: Ablauf, Messwerte und Ton sind unverändert. Die Wolke nutzt `stormMark` statt
+     `huntMark`; die Regelzeile blendet nach drei Sekunden aus.
 
 ### J3 · Wurm
 
@@ -444,15 +553,18 @@ nachziehen. Reihenfolge wie hier, außer der Nutzer wählt an Stopp 0 den Wurm z
 | Stopp | Wann | Was der Nutzer sieht | Was entschieden wird |
 |---|---|---|---|
 | 0 | jetzt | sechs Vorschaubilder, Bogen zum Wurmkopf | Stil (im Grundsatz angenommen), neuer Wurmkopf, erster Jäger, Reihenfolge |
-| 1 | nach J2 | Bilderbogen, 20-s-Probe STORM TOWER | Tempo, Marke, Ton; Export und Upload |
-| 2 | nach J4 | Bilderbogen, 20-s-Probe WORM VALLEY | Weg zur Ziel-Länge (5 bis 10 min), Hindernisse unter dem Wurm |
+| 1 | nach J2 (erreicht am 12.12.2026) | Bilderbogen, 20-s-Probe STORM TOWER | Tempo, Marke, Ton; Export und Upload |
+| 1b | nach J6 | Bilderbogen, 20-s-Probe WORM TOWER | Wurm im Short: Tempo, Bild, Ton; Export und Upload |
+| 2 | nach J4 (rückt mit den langen Videos nach hinten) | Bilderbogen, 20-s-Probe WORM VALLEY | Weg zur Ziel-Länge (5 bis 10 min), Hindernisse unter dem Wurm |
 | 3 | nach J7 | Probe Schleim | Schleim ja oder nein |
+| 5 | nach J9 (erreicht am 13.12.2026) | Bilderbogen, 20-s-Probe THE MAP IS BURNING | Tempo, Brandrand, Marke, Ton; Export und Upload; Wurm danach als Turm oder auf neuer Bühne |
+| 6 | nach J10 (erreicht am 14.12.2026) | Bilderbogen mit Maske, 20-s-Probe THE LAVA IS RISING (nach der Nachbesserung Seed 59) | Aufwind-Säulen statt Trampoline, Neon, ruhige Lava, Fontäne, Bomben, Tempo-Kapseln, Bröckelboden, Sprungpolster, PHEW!, Ton; Export und Upload |
 
 Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit den Startwerten durchgebaut.
 
 ## 11 · Offene Fragen an den Nutzer
 
-1. Welcher Jäger zuerst: Wolke als Short (Empfehlung) oder gleich der Wurm?
+1. ~~Welcher Jäger zuerst?~~ Entschieden am 12.12.2026: zuerst die Shorts, die Wolke zuerst (J2 gebaut).
 2. Passt der neue Wurmkopf (zweiteiliger Kiefer, blaue Augen mit Lid, Zähne mit Zahnfleisch)?
 3. Langes Video (Ziel 5 bis 10 min): mehrere Runden mit Gesamtwertung (Empfehlung) oder eine einzige lange Jagd,
    bei der nur alle 13 s oder seltener eine Murmel gefangen wird?
@@ -471,3 +583,446 @@ Geschmacksfragen werden bis zum nächsten Stopp gesammelt. Dazwischen wird mit d
 - Die Marke darf nie auf eine Murmel fallen, die gerade in der Luft über einer Lücke ist und dadurch kurz „hinten“
   liegt; Startwert: Wechsel erst nach 0,15 s stabiler Reihenfolge.
 - Heredocs mit Rückstrichen gehen in der Git-Bash unter Windows kaputt. Hilfsskripte als Datei schreiben.
+
+## 13 · Neue Bühnen (13.12.2026)
+
+**Anlass (Nutzer, 13.12.2026):** STORM TOWER ist in Ordnung, haut aber noch nicht um. Jeder Short sieht dem
+vorigen zu ähnlich: Seitenansicht, Turm, schräge Rampen, Naturkulisse. Gewünscht ist ein Blick von außen auf
+Optik, Design und Aufmachung. Drei Vorschaubilder haben gefallen, alle drei sollen gebaut werden, **zuerst das
+Papier**. Shorts bleiben 20 bis 25 s und bieten **sofort Action**.
+
+**Regel ab jetzt:** Jeder neue Short ändert gegenüber dem vorigen mindestens zwei Dinge aus Richtung, Blickwinkel,
+Stil der Bühne und Jäger.
+
+**Schutzzone für alle Shorts (feste Regel ab 13.12.2026, Rückmeldung des Nutzers):** Bei YouTube Shorts liegen unten
+Titel, Kanalname und Beschreibung über dem Bild, rechts die Knöpfe, oben die Suchleiste. Bei 1080 × 1920 gelten als
+Startwerte **unten 420, rechts 150, oben 180 Bildpunkte**. Die Quellen im Netz widersprechen sich; darum stehen die
+Werte an einer Stelle und sind einstellbar (`EBS.KnockoutHunt.SAFE` in `levels/hunt.js`, ein Level schaltet sie
+mit `safe: true` ein). In der Zone passiert nichts Wichtiges: nicht der Ausgang, nicht der letzte Fang, nicht die
+Siegerin, keine Karte, keine Regelzeile. Bild und Jäger dürfen dort weiterlaufen; es gibt keinen Rahmen. Die
+Siegerkarte steht in der Mitte des sicheren Felds. Prüfung: Bilderbogen mit halbtransparent eingezeichneter
+Oberfläche (nur ein Hilfsskript unter `output/`, nichts davon im Video). Gilt für J9, **J10 und J11**; **offen für
+STORM TOWER** (dort liegen Finale und Ausgang bisher am unteren Rand) und für die übrigen Liga-Shorts.
+
+Vorschau: `node scripts/buehnen-vorschau.mjs` (Stilvorlage `docs/reference/buehnen-vorschau.js`).
+
+| | | |
+|---|---|---|
+| ![Papier](reference/buehne-papier.jpg) | ![Lava](reference/buehne-lava.jpg) | ![Arena](reference/buehne-arena.jpg) |
+| J9 · THE MAP IS BURNING | J10 · THE LAVA IS RISING | J11 · SNAKE PIT |
+
+Die Bilder sind gestellt. Murmeln und Kader sind echt, Bühne und Jäger gibt es im Simulator noch nicht.
+
+### J9 · Short THE MAP IS BURNING (Papier)
+
+**Idee:** Das Level ist eine Kritzelei auf kariertem Papier. Das Blatt brennt vom Rand her ab; wer im Feuer
+landet, ist raus. Die Letzte auf dem Papier gewinnt am Ausgang.
+
+**Stil (Startwerte, Vorlage `paper()`):**
+
+| Wert | Start |
+|---|---|
+| Papier | `#f6eed8` bis `#eadfc2`, Karos `rgba(120,160,200,0.42)` alle 58 Punkte, rote Randlinie |
+| Tinte | `#27324f`, zwei leicht versetzte Striche je Linie (wackelig), Schraffur unter den Brettern |
+| Rotstift | `#c2362b` für EXIT und Randnotizen |
+| Schrift auf dem Blatt | `"Segoe Print", "Comic Sans MS", cursive` |
+| Verkohlt | `#100b09` mit Glutflecken |
+| Brandrand | innen braun bis schwarz in vier weichen Stufen, Kante `#ff7818` mit hellem Kern, Flammenzungen, Funkenflug |
+| Murmeln | echte Kugeln mit weichem Schatten auf dem Blatt |
+
+- **Alles auf einem Bild.** Feste Kamera ohne Fahrt, das ganze Blatt ist von Anfang an zu sehen. Reicht der Platz
+  für 20 s nicht, darf die Kamera sehr langsam nachziehen; das ist die Ausnahme und wird im Bericht begründet.
+  *(Überholt durch die Nachbesserung vom 13.12.2026: Die Kamera folgt dem Rest des Blatts, siehe unten.)*
+- **Hindernisse als Kritzelei:** Bretter, Schüssel, Drehkreuz, Nägel, Feder, Trichter. Dieselben Bausteine und
+  dieselbe Physik wie bisher, nur anders gezeichnet. Kein Zickzack-Turm: die Bretter sind unregelmäßig verteilt.
+- **Kein Naturhintergrund, keine Deko-Blätter, kein Regen.**
+
+**Regel (Startwerte):** neuer Jäger `kind: 'burn'`, Aus-Grund `burned`.
+
+- Technisch wie die Wolke: eine Brandlinie, die von oben nach unten wandert (`ey`), mit Marke, Takt und
+  Sofort-Fang für alle, die über der Linie sind. Der Fang im Takt ist eine Stichflamme, die zur Markierten springt.
+- Im Bild ist die Linie ein unruhiger Brandrand, der zusätzlich von den Seiten und den Ecken hereinfrisst
+  (nur Darstellung, innerhalb der Wände). Bretter und Kritzeleien über dem Rand sind weg.
+- Marke: Die Markierte beginnt zu glimmen (Rauchfaden, oranger Schein), kein rotes Warnschild.
+- **Sofort Action:** Das Blatt brennt schon im ersten Bild, `intro` aus oder höchstens 0,5 s. Erster Fang nach
+  spätestens 3 s. Regelzeile `THE MAP IS BURNING` im verkohlten Rand, blendet nach 3 s aus.
+- 12 Murmeln, Takt wie STORM TOWER (Gummiband), genau eine Siegerin am Ausgang, Karte `NAME ESCAPED!`.
+  Fang-Karte `NAME BURNED!`.
+- Ton: leises Knistern beim Setzen der Marke, weiches Auffauchen beim Fang. Nichts Helles, keine Musik
+  (`tone: cues`).
+
+**Umsetzung:** Level `papermap` in `levels/hunt.js` (oder eigener Datei daneben), Zeichnung `burnArt` und die
+Papier-Optik in `art.js`, Anzeige über `huntShort`. Brandrand, Flammen und Funken sind reine Funktionen aus `ey`,
+Zeit und `hash` (Seek-Regel). Alte Level bleiben unverändert.
+
+**Abnahme:** 50 Läufe alle 20 bis 25 s, erster Fang nach höchstens 3 s, keine Hänger, genau eine Siegerin in
+50 von 50. Seed-Suche über rund 250 Läufe (Marke springt, Siegerin war vorher markiert). Liga-Tests grün,
+Seek-Probe auch mitten in der Stichflamme ohne Abweichung, Referenz-Hashes unverändert. Danach **Stopp 5**:
+Bilderbogen und Probe von 20 s in 60 fps an den Nutzer; ganzer Export und Upload erst nach Freigabe.
+
+**Ergebnis (13.12.2026):** Level `papermap` (9:16, 12 Murmeln, `escape` 1) in der eigenen Datei
+`src/scenarios/knockout/levels/paper.js`, in der Oberfläche „Jagd · The Map Is Burning (Short, in Arbeit)“. Strecke von
+oben nach unten: Startregal, Startbrett nach links, Feder (Trampolin, Glück `BOING`), Brett mit Tintenklecks (klebrig,
+Pech `WET INK`), Schüssel mit Loch im Boden, Brett mit Drehkreuz, Nagelfeld, Trichter, Brett nach rechts, Ausgangsbrett
+nach links mit Ziel. Jäger `kind: 'burn'`, Aus-Grund `burned` (`NAME BURNED!`), Regelzeile blendet nach 3 s aus.
+Zeichnung in `art.js`: `paperSheet` (Blatt, Karos, Randlinie, Tinte mit Schraffur, Nägel, Klecks, EXIT in Rotstift,
+Wörter und Kritzeleien; einmal je Level), `paperElement` und `paperSpring` (Klappen, Drehkreuz, Feder in Tinte),
+`burnArt` (Verkohltes mit Glut und Rauch, Brandsaum in vier Stufen, glühende Kante, Flammen, Funken), `burnFront`
+(Stichflamme, Glühen, Verkohlen mit Kreuz-Augen, Asche) und `burnMark` (Glimmen mit Rauchfaden). Ton: `cue_crackle`
+(leises Knistern bei der Marke) und `cue_whoosh` (weiches Auffauchen beim Fang), beide erzeugt, keine Dateien.
+
+| Messung | 50 Läufe (Seeds 1 bis 50) | Seed-Suche (Seeds 1 bis 250) |
+|---|---|---|
+| Länge | Median 22,47 s (20,15 bis 24,85), 50 von 50 in 20 bis 25 s | Median 22,57 s (19,62 bis 25,9), 243 von 250 in 20 bis 25 s |
+| Sieg | Median 21,05 s | Median 21,15 s |
+| erster Fang | immer bei 2,85 s (0,4 s Bereitschaft + 2,4 s) | ebenso |
+| Fänge vor dem Sieg | 11 (genau eine am Ausgang in 50 von 50) | 11 in 250 von 250 |
+| Takt (Gummiband) | Median 1,81 s, kleinster Abstand 1,10 s | kleinster Abstand 1,08 s |
+| Anstöße, Hänger | 0, 0 | 15, 0 |
+| Marke springt mindestens zweimal | | 90 von 250 |
+| dazu war die Siegerin vorher markiert | | 1 von 250: Seed **8** |
+
+**Empfohlener Seed: 8** (23,75 s). GHOST wird bei 6,1 s markiert, rollt vorbei, die Marke springt über EMBER auf ROSIE,
+die bei 6,8 s verbrennt. Im Finale verbrennt RUBY bei 22,18 s, GHOST entkommt 0,14 s später (`GHOST ESCAPED!`).
+
+Seek-Probe (`node scripts/knockout-seek.mjs --levelId papermap --seed 8`) bei 2,95, 6,12, 6,9, 12,55, 18,05, 22,25 und
+23,4 s, also auch mitten in der Stichflamme: Zustand und Bild gleich (0 abweichende Werte). Neuer Test in `test/knockout-liga.test.mjs`.
+
+**Abweichungen vom Plan (Code gewinnt):**
+
+1. **Eigener Bau statt `zigzag()`.** Die Strecke steht in `paper.js` (`PAPER`: Maße an einer Stelle), damit Bretter
+   unregelmäßig liegen und alles auf ein Bild passt. Physik und Bausteine wie bisher.
+2. **Die Länge kommt aus der Strecke, nicht aus der Kamera:** flache Bretter (3° bis 5,5°), ein enges Loch in der
+   Schüssel (schnelle Murmeln schwingen darüber), der Tintenklecks und ein fünftes Brett. Die Kamera stand zuerst fest;
+   seit der Nachbesserung folgt sie dem Blatt (unten).
+3. **`first` 2,4 s statt 3,5 s,** damit der erste Fang nach spätestens 3 s kommt (gemessen 2,85 s). Takt sonst wie STORM TOWER.
+4. **Kein Stiftfeld unter dem Startregal:** Das Feld fällt direkt auf das Startbrett (sofort Action, spart Höhe).
+5. **Drehkreuz mit drei Armen, weit weg von der Schüssel, davor ein Warteplatz ohne Stoß** (`calm`). Mit vier Armen
+   direkt unter der Schüssel staute sich die Schlange bis unter das Loch, und Murmeln bekamen Anstöße.
+6. **Siegerkarte 1,4 s statt 1,2 s** (`endHold`), damit kein Lauf unter 20 s endet.
+7. **Brandrand im Bild:** Oben steht die Kante im ersten Bild schon bei 150 (Platz für die Regelzeile im verkohlten
+   Rand), danach folgt sie `ey`. Seiten und Ecken fressen in 22 s bis rund 30 Einheiten herein, direkt unter der Kante bis
+   110 (nicht im untersten Teil, dort liegen die Durchgekommenen an der Wand), die Ecken oben sind gerundet. Nur
+   Darstellung; gefangen wird nur über der Linie `ey`.
+8. **Gegen Ende ist das Blatt fast verbrannt.** Ab rund 18 s war die obere Bildhälfte verkohlt und fast schwarz.
+   Behoben in der Nachbesserung (Kamera fährt heran, weit über der Kante liegt der Schreibtisch frei).
+9. **Seed-Suche:** In 250 Läufen liegen sieben außerhalb von 20 bis 25 s (19,6 bis 25,9 s), dazu 15 Anstöße insgesamt;
+   in den 50 Läufen der Abnahme keiner. Nur ein Seed erfüllt „Marke springt zweimal und die Siegerin war markiert“.
+
+**Nachbesserung (13.12.2026, nach dem Urteil des Nutzers):** Im ersten Bilderbogen spielte das Finale am unteren Rand,
+also unter Titel und Beschreibung von YouTube. Ab der Hälfte war oben alles schwarz, und die Murmeln waren klein.
+
+- **Kamera folgt dem Rest des Blatts** (Abweichung vom Plan „feste Kamera“, Begründung: Schutzzone und Bildfüllung).
+  Im ersten Bild ist wie bisher das ganze Blatt zu sehen. Danach fährt die Kamera langsam heran: Das unverbrannte Papier
+  von der Brandkante bis zum Ausgang soll das sichere Feld füllen, alle laufenden Murmeln bleiben im Bild (mit 0,6 s
+  Vorlauf in Fahrtrichtung). Die markierte Murmel bleibt aus dem rechten Streifen, die unterste über der Zone unten.
+  Nähert sich eine auf dem letzten Brett dem Ausgang, kommt das Schild EXIT mit ins Bild. Höchster Zoom 1,96, damit eine
+  Murmel höchstens 110 Bildpunkte groß ist. Zoom höchstens 0,2 je Sekunde, Nachlauf 0,6 s, keine Ruhezone. Unter dem
+  Blatt und rechts daneben liegt ein Schreibtisch; den sieht man vor allem in der Schutzzone.
+- **Die Kamera rechnet nur aus dem Zustand**, wie alle Kameras im Simulator. Die Fahrt ändert sie nicht: Seed 8 läuft
+  Fang für Fang gleich, die 50 Läufe der Abnahme geben dieselben Werte. Messwerte und Seed 8 bleiben gültig. Nur der
+  Zustands-Hash von `papermap` ist ein anderer, weil die Kamera darin steht.
+- **Weit über der Kante ist das Papier zu Asche zerfallen:** Ab 140 Einheiten über der Kante wird es heller, ab 420
+  liegt der Schreibtisch mit Ascheflecken frei. Direkt an der Kante bleibt es verkohlt mit Glut.
+- **Karten und Texte nur im sicheren Feld:** Die Regelzeile steht bei 252 statt 92. Fang- und Glückskarten bleiben über
+  der Zone unten und links vom Streifen rechts. `NAME ESCAPED!` steht in der Mitte des sicheren Felds.
+
+| Kamera-Messung (Seeds 1 bis 50, `output/jagd-j9/camcheck.mjs`) | Wert |
+|---|---|
+| Bilder, in denen eine laufende Murmel außerhalb des Bilds ist | 0,14 % (meist kurz am rechten Rand) |
+| Fänge außerhalb des sicheren Felds | 8 von 550 |
+| davon der letzte Fang | 2 von 50, beide knapp im Streifen rechts (Bild-x 965 und 979 statt unter 930) |
+| Siegerin beim Ziel außerhalb des sicheren Felds | 0 von 50 |
+| Zoom beim Sieg | 1,19 bis 1,65 (Murmel 67 bis 92 Bildpunkte) |
+| schnellste Kamerafahrt | 574 Bildpunkte je Sekunde |
+
+Geprüft nach der Nachbesserung: Liga-Tests 32 von 32 (der J9-Test prüft jetzt erstes Bild, ruhige Kamera, Zoom-Grenze und Siegerin im sicheren Feld), Seek-Probe für Seed 8 bei 2,95, 6,9, 12,55, 16,1, 19,8, 22,25 und 23,4 s (fünfmal mitten in der Stichflamme, dazu Kamerafahrt und Finale): Zustand und Bild gleich. `npm run golden`: identisch mit der Referenz. Geschmacksfrage: Am Ende ist das Papier ein schmaler Streifen zwischen Schreibtisch oben und unten; mehr Zoom ginge nur über die Grenze von 110 Bildpunkten.
+
+**Zweite Nachbesserung (14.12.2026, nach dem Urteil des Nutzers):** „ganz gut, nur ist das Ende bzw. wer gewinnt recht
+vorhersehbar, da fehlt nochmal Spannung oder eine Art Random/Luck-Element.“ Neu als Regelversion nur für `papermap`
+(alte Level und STORM TOWER unberührt, Referenz-Hashes unverändert):
+
+1. **Funkenflug.** Ab etwa der Hälfte springt dreimal oder viermal ein Funke aus dem Feuer im Bogen weit vor die Kante
+   und brennt dort ein Loch, meist dicht vor der Führenden. Der Plan steht beim Start fest (`EBS.RNG`, eigener Strom
+   `spark`): Abflug bei 46, 60 und 74 % des Wegs der Führenden (±4 %), mit 50 % Chance ein vierter beim Öffnen des Tors.
+   Ziel auf der Ideallinie 1 bis 6 Murmelbreiten vor der Führenden, nie unter den Knöpfen rechts und nie in den letzten
+   1,5 Breiten vor dem Ziel. Vorwarnung 0,8 s: Der Funke fliegt mit `SPARK!`, die Stelle wird braun und glimmt. Dann
+   brennt das Loch 1 s (Glutrand, kleine Flammen, Radius 0,85 Breiten); wer hineinrollt, ist `burned` und zählt als Fang.
+   Danach bleibt ein verkohlter Fleck, über den man rollen kann. Ein Funke trifft nur, solange mehr als zwei übrig sind
+   (der Funke am Tor bis auf eine, wenn die Zweite höchstens 7 Breiten zurückliegt), so bleibt genau eine Siegerin.
+2. **Duell vor dem Ausgang.** Das Ausgangsbrett ist bis x 840 flach (Wartebereich) und danach 8° steil (Sprint). Ein
+   rotes Tor in Tinte bei x 720 hält die Ersten auf. Es öffnet, sobald höchstens drei übrig sind und das Feuer 0,45 s
+   ruhig war, spätestens 1,5 s nach der Ersten. Dahinter mischt ein Drehkreuz in Tinte (x 610) die Reihenfolge. Das
+   Gummiband plant bis zum Tor nur bis auf drei herunter. Wer zu langsam ist, holt das Feuer.
+3. **Kamera.** Sobald die Ersten am Tor sind oder unten ankommen, zeigt das Bild alle Übrigen und blickt 7 Breiten voraus
+   zum Ausgang. Es zoomt bis 0,45 je Sekunde heran (vorher 0,2), Nachlauf 0,45 s, nach dem Sieg ruhiger. Die Schutzzone
+   bleibt unverändert.
+4. Schneller vor dem Tor, damit es bei 20 bis 25 s bleibt: Klecks 260 statt 130, Drehkreuz 0,7 statt 0,45 Umdrehungen
+   je Sekunde, Ziel bei 51 statt 62 % des Ausgangsbretts. Die Schlange vor dem Drehkreuz reicht bis an die Wand (keine
+   Anstöße mehr).
+
+Messung (50 Läufe, Seeds 1 bis 50): Länge Median 22,15 s (18,68 bis 28,33), **42 von 50 zwischen 20 und 25 s**, erster
+Fang spätestens bei 2,85 s, genau eine Siegerin in 50 von 50, keine Anstöße, keine Hänger. **Die Führende 5 s vor dem
+Ziel gewinnt in 14 von 50** (vorher fast immer). Mindestens ein Führungswechsel in den letzten 4 s in 33 von 50. Funken je
+Lauf im Median 4, in 45 Läufen fällt jemand in ein Loch, und in allen 45 auch die Führende. Am Tor sind meist drei oder vier
+übrig.
+
+Seed-Suche (250 Läufe): 213 zwischen 20 und 25 s, genau eine Siegerin in 250. Die Führende 5 s vor dem Ziel gewinnt in
+80. Kandidaten (Siegerin führt 5 s vorher nicht, Wechsel in den letzten 4 s, Funken-Opfer): 141. **Empfohlen bleibt
+Seed 8**, Länge 21,28 s: Drei Funken. Am Tor sind vier übrig, der Funke beim Öffnen trifft die führende RUBY. LIME führt
+5 s vorher nicht und entkommt bei 20,05 s, ROSIE verbrennt 0,02 s danach.
+
+Kamera über 50 Läufe: Murmel außerhalb des Bilds in 0,17 % der Bilder. 16 von 550 Fängen liegen außerhalb des sicheren
+Felds, alle im Streifen rechts, solange das ganze Blatt im Bild ist (bei Zoom 1 geht es nicht anders). Kein letzter Fang
+und keine Siegerin außerhalb. Schnellste Fahrt 721 Bildpunkte je Sekunde (Seed 8: unter 600).
+
+Abweichungen: 8 von 50 Läufen liegen außerhalb von 20 bis 25 s (kürzester 18,68 s, längster 28,33 s); der empfohlene
+Seed liegt mittendrin. Die Löcher sind nur 1 s offen (ein bleibendes Loch würde später die Siegerin fangen). Statt eines
+Trichters mischt ein Tor mit Drehkreuz, weil dort die Ankunft gemeinsam steuerbar ist.
+
+Geprüft: Liga-Tests (der J9-Test prüft jetzt Seed 8 mit Funken, Tor, Duell-Zoom über 1,25, Siegerin führt 5 s vorher
+nicht, Laden mitten im Funkenflug). Seek-Probe Seed 8 bei 2,9, 11,6, 12,0, 12,3, 17,0, 18,5, 18,6, 19,3, 20,07 und 21,0 s
+(Funkenflug, Loch, Tor und Duell): Zustand gleich. `npm run golden`: identisch mit der Referenz. Neue Probe (20 s,
+60 fps) und Bilderbogen mit Maske liegen lokal in `output/jagd-j9/`.
+
+### J10 · Short THE LAVA IS RISING (Flucht nach oben)
+
+- **Idee:** Die Lava steigt von unten, die Murmeln fliehen nach oben. Dunkles Bild mit Neon (`#35e8ff`, `#ff4fd8`,
+  `#b6ff3c` auf `#050a1e`), Lava von `#fff27a` bis `#4a0806`. Vorlage `lava()`.
+- **Regel:** `kind: 'lava'`, Aus-Grund `melted`; die Linie kommt von unten und steigt. Ziel ist oben.
+- **Abnahme** wie J9, danach Stopp 6.
+
+**Erledigt am 14.12.2026** (wartet auf Stopp 6). Level `lavarise` in `levels/lava.js` (Maße in `LAVA` an einer Stelle),
+in der Oberfläche „Jagd · The Lava Is Rising (Short, in Arbeit)“.
+
+**Schritt 1 · Machbarkeit (je 50 Läufe, 12 Murmeln, nur lokale Probe-Strecken unter `output/jagd-j10/`):**
+
+| Weg nach oben | erreichen die obere Linie | Anstöße, Hänger |
+|---|---|---|
+| Trampolin-Mulden links und rechts im Wechsel | im Mittel 5 von 12 in 50 s, nie alle | 17, 4 |
+| Trampolin-Gruben mit Viertelbogen | 0 von 12 in 50 s | 968, 70 |
+| **Aufwind-Säulen (bestehende Zone `blower`)** | **12 von 12 in 50 von 50**, die Letzte im Median nach 29,6 s | **0, 0** |
+
+Trampoline werfen die Murmeln zu ungleich: Sie fallen über mehrere Ebenen zurück, stauen sich in den Gruben, oder ein
+Haufen liegt auf dem Trampolin und dämpft den Stoß. Die Aufwind-Säule hebt dagegen jede Murmel gleich sicher. **Es
+brauchte kein neues Physik-Element:** Eine Säule mit Aufwind (`fy` 3400, höchstens 520 Einheiten je Sekunde) am tiefen
+Ende jeder Ebene trägt bis knapp über das hohe Ende der nächsten Ebene, dort schiebt ein Querstrom (`fx` 1400) auf den
+Boden hinüber. Die Ebenen liegen im Zickzack übereinander (Gefälle wechselt), neun Stück, 260 Einheiten Abstand.
+
+**Bau:**
+
+- **Strecke:** Startregal mit vier Klappen über der untersten Ebene, acht Ebenen mit Aufwind-Säulen an den Wänden, oben
+  der Ausgang: 7° Gefälle zum Tor (Wartebereich), dahinter 9° Sprint, ein Drehkreuz mit drei Armen (0,3 Umdrehungen je
+  Sekunde gegen die Laufrichtung) und EXIT bei 82 % des Bretts.
+- **Jäger `lava`** (Logik wie Wolke und Brand, nur von unten): Die Lava steht anfangs 1,6 Breiten unter dem untersten
+  Boden, steigt mit dem Gummiband auf `edge` 3,2 Breiten unter die Letzte und im Takt mit Sprint auf die Markierte zu;
+  sie sinkt nie. Wer unter der Kante ist, schmilzt sofort. „Letzte“ heißt die Unterste (kleinster Fortschritt).
+- **Glück und Pech: Lavabomben** (Funkenflug aus J9 wiederverwendet). Ab 46, 60 und 74 % des Wegs der Führenden spuckt die
+  Lava eine Bombe im Bogen vor die Führende, mit 50 % eine vierte beim Öffnen des Tors. Vorwarnung 0,8 s: rot blinkender
+  Ring auf dem Boden und `LAVA BOMB!` auf der Bombe. Dann 1,3 s eine glühende Pfütze; wer hineinrollt, ist `melted`.
+  Bomben landen nur auf Böden, nie in den Säulen (`okAt`).
+- **Duell am Tor** wie J9: Das Tor hält die Ersten, bis höchstens drei übrig sind und die Lava 0,45 s ruhig war,
+  spätestens 1,5 s nach der Ersten.
+- **Kamera** (`cam.rise`): fester Zoom 1,28 (Murmel 72 Bildpunkte), der Schacht steht links im sicheren Feld. Die Kamera
+  steigt mit der Lava: Ihre Kante steht bei 75 % der Bildhöhe, knapp über der Zone unten. Die Vorderste bleibt unter der
+  Zone oben, solange die Unterste über der Zone unten bleibt. Höchsttempo 0,3 Bildhöhen je Sekunde, Nachlauf 0,6 s.
+- **Bild:** neue Optik `neon` (Verlauf `#050a1e` bis `#2a0714`, Neonraster 90 Einheiten, ferne Lichter, große Pfeile nach
+  oben). Böden als Neonröhren (Cyan und Magenta im Wechsel, Ausgang Lime, weiße Innenlinie), Wände violett. Säulen mit
+  steigenden Pfeilen, Querstrom mit Pfeilen zur Seite. Lava mit Wellenkante, Schollen, Adern, Blasen, Funken und Hitze
+  darüber. Markierte: glüht rot und schwitzt (Tropfen), kein Warnschild. Fang: Fontäne aus der Lava zur Markierten, sie
+  glüht auf, fällt und versinkt; `NAME MELTED!`. Sieg `NAME ESCAPED!`. Regelzeile `THE LAVA IS RISING` 3 s oben.
+- **Ton:** `cue_bubble` (tiefes weiches Blubbern beim Markieren) und `cue_hiss` (weiches Zischen beim Fang), beide in
+  `lib/audio.mjs` erzeugt; keine Musik, kein Grundgeräusch.
+
+**Messung (50 Läufe, Seeds 1 bis 50):** Länge Median 22,53 s (20,32 bis 25,0), **50 von 50 zwischen 20 und 25 s**, erster
+Fang spätestens bei 2,85 s, genau eine Siegerin in 50 von 50, keine Anstöße, keine Hänger. **Die Führende 5 s vor dem
+Ziel gewinnt in 19 von 50.** Mindestens ein Führungswechsel in den letzten 4 s in 48 von 50. Bomben je Lauf im Median 4,
+in 33 Läufen schmilzt jemand in einer Pfütze, immer die Führende. Am Tor sind immer drei übrig.
+
+Kamera über 50 Läufe: 1 von 550 Fängen knapp in der Zone oben (Seed 2, Bild-y 168 statt über 180), alle anderen im
+sicheren Feld; keine Siegerin außerhalb; keine Fahrt über 600 Bildpunkte je Sekunde.
+
+**Seed-Suche (250 Läufe):** 246 zwischen 20 und 25 s (19,92 bis 26,5), genau eine Siegerin in 250, keine Anstöße. Die
+Führende 5 s vor dem Ziel gewinnt in 87, ein Wechsel in den letzten 4 s in 238. Kandidaten (Siegerin führt 5 s vorher
+nicht, Wechsel in den letzten 4 s, Bomben-Opfer): 102. **Empfohlen: Seed 162**, Länge 21,75 s. Elf Fänge ab 1,33 s, vier
+Bomben; die vierte fällt beim Öffnen des Tors. COCOA schmilzt bei 19,47 s, die führende GHOST rollt bei 19,68 s in die
+Pfütze, COBALT entkommt bei 20,52 s. Sechs Führungswechsel in den letzten 4 s.
+
+Geprüft: neuer Test in `test/knockout-liga.test.mjs` (Seed 162: Länge, erster Fang, ruhige Kamera, Murmel 70 bis 110
+Bildpunkte, alle Fänge und die Siegerin im sicheren Feld, Lava sinkt nie, Bomben-Opfer, Tor, Siegerin führt 5 s vorher
+nicht, Blubbern im Ton, Laden nach dem vierten Fang und mitten im Bombenflug); Liga-Tests 33 von 33. Seek-Probe Seed 162
+bei 2,5, 4,15 (Fontäne), 8,0, 19,17 (Bombe im Flug), 19,55 (Fontäne), 20,07 (Pfütze) und 21,0 s: Zustand und Bild
+gleich. `npm run golden`: identisch mit der Referenz. Bilderbogen mit Maske und Probe (20 s, 60 fps, mit Ton) liegen lokal
+in `output/jagd-j10/`.
+
+**Abweichungen vom Plan (Code gewinnt):**
+
+1. **Aufwind-Säulen statt Trampoline:** Die Machbarkeit oben zeigt, dass Trampoline nicht zuverlässig nach oben
+   tragen. Die Säulen sind der bestehende Baustein `blower`; es gibt keine neuen Physik-Elemente. Darum zeigt das Bild
+   keine Trampoline mit Flugbahnen wie die Vorlage, sondern Säulen mit steigenden Pfeilen.
+2. **Kein Höhenmesser:** Rechts liegt die Schutzzone, links ist kein Platz neben dem Schacht.
+3. **Lavabomben statt blinkender Plattformen oder Mischer:** Sie kommen aus dem Funkenflug von J9 (gleicher Zustand,
+   gleiche Vorwarnung), sind gut zu sehen und treffen fast immer die Führende. Dazu Tor und Drehkreuz am Ausgang.
+4. **Wartebereich 7° statt flach:** Bei 3° kroch die Letzte nach dem Öffnen langsam zum Tor, acht von 50 Läufen wurden
+   zu lang. Drehkreuz 0,3 statt 0,8 Umdrehungen je Sekunde (schneller warf es die Einzelne zurück).
+5. **`first` 2,4 s, Takt sonst wie STORM TOWER;** Startregal 200 Einheiten über der untersten Ebene, die Lava beginnt
+   unter dem Boden (sonst Fänge schon beim Fallen aus dem Regal).
+6. **Kamera mit fester Breite und festem Zoom**, sie steigt nur. Im Finale kann die Lava schneller steigen, als die
+   Kamera folgt; dann steht die Kante höher im Bild (sieht man in Seed 162 kurz vor dem Sieg).
+
+**Nachbesserung am 14.12.2026 (Urteil des Nutzers: Lava zu ruckartig, mehr kleine Ereignisse, Boxen mit Fähigkeiten;
+„kein stotternder Lüfter, Rest passt“):**
+
+- **Ruhige Lava** (`steady` in den Regeln von `lavarise`): Die Lava springt nicht mehr zur Markierten. Ihr Ziel bleibt
+  3,2 d unter der Letzten, ihr Tempo liegt zwischen 70 und 240 Einheiten je Sekunde und ändert sich höchstens um 70 je
+  Sekunde; sie steht nie still. Die Fänge im Takt kommen weiter als Fontäne.
+- **Neuer Baustein `lavaev`** (nur in `levels/lava.js`, eigener Zustand am Baustein, eigener Seed-Strom `lavaev`; die
+  Hash-Liste der Jagd und alle anderen Level bleiben unverändert):
+  - **Kapseln** statt Fragezeichen-Boxen (eigene Form: Neon-Sechseck mit Blitz, der Inhalt zeigt sich erst beim
+    Aufnehmen). **Nur Tempo** (Wunsch des Nutzers nach der ersten Probe: Tempo bringt Spaß und Action; SHIELD und
+    HEAVY sind wieder raus): `BOOST` (1,1 s Schub, Lime-Streifen), `TURBO` (2 s starker Schub, Cyan-Streifen und
+    Flamme), `ROCKET` (Satz im Bogen nach vorn mit Knall und Magenta-Feuerschweif). Sie erscheinen ein Stück vor einer
+    Murmel aus der hinteren Hälfte (zum Aufholen); hinten eher TURBO und ROCKET. Nur in der Mitte der Böden (am hohen
+    Ende fliegen die Murmeln noch).
+  - **Bröckelboden**: einmal je Lauf das Mittelstück eines Bodens (Ebene 2, 4 oder 6, wo gerade die meisten liegen);
+    0,8 s blinken und zittern, dann 1,4 s offen, danach baut es sich wieder auf. `CRUMBLE!`
+  - **Sprungpolster**: eines je Lauf auf Ebene 1, 3 oder 5, nur einmal; wirft die Erste weit voraus. `BOING!`
+  - **PHEW!**: wer knapp über der Lava war und davonkommt (höchstens drei je Lauf); dafür hat das Level jetzt `gags`.
+  - **Abstand:** Kapseln, Bröckeln und PHEW! warten mindestens 1,4 bis 2 s nach dem letzten Ereignis (Lavabomben
+    zählen mit).
+- **In der Simulation:** Bausteine mit `tick` laufen nach der Jagd (bisher nur `lavarise`).
+
+**Messung mit Tempo-Kapseln (50 Läufe):** Länge Median 21,5 s (18,8 bis 25,95), 39 von 50 zwischen 20 und 25 s
+(vorher 50; das Tempo der Kapseln verschiebt die Länge). Erster Fang spätestens 2,85 s, genau eine Siegerin, keine
+Anstöße, keine Hänger. Die Führende 5 s vor dem Ziel gewinnt in 21 von 50 (mit Kapseln für alle außer der Führenden
+waren es 33, darum nur die hintere Hälfte), ein Wechsel in den letzten 4 s in 39. Je Lauf etwa fünf Kapseln, ein
+Bröckeln, ein Sprungpolster, ein bis zwei PHEW!. Kamera: 4 von 550 Fängen knapp in der Zone oben, keine schnelle
+Fahrt, keine Siegerin außerhalb.
+
+**Seed-Suche (260 Läufe):** 202 zwischen 20 und 25 s, keine Anstöße. **Empfohlen: Seed 78**, Länge 23,6 s, alle
+Ereignisarten mit mindestens 1,1 s Abstand: ROCKET (3,8 s), PHEW (6,3), ROCKET (8,8), TURBO (11,1), BOING (12,6),
+BOOST (13,7), CRUMBLE (15,7). Eine Lavabombe trifft die Führende; Duell VIOLET gegen AQUA am Tor, VIOLET entkommt bei
+22,4 s.
+
+Geprüft: Test J10 auf Seed 78 umgestellt (dazu: Lava ohne Ruck und nie stehend, alle Ereignisarten, Laden mitten im
+Bröckeln und mitten im TURBO, Zustand des Bausteins gleich); Liga-Tests 33 von 33. Seek-Probe Seed 78 bei 4,0, 7,1,
+9,0, 11,5, 12,8, 16,0 und 21,0 s: Zustand und Bild gleich. `LAVA BOMB!` rückt am linken Rand weiter ein (war
+angeschnitten). `npm run golden`: identisch mit der Referenz.
+Bilderbogen und Probe (20 s, 60 fps, mit Ton) lokal in `output/jagd-j10/`.
+
+**Vierte Fassung am 14.12.2026 (Urteil des Nutzers zur Probe mit Seed 78: „ich sehe nur eine einzige Tempo-Kapsel?“):**
+Bisher tauchte immer nur eine Kapsel zugleich direkt vor einer Murmel auf und war sofort weg. Jetzt:
+
+- **Kapseln liegen von Anfang an fest auf der Strecke**, Plätze und Arten aus dem Seed: auf den Ebenen 1 bis 7 je eine
+  oder zwei (auf den Bröckel-Ebenen nur vorne, auf der Polster-Ebene nur hinter dem Polster), zusammen 8 bis 12 je Lauf.
+  Im Bild liegen im Mittel drei bis vier; jede ist mindestens etwa 3,7 s zu sehen, bevor jemand sie nimmt.
+- **Größer und nach Art erkennbar:** Sechseck in Murmelgröße, Farbe und Zeichen je Art (BOOST grün ein Pfeil, TURBO
+  blau zwei Pfeile, ROCKET pink Rakete), schwebt und pulsiert. Neuer Name `lavaCapsule` (die alte Zeichenfunktion hieß
+  wie eine bestehende Funktion `capsule` für Metallteile und hätte deren Zeichnung in anderen Levels gestört; geprüft
+  am Uhrturm-Level im Bild).
+- **Zündet erst, wenn die drei Ersten vorbei sind** (`lock: 3`): bis dahin ruhiger und blasser, beim Zünden ein Blitz.
+  Messung (50 Läufe) der Führenden 5 s vorher, die gewinnt: ohne Sperre 27, Sperre für die Führende 26 bis 34, Sperre
+  für die drei Ersten 23 bis 26.
+- **Schub nur auf einem Boden, zur Säule hin, nicht kurz davor** (`brake` 2,5 d): Schub nach oben warf Murmeln über die
+  Wände (Hänger), Schub nach dem Vorzeichen des Tempos schob Abprallende zurück, Schub bis an die Säule ließ sie von der
+  Wand zurückprallen. Alle drei machten die Rennen langsamer statt schneller.
+- `LAVA BOMB!` steht jetzt ganz im Bild (Mitte mindestens 200 Bildpunkte vom Rand). Kamera: Lavakante bei 78 statt
+  75 Prozent der Bildhöhe (mehr ginge nur mit Fängen in der Zone unten oder mit mehr Zoom, dann ragt die Strecke unter
+  die Knöpfe rechts).
+
+**Messung (50 Läufe):** Länge Median 21,15 s (18,82 bis 28,17), 34 von 50 zwischen 20 und 25 s, keine Anstöße, keine
+Hänger, genau eine Siegerin. Die Führende 5 s vorher gewinnt in 26 von 50, ein Wechsel in den letzten 4 s in 45.
+Kamera: 3 von 550 Fängen knapp in der Zone oben. **Seed-Suche (260 Läufe):** 179 zwischen 20 und 25 s, Führende 5 s
+vorher gewinnt in 115. **Empfohlen: Seed 59**, Länge 20,95 s; zehn Kapseln, neun eingesammelt, in den ersten 15 s
+immer mindestens drei im Bild; fünf Wechsel an der Spitze in den letzten 4 s, eine Lavabombe trifft die Führende,
+ROSIE entkommt. Geprüft: Test J10 auf Seed 59 (dazu: 8 bis 12 Kapseln, immer mindestens zwei im Bild, mindestens
+vier eingesammelt, Laden mit gezündeter, noch liegender Kapsel); Liga-Tests 33 von 33; Seek-Probe Seed 59 bei 1,0,
+3,85, 6,25, 8,6, 11,45, 13,6, 18,0 und 20,3 s gleich; `npm run golden` identisch.
+
+**Geschmacksfragen für Stopp 6:** Kapseln groß genug, und sind BOOST, TURBO und ROCKET gut zu unterscheiden? Bröckelboden und Sprungpolster
+gut zu erkennen? Ist die Lava jetzt ruhig genug, oder soll sie noch gleichmäßiger (fester Takt) steigen? Eigene Klänge
+für Kapsel, Bröckeln und Polster (bisher die Glück- und Pech-Klänge)?
+
+**Abnahme und Ton am 14.12.2026:** Fassung 4 (Seed 59) ist vom Nutzer abgenommen. Die Siegerkarte steht jetzt über
+Siegerin und EXIT statt quer darüber (Seek-Probe bei 19,9, 20,5 und 20,9 s gleich). Neu ist das wiederverwendbare
+Sound-Kit „Murmel“ `marble-kit-v1` (32 Klänge aus Kenney-Aufnahmen und gedämpfter Synthese, eigenes festes
+Mischprofil, per Zeile `kit` im Level; [Bericht](MURMEL_SOUNDKIT_2026-12-14.md)), hier eingeschaltet: Jede Kapsel klingt
+nach ihrer Art, dazu Polster, Bröckeln, PHEW!, Lavabombe im Anflug und Einschlag, Konfetti. Ganzer Export (lokal,
+21,47 s, 60 fps, −23,8 LUFS, Begrenzer greift nicht ein). Ton vom Nutzer abgenommen („ton passt“).
+
+**Kapseln verständlich (14.12.2026, Auftrag des Nutzers: man soll sehen, warum welche Murmel welche Kapsel bekommt):**
+Anlass war, dass Murmeln im Export über leuchtende Kapseln rollten und nichts geschah; Grund ist die Sperre (`lock: 3`,
+eine Kapsel zündet erst, wenn die drei Ersten vorbei sind). Umgesetzt als reine Darstellung (`art.js` lavaCapsule,
+capAura, `renderer.js` huntShort und outTag), Simulation, Seed 59, Ablauf, Messwerte und Ton unverändert:
+gesperrte Kapsel klein (68 %), grau, ohne Schein und Puls, mit kleinem Schloss; beim Scharfwerden (`ca`) ploppt sie in
+0,32 s über 135 % auf volle Größe und Farbe, mit weißem Blitz, Ring und Strahlen, das Schloss springt ab, danach Puls;
+beim Nehmen (`ct`) fliegt sie in 0,16 s in die Murmel und ist danach ganz weg (kein Ring mehr an der alten Stelle).
+Die Murmel trägt für die Wirkdauer (BOOST 1,1 s, TURBO 2,0 s, ROCKET 1,0 s) Schein, Schweif und einen Ring, der wie
+eine Uhr leer läuft, alles in der Kapselfarbe; beim Nehmen ein kurzer weißer Ring. Karte am Ort mit Bild und Namen,
+Rand und Wort in der Kapselfarbe (`TURBO!`); nimmt dieselbe Murmel binnen 0,6 s dieselbe Art noch einmal, wird daraus
+`DOUBLE TURBO!` statt einer zweiten Karte. Alles aus `ca`, `ct`, `cr` und `t` (Seek-Regel), kein Zufall.
+Geprüft: Zustand-Hash Seed 59 unverändert (d8cf4bfa am Ende), Seek-Probe bei 3,7, 3,9, 8,2, 8,6, 8,8, 9,8, 17,65 und
+17,8 s gleich, Liga-Tests (siehe CHANGELOG), Bilderbogen mit Maske (Karten im sicheren Feld), Probe 20 s (lokal).
+
+Kapseln mit wenig Wirkung in Seed 59 (gemessen mit einem Hilfsskript, Anteil der Wirkdauer mit echtem Schub):
+
+| Kapsel | genommen | von | Schub | in der Luft oder Säule | schon schneller als `v` |
+|---|---|---|---|---|---|
+| ROCKET, Boden 1 | 3,83 s | ROSIE | 10 % | 90 % | 0 % |
+| BOOST, Boden 2 | 6,22 s | SUNNY | 15 % | 82 % | 3 % |
+| TURBO, Boden 3 | 8,53 s | EMBER | 10 % | 90 % | 0 % |
+| TURBO, Boden 3 (zweite) | 8,72 s | EMBER | 1 % | 99 % | 0 % |
+| ROCKET, Boden 4 | 11,35 s | FERN | 3 % | 97 % | 0 % |
+| ROCKET, Boden 5 | 14,90 s | SUNNY | 22 % | 78 % | 0 % |
+| BOOST, Boden 6 | 14,45 s | FERN | 20 % | 80 % | 0 % |
+| TURBO, Boden 7 | 17,57 s | FERN | 21 % | 79 % | 0 % |
+| TURBO, Boden 7 (zweite) | 17,68 s | FERN | 6 % | 94 % | 0 % |
+
+Der Fall „schon schneller als `v`“ kommt praktisch nicht vor. Häufig ist dagegen: Der Schub wirkt nur auf einem Boden
+und endet 2,5 Durchmesser vor der Säule; die Böden sind kurz, also schiebt BOOST oder TURBO nur 0,1 bis 0,4 s, den Rest
+der Wirkdauer steigt die Murmel in der Säule. ROCKET wirkt trotzdem, weil der Satz beim Nehmen sofort gesetzt wird.
+Zweimal nimmt dieselbe Murmel zwei Kapseln kurz nacheinander (EMBER bei 8,53 und 8,72 s, FERN bei 17,57 und 17,68 s);
+die zweite bringt fast nichts. Vorschlag (Simulationsänderung, neuer Seed nötig, darum nicht umgesetzt): (1) wer
+eine wirkende Kapsel trägt, nimmt keine zweite, sie bleibt für die Nächste liegen; (2) BOOST und TURBO geben wie ROCKET
+beim Nehmen sofort einen Stoß in Bodenrichtung (etwa +350 und +500 Bildpunkte je Sekunde) statt eines langen Schubs,
+der meist in der Säule verpufft. Beides als Regelversion nur für `lavarise`, danach neue Messung über 50 Läufe und
+Seed-Suche.
+
+**Regel 5 (14.12.2026, Entscheidung des Nutzers: „Regel ändern“):** Beide Vorschläge umgesetzt, nur im Baustein
+`lavaev` von `lavarise` (`EV.one`, `EV.boost.kick`, `EV.turbo.kick`). (1) Eine Kapsel auf einmal: Wer noch den
+Schein einer Kapsel trägt, nimmt keine zweite, sie bleibt für die Nächste liegen. (2) BOOST und TURBO sind ein Stoß
+beim Nehmen in Bodenrichtung: BOOST +380 bis höchstens 900, TURBO +650 bis höchstens 1150 Bildpunkte je Sekunde, nur
+waagerecht (kein Wurf über Wände). ROCKET bleibt Satz im Bogen mit kurzem Nachschub. Die Arten unterscheiden sich in
+Stärke, Dauer des Scheins (BOOST 0,8 s, TURBO 1,4 s, ROCKET 1,0 s) und Schweif (BOOST Lime-Streifen, TURBO lange
+Cyan-Streifen mit Flamme, ROCKET Magenta-Feuerschweif); beim Stoß für alle drei ein Knall in der Kapselfarbe. Die Karte
+`DOUBLE …` entfällt damit. Das Schloss der gesperrten Kapsel ist größer (Handy).
+
+Messung über 50 Läufe (Seeds 1 bis 50): 34 zwischen 20 und 25 s (Median 20,8 s, wie Fassung 4), erster Fang bis 2,85 s,
+genau eine Siegerin in 50, keine Anstöße, keine Hänger, Invarianten in 50 von 50; die Führende 5 s vor dem Ziel gewinnt
+in 21 von 50; Wechsel in den letzten 4 s in 48 von 50; im Mittel 8 Kapseln eingesammelt; ein schwacher Stoß (unter 200)
+in allen 50 Läufen; Siegerin im sicheren Feld in 49. Seed-Suche über 250 Läufe (51 bis 300): 176 zwischen 20 und 25 s,
+keine Hänger und Anstöße, Führende 5 s vorher gewinnt in 121 von 250, Siegerin im sicheren Feld in 250, schwache Stöße
+in 6 Läufen. Bedingungen wie bisher, dazu jeder Stoß mindestens 300 und Finale im sicheren Feld: 16 Kandidaten. Seed
+122 fiel heraus, weil die Führung genau 5 s vor dem Ziel wechselt. **Gewählt: Seed 96** (21,15 s, EMBER entkommt, 5 s
+vorher führt VIOLET, zwei Wechsel in den letzten 4 s; alle Ereignisarten; 11 Kapseln, 8 eingesammelt, Stöße BOOST
++361 und +380, TURBO +650, ROCKET Satz; eine Lavabombe trifft die Führende). Geprüft: Liga-Test J10 auf Seed 96
+umgestellt (dazu: nie zwei wirkende Kapseln an einer Murmel, jeder Stoß von BOOST und TURBO mindestens 300), Liga-Tests
+und Sound-Kit-Test grün, `npm run golden` identisch, Seek-Probe bei 3,55, 3,75, 6,8, 9,6, 9,7, 12,97, 14,4 und
+20,5 s gleich, Bilderbogen mit Maske (keine Karte abgeschnitten oder in der Schutzzone), Probe 20 s mit Finale (lokal).
+
+**Export und Upload (15.12.2026):** Probe vom Nutzer abgenommen. Ganzer Export Seed 96: 21,7 s, 1080×1920, 60 fps,
+−23,3 LUFS, Spitze −7,3 dBFS, Prüfung des Exporters OK. Nach dem Ja des Nutzers hochgeladen und für Sonntag,
+20.12.2026, 17:00 geplant. Beim Zusammenführen fiel in der CI der Liga-Test K1 (PRIZE TOWER) auf: Das Testskript
+für Regel 5 hatte dort den Siegernamen mit ersetzt; zurückgesetzt, die Liga-Datei läuft 34 von 34.
+
+### J11 · Short SNAKE PIT (Arena von oben)
+
+- **Idee:** Blick von oben in eine Sandgrube. Eine Schlange jagt die Murmeln und wird mit jedem Fang länger; die
+  Gefressenen schimmern als Beulen durch. Säulen und Prallpilze als Hindernisse. Vorlage `arena()`.
+- **Größter Umbau:** eine Fläche ohne Schwerkraft und Murmeln, die von selbst fliehen. Das ist ein neuer Modus,
+  kein neues Level. Vor dem Bau ein eigener kurzer Entwurf (Bewegung der Murmeln, Weg der Schlange, Seek-Regel).
+- **Abnahme** wie J9, danach Stopp 7.
+
+**Reihenfolge (Vorgabe des Nutzers vom 13.12.2026):** J9, dann J10, dann J11. Wurm (J3, J6), Gags (J5) und Schleim
+(J7) rücken dahinter; ob der Wurm danach als Turm oder gleich auf einer neuen Bühne kommt, entscheidet der Nutzer
+nach J9.

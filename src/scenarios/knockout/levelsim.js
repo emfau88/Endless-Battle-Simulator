@@ -38,6 +38,8 @@
       this.events = new Array(512); this.eventSeq = 0;
       // Ton (Fahrplan Shorts P1): Klänge zu Meldungen nur, wenn Einstellung oder Level sie wählen; sonst wie bisher
       this.tone = EBS.KnockoutCues.toneOf(params, spec); this.cueN = 0;
+      // Sound-Kit „Murmel“ (marblekit.js): nur für Level mit kit-Zeile und Ton ab cues; ändert nur Klang-Ereignisse
+      this.kit = this.tone !== 'classic' && !!EBS.MarbleKit && EBS.MarbleKit.on(spec);
       this.mode = 'level';
       this.slow = { on: false, from: 0, until: 0, count: 0, rate: 1, finalDone: false };
       // hook: Frage im ersten Bild, vom Level; eine Folge darf sie per Einstellung ersetzen (nur Darstellung)
@@ -85,6 +87,26 @@
       this.jumpers = this.stage.elements.filter((el) => el.type === 'jumper');           // Drehbuch der Schanze (F3 FINAL JUMP)
       this.claws = this.stage.elements.filter((el) => el.type === 'claw');               // Greifautomat (F6 THE CLAW)
       this.cupsF = this.stage.elements.filter((el) => el.type === 'cupsf');              // Muffinblech (F5 MUSICAL CUPS)
+      // Jagd-Rennen (J1, levels/hunt.js): nur mit rules.hunt und einem Baustein hunter. Verdeckte Werte aus HUNT.hidden;
+      // params.hunter wählt für eine Probe einen anderen Jäger (in J1 ändert das nur den Grund des Aus).
+      const HK = EBS.KnockoutHunt, hunters = this.stage.elements.filter((el) => el.type === 'hunter');
+      this.hunter = this.R.hunt && hunters.length ? hunters[0] : null;
+      this.hunt = this.hunter ? { ...HK.HUNT.hidden, ...this.R.hunt } : null;
+      if (this.hunt && HK.KIND[params.hunter]) this.hunt.kind = params.hunter;
+      if (this.hunter) this.hunter.kind = this.hunt.kind;
+      // Funkenflug (J9, zweite Nachbesserung): Der Plan der Funken kommt aus dem Seed (eigener Strom, daher nicht im
+      // Zustand); was geschieht (Abschuss, Ziel, Opfer), steht am Jäger.
+      if (this.hunt && this.hunt.spark && this.hunter && 'sk' in this.hunter) {
+        const S = this.hunt.spark, rg = new EBS.RNG(EBS.util.hashSeed(this.seed, 'spark', this.level.id)), list = [];
+        const n = S.at.length - 1 + (rg.next() < S.extra ? 1 : 0);
+        for (let i = 0; i < n; i++) list.push({ f: S.at[i] + S.jit * (2 * rg.next() - 1), a: S.ahead[0] + (S.ahead[1] - S.ahead[0]) * rg.next() });
+        if (S.gate) list.push({ f: -1, a: S.gateAhead[0] + (S.gateAhead[1] - S.gateAhead[0]) * rg.next() });
+        this.sparkPlan = list.slice(0, HK.SPARKS);
+      }
+      // Bausteine mit eigenem Schritt (J10: Mini-Ereignisse der Lava), laufen nach der Jagd
+      this.ticks = this.stage.elements.filter((el) => typeof el.tick === 'function');
+      // Regelzeile im ersten Bild je Jäger, wenn keine Folge eine eigene Frage setzt (nur Darstellung)
+      if (this.hunt && !(typeof params.hook === 'string' && params.hook)) this.hook = HK.KIND[this.hunt.kind].rule;
       this.doors = this.stage.elements.filter((el) => el.type === 'doorf');              // Tür und Truhe (F2 LAST DOOR)
       this.ices = this.stage.elements.filter((el) => el.type === 'icef');                // Eisscholle (F7 THIN ICE)
       for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws, ...this.cupsF, ...this.doors, ...this.ices]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
@@ -97,6 +119,13 @@
         return { rid, pm, seg: 0, prog: 0, best: 0, idle: 0, finished: false, finishT: 0, place: 0, rank: 0, hatchT: -1, out: false, late: false, fell: false, nudges: 0, nudgeT: -1, nx: 0, ny: 0 };
       });
       this.runners.forEach((u) => { this.progress(u); u.best = u.prog; });
+      if (this.hunt) for (const u of this.runners) u.hb = -1;     // Jagd: seit wann hinter dem Jäger (Sofort-Fang)
+      // Gewitterwolke (J2): Die Unterkante steht von Anfang an edge d über der Höchsten im Startregal
+      // Brandrand (J9) ebenso: die Linie steht über dem Startregal
+      if (this.hunt && (this.hunt.kind === 'storm' || this.hunt.kind === 'burn')) this.hunter.ey = Math.min(...this.runners.map((u) => u.pm.y)) - this.hunt.edge * d;
+      // Lava (J10): die Linie steht von Anfang an edge d unter der Tiefsten im Startregal und steigt nur
+      // (ey0: Level gibt die Anfangshöhe vor, zum Beispiel unter dem Boden, auf den das Startregal fällt)
+      if (this.hunt && this.hunt.kind === 'lava') this.hunter.ey = this.hunt.ey0 !== undefined ? this.hunt.ey0 : Math.max(...this.runners.map((u) => u.pm.y)) + this.hunt.edge * d;
       this.leader = -1; this.leadChanges = 0; this.order = []; this.cut = Infinity; this.endAt = -1; this.noteLeader = -2; this.leaderSince = 0;
       this.winnerRt = 0; this.finalGap = -1; this.podium = null; this.podiumT = -1; this.podiumOn = false;
       // Einstieg (Langvideo, Plan 3): Die Kamera fliegt vom Ziel über das ganze Level zum Start. Die Welt steht dabei
@@ -112,7 +141,7 @@
       // „Abschnitte“ zeigt einen ganzen Abschnitt auf einmal und darf dafür weiter herauszoomen (bis 0,62)
       // spec.cam (R44): eigene Kamera-Werte je Level; ohne Angabe die bisherigen
       const co = mode === 'sections' ? { ...CAM.PRESETS.long, zmin: 0.62 } : spec.cam ? { ...CAM.PRESETS[this.format], ...spec.cam } : CAM.PRESETS[this.format];
-      this.cam = CAM.create({ W: this.W, H: this.H, bounds: bo, o: co, x: bo.x0, y: bo.y0, z: 1 });
+      this.cam = CAM.create({ W: this.W, H: this.H, bounds: (spec.cam && spec.cam.bounds) || bo, o: co, x: bo.x0, y: bo.y0, z: 1 });
       this.cam.mode = mode;
       const f = this.focus();
       this.cam.z = Math.max(this.cam.o.zmin, Math.min(this.cam.o.zmax, f.z)); this.cam.x = f.x; this.cam.y = f.y;
@@ -178,8 +207,8 @@
     /** Klänge zu neuen Meldungen (cues.js). Liest die Meldungen nur; Klang-Ereignisse zählen nicht zum Zustands-Hash. */
     cueNotes() {
       for (; this.cueN < this.notes.length; this.cueN++) {
-        const n = this.notes[this.cueN], type = EBS.KnockoutCues.cueOf(n);
-        if (type) this.emit(type, n.x === undefined ? this.camX() : n.x, n.y === undefined ? this.camY() : n.y, 0, n.rid === undefined ? -1 : n.rid);
+        const n = this.notes[this.cueN], types = this.kit ? EBS.MarbleKit.cuesOf(n) : [EBS.KnockoutCues.cueOf(n)];
+        for (const type of types) if (type) this.emit(type, n.x === undefined ? this.camX() : n.x, n.y === undefined ? this.camY() : n.y, 0, n.rid === undefined ? -1 : n.rid);
       }
     }
     setPhase(p) { this.phase = p; this.phaseT = 0; }
@@ -206,7 +235,11 @@
         } else if (!u.finished && fin && m.collide) {
           // Ziel im Finale: Kreuzung der Ziellinie (Zeit genau interpoliert)
           const s = fin.sense || fin, f = crossing(m.px, m.py, m.x, m.y, s.ax, s.ay, s.bx, s.by);
-          if (f >= 0) this.arrive(u, rt - h + f * h);
+          if (f >= 0) {
+            // Jagd-Rennen: Sind schon escape Murmeln durch, holt der Jäger jede weitere an der Linie
+            if (this.hunt && this.placeCount >= this.hunt.escape) { this.huntCatch(u); continue; }
+            this.arrive(u, rt - h + f * h);
+          }
         }
         if (!u.finished) {
           this.progress(u);
@@ -230,6 +263,9 @@
       if (this.grabbers.length) this.grabLogic();
       if (this.freezers.length) this.freezeLogic();
       if (this.chasers.length) this.chaseLogic(h);
+      if (this.sparkPlan) this.sparkLogic();
+      if (this.hunt) this.huntLogic(h);
+      for (const el of this.ticks) el.tick(this, h);
       if (this.jumpers.length) this.jumpLogic(h);
       if (this.claws.length) this.clawLogic(h);
       if (this.cupsF.length) this.cupsLogic(h);
@@ -289,7 +325,11 @@
       const n = live.filter((u) => this.waiting(u.pm)).length;
       if (n && this.holdT < 0) this.holdT = this.t;
       if (n && n === live.length && this.holdAllT < 0) { this.holdAllT = this.t; this.notes.push({ kind: 'sprint', t: this.t }); }
-      if ((this.holdAllT >= 0 && this.t >= this.holdAllT + hd.settle) || (this.holdT >= 0 && this.t >= this.holdT + hd.wait)) {
+      // maxLive (J9 Duell): Das Tor wartet, bis höchstens maxLive übrig sind (das Feuer holt die Hinteren der Schlange),
+      // und öffnet settle nach dem letzten Fang; wait bleibt die Grenze
+      const full = hd.maxLive ? this.runners.filter((u) => !u.out).length > hd.maxLive : false;
+      const from = hd.maxLive && this.hunter ? Math.max(this.holdAllT, this.hunter.lastT) : this.holdAllT;
+      if ((this.holdAllT >= 0 && !full && this.t >= from + hd.settle) || (this.holdT >= 0 && this.t >= this.holdT + hd.wait)) {
         this.holdOpen = true; hd.gate.setOpen(this.world.t, true);
         this.emit('gate', hd.gate.x, hd.gate.y, 1, -1);
         if (this.holdAllT < 0) this.notes.push({ kind: 'sprint', t: this.t });
@@ -634,6 +674,172 @@
           open = false;
         }
       }
+    }
+    /** Jagd-Rennen (J1, Plan docs/LIGA_JAGD_PLAN_2026-12-12.md, Abschnitt 5; Baustein in levels/hunt.js). Ein Jäger holt
+     *  im Takt immer die Letzte (kleinster Fortschritt auf der Ideallinie, Gleichstand: kleinere Kader-Nummer):
+     *   1. Marke: warn Sekunden vor dem Fang bekommt die Letzte die Marke. Liegt eine andere stable Sekunden lang hinten,
+     *      springt die Marke auf sie (so fällt keine Murmel in der Luft über einer Lücke kurz auf).
+     *   2. Fang zum Takt (next). Der erste kommt first Sekunden nach dem Start, danach rechnet das Gummiband den Takt
+     *      aus dem Stand: Reststrecke der Führenden durch ihr mittleres Tempo ist die Restzeit; die noch fälligen Fänge
+     *      verteilen sich gleichmäßig auf fit mal diese Zeit, begrenzt auf das 0,6- bis 1,6-Fache von beat.
+     *   3. Sofort-Fang: Wer behind Sekunden hinter dem Jäger liegt, ist dran, wenn seit dem letzten Fang gapMin vergangen ist.
+     *   4. Die Führende ist nie dran; sind nur noch escape übrig, fängt er nicht mehr.
+     *   5. Ende: Sind escape durch den Ausgang, holt er den Rest im Abstand rest.
+     *  Der Jäger selbst ist eine Stelle s auf der Ideallinie: keep d hinter der Letzten, beim Sprung zum Fang bis zur
+     *  Markierten; er fährt nie zurück. Alles rechnet nur mit dem Zustand (reproduzierbar, sicherbar). */
+    huntLogic(h) {
+      const z = this.hunter, H = this.hunt, t = this.t, d = 2 * this.r, end = this.sec.p1;
+      const live = [];
+      let alive = 0;
+      for (const u of this.runners) { if (u.out) continue; alive++; if (!u.finished && u.pm.active) live.push(u); }
+      live.sort((a, b) => a.prog - b.prog || a.rid - b.rid);                  // die Letzte zuerst
+      const lead = live.length ? live[live.length - 1] : null;
+      if (z.t0 < 0) { z.t0 = t; z.next = t + H.first; z.p0 = lead ? lead.prog : 0; }
+      // storm: Jäger mit waagerechter Kante ey (Gewitterwolke J2, Brandrand J9)
+      // duel (J9): Bis das Tor vor dem Ausgang aufgeht, plant das Gummiband nur bis auf duel Murmeln (das Duell)
+      const ended = this.placeCount >= H.escape, need = alive - (H.duel && this.sec.hold && !this.holdOpen ? H.duel : H.escape), storm = H.kind === 'storm' || H.kind === 'burn';
+      const lava = H.kind === 'lava';                                         // J10: Linie von unten, steigt
+      const byRid = (rid) => live.find((u) => u.rid === rid) || null;
+      let mk = z.mark >= 0 ? byRid(z.mark) : null;
+      if (z.mark >= 0 && !mk) { z.mark = -1; z.cand = -1; }
+      // Takt: bis zur Marke aus dem Gummiband neu, danach fest
+      if (!ended && z.mark < 0 && z.n > 0 && need > 0 && lead) {
+        const run = t - z.t0, v = run > 1 ? (lead.prog - z.p0) / run : 0;
+        let beat = H.beat;
+        if (v > 1) beat = (t - z.lastT + H.fit * Math.max(0, end - lead.prog) / v) / need;
+        beat = Math.max(0.6 * H.beat, Math.min(1.6 * H.beat, beat));
+        z.beat = beat; z.next = Math.max(z.lastT + beat, z.lastT + H.gapMin, t + H.warn);
+      }
+      // Marke
+      if (!ended && need > 0 && live.length >= 2 && t >= z.next - H.warn - 1e-9) {
+        const last = live[0];
+        if (!mk) {
+          z.mark = last.rid; z.markT = t; z.cand = -1; mk = last;
+          // Ton (J2): weiches Grollen, wenn die Wolke sich eine aussucht (nur Klang, zählt nicht zum Zustand)
+          // J9: leises Knistern, wenn das Feuer sich eine aussucht
+          if (storm && this.tone !== 'classic') this.emit(H.kind === 'burn' ? 'cue_crackle' : 'cue_rumble', last.pm.x, z.ey, 0, last.rid);
+          // J10: tiefes, weiches Blubbern, wenn die Lava sich eine aussucht
+          if (lava && this.tone !== 'classic') this.emit('cue_bubble', last.pm.x, z.ey, 0, last.rid);
+        }
+        else if (last !== mk) {
+          if (z.cand !== last.rid) { z.cand = last.rid; z.candT = t; }
+          else if (t - z.candT >= H.stable - 1e-9) { z.mark = last.rid; z.markT = t; z.cand = -1; z.jumps++; mk = last; }
+        } else z.cand = -1;
+      } else if (z.mark >= 0 && (ended || need <= 0)) { z.mark = -1; z.cand = -1; mk = null; }
+      // Lage des Jägers: hinter der Letzten, beim Sprung zur Markierten
+      const tail = live.length ? live[0] : null, warnK = mk ? Math.max(0, Math.min(1, 1 - (z.next - t) / H.warn)) : 0;
+      const target = mk ? mk.prog - d * (H.keep * (1 - warnK) + 0.8 * warnK) : tail ? tail.prog - H.keep * d : z.s;
+      const vlim = H.vmax * (mk ? H.sprint : target - z.s > 6 * d ? 1.5 : 1);
+      const want = Math.max(0, Math.min(vlim, (target - z.s) * 3));
+      z.v = want > z.v ? Math.min(want, z.v + H.acc * h) : Math.max(want, z.v - 2 * H.acc * h);
+      z.s = Math.min(end, z.s + z.v * h);
+      // Gewitterwolke (J2, Plan 6.1): waagerechte Kante edge d über der Letzten; während der Marke sinkt sie bis edgeHit d
+      // über die Markierte. Sie fährt nur nach unten (steigt nie wieder), mit denselben Grenzen wie der Jäger.
+      if (storm) {
+        // Ist keiner mehr fällig oder die Siegerin durch, bleibt die Kante stehen (sonst sänke sie der Siegerin nach)
+        const ty = ended || need <= 0 ? z.ey : mk ? mk.pm.y - d * (H.edge * (1 - warnK) + H.edgeHit * warnK) : tail ? tail.pm.y - H.edge * d : z.ey;
+        const ew = Math.max(0, Math.min(H.vmax * (mk ? H.sprint : 1), (ty - z.ey) * 3));
+        z.ev = ew > z.ev ? Math.min(ew, z.ev + H.acc * h) : Math.max(ew, z.ev - 2 * H.acc * h);
+        z.ey += z.ev * h;
+      }
+      // Lava (J10, Plan Abschnitt 13): waagerechte Kante edge d unter der Letzten; während der Marke steigt sie bis edgeHit d
+      // unter die Markierte. Sie fährt nur nach oben (sinkt nie), mit denselben Grenzen wie der Jäger.
+      if (lava && H.steady) {
+        // Nachbesserung J10 (Nutzer: gleichmäßiger, nicht ruckartig): Ziel edge d unter der Letzten, Tempo zwischen vmin und
+        // vmax, Änderung höchstens acc je Sekunde; kein Sprint zur Markierten (der Fang kommt als Fontäne)
+        const S = H.steady, ty = tail ? tail.pm.y + H.edge * d : z.ey;
+        const ew = ended || need <= 0 ? S.vmin : Math.max(S.vmin, Math.min(S.vmax, (z.ey - ty) * S.gain));
+        z.ev = ew > z.ev ? Math.min(ew, z.ev + S.acc * h) : Math.max(ew, z.ev - S.acc * h);
+        z.ey -= z.ev * h;
+      } else if (lava) {
+        const ty = ended || need <= 0 ? z.ey : mk ? mk.pm.y + d * (H.edge * (1 - warnK) + H.edgeHit * warnK) : tail ? tail.pm.y + H.edge * d : z.ey;
+        const ew = Math.max(0, Math.min(H.vmax * (mk ? H.sprint : 1), (z.ey - ty) * 3));
+        z.ev = ew > z.ev ? Math.min(ew, z.ev + H.acc * h) : Math.max(ew, z.ev - 2 * H.acc * h);
+        z.ey -= z.ev * h;
+      }
+      // Ende: der Rest im Abstand rest
+      if (ended) {
+        if (z.endT < 0) z.endT = t;
+        if (live.length && t - z.lastT >= H.rest - 1e-9) this.huntCatch(live[0]);
+        return;
+      }
+      // Fang zum Takt (frühestens gapMin nach dem letzten)
+      if (mk && t >= z.next - 1e-9) {
+        if (t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(mk); return; }
+        z.next = z.lastT + H.gapMin;
+      }
+      // Sofort-Fang: hinter dem Jäger, nie die Führende
+      if (need <= 0 || live.length < 2) return;
+      for (const u of live) {
+        if (u === lead) continue;
+        // hinter dem Jäger: Wurm und Platzhalter auf der Ideallinie, Wolke über der Kante (Mitte der Murmel darüber)
+        // Lava (J10): unter der Linie (Mitte der Murmel darunter)
+        if (lava ? u.pm.y <= z.ey : storm ? u.pm.y >= z.ey : u.prog >= z.s - 0.5 * d) { u.hb = -1; continue; }
+        if (u.hb < 0) u.hb = t;
+        if (t - u.hb >= H.behind - 1e-9 && t - z.lastT >= H.gapMin - 1e-9) { this.huntCatch(u); return; }
+      }
+    }
+    /** Funkenflug (J9, zweite Nachbesserung; Regel rules.hunt.spark): Ab etwa der Hälfte fliegt ab und zu ein Funke über
+     *  die Brandkante hinaus. Ziel ist die Stelle, an der die Führende nach warn Sekunden wäre, plus a d auf der
+     *  Ideallinie (a aus dem Plan, auch negativ). Fliegt der Funke, glimmt die Stelle vor (warn); danach ist dort life
+     *  Sekunden ein Brandloch: Wer mit der Mitte näher als R d herankommt, ist raus (burned, zählt als Fang). Die
+     *  Funken f >= 0 starten, wenn die Führende den Anteil f der Strecke geschafft hat (nicht mehr, sobald jemand am Tor
+     *  wartet: dann zählen sie als verpufft); der letzte (f < 0) fliegt, wenn das Tor vor dem Ausgang aufgeht. Nie,
+     *  wenn nur noch escape + 1 übrig sind (das Finale bleibt ein Duell); der Funke am Tor trifft bis auf escape. Alles aus Zustand und Plan. */
+    sparkLogic() {
+      const S = this.hunt.spark, z = this.hunter, t = this.t, d = 2 * this.r, plan = this.sparkPlan, end = this.sec.p1, E = this.hunt.escape;
+      if (z.t0 < 0) return;
+      const live = [];
+      let alive = 0;
+      for (const u of this.runners) { if (u.out) continue; alive++; if (!u.finished && u.pm.active) live.push(u); }
+      // mindestens zwei fürs Finale; der Funke am Tor darf bis auf eine treffen
+      // (near: nur, wenn die Nächste höchstens near d hinter der Ersten liegt, sonst rollte sie lange allein)
+      const gap = () => { let p1 = -Infinity, p2 = -Infinity; for (const u of live) if (!u.out) { if (u.prog > p1) { p2 = p1; p1 = u.prog; } else if (u.prog > p2) p2 = u.prog; } return p1 - p2; };
+      const open = (k) => this.placeCount < E && (alive > E + 1 || (alive > E && plan[k] && plan[k].f < 0 && gap() <= S.near * d));
+      while (z.sk < plan.length && plan[z.sk].f >= 0 && this.holdT >= 0) z.sk++;          // verpufft: das Finale läuft schon
+      if (z.sk < plan.length && live.length && open(z.sk)) {
+        let lead = live[0];
+        for (const u of live) if (u.prog > lead.prog || (u.prog === lead.prog && u.rid < lead.rid)) lead = u;
+        const p = plan[z.sk], go = p.f < 0 ? this.holdOpen : (lead.prog - z.p0) / Math.max(1, end - z.p0) >= p.f;
+        if (go) {
+          const v = Math.sqrt(lead.pm.vx * lead.pm.vx + lead.pm.vy * lead.pm.vy);
+          let s = Math.min(end - S.endGap * d, Math.max(lead.prog + 2 * d, lead.prog + v * S.warn + p.a * d));
+          // nicht unter die Knöpfe rechts (xmax): dann ein Stück weiter vorn
+          if (S.xmax) while (s < end - S.endGap * d && LV.pointAt(this.lv.path, s)[0] > S.xmax) s += d;
+          // Lavabomben (J10): nur auf einem Boden, nicht in einer Säule mit Aufwind (okAt aus dem Level)
+          if (S.okAt) while (s < end - S.endGap * d && !S.okAt(LV.pointAt(this.lv.path, s))) s += d;
+          const [x, y] = LV.pointAt(this.lv.path, s), k = z.sk++;
+          z['sa' + k] = t; z['sx' + k] = x; z['sy' + k] = y; z['sv' + k] = -1;
+          if (this.tone !== 'classic') this.emit(this.kit ? 'kit_whoosh' : this.hunt.kind === 'lava' ? 'cue_bubble' : 'cue_crackle', x, y, 0, -1);
+        }
+      }
+      // Brandlöcher
+      const R2 = S.R * d * S.R * d;
+      for (let k = 0; k < z.sk; k++) {
+        const a = z['sa' + k];
+        if (a < 0 || t < a + S.warn || t > a + S.warn + S.life) continue;
+        const x = z['sx' + k], y = z['sy' + k];
+        // Sound-Kit: dumpfer Einschlag im ersten Schritt nach der Landung (nur Klang)
+        if (this.kit && t - this.dt < a + S.warn) this.emit('kit_thud', x, y, 0, -1);
+        for (const u of live) {
+          if (u.out || !open(k)) continue;
+          const dx = u.pm.x - x, dy = u.pm.y - y;
+          if (dx * dx + dy * dy > R2) continue;
+          this.huntCatch(u); alive--;
+          if (z['sv' + k] < 0) z['sv' + k] = u.rid;
+        }
+      }
+    }
+    /** Fang: Die Murmel ist raus (Grund je Jäger, liga.js) und verschwindet; Kader-Nummer und Zeit stehen am Jäger. */
+    huntCatch(u) {
+      const z = this.hunter, m = u.pm, i = z.n++;
+      if (i < 24) { z['rid' + i] = u.rid; z['ct' + i] = this.t; }
+      z.lastT = this.t;
+      if (z.mark === u.rid) z.mark = -1;
+      z.cand = -1;
+      u.out = true; this.markOut(u, EBS.KnockoutHunt.KIND[z.kind].how);
+      m.active = false; m.vx = 0; m.vy = 0;
+      this.emit('knockout', m.x, m.y, 2, u.rid);
     }
     /** Schanze (Finale F3 FINAL JUMP, finales.js): verdecktes Drehbuch. Wer das Tor vor dem Bogen (x = gx) passiert,
      *  bekommt in dieser Reihenfolge den nächsten Platz im Plan (p0 bis p3: 0 zu kurz, 1 knapp sicher, 2 weit). Auf dem
@@ -1120,6 +1326,73 @@
         if (z >= cam.o.zmin) return { x: (fr.x0 + fr.x1) / 2, y: (fr.y0 + fr.y1) / 2, z, hold: true, lag: 0.75 };
       }
       const span = this.format === 'long' ? this.W : this.H, look = this.R.look * span;
+      // Gewitterwolke (J2, Plan Abschnitt 5): Die Kante steht von Anfang an fest bei 20 % (Hochformat) bzw. 30 %
+      // (Querformat) der Bildhöhe, das Startregal darunter; die Kamera folgt ihr ohne Ruhezone (hold), damit die Wolke
+      // ruhig steht. Nach dem Sieg zeigt sie wie sonst das Ziel.
+      // Brandrand (J9, THE MAP IS BURNING): Die Kamera folgt dem Rest des Blatts. Anfangs das ganze Blatt, dann fährt sie
+      // langsam heran, sodass das unverbrannte Papier (Brandkante bis Ausgang) mit allen Murmeln das sichere Feld füllt
+      // (Schutzzone der Shorts, KnockoutHunt.SAFE). Ziel nur aus dem Zustand; Feder, Höchsttempo und zrate glätten.
+      // Die Kamera ändert die Fahrt nicht (nur Kennzahlen und die Lage der Ereignisse im Bild).
+      if (this.hunt && this.hunt.kind === 'burn' && cam && this.level.cam && this.level.cam.follow) {
+        const F = this.level.cam.follow, S = EBS.KnockoutHunt.SAFE, d = 2 * this.r, W = this.W, H = this.H;
+        const sw = W - S.right, sh = H - S.top - S.bottom, sx = sw / 2, sy = S.top + sh / 2;
+        const yt = Math.max(this.hunter ? this.hunter.ey : 0, F.top) - F.pad, yb = F.bottom, h = yb - yt;
+        // Feld der Laufenden mit Vorlauf in Fahrtrichtung (0,6 s), damit die Feder nicht hinterherhinkt
+        let xa = Infinity, xb = -Infinity, xl = Infinity, ylo = -Infinity, near = false;
+        for (const u of this.runners) if (!u.out) {
+          const m = u.pm, xf = m.x + 0.6 * m.vx;
+          xa = Math.min(xa, m.x, xf); xb = Math.max(xb, m.x, xf); xl = Math.min(xl, m.x); if (!u.finished) ylo = Math.max(ylo, m.y);
+          if (F.exit && !u.finished && m.y > F.exit[1] && m.x < F.exit[2]) near = true;
+        }
+        // Finale: Nähert sich eine auf dem letzten Brett dem Ausgang, gehört er (Schild EXIT) mit ins Bild
+        if (near) xa = Math.min(xa, F.exit[0]);
+        if (!(xb >= xa)) { xa = xl = this.bounds.x0; xb = this.bounds.x1; }
+        // Duell (zweite Nachbesserung): Wartet die Erste am Tor oder rollt sie aufs letzte Brett, rückt die Kamera
+        // schneller heran: alle Laufenden und das Schild EXIT groß im sicheren Feld
+        if (F.duel && (this.holdT >= 0 || ylo > F.duel[1])) {
+          // alle Übrigen im Bild (wer zurückfällt, verbrennt sichtbar); die Vorderste gibt den Blick zum Ausgang vor
+          let ya = Infinity, lead = null;
+          for (const u of this.runners) if (!u.out) { ya = Math.min(ya, u.pm.y); if (!lead || u.prog > lead.prog) lead = u; }
+          // der Ausgang kommt erst ins Bild, wenn die Vorderste nah genug ist (Blick look d voraus): so zoomt das Bild früher
+          const dx0 = Math.min(xa - d, Math.max(F.duel[0] - 2 * d, lead.pm.x - (F.duelLook || 6) * d)), dx1 = xb + 2 * d, dy0 = Math.min(ya, F.duel[2]) - 3 * d, dy1 = F.duel[3];
+          const zd = Math.max(cam.o.zmin, Math.min(cam.o.zmax, sw / (dx1 - dx0), sh / (dy1 - dy0)));
+          const xd = Math.max(this.bounds.x0 + W / (2 * zd), (dx0 + dx1) / 2 + (W / 2 - sx) / zd), yd = (dy0 + dy1) / 2 + (H / 2 - sy) / zd;
+          // nach dem Sieg ruhiger (das Feld schrumpft auf eine, das Bild soll nicht nachspringen)
+          const won = this.winnerT >= 0;
+          return { x: xd, y: yd, z: zd, hold: true, lag: won ? 2 * F.duelLag : F.duelLag, zr: won ? F.duelRate / 2 : F.duelRate };
+        }
+        xa -= 3 * d; xb += 3 * d;
+        const z = Math.max(cam.o.zmin, Math.min(cam.o.zmax, sh / h, W / (xb - xa))), span = (xb - xa) * z, hw = W / (2 * z);
+        // Mitte des Felds im sicheren Streifen; passt es nicht hinein, rückt es nur so weit wie nötig nach rechts.
+        // Ohne Not bleibt das Bild auf dem Blatt (Start: das ganze Blatt, kein Tisch am Rand).
+        const cs = Math.min(W - span / 2, Math.max(sx, span / 2));
+        let x = Math.max(this.bounds.x0 + hw, Math.min(this.bounds.x1 - hw, (xa + xb) / 2 + (W / 2 - cs) / z));
+        // Die Markierte (der nächste Fang) steht nicht unter den Knöpfen rechts, solange links niemand aus dem Bild fällt
+        const mk = this.hunter && this.hunter.mark >= 0 ? this.runners.find((u) => u.rid === this.hunter.mark && !u.out) : null;
+        if (mk) x = Math.max(x, Math.min(mk.pm.x + 1.5 * d - (sw - W / 2) / z, xl - d + hw));
+        // Passt der Rest des Blatts ins sichere Feld, steht er in dessen Mitte; sonst oben bündig (Start: ganzes Blatt),
+        // aber die Unterste nie in der Zone unten (dort liegen im Finale Ausgang und Siegerin)
+        let y = h * z <= sh ? (yt + yb) / 2 + (H / 2 - sy) / z : yt + (H / 2 - S.top) / z;
+        if (ylo > -Infinity) y = Math.max(y, ylo + 2 * d - (H / 2 - S.bottom) / z);
+        return { x, y, z, hold: true };
+      }
+      // Lava (J10, THE LAVA IS RISING): fester Zoom und feste Breite (der Schacht füllt das sichere Feld), die Kamera
+      // steigt mit der Lava: deren Kante steht bei edge der Bildhöhe knapp über der Schutzzone unten. Die Vorderste
+      // bleibt unter der Zone oben, solange die Unterste dabei über der Zone unten bleibt. Nur aus dem Zustand.
+      if (this.hunt && this.hunt.kind === 'lava' && cam && this.level.cam && this.level.cam.rise && this.hunter) {
+        const R = this.level.cam.rise, S = EBS.KnockoutHunt.SAFE, d = 2 * this.r, W = this.W, H = this.H, z = R.z;
+        const x = R.cx + (W / 2 - (W - S.right) / 2) / z;
+        let ya = Infinity, yb = -Infinity;
+        for (const u of this.runners) if (!u.out) { ya = Math.min(ya, u.pm.y); if (!u.finished) yb = Math.max(yb, u.pm.y); }
+        let y = this.hunter.ey - (R.edge - 0.5) * H / z;
+        if (ya < Infinity) y = Math.min(y, ya - 1.2 * d + (H / 2 - S.top) / z);
+        if (yb > -Infinity) y = Math.max(y, yb + 1.2 * d - (H / 2 - S.bottom) / z);
+        return { x, y, z, hold: true, lag: R.lag };
+      }
+      if (this.hunt && this.hunt.kind === 'storm' && this.winnerT < 0 && this.hunter) {
+        const zw = this.level.cam ? this.level.cam.zmax : 1;
+        return { x: (this.bounds.x0 + this.bounds.x1) / 2, y: this.hunter.ey + (this.portrait ? 0.3 : 0.2) * this.H / zw, z: zw, hold: true };
+      }
       if (this.phase === 'intro' || this.phase === 'ready' || this.phase === 'race' && this.world.t - this.raceStart < 0.8) {
         // Start: Regal und Anfang der Strecke
         // (Querformat: das Regal steht ein Viertel unter dem oberen Rand, frei von der Anzeige oben)
@@ -1146,6 +1419,16 @@
         if (sch) return { x: sch.cx, y: sch.cy, z: 1, hold: false };
         const [ex, ey] = LV.pointAt(path, sec.p1);
         return { x: ex, y: ey, z: 1, hold: false };
+      }
+      if (this.hunt) {
+        // Jagd-Rennen (J1, Plan Abschnitt 5): Jäger und die letzten sechs im Bild, die Spitze darf hinauslaufen. Fest in
+        // der Breite (Querformat wie THE AVALANCHE, Hochformat Zoom 1); der Jäger steht mindestens bei f der Bildhöhe
+        // von oben (Hochformat ein Viertel, Querformat 30 %).
+        const [, hy] = LV.pointAt(path, this.hunter.s), tail = live.slice(-6), zf = this.level.cam ? this.level.cam.zmax : 1;
+        let y0 = hy, y1 = hy;
+        for (const u of tail) { y0 = Math.min(y0, u.pm.y); y1 = Math.max(y1, u.pm.y); }
+        const vh = this.H / zf, f = this.portrait ? 0.25 : 0.3;
+        return { x: (this.bounds.x0 + this.bounds.x1) / 2, y: Math.min((y0 + y1) / 2, hy + (0.5 - f) * vh), z: zf, hold: false };
       }
       if (sec.hold && this.holdT >= 0 && !this.holdOpen) {
         // Starttor: Wartende und die Letzte, die noch kommt, zugleich im Bild
@@ -1209,7 +1492,7 @@
     camera(dt) {
       if (this.phase === 'intro') { this.flyCam(this.phaseT + dt); return; }
       const f = this.focus(), cam = this.cam;
-      CAM.update(cam, f.x, f.y, f.z, dt, f.hold, f.lag);
+      CAM.update(cam, f.x, f.y, f.z, dt, f.hold, f.lag, f.zr);
       if (this.phase === 'race') {
         this.camStats.frames++;
         const u = this.runners.find((q) => q.rid === this.leader), v = CAM.view(cam);
@@ -1310,9 +1593,10 @@
     doorf: ['dt0', 'dg0', 'drate', 'slamAt', 'slamG', 'slamD', 'wAt', 'vic', 'n', 'eat', 'eT', 'eX', 'eY', 'lead'],
     icef: ['t0', 'ev', 'lo', 'hi', 'lean', 'leanP', 'leanT', 'nudge', 'nmr', 'win', 'wt0', 'bt0', 'wt1', 'bt1', 'wt2', 'bt2', 'wt3', 'bt3', 'wt4', 'bt4', 'wt5', 'bt5', 'wt6', 'bt6'],
     freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
+    hunter: EBS.KnockoutHunt ? EBS.KnockoutHunt.STATE : [],          // Jagd-Rennen (J1, levels/hunt.js)
   };
   const stateOf = (el) => {
-    const keys = STATE_KEYS[el.type];
+    const keys = STATE_KEYS[el.type] || el.keys;                    // el.keys: Baustein bringt seine Liste mit (J10 lavaev)
     if (!keys) { if (el.state || el.update) throw new Error(`Sichern: Baustein „${el.type}“ hat Zustand, aber keine Liste`); return {}; }
     const r = {}; for (const k of keys) if (k in el) r[k] = el[k]; return r;   // Drehkreuz: closedAt nur beim Parken
   };
