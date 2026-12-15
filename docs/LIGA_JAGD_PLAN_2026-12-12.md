@@ -1010,6 +1010,11 @@ umgestellt (dazu: nie zwei wirkende Kapseln an einer Murmel, jeder Stoß von BOO
 und Sound-Kit-Test grün, `npm run golden` identisch, Seek-Probe bei 3,55, 3,75, 6,8, 9,6, 9,7, 12,97, 14,4 und
 20,5 s gleich, Bilderbogen mit Maske (keine Karte abgeschnitten oder in der Schutzzone), Probe 20 s mit Finale (lokal).
 
+**Export und Upload (15.12.2026):** Probe vom Nutzer abgenommen. Ganzer Export Seed 96: 21,7 s, 1080×1920, 60 fps,
+−23,3 LUFS, Spitze −7,3 dBFS, Prüfung des Exporters OK. Nach dem Ja des Nutzers hochgeladen und für Sonntag,
+20.12.2026, 17:00 geplant. Beim Zusammenführen fiel in der CI der Liga-Test K1 (PRIZE TOWER) auf: Das Testskript
+für Regel 5 hatte dort den Siegernamen mit ersetzt; zurückgesetzt, die Liga-Datei läuft 34 von 34.
+
 ### J11 · Short SNAKE PIT (Arena von oben)
 
 - **Idee:** Blick von oben in eine Sandgrube. Eine Schlange jagt die Murmeln und wird mit jedem Fang länger; die

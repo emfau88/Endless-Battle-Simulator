@@ -171,7 +171,8 @@ Bedarf), dann Welle 3 (Anzeige und Fließband), Welle 4 (Strecken, zuerst CLOCKW
    Sog in die Murmel, Schein mit Restzeit-Ring, Karte in Kapselfarbe), nur Darstellung. Offen: Urteil zu Bilderbogen und
    Probe; ob die Simulationsänderung gegen doppelte und verpuffende Kapseln kommt (neuer Seed, Plan Abschnitt 13); danach
    neuer ganzer Export. Entschieden am 14.12.: Regel ändern. Regel 5 gebaut (eine Kapsel auf einmal, BOOST und TURBO als
-   Stoß), neuer Seed 96. Offen: Urteil zu Bilderbogen und Probe, danach ganzer Export.
+   Stoß), neuer Seed 96. Am 15.12. abgenommen, ganzer Export (21,7 s, 60 fps) hochgeladen und für Sonntag,
+   20.12.2026, 17:00 geplant. Erledigt bis auf das Zusammenführen.
 
 Getroffene Entscheidungen stehen im [CHANGELOG](CHANGELOG.md#entscheidungen).
 

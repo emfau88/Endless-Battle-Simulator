@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 15.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R49, Murmel-Liga, **Jagd-Rennen J10: THE LAVA IS RISING abgenommen.** Ganzer Export Seed 96 (21,7 s, 60 fps), hochgeladen und für Sonntag, 20.12.2026, 17:00 geplant. Liga-Test K1 (PRIZE TOWER) korrigiert: Das Testskript für Regel 5 hatte dort den Siegernamen mit ersetzt. | (dieser PR) | [Jagd-Plan, Abschnitt 13](LIGA_JAGD_PLAN_2026-12-12.md) |
+
 ## 14.12.2026
 
 | Was | Commit | Bericht |
