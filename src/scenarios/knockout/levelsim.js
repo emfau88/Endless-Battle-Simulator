@@ -142,7 +142,10 @@
       // „Abschnitte“ zeigt einen ganzen Abschnitt auf einmal und darf dafür weiter herauszoomen (bis 0,62)
       // spec.cam (R44): eigene Kamera-Werte je Level; ohne Angabe die bisherigen
       const co = mode === 'sections' ? { ...CAM.PRESETS.long, zmin: 0.62 } : spec.cam ? { ...CAM.PRESETS[this.format], ...spec.cam } : CAM.PRESETS[this.format];
-      this.cam = CAM.create({ W: this.W, H: this.H, bounds: (spec.cam && spec.cam.bounds) || bo, o: co, x: bo.x0, y: bo.y0, z: 1 });
+      // spec.cam.viewW (R51 ONE BY ONE, Querformat Weg A): Die Kamera rechnet mit einem schmaleren Bildausschnitt in der
+      // Bildmitte (die Seiten sind feste Anzeige); ohne Angabe die volle Bildbreite wie bisher
+      const vw = spec.cam && spec.cam.viewW && !this.portrait ? spec.cam.viewW : this.W;
+      this.cam = CAM.create({ W: vw, H: this.H, bounds: (spec.cam && spec.cam.bounds) || bo, o: co, x: bo.x0, y: bo.y0, z: 1 });
       this.cam.mode = mode;
       const f = this.focus();
       this.cam.z = Math.max(this.cam.o.zmin, Math.min(this.cam.o.zmax, f.z)); this.cam.x = f.x; this.cam.y = f.y;
@@ -1318,6 +1321,8 @@
     // ------------------------------------------------------------ Kamera
     camX() { return this.cam ? this.cam.x : this.bounds.x1 / 2; }
     camY() { return this.cam ? this.cam.y : this.H / 2; }
+    /** Zoom im Finale: spec.cam.finalZ (R51 ONE BY ONE: näher an die drei Finalistinnen), sonst 1 wie bisher. */
+    finalZ() { return (this.level.cam && this.level.cam.finalZ) || 1; }
     /** Brennpunkt { x, y, z, hold, lag } aus dem Rennstand (Plan Abschnitt 4). */
     focus() {
       const sec = this.sec, sch = sec.sch, path = this.lv.path, cam = this.cam;
@@ -1415,7 +1420,7 @@
       if (sec.fin && this.winnerT >= 0) {
         // Nach dem Sieg: Ziel und Schiene stehen still im Bild
         const f = sec.fin, [qx, qy] = LV.pointAt(path, sec.p1);
-        return { x: (qx + f.ax) / 2, y: qy - 0.1 * this.H, z: 1, hold: true };
+        return { x: (qx + f.ax) / 2, y: qy - 0.1 * this.H, z: this.finalZ(), hold: true };
       }
       const live = this.runners.filter((u) => !u.out && !u.finished && u.pm.active).sort((a, b) => b.prog - a.prog);
       if (!live.length) {
@@ -1438,6 +1443,14 @@
         const hd = sec.hold, q = live[live.length - 1].pm;
         const x0 = Math.min(hd.x0, q.x), x1 = Math.max(hd.x1, q.x), y0 = Math.min(hd.y0, q.y), y1 = Math.max(hd.y1, q.y);
         return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(1, zfit(x1 - x0 + 400, y1 - y0 + 300)), hold: false };
+      }
+      if (sec.fin && cam && this.level.cam && this.level.cam.finalZ) {
+        // Finale mit finalZ (R51 ONE BY ONE): alle im Rennen und ein Stück Strecke vor der Ersten im Bild, so nah wie
+        // möglich, höchstens finalZ
+        const [ax, ay] = LV.pointAt(path, Math.min(live[0].prog + 0.5 * look, sec.p1)), pad = 4 * this.r;
+        let x0 = ax, x1 = ax, y0 = ay, y1 = ay;
+        for (const u of live) { x0 = Math.min(x0, u.pm.x); x1 = Math.max(x1, u.pm.x); y0 = Math.min(y0, u.pm.y); y1 = Math.max(y1, u.pm.y); }
+        return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(this.finalZ(), zfit(x1 - x0 + 2 * pad, y1 - y0 + 2 * pad)), hold: false };
       }
       const top = live.slice(0, 3), lp = top.reduce((s, u) => s + u.prog, 0) / top.length;
       if (!sch || lp < (sec.p0 + sec.p1) / 2) {
