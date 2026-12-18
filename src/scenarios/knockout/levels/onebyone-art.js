@@ -143,7 +143,7 @@
       g.restore();
       painter.chip(g, M, x0 + 120, y, 72, k, win ? 'win' : sim.leader === rid ? 'lead' : '');
       if (win) A.crown && A.crown(g, x0 + 120, y - 78, 34);
-      T(M.name, x0 + 215, y - 6, 46, { weight: 900, spacing: 2, max: w - 240, alpha: k, color: win ? C.cream : '#ffffff' });
+      T(M.name, x0 + 215, y - 6, 44, { weight: 900, spacing: 2, max: w - 262, alpha: k, color: win ? C.cream : '#ffffff' });
       const tag = u && u.finished ? (u.place === 1 ? 'CHAMPION' : `${ordinal(u.place)} PLACE`) : sim.leader === rid ? 'LEADING' : '';
       if (tag) T(tag, x0 + 217, y + 40, 24, { weight: 900, spacing: 3, alpha: k, color: u && u.place === 1 ? C.gold : A.S.sub });
     });

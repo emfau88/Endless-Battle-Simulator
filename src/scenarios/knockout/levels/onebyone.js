@@ -55,7 +55,7 @@
       sections: [
         ...parts.map((P) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.hazard ? 1 : undefined, hurry: P.hurry,
           build: G.stage(P), tags: P.tags, rule: RULE[P.id] || SR[P.id] || '' })),
-        { id: 'final', title: 'THE TURNTABLE', world: 'gold', build: F.build, tags: G.T([], ['turntable'], []), rule: 'FIRST TO THE FLAG WINS' },
+        { id: 'final', title: 'THE TURNTABLE', world: 'gold', build: F.build, tags: G.T([], ['turntable'], []), rule: 'FIRST ACROSS THE LINE' },
       ],
       menu: id === 'onebyone' ? 'Langvideo · One by One (in Arbeit)' : undefined,
     });

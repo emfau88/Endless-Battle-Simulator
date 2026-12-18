@@ -35,8 +35,10 @@ am 14.12., am selben Tag nachgebessert: ruhige Lava, liegende Tempo-Kapseln BOOS
 **Offen:** Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
 
 **Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
-Pläne. **Läuft:** [THE AVALANCHE im Winter](LANGVIDEO_AVALANCHE_PLAN_2026-12-15.md) (R50). **Offen:**
-[ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (R51), zuerst die Vorschau des Querformats.
+Pläne; für [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (R51) am 18.12. Vorschau (Weg A gewählt) und Pakete O2
+bis O5 ([Bericht](LANGVIDEO_ONE_BY_ONE_2026-12-18.md), Seed 196, 4:32 min). **Läuft:**
+[THE AVALANCHE im Winter](LANGVIDEO_AVALANCHE_PLAN_2026-12-15.md) (R50) und Stopp 2 von ONE BY ONE (Urteil des
+Nutzers). **Offen:** ganzer Export von ONE BY ONE (O6), nur auf Auftrag.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;

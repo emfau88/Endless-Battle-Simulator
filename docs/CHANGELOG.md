@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 18.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R51, **Langvideo ONE BY ONE, Pakete O2 bis O5:** neues Level `onebyone` (`levels/onebyone.js`): 24 Murmeln, 21 Galerie-Räume, je Raum genau eine raus, Finale zu dritt; GEYSERS, CANNON und ICE BOWL wegen Anstößen gegen MOGULS, HALFPIPE und BLOWER getauscht, Räume selbst unverändert. Anzeige nach Weg A (`levels/onebyone-art.js`): Raum 1080 breit in der Mitte, links Raum, Regel und Zähler, rechts die Wand mit 24 Gesichtern und Karte des Aus, im Finale die drei Finalistinnen groß; Kamera rechnet mit dem Ausschnitt in der Mitte (`cam.viewW`), im Finale näher (`cam.finalZ`). 200 Läufe (`scripts/onebyone-measure.mjs`): Median 4:20, 168 ohne Anstoß; Seed 196 (4:32 min, RUBY gewinnt mit 0,21 s vor der Favoritin COBALT). Liga-Test 36/36 mit neuem Test, Referenz-Hashes identisch, Seek-Probe; Bilderbogen und 20-s-Probe lokal | (dieser PR) | [Bericht](LANGVIDEO_ONE_BY_ONE_2026-12-18.md) |
+
 ## 15.12.2026
 
 | Was | Commit | Bericht |
