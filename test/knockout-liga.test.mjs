@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'onebyone']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen; R51: ONE BY ONE
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
@@ -1108,4 +1108,36 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   const spec = LEVELS.lavarise, kit = spec.kit;
   spec.kit = undefined;
   try { assert.equal(run(96, { levelId: 'lavarise' }, PORTRAIT).stateHash(), a.stateHash()); } finally { spec.kit = kit; }
+});
+
+test('Langvideo ONE BY ONE (R51): 21 Räume, je Raum genau eine raus, Finale zu dritt, Kamera 1080 breit, Laden gleich', () => {
+  const OBO = EBS.KnockoutOneByOne, spec = LEVELS.onebyone, SEED = OBO.SEED;
+  assert.equal(resolve({ levelId: 'onebyone' }, false).id, 'onebyone');
+  assert.equal(spec.sections.length, 22); assert.equal(spec.castN, 24); assert.equal(spec.kit, 'marble-kit-v1'); assert.equal(spec.sound, 'cues');
+  assert.deepEqual([...spec.quota], [...Array.from({ length: 21 }, (_, i) => 23 - i), 1]);
+  assert.ok(!spec.sections.some((s) => ['blackhole', 'geysers', 'cannon'].includes(s.id)), 'BLACK HOLE, GEYSERS und CANNON bleiben draußen');
+  for (const s of spec.sections) if (s.hazard) assert.equal(s.trapsAt, 1, s.id);
+  const make = () => new Sim({ seed: SEED, params: { mode: 'level', levelId: 'onebyone' }, world: LANDSCAPE });
+  const a = make(), outs = new Array(22).fill(0);
+  assert.equal(a.cam.W, 1080); assert.equal(a.W, 1920);
+  let zRoom = 0, zFin = 0, sec = 0, n0 = 0, saved = null;
+  for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) {
+    a.stepOnce();
+    if (a.sec.fin) zFin = Math.max(zFin, a.cam.z); else zRoom = Math.max(zRoom, a.cam.z);
+    if (a.secNo !== sec) { outs[sec] = a.outList.length - n0; n0 = a.outList.length; sec = a.secNo; }
+    if (!saved && a.t >= 120) saved = a.saveState();
+  }
+  assert.equal(a.phase, 'end');
+  assert.deepEqual(outs.slice(0, 21), new Array(21).fill(1), 'je Raum genau eine raus');
+  assert.equal(a.runners.filter((u) => !u.out).length, 3, 'Finale zu dritt');
+  assert.equal(a.roster[a.winner].name, OBO.WINNER);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Anstoß');
+  assert.equal(a.stats.stuck, 0); assert.equal(a.stats.timeUp, 0);
+  assert.ok(Math.abs(a.t - OBO.LENGTH) < 0.05, `Länge ${a.t}`);
+  // In den Räumen nie näher als Zoom 1: der ganze Raum (1080 breit) bleibt zwischen den Seitenflächen; im Finale näher
+  assert.ok(zRoom <= 1 + 1e-9, `Zoom im Raum ${zRoom}`); assert.ok(zFin > 1.05 && zFin <= 1.25 + 1e-9, `Zoom im Finale ${zFin}`);
+  // Laden mitten im Lauf ergibt denselben Ausgang
+  const b = make(); b.loadState(saved);
+  for (let n = 0; b.phase !== 'end' && n < 60 * 600; n++) b.stepOnce();
+  assert.equal(b.stateHash(), a.stateHash());
 });

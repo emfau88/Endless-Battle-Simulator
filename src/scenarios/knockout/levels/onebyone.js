@@ -61,5 +61,9 @@
     });
   }
   const spec = build();
-  EBS.KnockoutOneByOne = Object.assign(EBS.KnockoutOneByOne || {}, { ROOMS, LOOKS, RULE, spec, build });
+  /** Gewählter Seed (Paket O4, 18.12.2026, 200 Läufe): 4:32 min, keine Anstöße, je Raum genau eine, zehn Arten
+   *  auszuscheiden, die Favoritin COBALT (am längsten vorn) wird im Finale Zweite, RUBY gewinnt mit 0,21 s Vorsprung.
+   *  Test und Export richten sich danach; ein anderer Seed ändert nur diese drei Werte. */
+  const SEED = 196, WINNER = 'RUBY', LENGTH = 272.32;
+  EBS.KnockoutOneByOne = Object.assign(EBS.KnockoutOneByOne || {}, { ROOMS, LOOKS, RULE, spec, build, SEED, WINNER, LENGTH });
 })(typeof window !== 'undefined' ? window : globalThis);
