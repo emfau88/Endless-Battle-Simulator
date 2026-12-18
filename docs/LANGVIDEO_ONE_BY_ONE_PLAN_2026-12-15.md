@@ -8,7 +8,7 @@ Stand 15.12.2026. Auftrag des Nutzers: langes Video (4 bis 9 Minuten) aus vorhan
 
 | Paket | Stand |
 |---|---|
-| O1 Vorschau des Querformats | Offen, danach **Stopp 1** |
+| O1 Vorschau des Querformats | **Erledigt am 18.12.2026.** Stopp 1 durch: Nutzer wählt Weg A, im Finale die drei Finalistinnen groß |
 | O2 Level und Räume | Offen |
 | O3 Anzeige | Offen |
 | O4 Messung und Seed-Wahl | Offen |
@@ -53,6 +53,18 @@ Alle 46 Räume sind fürs Hochformat gebaut: 1080 breit und 1092 bis 2269 hoch. 
 **Empfehlung: A.** Links Raumnummer, Name und Regel in höchstens vier Wörtern (`SPRINT_RULE` in `levels/sprint.js`).
 Rechts die Wand mit allen 24 Gesichtern; wer raus ist, wird grau. Diese Wand ist das Erkennungszeichen des Videos.
 Wie ein Raum heute im Querformat aussieht: [Beispiel WRECKING BALL](reference/langvideo-raum-quer.jpg).
+
+**Entschieden am 18.12.2026: Weg A.** Stilvorlage ist die [Vorschau](reference/langvideo-one-by-one-vorschau.jpg)
+(drei Bilder Weg A, unten rechts Weg B zum Vergleich); gezeichnet hat sie
+`reference/langvideo-one-by-one-vorschau.mjs` (aus `output/langvideo/` gestartet, nur Vorlage für Maße und Farben).
+Maße bei 1920 × 1080: Raum 1080 breit in der Mitte, Seitenflächen je 420. Links Titel, `ROOM n OF 21`, Name, Regel,
+Zähler `STILL IN`, `ONE GOES OUT`, Punktreihe. Rechts `WHO IS LEFT?`, Wand 4 × 6 mit Namen, Ausgeschiedene grau mit
+Kreuz, darunter die Karte der zuletzt Ausgeschiedenen.
+
+Nachbesserungen aus der Vorschau, verbindlich:
+- **Finale:** Die Wand weicht drei großen Bildern der Finalistinnen mit Namen; die Kamera fährt näher heran.
+- **Kamera:** eigene langsame Fahrt fürs Querformat, die Führende und die Schleuse bleiben im Bild.
+- Die Anzeige des Raums selbst (OUT-Schild, Zählleiste der Schleuse) darf nicht von den Seitenflächen angeschnitten werden.
 
 ## 4 · Festlegungen
 
