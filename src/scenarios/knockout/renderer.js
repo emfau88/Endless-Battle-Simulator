@@ -222,6 +222,9 @@
 
     /** Kachel (ix, iy): einmal gezeichnet, Inhalt hängt nur am Level. */
     tile(ix, iy) {
+      // Kacheln hängen an der Welt: Wechselt sie (looks), entstehen sie neu
+      const look = this.lookId();
+      if (this.tileLook !== look) { for (const c of this.tiles.values()) c.width = c.height = 1; this.tiles.clear(); this.tileLook = look; }
       const key = ix + ',' + iy;
       let c = this.tiles.get(key);
       if (c) return c;
@@ -253,8 +256,10 @@
     /** Optik: die Einstellung „Welt“ (cfg.look, Themenwelten) geht vor die des Levels; hochkant die eigene Fassung
      *  (…Hoch), wenn es eine gibt. Ein Wechsel startet neu (restart), die Kacheln entstehen dann frisch. */
     lookId() {
-      const sim = this.sim, w = sim.cfg.look;
-      if (!w || !A.LOOKS[w]) return sim.level.look;
+      const sim = this.sim, w = sim.cfg.look, lv = sim.level;
+      // looks (R51 ONE BY ONE): Die Welt wechselt alle lookEvery Abschnitte (nur Bild)
+      if ((!w || !A.LOOKS[w]) && lv.looks) return lv.looks[Math.min(lv.looks.length - 1, Math.floor(sim.secNo / (lv.lookEvery || 1)))];
+      if (!w || !A.LOOKS[w]) return lv.look;
       return sim.H > sim.W && A.LOOKS[w + 'Hoch'] ? w + 'Hoch' : w;
     }
     paintLevel(g) {
@@ -547,7 +552,8 @@
       // 2 · Etappen-Karte oben mit Zähler: wie viele noch im Rennen sind; kurz vor Schluss, wie viele Plätze frei sind
       if (!big && !sim.hunt && sim.phase === 'race' && sim.winnerT < 0 && !sec.placeholder && since >= 1.9) {
         const k = Math.min(1, (since - 1.9) / 0.4), y = H * 0.105;
-        this.pill(g, sec.fin ? `${sec.title} · FINAL` : `${sec.title} · ${sim.nIn} → ${sim.keep}`, W / 2, y, 34, k);
+        // show.pill false (R51 ONE BY ONE): keine Etappen-Karte und kein STILL IN, das steht in den Seitenflächen
+        if (show.pill !== false) this.pill(g, sec.fin ? `${sec.title} · FINAL` : `${sec.title} · ${sim.nIn} → ${sim.keep}`, W / 2, y, 34, k);
         const left = sec.sch && sim.closeT < 0 && isFinite(sim.cut) ? sim.cut - sim.placeCount : -1;
         const lastOut = sim.notes.reduce((m, x) => (x.kind === 'out' ? Math.max(m, x.t) : m), -99), flash = Math.max(0, 1 - (now - lastOut) / 0.7);
         if (left >= 1 && left <= 2 && sim.placeCount > 0) {
@@ -555,7 +561,7 @@
           A.text(g, left === 1 ? 'LAST PLACE LEFT!' : '2 PLACES LEFT!', W / 2, y + 74, 40 * p, { align: 'center', weight: 900, spacing: 3, outline: true, color: '#ffe9a8', alpha: k });
         } else if (rule && ruleMode === 'pill' && since < 6.9) {
           this.pill(g, rule, W / 2, y + 72, 28, k * fade(since - 1.9, 0.3, 4.2, 0.5), '#ffe9a8');
-        } else if (!sec.fin) {
+        } else if (!sec.fin && show.pill !== false) {
           A.text(g, `STILL IN ${alive}`, W / 2, y + 64, 26 + 6 * flash, { align: 'center', weight: 800, spacing: 4, color: flash > 0 ? '#ffb9ae' : A.S.sub, alpha: k });
         }
       }
@@ -774,6 +780,8 @@
       const alive = sim.roster.filter((m) => m.alive).length, since = sim.t - Math.max(sim.secT, (sim.introT || 0) + sim.R.ready);
       // Murmel-Liga (Bauplan B2): eigene Anzeige im Short, gewählt vom Level (hud) oder für eine Vorschau per Parameter
       const hud = sim.cfg.hud || lv.hud;
+      // Seitenflächen im Querformat (R51 ONE BY ONE, levels/onebyone-art.js): eigene Anzeige, in der Mitte die der Liga
+      if (!short && lv.sides === 'onebyone' && EBS.KnockoutOneByOne && EBS.KnockoutOneByOne.overlay) { EBS.KnockoutOneByOne.overlay(this, g); return; }
       if (short && sim.hunt) { this.huntShort(g); return; }             // Jagd im Short (J2): nur Regelzeile, Marke, Karten
       if (short && hud && hud !== 'classic') { this.ligaOverlay(g, since, alive, hud); return; }
       if (!short && sim.hunt) { this.huntOverlay(g, alive, podium); return; }

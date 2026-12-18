@@ -2,10 +2,17 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 18.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R51, **Langvideo ONE BY ONE, Pakete O2 bis O5:** neues Level `onebyone` (`levels/onebyone.js`): 24 Murmeln, 21 Galerie-Räume, je Raum genau eine raus, Finale zu dritt; GEYSERS, CANNON und ICE BOWL wegen Anstößen gegen MOGULS, HALFPIPE und BLOWER getauscht, Räume selbst unverändert. Anzeige nach Weg A (`levels/onebyone-art.js`): Raum 1080 breit in der Mitte, links Raum, Regel und Zähler, rechts die Wand mit 24 Gesichtern und Karte des Aus, im Finale die drei Finalistinnen groß; Kamera rechnet mit dem Ausschnitt in der Mitte (`cam.viewW`), im Finale näher (`cam.finalZ`). 200 Läufe (`scripts/onebyone-measure.mjs`): Median 4:20, 168 ohne Anstoß; Seed 196 (4:32 min, RUBY gewinnt mit 0,21 s vor der Favoritin COBALT). Liga-Test 36/36 mit neuem Test, Referenz-Hashes identisch, Seek-Probe; Bilderbogen und 20-s-Probe lokal | (dieser PR) | [Bericht](LANGVIDEO_ONE_BY_ONE_2026-12-18.md) |
+
 ## 15.12.2026
 
 | Was | Commit | Bericht |
 |---|---|---|
+| R50 und R51, **Pläne für zwei Langvideos:** THE AVALANCHE im Winter (vorhandene Strecke mit Kader, Winterwelt und Sound-Kit) und ONE BY ONE (24 Murmeln, 21 Räume, je Raum eine raus). Längen in Probeläufen gemessen, zwei Vorschaubilder; nur Doku, kein Code. | (dieser PR) | [THE AVALANCHE](LANGVIDEO_AVALANCHE_PLAN_2026-12-15.md), [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) |
 | R49, Murmel-Liga, **Jagd-Rennen J11: Short SNAKE PIT (Arena von oben).** Neuer Modus Draufsicht als eigener Baustein (`levels/arena.js`, Zeichnung `levels/arena-art.js`), nur vom neuen Level `snakepit` eingeschaltet (`phys: { gravity: 0 }`, `rules.hunt.own`, `arena`): Sandgrube ohne Schwerkraft, zwölf Murmeln fliehen von selbst, eine Schlange jagt die Nächste (Marke, Biss, Sofort-Fang), wächst je Fang, Gefressene als Beulen; Abtauchen und Auftauchen, Sandwirbel, Prallpilze, Tempo-Kapseln wie J10, OOPS! und PHEW!. Großer Kopf mit Maul, das sich zur Beute öffnet. Fünf neue Klänge im Kit `marble-kit-v1` (hiss, snap, gulp, dig, burst; Kenney CC0 und Synthese, alte Dateien bitgleich). 50 Läufe: 47 zwischen 20 und 25 s, erster Fang Median 2,28 s, die Sicherste 5 s vor dem Ende gewinnt in 17. Seed-Suche über 280 Läufe, Seed 210. **Nachbesserung am selben Tag (Urteil des Nutzers: nicht hochwertig genug, rund 15 % zu groß):** drei Varianten als Vorschau, gewählt A; Körper als geschlossene, rund schattierte Form mit Rückenflecken, Kopf als Spaten mit Augen am Rand und aufklappendem Maul; 15 % kleiner auch in der Simulation (Kopf 44, Länge 255 plus 81 je Fang), Gummiband auf 20,8 s. 50 Läufe: 48 zwischen 20 und 25 s, die Sicherste gewinnt in 13. Neue Seed-Suche über 280 Läufe, Seed 93 (LIME überlebt). Liga-Test, Seek-Probe gleich, Referenz-Hashes identisch | (dieser PR) | [Jagd-Plan, Abschnitt 13](LIGA_JAGD_PLAN_2026-12-12.md) |
 | R49, Murmel-Liga, **Jagd-Rennen J10: THE LAVA IS RISING abgenommen.** Ganzer Export Seed 96 (21,7 s, 60 fps), hochgeladen und für Sonntag, 20.12.2026, 17:00 geplant. Liga-Test K1 (PRIZE TOWER) korrigiert: Das Testskript für Regel 5 hatte dort den Siegernamen mit ersetzt. | (dieser PR) | [Jagd-Plan, Abschnitt 13](LIGA_JAGD_PLAN_2026-12-12.md) |
 
