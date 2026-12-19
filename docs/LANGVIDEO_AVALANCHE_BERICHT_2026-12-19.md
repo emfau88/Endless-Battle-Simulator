@@ -31,6 +31,9 @@ Am 19.12. auf Auftrag des Nutzers, nach dem Export der ONE-BY-ONE-Sitzung (nie z
 Hinweis: Der Ton ist leiser als die −14 LUFS anderer Exporte, weil das Sound-Kit mit festem Pegel mischt (wie bei den
 Jagd-Shorts). YouTube hebt leise Videos nicht an. Ob das so bleiben soll, ist Hörurteil des Nutzers.
 
+**Upload:** am 19.12. auf Wunsch des Nutzers hochgeladen, öffentlich, mit Vorschaubild C, Titel „24 Marbles, 2 Races, Only 1
+Champion ❄️ Winter Marble Race“, Kapiteln und Tags.
+
 ## Messung (A3)
 
 - 50 einzelne Rennen mit Einstiegsflug wie im Video. 47 ohne Anstoß und Hänger, 9 mit Finale unter 0,3 s.

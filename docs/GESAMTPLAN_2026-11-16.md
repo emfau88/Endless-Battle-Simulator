@@ -36,7 +36,7 @@ am 14.12., am selben Tag nachgebessert: ruhige Lava, liegende Tempo-Kapseln BOOS
 
 **Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
 Pläne; THE AVALANCHE im Winter A1 bis A4 (19.12., [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md)). **Läuft:** [THE AVALANCHE im Winter](LANGVIDEO_AVALANCHE_PLAN_2026-12-15.md)
-(R50): ganzer Film exportiert, Abnahme und Upload durch den Nutzer. **Offen:**
+(R50): ganzer Film exportiert und am 19.12. hochgeladen; offen sind die Geschmacksfragen aus dem Bericht. **Offen:**
 [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (R51), zuerst die Vorschau des Querformats.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als

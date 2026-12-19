@@ -6,7 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
-| R50, **Langvideo THE AVALANCHE im Winter, A1 bis A4:** neues Level `avalanche-winter` (Kader `league24`, Winterwelt, Sound-Kit, Fallgruben als Eisspalten), Querformat-Anzeige der Liga (Muster und Gesichter in der Röhre OUT, lesbare Schrift auf Schnee, Karten als schmales Band, Start sofort sichtbar), Messung von 50 Läufen und Paarungswahl mit `knockout-casting.mjs --series --levelId`. Gewählt: Seed 6 + 21, 343 s, GHOST gewinnt Rennen 1, MINT Rennen 2 mit 0,097 s und den Titel mit 27:26 Punkten. Ganzer Film auf Auftrag exportiert (5:44, 1440p60, nur lokal). | (dieser PR) | [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md) |
+| R50, **Langvideo THE AVALANCHE im Winter, A1 bis A4:** neues Level `avalanche-winter` (Kader `league24`, Winterwelt, Sound-Kit, Fallgruben als Eisspalten), Querformat-Anzeige der Liga (Muster und Gesichter in der Röhre OUT, lesbare Schrift auf Schnee, Karten als schmales Band, Start sofort sichtbar), Messung von 50 Läufen und Paarungswahl mit `knockout-casting.mjs --series --levelId`. Gewählt: Seed 6 + 21, 343 s, GHOST gewinnt Rennen 1, MINT Rennen 2 mit 0,097 s und den Titel mit 27:26 Punkten. Ganzer Film auf Auftrag exportiert (5:44, 1440p60) und hochgeladen. | (dieser PR) | [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md) |
 
 ## 15.12.2026
 
