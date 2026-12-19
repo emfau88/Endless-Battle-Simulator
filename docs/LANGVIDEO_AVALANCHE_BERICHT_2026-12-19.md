@@ -76,7 +76,7 @@ Nicht gelaufen: voller `npm test`, die Probe von 20 Sekunden (ersetzt durch den 
 4. Dunkles Feld hinter der Röhre OUT.
 5. Titel ohne Ergebnis: „24 Marbles, 2 Races, Only 1 Champion“. Der erste Entwurf nannte die 0,097 s und hätte das knappe Finale verraten.
 6. Ton bei −23,8 LUFS lassen oder anheben?
-7. Vorschaubild ohne Ergebnis: A „24 MARBLES / ONE CHAMPION“ (Startregal) oder C „PICK YOUR MARBLE / 2 RACES · 1 CHAMPION“ (alle 24 im Nagelfeld, 7 s). Empfehlung C: Bewegung, alle Gesichter, Aufforderung zum Mitfiebern. Ein Bild vom Fotofinish ist verworfen, weil es den Ausgang verrät.
+7. Vorschaubild: **entschieden am 19.12.: C** „PICK YOUR MARBLE / 2 RACES · 1 CHAMPION“ (alle 24 im Nagelfeld, 7 s), lokal `output/langvideo-avalanche/vorschaubild-final.jpg`. Ein Bild vom Fotofinish ist verworfen, weil es den Ausgang verrät.
 
 ## Film in zwei Teilen exportieren?
 
