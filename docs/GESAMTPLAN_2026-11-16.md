@@ -34,6 +34,11 @@ bleibt. J10 (Short THE LAVA IS RISING, Neon, Lava steigt, Flucht nach oben über
 am 14.12., am selben Tag nachgebessert: ruhige Lava, liegende Tempo-Kapseln BOOST/TURBO/ROCKET, Bröckelboden, Sprungpolster, PHEW!; Fassung 4 abgenommen, neues Sound-Kit „Murmel“ (`marble-kit-v1`, per Schalter, zuerst nur Lava) und ganzer Export mit Ton; Ton abgenommen; Kapseln für Zuschauer verständlich gemacht (gesperrt, Scharfwerden, Einsammeln, Wirkung; nur Darstellung); Regel 5 (eine Kapsel auf einmal, BOOST und TURBO als Stoß), neuer Seed 96; am 15.12. abgenommen, exportiert und für Sonntag, 20.12., 17:00 geplant. J11 (Short SNAKE PIT, Draufsicht in eine Sandgrube, eine Schlange jagt, eigener Baustein, in Arbeit bis Stopp 7) am 15.12. gebaut und am selben Tag nachgebessert: neue Schlange (Variante A), 15 % kleiner, Seed 93. **Läuft:** Stopp 5 und Stopp 7 (Urteil zu Bilderbogen und Probe von SNAKE PIT).
 **Offen:** Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
 
+**Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
+Pläne; THE AVALANCHE im Winter A1 bis A4 (19.12., [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md)). **Läuft:** [THE AVALANCHE im Winter](LANGVIDEO_AVALANCHE_PLAN_2026-12-15.md)
+(R50): ganzer Film exportiert und am 19.12. hochgeladen; offen sind die Geschmacksfragen aus dem Bericht. **Offen:**
+[ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (R51), zuerst die Vorschau des Querformats.
+
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
 keine neue Arbeitsanweisung, kein Kanal-Audit und keine Änderung an Produktionsplänen oder offenen Aufgaben.

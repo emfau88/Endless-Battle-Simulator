@@ -30,6 +30,10 @@
 // Gesamtwertung; gut ist eine Paarung, in der das Fotofinish von Rennen 2 die Gesamtwertung entscheidet. Gegenprobe der
 // ersten Paarung aus SERIES_CAST (bzw. AVALANCHE_SERIES_CAST) am Stück:
 //   node scripts/knockout-casting.mjs --series [--level avalanche]
+// Zwei Rennen auf einem angemeldeten Level (R50, --levelId): erst einzelne Rennen messen (mit Einstiegsflug wie im Video;
+// Rennen 2 fliegt immer), dann daraus alle Paarungen nur zusammenzählen und die gewählte am Stück nachrechnen:
+//   node scripts/knockout-casting.mjs --series --levelId avalanche-winter --measure --from 1 --to 13 --json output/x/a.json
+//   node scripts/knockout-casting.mjs --series --levelId avalanche-winter --runs output/x/a.json,output/x/b.json [--avoid COCOA,GHOST] [--verify 7,12]
 import { loadKnockout, loadKnockoutScenario, makeSim, measureAction } from './knockout-lab.mjs';
 
 const argv = process.argv.slice(2);
@@ -465,8 +469,77 @@ function castStoryMain() {
   }
 }
 
+// ===================================================================== Zwei Rennen auf einem Level (R50)
+/** Ein Rennen wie im Video (Szenario-Klasse, Querformat, mit Einstiegsflug) bis zum Ende: Länge, Reihenfolge, Abstand
+ *  im Finale, Anstöße und Hänger, Aus je Etappe, Führende nach jeder Etappe. */
+function seriesRun(sc, levelId, seed) {
+  const sim = sc.create({ seed, params: { mode: 'level', levelId, intro: 'on' }, world: { w: 1920, h: 1080 } });
+  const leadAt = [];
+  let sec = sim.secNo;
+  while (sim.phase !== 'end' && sim.t < 600) {
+    sim.stepOnce();
+    if (sim.secNo !== sec) { leadAt.push(sim.leader); sec = sim.secNo; }
+  }
+  const S = sc.__series, outs = sim.sections.map(() => 0);
+  for (const m of sim.roster) if (!m.alive && m.outStage >= 0) outs[m.outStage]++;
+  return { seed, len: +sim.t.toFixed(2), order: S.classify(sim), gap: +sim.finalGap.toFixed(3), nudges: sim.runners.reduce((a, u) => a + u.nudges, 0),
+    stuck: sim.stats.stuck, timeUp: sim.stats.timeUp, outs, leadAt, leadChanges: sim.leadChanges, names: sim.roster.map((m) => m.name) };
+}
+async function seriesLevelMain(levelId) {
+  const { writeFileSync, readFileSync, mkdirSync } = await import('node:fs'), { dirname } = await import('node:path');
+  const X = loadKnockoutScenario(), sc = X.getScenario('knockout'), S = X.KnockoutSeries;
+  sc.__series = S;
+  if (argv.includes('--measure')) {
+    const out = [], file = arg('json', `output/knockout-lab/${levelId}-runs.json`);
+    for (let seed = from; seed <= to; seed++) {
+      const t0 = Date.now(), r = seriesRun(sc, levelId, seed);
+      out.push(r);
+      console.log(`Seed ${seed}: ${r.len} s · ${r.names[r.order[0]]} vor ${r.names[r.order[1]]} (${r.gap} s) · Anstöße ${r.nudges} · Hänger ${r.stuck + r.timeUp} · ${((Date.now() - t0) / 1000).toFixed(0)} s Rechenzeit`);
+      mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify({ levelId, runs: out }, null, 1));
+    }
+    return;
+  }
+  const runs = arg('runs', '').split(',').filter(Boolean).flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).runs).sort((a, b) => a.seed - b.seed);
+  const avoid = new Set(arg('avoid', '').split(',').filter(Boolean)), names = runs[0].names;
+  const pts = (o, rid) => S.POINTS[o.indexOf(rid)] || 0;
+  const table = (o1, o2) => names.map((_, rid) => ({ rid, t: pts(o1, rid) + pts(o2, rid), q: o2.indexOf(rid) })).sort((a, b) => b.t - a.t || a.q - b.q);
+  const clean = (r) => r.nudges === 0 && r.stuck === 0 && r.timeUp === 0;
+  console.log(`${runs.length} Rennen · ohne Anstoß und Hänger ${runs.filter(clean).length} · Finale unter 0,3 s ${runs.filter((r) => r.gap >= 0 && r.gap < 0.3).length} · Länge ${Math.min(...runs.map((r) => r.len))} bis ${Math.max(...runs.map((r) => r.len))} s`);
+  const pairs = [];
+  for (const a of runs) for (const b of runs) {
+    if (a === b) continue;
+    const tab = table(a.order, b.order), swap = b.order.slice(); [swap[0], swap[1]] = [swap[1], swap[0]];
+    const champ = tab[0].rid, decides = table(a.order, swap)[0].rid !== champ;
+    // Fällt der Titel erst im letzten Rennen? Vor dem Finale von Rennen 2 (Plätze 1 und 2 vertauscht) wäre er anders
+    // ausgegangen, oder die Führende nach Rennen 1 ist nicht die Siegerin
+    const lead1 = a.order[0], late = decides || champ !== lead1;
+    const p = { r1: a.seed, r2: b.seed, len: +(a.len + S.HOLD1 + b.len + S.TABLE2 + S.CHAMP).toFixed(1), clean: clean(a) && clean(b), gap2: b.gap,
+      close: b.gap >= 0 && b.gap < 0.3, late, decides, diffWin: a.order[0] !== b.order[0], champ: names[champ], margin: tab[0].t - tab[1].t,
+      w1: names[a.order[0]], w2: names[b.order[0]], fresh: !avoid.has(names[champ]) };
+    p.score = (p.clean ? 8 : 0) + (p.close ? 4 : 0) + (p.late ? 4 : 0) + (p.decides ? 2 : 0) + (p.diffWin ? 2 : 0) + (p.fresh ? 1 : 0) - (p.margin === 0 ? 3 : p.margin * 0.05); // Punktgleichstand an der Spitze braucht eine unsichtbare Wertung: abwerten
+    pairs.push(p);
+  }
+  pairs.sort((x, y) => y.score - x.score || x.gap2 - y.gap2);
+  const full = pairs.filter((p) => p.clean && p.close && p.late && p.diffWin);
+  console.log(`${pairs.length} Paarungen · alle Bedingungen ${full.length} · davon Fotofinish entscheidet den Titel ${full.filter((p) => p.decides).length} · dazu neue Siegerin ${full.filter((p) => p.fresh).length}`);
+  for (const p of pairs.slice(0, Number(arg('show', 12)))) {
+    console.log(`  R1 ${p.r1} + R2 ${p.r2} · ${p.len} s · Sieg ${p.w1} / ${p.w2} · Titel ${p.champ} (+${p.margin}) · Finale R2 ${p.gap2} s · ${[p.clean ? 'sauber' : 'ANSTOSS', p.late ? 'spät entschieden' : 'früh', p.decides ? 'Fotofinish entscheidet' : '', p.fresh ? '' : 'Siegerin neulich schon'].filter(Boolean).join(' · ')}`);
+  }
+  const outFile = arg('json');
+  if (outFile) writeFileSync(outFile, JSON.stringify({ levelId, runs: runs.length, best: pairs.slice(0, 30) }, null, 1));
+  // Gegenprobe: gewählte (oder beste) Paarung als Serie am Stück, Reihenfolge wie in den Einzelläufen?
+  const [s1, s2] = arg('verify') ? arg('verify').split(',').map(Number) : [pairs[0].r1, pairs[0].r2];
+  const sim = sc.create({ seed: s1, params: { mode: 'level', levelId, series: 'two', seed2: s2 }, world: { w: 1920, h: 1080 } });
+  while (sim.phase !== 'end' && sim.t < 900) sim.stepOnce();
+  const A = runs.find((r) => r.seed === s1), B = runs.find((r) => r.seed === s2);
+  const same = JSON.stringify(sim.results[0]) === JSON.stringify(A.order) && JSON.stringify(sim.results[1]) === JSON.stringify(B.order);
+  console.log(`\nGegenprobe am Stück ${s1} + ${s2}: ${sim.t.toFixed(1)} s · Reihenfolge wie einzeln: ${same ? 'ja' : 'NEIN'} · ` + sim.tables[1].slice(0, 3).map((r, i) => `${i + 1}.${names[r.rid]} ${r.total}`).join(' · '));
+  if (!same) process.exitCode = 1;
+}
+
 // ===================================================================== Zwei Rennen (G9)
 function castSeriesMain() {
+  if (arg('levelId')) return seriesLevelMain(arg('levelId'));
   const X = loadKnockoutScenario(), S = X.KnockoutSeries, races = [], av = STORY_ID === 'avalanche';
   const name = (rid) => races[0].names[rid];
   for (const c of av ? X.Knockout.AVALANCHE_CAST : X.Knockout.GAUNTLET_CAST) {

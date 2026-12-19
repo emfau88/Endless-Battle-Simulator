@@ -1316,7 +1316,8 @@
   // Holzrahmen und Warnband, unter der Einsturz-Brücke ein Abgrund. Je ein Teil liegt hinter den Murmeln (in den festen
   // Kacheln) und eines davor (jedes Bild neu, hängt nur an der Grube). Das Rennen Bahn für Bahn zeichnet weiter mit
   // killPit. Maß u ist eine Murmelbreite, abgeleitet aus der Tötungstiefe (Kiste 1,2, Schacht 1,1, Abgrund 1,0).
-  const DEEP = '7,5,4';
+  const DEEP = '7,5,4', DEEP_WARM = DEEP;
+  const ICE_DEEP = '12,36,68';                                         // Grund der Eisspalte (R50): tiefes Blau statt Schwarz
 
   /** Zwischen-Leinwand w × h (lokale Einheiten, Auflösung res): draw(q) zeichnet hinein, danach unten ab fadeY (Anteil
    *  der Höhe) weich ausblenden und seitlich auf soft Einheiten weich auslaufen lassen. */
@@ -1473,6 +1474,90 @@
     g.drawImage(img, p.x0 - 1, yT, w + 2, H);
   }
 
+  /** Eisspalte (R50, spec.pitStyle 'ice'): Schacht in der Winterwelt. Hinten eine Spalte im Eis, oben hell, nach
+   *  unten tiefblau, mit gezackten Eiswänden, Rissen und eisigen Balken unter den Bahn-Enden (mit Schneehaube statt
+   *  Warnband). Vorn wie der Schacht ein Verlauf, in dem die fallende Murmel verschwindet, nur blau statt schwarz, und
+   *  durchscheinende Eiswände. Fest, ohne Zeit (Seek-Regel). */
+  function iceShaftBack(g, p) {
+    const u = p.depth / 1.1, x0 = p.x0, x1 = p.x1, w = x1 - x0, top = shaftTop(p), sd = Math.round(x0);
+    const yT = Math.min(top(x0), top(x1)) - 4, h = p.y1 - yT, m = p.mouth;
+    const img = layerImg(w + 2, h, resOf(g), (q) => {
+      q.translate(1 - x0, -yT);
+      q.save(); q.beginPath(); q.moveTo(x0, top(x0)); q.lineTo(x1, top(x1)); q.lineTo(x1, p.y1); q.lineTo(x0, p.y1); q.closePath(); q.clip();
+      const v = q.createLinearGradient(0, p.y0, 0, p.y1);
+      v.addColorStop(0, 'rgba(178,224,246,0.97)'); v.addColorStop(0.35, 'rgba(74,146,200,0.98)'); v.addColorStop(1, `rgba(${ICE_DEEP},0.98)`);
+      q.fillStyle = v; q.fillRect(x0, yT, w, h);
+      // gezackte Eiswände links und rechts (Zacken aus der Hash-Funktion)
+      for (const side of [-1, 1]) {
+        const xe = side < 0 ? x0 : x1, n = Math.max(4, Math.round(h / (0.32 * u)));
+        q.beginPath(); q.moveTo(xe, yT);
+        for (let i = 0; i <= n; i++) { const y = yT + h * i / n, d = (0.12 + 0.22 * hash(i + 3, sd + (side > 0 ? 17 : 0))) * u; q.lineTo(xe - side * d, y); q.lineTo(xe - side * 0.06 * u, y + h / n / 2); }
+        q.lineTo(xe, p.y1); q.closePath();
+        const s = q.createLinearGradient(0, yT, 0, p.y1);
+        s.addColorStop(0, 'rgba(236,248,255,0.95)'); s.addColorStop(0.5, 'rgba(140,196,230,0.9)'); s.addColorStop(1, 'rgba(40,90,140,0.9)');
+        q.fillStyle = s; q.fill();
+        q.lineWidth = 1.5; q.strokeStyle = 'rgba(255,255,255,0.55)'; q.stroke();
+      }
+      // Risse im Eis
+      q.lineWidth = 1.6; q.strokeStyle = 'rgba(230,246,255,0.45)';
+      for (let k = 0; k < 3; k++) {
+        let x = x0 + w * (0.25 + 0.25 * k), y = yT + 0.15 * u;
+        q.beginPath(); q.moveTo(x, y);
+        for (let j = 0; j < 4; j++) { x += (hash(k * 7 + j, sd) - 0.5) * 0.35 * u; y += 0.18 * u; q.lineTo(x, y); }
+        q.stroke();
+      }
+      q.restore();
+      // eisige Balken unter den Bahn-Enden links und rechts der Öffnung, mit Schneehaube
+      if (m) {
+        const ang = Math.atan2(m.yb - m.ya, m.xb - m.xa), bh = 0.36 * u;
+        for (const [xa, xe] of [[x0, m.xa], [m.xb, x1]]) {
+          if (xe - xa < 4) continue;
+          const L = (xe - xa) / Math.cos(ang);
+          q.save(); q.translate(xa, top(xa)); q.rotate(ang);
+          q.shadowColor = 'rgba(20,50,90,0.45)'; q.shadowBlur = 0.2 * u; q.shadowOffsetY = 0.08 * u;
+          const b = q.createLinearGradient(0, 0, 0, bh); b.addColorStop(0, '#e6f6ff'); b.addColorStop(1, '#8fc6e6');
+          q.fillStyle = b; q.beginPath(); q.roundRect(0, 0, L, bh, bh * 0.3); q.fill();
+          q.shadowColor = 'rgba(0,0,0,0)';
+          q.lineWidth = 2; q.strokeStyle = W_OUT; q.stroke();
+          snowCap(q, 2, L - 2, 2, Math.max(6, bh * 0.4));
+          q.restore();
+        }
+      }
+    }, 0.62, 0);
+    g.drawImage(img, x0 - 1, yT, w + 2, h);
+  }
+  function iceShaftFront(g, p, c) {
+    const u = p.depth / 1.1, h = p.y1 - p.y0, f = (y) => Math.max(0, Math.min(1, (y - p.y0) / h));
+    const v = g.createLinearGradient(0, p.y0, 0, p.y1), a = f(p.y0 + 0.16 * u), b = f(p.y0 + 0.6 * u), e = Math.max(b + 0.01, f(p.y0 + 0.8 * u));
+    // Oben hell (Eis), erst in der Tiefe dunkelblau: Die Murmel taucht hinab und verschwindet, bevor sie herausgenommen wird
+    v.addColorStop(0, 'rgba(120,190,232,0)'); v.addColorStop(a, 'rgba(120,190,232,0.2)'); v.addColorStop(b, 'rgba(58,126,186,0.78)');
+    v.addColorStop(e, `rgba(${ICE_DEEP},0.95)`); v.addColorStop(Math.max(e, 0.62), `rgba(${ICE_DEEP},0.95)`); v.addColorStop(1, `rgba(${ICE_DEEP},0)`);
+    g.fillStyle = v; g.fillRect(p.x0, p.y0, p.x1 - p.x0, h);
+    // Eiszapfen an der Oberkante der Spalte (Länge aus der Hash-Funktion)
+    const tp = shaftTop(p), n = Math.max(4, Math.round((p.x1 - p.x0) / (0.16 * u)));
+    for (let i = 0; i < n; i++) {
+      const x = p.x0 + (i + 0.5) * (p.x1 - p.x0) / n, y = tp(x) + 2, L = (0.12 + 0.28 * hash(i, Math.round(p.x0))) * u, hw = 0.045 * u;
+      const ig = g.createLinearGradient(0, y, 0, y + L); ig.addColorStop(0, 'rgba(245,252,255,0.95)'); ig.addColorStop(1, 'rgba(170,220,245,0.6)');
+      g.fillStyle = ig; g.beginPath(); g.moveTo(x - hw, y); g.lineTo(x + hw, y); g.lineTo(x, y + L); g.closePath(); g.fill();
+    }
+    const top = shaftTop(p), bw = 0.22 * u, yT = Math.min(top(p.x0), top(p.x1)) - 4, H = p.y1 - yT, w = p.x1 - p.x0;
+    const img = c.iceWalls || (c.iceWalls = layerImg(w + 2, H, 2, (q) => {
+      q.translate(1 - p.x0, -yT);
+      for (const bx of [p.x0, p.x1 - bw]) {
+        const y = top(bx + bw / 2) + 2, s = q.createLinearGradient(bx, 0, bx + bw, 0);
+        s.addColorStop(0, 'rgba(210,238,252,0.9)'); s.addColorStop(0.5, 'rgba(160,210,238,0.75)'); s.addColorStop(1, 'rgba(210,238,252,0.9)');
+        q.fillStyle = s; q.beginPath(); q.roundRect(bx, y, bw, p.y1 - y, bw * 0.3); q.fill();
+        q.lineWidth = 2; q.strokeStyle = W_OUT; q.stroke();
+        q.fillStyle = 'rgba(255,255,255,0.7)'; q.fillRect(bx + bw * 0.25, y + 4, 2, p.y1 - y - 8);
+      }
+      q.globalCompositeOperation = 'source-atop';
+      const d = q.createLinearGradient(0, yT, 0, p.y1);
+      d.addColorStop(0, `rgba(${ICE_DEEP},0)`); d.addColorStop(0.3, `rgba(${ICE_DEEP},0.1)`); d.addColorStop(0.75, `rgba(${ICE_DEEP},0.6)`); d.addColorStop(1, `rgba(${ICE_DEEP},0.8)`);
+      q.fillStyle = d; q.fillRect(p.x0 - 1, yT, w + 2, H);
+    }, 0.62, 0));
+    g.drawImage(img, p.x0 - 1, yT, w + 2, H);
+  }
+
   /** Abgrund unter der Einsturz-Brücke (mehrere Gruben zu einer zusammengefasst, p.k: Neigung der Oberkante).
    *  Gezeichnet in einem gescherten Rahmen, damit die Verläufe der schrägen Brücke folgen. */
   // Seitlich läuft er weich aus; der Rand reicht 0,6 u über die Grube hinaus, damit eine Murmel auch am Rand im
@@ -1482,19 +1567,19 @@
     return { x: p.x0 - pad, y: p.y0 - p.k * pad, w, h: p.y1 - p.y0 - p.k * (p.x1 - p.x0) / 2, soft: 1.2 * p.depth };
   };
   function chasmFrame(g, c, k) { g.translate(c.x, c.y); g.transform(1, k, 0, 1, 0, 0); }
-  function chasmBack(g, p) {
-    const u = p.depth, c = chasmBox(p), w = c.w, h = c.h;
+  function chasmBack(g, p, _c, ice) {
+    const u = p.depth, c = chasmBox(p), w = c.w, h = c.h, DEEP = ice ? ICE_DEEP : DEEP_WARM, top = ice ? 'rgba(150,205,235,0.92)' : 'rgba(74,43,20,0.92)', mid = ice ? 'rgba(40,96,150,0.9)' : 'rgba(22,13,7,0.9)';
     // Unter der Brücke warm-dunkel, nach unten lichter: Die untere Bahn bleibt sichtbar, es bleibt kein schwarzer Block.
     const img = layerImg(w, h, resOf(g), (q) => {
       const f = (y) => Math.max(0, Math.min(1, y / h)), v = q.createLinearGradient(0, 0, 0, h);
-      v.addColorStop(0, 'rgba(74,43,20,0.92)'); v.addColorStop(f(1.2 * u), 'rgba(22,13,7,0.9)'); v.addColorStop(Math.max(f(1.2 * u) + 0.01, f(3.4 * u)), `rgba(${DEEP},0.4)`);
+      v.addColorStop(0, top); v.addColorStop(f(1.2 * u), mid); v.addColorStop(Math.max(f(1.2 * u) + 0.01, f(3.4 * u)), `rgba(${DEEP},0.4)`);
       v.addColorStop(1, `rgba(${DEEP},0.15)`);
       q.fillStyle = v; q.fillRect(0, 0, w, h);
     }, 0.7, c.soft);
     g.save(); chasmFrame(g, c, p.k); g.drawImage(img, 0, 0, w, h); g.restore();
   }
-  function chasmFront(g, p, cache) {
-    const u = p.depth, c = chasmBox(p), w = c.w, h = c.h;
+  function chasmFront(g, p, cache, ice) {
+    const u = p.depth, c = chasmBox(p), w = c.w, h = c.h, DEEP = ice ? ICE_DEEP : DEEP_WARM;
     const img = cache.front || (cache.front = layerImg(w, h, 1, (q) => {
       // Nur so tief dunkel, wie eine Murmel bis zum Herausnehmen fällt (1 u), dann weich aus
       const f = (y) => Math.max(0, Math.min(1, y / h)), b = f(0.6 * u), e = Math.max(b + 0.01, f(0.85 * u)), z = Math.max(e + 0.01, f(1.4 * u));
@@ -1710,8 +1795,8 @@
     const p = h.p, c = h.cache || (h.cache = {});
     if (h.type === 'water') { if (front) waterFront(g, p); return; }
     if (h.type === 'crate') { if (LOOK && LOOK.crate) LOOK.crate(g, p, front); else (front ? crateFront : crateBack)(g, p); }   // Themenwelt: eigene Kiste
-    else if (h.type === 'shaft') (front ? shaftFront : shaftBack)(g, p, c);
-    else (front ? chasmFront : chasmBack)(g, p, c);
+    else if (h.type === 'shaft') { if (h.style === 'ice') (front ? iceShaftFront : iceShaftBack)(g, p, c); else (front ? shaftFront : shaftBack)(g, p, c); }
+    else (front ? chasmFront : chasmBack)(g, p, c, h.style === 'ice');
   }
   /** Wassergrube (B14, pit look 'water' / 'icewater'): vor den Murmeln nur die Oberfläche ab halber Tötungstiefe,
    *  durchsichtig und nach unten dichter; wer hineinfällt, taucht sichtbar ein. Das Becken mit Wellen zeichnet die
@@ -6125,17 +6210,24 @@
     // und darüber +N für die übrigen. Die alten Level (höchstens 20) zeichnen wie bisher.
     const cap = Math.floor((yBottom - yTop - 16) / (2 * r + 3)), hid = sim.roster.length > 20 ? Math.max(0, all.length - cap) : 0;
     const names = all.slice(hid);
-    g.beginPath(); g.roundRect(x - w / 2, yTop, w, yBottom - yTop, w / 2); g.fillStyle = T.glass; g.fill();
+    // Liga quer (R50, hudLand): dunkles Feld hinter Röhre und Namen, Schrift mit Rand (auf Schnee sonst kaum lesbar);
+    // Murmeln des Kaders mit Muster und Gesicht. Level ohne Kader (kein m.cm) zeichnen wie bisher.
+    const ll = !!(sim.level && sim.level.hudLand === 'liga');
+    if (ll && names.length) {
+      const yb = yBottom - 8 - r - (names.length - 1) * (2 * r + 3) - r - 10;
+      g.fillStyle = 'rgba(10,24,44,0.38)'; g.beginPath(); g.roundRect(x - w / 2 - 150, yb, 150 + w / 2, yBottom - yb, 18); g.fill();
+    }
+    g.beginPath(); g.roundRect(x - w / 2, yTop, w, yBottom - yTop, w / 2); g.fillStyle = ll ? 'rgba(20,40,70,0.45)' : T.glass; g.fill();
     names.forEach((m, i) => {
       const y = yBottom - 8 - r - i * (2 * r + 3);
-      marble(g, x, y, r, m.name, m.color, hash(i + hid, 9) * TAU, { noShadow: true, band: m.band });
-      text(g, m.name, x - w / 2 - 14, y + 8, 21, { align: 'right', color: S.sub, weight: 800, spacing: 1 });
+      marble(g, x, y, r, m.name, m.color, hash(i + hid, 9) * TAU, { noShadow: true, band: m.band, cm: m.cm, mood: m.cm ? 'out' : '' });
+      text(g, m.name, x - w / 2 - 14, y + 8, 21, { align: 'right', color: ll ? '#f4f8ff' : S.sub, weight: 800, spacing: 1, outline: ll });
     });
     g.lineWidth = 2.5; g.strokeStyle = T.edge; g.beginPath(); g.roundRect(x - w / 2, yTop, w, yBottom - yTop, w / 2); g.stroke();
     g.fillStyle = 'rgba(255,255,255,0.2)'; g.beginPath(); g.roundRect(x - w / 2 + 8, yTop + 18, 6, yBottom - yTop - 36, 3); g.fill();
     for (const y of [yTop - 9, yBottom - 9]) { g.fillStyle = T.cap; g.beginPath(); g.roundRect(x - w / 2 - 6, y, w + 12, 18, 6); g.fill(); }
-    text(g, 'OUT', x, yTop - 24, 30, { align: 'center', weight: 900, spacing: 2 });
-    if (hid) text(g, `+${hid}`, x, yTop - 60, 26, { align: 'center', weight: 900, spacing: 1, color: S.sub });
+    text(g, 'OUT', x, yTop - 24, 30, { align: 'center', weight: 900, spacing: 2, outline: ll });
+    if (hid) text(g, `+${hid}`, x, yTop - 60, 26, { align: 'center', weight: 900, spacing: 1, color: ll ? '#f4f8ff' : S.sub, outline: ll });
   }
 
   EBS.KnockoutArt = { S, WORLDS, LOOKS, useLook, hash, tramp, trampSquash, text, background, hazard, killPit, jailBack, jailFront, lamp, stroke, metalBar, paintStatic, paintFront, drawTrack, drawElement, marble, crown, leaderGlow, confetti, confettiBurst, fxEvents, comicWords, phew, hatch, trail, shake, glitter, finishLine, outTube, woodShapes, metalShapes, hubDot, alpha, mixA,

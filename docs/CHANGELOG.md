@@ -2,10 +2,18 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
-## 15.12.2026
+## 19.12.2026
 
 | Was | Commit | Bericht |
 |---|---|---|
+| R50, **Langvideo THE AVALANCHE im Winter, A1 bis A4:** neues Level `avalanche-winter` (Kader `league24`, Winterwelt, Sound-Kit, Fallgruben als Eisspalten), Querformat-Anzeige der Liga (Muster und Gesichter in der Röhre OUT, lesbare Schrift auf Schnee, Karten als schmales Band, Start sofort sichtbar), Messung von 50 Läufen und Paarungswahl mit `knockout-casting.mjs --series --levelId`. Gewählt: Seed 6 + 21, 343 s, GHOST gewinnt Rennen 1, MINT Rennen 2 mit 0,097 s und den Titel mit 27:26 Punkten. Ganzer Film auf Auftrag exportiert (5:44, 1440p60) und hochgeladen. | (dieser PR) | [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md) |
+
+## 15.12.2026
+
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R50 und R51, **Pläne für zwei Langvideos:** THE AVALANCHE im Winter (vorhandene Strecke mit Kader, Winterwelt und Sound-Kit) und ONE BY ONE (24 Murmeln, 21 Räume, je Raum eine raus). Längen in Probeläufen gemessen, zwei Vorschaubilder; nur Doku, kein Code. | (dieser PR) | [THE AVALANCHE](LANGVIDEO_AVALANCHE_PLAN_2026-12-15.md), [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) |
 | R49, Murmel-Liga, **Jagd-Rennen J11: Short SNAKE PIT (Arena von oben).** Neuer Modus Draufsicht als eigener Baustein (`levels/arena.js`, Zeichnung `levels/arena-art.js`), nur vom neuen Level `snakepit` eingeschaltet (`phys: { gravity: 0 }`, `rules.hunt.own`, `arena`): Sandgrube ohne Schwerkraft, zwölf Murmeln fliehen von selbst, eine Schlange jagt die Nächste (Marke, Biss, Sofort-Fang), wächst je Fang, Gefressene als Beulen; Abtauchen und Auftauchen, Sandwirbel, Prallpilze, Tempo-Kapseln wie J10, OOPS! und PHEW!. Großer Kopf mit Maul, das sich zur Beute öffnet. Fünf neue Klänge im Kit `marble-kit-v1` (hiss, snap, gulp, dig, burst; Kenney CC0 und Synthese, alte Dateien bitgleich). 50 Läufe: 47 zwischen 20 und 25 s, erster Fang Median 2,28 s, die Sicherste 5 s vor dem Ende gewinnt in 17. Seed-Suche über 280 Läufe, Seed 210. **Nachbesserung am selben Tag (Urteil des Nutzers: nicht hochwertig genug, rund 15 % zu groß):** drei Varianten als Vorschau, gewählt A; Körper als geschlossene, rund schattierte Form mit Rückenflecken, Kopf als Spaten mit Augen am Rand und aufklappendem Maul; 15 % kleiner auch in der Simulation (Kopf 44, Länge 255 plus 81 je Fang), Gummiband auf 20,8 s. 50 Läufe: 48 zwischen 20 und 25 s, die Sicherste gewinnt in 13. Neue Seed-Suche über 280 Läufe, Seed 93 (LIME überlebt). Liga-Test, Seek-Probe gleich, Referenz-Hashes identisch | (dieser PR) | [Jagd-Plan, Abschnitt 13](LIGA_JAGD_PLAN_2026-12-12.md) |
 | R49, Murmel-Liga, **Jagd-Rennen J10: THE LAVA IS RISING abgenommen.** Ganzer Export Seed 96 (21,7 s, 60 fps), hochgeladen und für Sonntag, 20.12.2026, 17:00 geplant. Liga-Test K1 (PRIZE TOWER) korrigiert: Das Testskript für Regel 5 hatte dort den Siegernamen mit ersetzt. | (dieser PR) | [Jagd-Plan, Abschnitt 13](LIGA_JAGD_PLAN_2026-12-12.md) |
 
