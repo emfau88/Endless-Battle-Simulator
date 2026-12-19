@@ -5,6 +5,9 @@
 //   B  Sprung: Zustand `back` Sekunden vorher gesichert, in eine neue Simulation geladen, bis t gerechnet, ein neuer
 //      Painter malt genau einmal
 //   node scripts/knockout-seek.mjs --levelId clocktower --seed 3 --times 7.5,16.3,19.6 [--back 3] [--scale 0.25]
+// Zwei Rennen (R50, --series two --seed2 N, Querformat): B rechnet ohne Bilder von vorn bis t (die Serie kennt kein
+// Sichern und Laden) und malt mit einem neuen Painter genau einmal:
+//   node scripts/knockout-seek.mjs --aspect 16:9 --levelId avalanche-winter --intro on --series two --seed 1 --seed2 2 --times 2,90,166,250
 import { join } from 'node:path';
 import { launchBrowser, ROOT } from '../lib/browser.mjs';
 import { FILES } from './knockout-lab.mjs';
@@ -12,7 +15,7 @@ import { FILES } from './knockout-lab.mjs';
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
 const aspect = arg('aspect', '9:16'), times = arg('times', '5,10,20').split(',').map(Number).sort((a, b) => a - b);
-const params = { mode: 'level', level: arg('level', 'standard'), levelId: arg('levelId', undefined), intro: arg('intro', 'off'), look: arg('look', undefined) };
+const params = { mode: 'level', level: arg('level', 'standard'), levelId: arg('levelId', undefined), intro: arg('intro', 'off'), look: arg('look', undefined), series: arg('series', undefined), seed2: arg('seed2') ? Number(arg('seed2')) : undefined };
 
 const browser = await launchBrowser({ gpu: false });
 try {
@@ -22,22 +25,23 @@ try {
   for (const f of [...FILES, 'src/scenarios/knockout/art.js', 'src/scenarios/knockout/renderer.js']) await page.addScriptTag({ path: join(ROOT, f) });
   const res = await page.evaluate(({ aspect, params, times, scale, seed, back }) => {
     const world = aspect === '9:16' ? { w: 1080, h: 1920 } : { w: 1920, h: 1080 };
-    const make = () => new EBS.KnockoutLevelSim.KnockoutLevelSimulation({ seed, params, world });
+    const two = params.series === 'two', Painter = two ? EBS.KnockoutRender.SeriesPainter : EBS.KnockoutRender.LevelPainter;
+    const make = () => (two ? new EBS.KnockoutSeries.KnockoutSeriesSimulation({ seed, params, world }) : new EBS.KnockoutLevelSim.KnockoutLevelSimulation({ seed, params, world }));
     const fw = Math.round(world.w * scale), fh = Math.round(world.h * scale);
     const canvas = () => { const c = document.createElement('canvas'); c.width = fw; c.height = fh; return c.getContext('2d', { willReadFrequently: true }); };
     const paint = (P, g) => { g.setTransform(scale, 0, 0, scale, 0, 0); P.paint(g); return g.getImageData(0, 0, fw, fh).data; };
-    const a = make(), PA = new EBS.KnockoutRender.LevelPainter(a, scale), ga = canvas(), gb = canvas(), out = [];
+    const a = make(), PA = new Painter(a, scale), ga = canvas(), gb = canvas(), out = [];
     let saved = null, n = 0;
     for (const t of times) {
       const from = Math.max(0, t - back);
       while (a.t < t - 1e-9) {
-        if (!saved && a.t >= from - 1e-9) saved = a.saveState();
+        if (!two && !saved && a.t >= from - 1e-9) saved = a.saveState();
         a.stepOnce(); if (++n % 2 === 0) paint(PA, ga);
       }
       const A = paint(PA, ga);
-      const b = make(); b.loadState(saved || a.saveState()); saved = null;
+      const b = make(); if (!two) b.loadState(saved || a.saveState()); saved = null;
       while (b.t < t - 1e-9) b.stepOnce();
-      const B = paint(new EBS.KnockoutRender.LevelPainter(b, scale), gb);
+      const B = paint(new Painter(b, scale), gb);
       let diff = 0, max = 0;
       for (let i = 0; i < A.length; i++) { const d = Math.abs(A[i] - B[i]); if (d > 2) diff++; if (d > max) max = d; }
       out.push({ t, same: a.stateHash() === b.stateHash(), diff, max, share: diff / A.length });
