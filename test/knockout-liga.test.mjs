@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels, ['avalanche-winter', 'lavarise', 'snakepit']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen; R50: Langvideo im Winter
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit

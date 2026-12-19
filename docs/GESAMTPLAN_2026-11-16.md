@@ -35,7 +35,8 @@ am 14.12., am selben Tag nachgebessert: ruhige Lava, liegende Tempo-Kapseln BOOS
 **Offen:** Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
 
 **Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
-Pläne. **Läuft:** [THE AVALANCHE im Winter](LANGVIDEO_AVALANCHE_PLAN_2026-12-15.md) (R50). **Offen:**
+Pläne; THE AVALANCHE im Winter A1 bis A4 (19.12., [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md)). **Läuft:** [THE AVALANCHE im Winter](LANGVIDEO_AVALANCHE_PLAN_2026-12-15.md)
+(R50): ganzer Film exportiert, Abnahme und Upload durch den Nutzer. **Offen:**
 [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (R51), zuerst die Vorschau des Querformats.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als

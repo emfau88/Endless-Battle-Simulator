@@ -8,11 +8,11 @@ der kleinere der beiden Pläne geht sofort in den Bau. Das ist dieser. Schwester
 
 | Paket | Stand |
 |---|---|
-| A1 Level, Welt, Ton | Offen |
-| A2 Anzeige | Offen |
-| A3 Messung und Seed-Wahl | Offen |
-| A4 Bilderbogen und Probe | Offen, danach **Stopp 1** |
-| A5 ganzer Export | Nur auf Auftrag des Nutzers |
+| A1 Level, Welt, Ton | Erledigt (15.12.), [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md) |
+| A2 Anzeige | Erledigt (15.12.) |
+| A3 Messung und Seed-Wahl | Erledigt (19.12.): Rennen 1 Seed 6, Rennen 2 Seed 21, 343 s |
+| A4 Bilderbogen und Probe | Erledigt (19.12.): Bilderbogen und zwei Vorschaubilder; Probe entfiel, weil der Nutzer gleich den ganzen Film wollte |
+| A5 ganzer Export | Erledigt (19.12.) auf Auftrag des Nutzers („Mach endlich das Video“): 5:44 in 1440p60, Vorlage `presets/production/knockout-long-avalanche-winter.json`. Upload nur auf Freigabe |
 
 ## 1 · Was das Video ist
 
