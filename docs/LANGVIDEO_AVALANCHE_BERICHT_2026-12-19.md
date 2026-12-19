@@ -74,9 +74,9 @@ Nicht gelaufen: voller `npm test`, die Probe von 20 Sekunden (ersetzt durch den 
 2. Karten als schmales Band **unten** statt oben (oben stehen beim Start die Murmeln).
 3. Rennen 1 zeigt sofort die Murmeln statt des Kameraflugs.
 4. Dunkles Feld hinter der Röhre OUT.
-5. Titel-Entwurf nennt „0.097 Seconds“ und verrät damit, dass es knapp wird. Behalten?
+5. Titel ohne Ergebnis: „24 Marbles, 2 Races, Only 1 Champion“. Der erste Entwurf nannte die 0,097 s und hätte das knappe Finale verraten.
 6. Ton bei −23,8 LUFS lassen oder anheben?
-7. Vorschaubild: A „24 MARBLES / ONE CHAMPION“ (Startregal) oder B „0.097 s / FOR THE TITLE“ (Fotofinish).
+7. Vorschaubild ohne Ergebnis: A „24 MARBLES / ONE CHAMPION“ (Startregal) oder C „PICK YOUR MARBLE / 2 RACES · 1 CHAMPION“ (alle 24 im Nagelfeld, 7 s). Empfehlung C: Bewegung, alle Gesichter, Aufforderung zum Mitfiebern. Ein Bild vom Fotofinish ist verworfen, weil es den Ausgang verrät.
 
 ## Film in zwei Teilen exportieren?
 
