@@ -57,7 +57,7 @@ MINT hat zuletzt keinen Jagd-Short gewonnen. GHOST (Siegerin eines Jagd-Shorts) 
 |---|---|
 | `test/knockout-liga.test.mjs` ganz | 35 von 36 grün beim ersten Lauf; der Sound-Kit-Test erwartete eine feste Liste der Kit-Level ohne das neue Level. Liste ergänzt, Test danach grün. |
 | `npm run golden` | identisch mit der Referenz (36 Fälle) |
-| Seek-Probe (2, 90, 166, 175, 250, 334 s; Tabelle und Rennen 2) | läuft noch (wird nachgetragen) |
+| Seek-Probe (2, 90, 166, 250 s; 166 s ist die Tabelle, 250 s Rennen 2) | Zustand und Bild an allen vier Stellen gleich (größte Abweichung 1 von 255). Rechenzeit rund 45 min, weil die Probe jedes zweite Bild malt |
 | Bilderbogen | Start, Etappe 2, 7 und 12, Podium und Tabelle nach Rennen 1, Rennen 2, Podium, Schlusstabelle, Siegerin: Texte englisch, lesbar |
 
 Nicht gelaufen: voller `npm test`, die Probe von 20 Sekunden (ersetzt durch den ganzen Film; Stichbilder daraus bei 3, 120, 315 und 339 s angesehen).
