@@ -12,7 +12,7 @@ der kleinere der beiden Pläne geht sofort in den Bau. Das ist dieser. Schwester
 | A2 Anzeige | Erledigt (15.12.) |
 | A3 Messung und Seed-Wahl | Erledigt (19.12.): Rennen 1 Seed 6, Rennen 2 Seed 21, 343 s |
 | A4 Bilderbogen und Probe | Erledigt (19.12.): Bilderbogen und zwei Vorschaubilder; Probe entfiel, weil der Nutzer gleich den ganzen Film wollte |
-| A5 ganzer Export | Erledigt (19.12.) auf Auftrag des Nutzers („Mach endlich das Video“): 5:44 in 1440p60, Vorlage `presets/production/knockout-long-avalanche-winter.json`. am 19.12. auf Wunsch des Nutzers hochgeladen und öffentlich gestellt |
+| A5 ganzer Export | Erledigt (19.12.) auf Auftrag des Nutzers („Mach endlich das Video“): 5:44 in 1440p60, Vorlage `presets/production/knockout-long-avalanche-winter.json`. am 19.12. hochgeladen; zwei Uploads aus zwei Sitzungen, einer für 21.12. geplant, der andere privat; welcher bleibt, entscheidet der Nutzer |
 
 ## 1 · Was das Video ist
 

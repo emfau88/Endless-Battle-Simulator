@@ -31,7 +31,8 @@ Am 19.12. auf Auftrag des Nutzers, nach dem Export der ONE-BY-ONE-Sitzung (nie z
 Hinweis: Der Ton ist leiser als die −14 LUFS anderer Exporte, weil das Sound-Kit mit festem Pegel mischt (wie bei den
 Jagd-Shorts). YouTube hebt leise Videos nicht an. Ob das so bleiben soll, ist Hörurteil des Nutzers.
 
-**Upload:** am 19.12. auf Wunsch des Nutzers hochgeladen, öffentlich, mit Vorschaubild C, Titel „24 Marbles, 2 Races, Only 1
+**Upload:** am 19.12. auf Wunsch des Nutzers hochgeladen, kurz öffentlich, dann auf privat gestellt, weil eine andere Sitzung
+den Film zugleich hochgeladen und für den 21.12. geplant hatte (zwei Tage Abstand zu ONE BY ONE). Diese Fassung: Vorschaubild C, Titel „24 Marbles, 2 Races, Only 1
 Champion ❄️ Winter Marble Race“, Kapiteln und Tags.
 
 ## Messung (A3)
