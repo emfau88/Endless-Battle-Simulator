@@ -274,7 +274,7 @@
   // steady (Nachbesserung 14.12.): Die Lava steigt gleichmäßig, ihr Tempo ändert sich nur langsam (levelsim huntLogic)
   const steady = { vmin: 70, vmax: 240, gain: 0.8, acc: 70 };
   const lavaShort = { ...HK.HUNT.short, kind: 'lava', first: 2.4, duel: 3, ey0: LAVA.bot + 1.6 * D, spark, steady };
-  register({
+  const LAVARISE = {
     id: 'lavarise', title: 'THE LAVA IS RISING', format: 'short', hunt: true,
     r: LAVA.r, T: LAVA.T, field: null, cast: 'league24', castN: 12, quota: [1], stages: 1,
     rules: { ready: 0.4, release: 0.5, look: 0.22, endHold: 1.2, lateMax: 4, lateAny: true, quietStart: 3.2, slowFinal: false, slowCut: false, hunt: lavaShort },
@@ -285,6 +285,15 @@
     bounds: { x0: 0, y0: lv[lv.length - 1].Y - 1100, x1: LAVA.xr + 300, y1: LAVA.bot + 700 },
     sections: [{ id: 'hunt', title: 'THE LAVA IS RISING', world: 'forest', build, rule: HK.KIND.lava.rule }],
     menu: 'Jagd · The Lava Is Rising (Short, in Arbeit)',
+  };
+  register(LAVARISE);
+  // Sonderfolge Geburtsmonate (22.12.2026): gleiche Leiter und Regeln, Kader months12 mit Namensschild, winterlicher
+  // Stil neonXmas. Eigene Kennung, also eigene Rennen (Zufall der Strecke hängt an der id)
+  register({
+    ...LAVARISE, id: 'lavamonths', title: 'BIRTH MONTH LAVA RACE', cast: 'months12', look: 'neonXmas',
+    hook: 'WHICH BIRTH MONTH\nSURVIVES?', ownHook: true, show: { ...LAVARISE.show, win: 'SURVIVES!' },
+    sections: [{ ...LAVARISE.sections[0], title: 'BIRTH MONTH LAVA RACE' }],
+    menu: 'Jagd · Birth Months vs. Lava (Short, in Arbeit)',
   });
 
   EBS.KnockoutLava = { LAVA, ZOOM, EV, KIND_NAMES, levels, floorAt };

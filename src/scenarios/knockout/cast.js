@@ -50,5 +50,22 @@
   }
   register('league24', LEAGUE24);
 
+  // Sonderfolge Geburtsmonate (22.12.2026): zwölf Murmeln, eine je Monat. tag: kurzes Namensschild auf der Murmel
+  // (art.js, castTag), damit man seinen Monat im Feld findet
+  register('months12', [
+    { no: 1, name: 'JANUARY', tag: 'JAN', color: '#eaf4ff' },
+    { no: 2, name: 'FEBRUARY', tag: 'FEB', color: '#f25fae' },
+    { no: 3, name: 'MARCH', tag: 'MAR', color: '#1fa85a' },
+    { no: 4, name: 'APRIL', tag: 'APR', color: '#6fe3bd' },
+    { no: 5, name: 'MAY', tag: 'MAY', color: '#9ad83a' },
+    { no: 6, name: 'JUNE', tag: 'JUN', color: '#f5e23c' },
+    { no: 7, name: 'JULY', tag: 'JUL', color: '#e8343a' },
+    { no: 8, name: 'AUGUST', tag: 'AUG', color: '#f7862a' },
+    { no: 9, name: 'SEPTEMBER', tag: 'SEP', color: '#8b5a32' },
+    { no: 10, name: 'OCTOBER', tag: 'OCT', color: '#8a4de0' },
+    { no: 11, name: 'NOVEMBER', tag: 'NOV', color: '#2f6be0' },
+    { no: 12, name: 'DECEMBER', tag: 'DEC', color: '#22c4dc' },
+  ]);
+
   EBS.KnockoutCast = { CASTS, register, get: (id) => CASTS[id] || null };
 })(typeof window !== 'undefined' ? window : globalThis);
