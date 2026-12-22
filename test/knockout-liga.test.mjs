@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels.sort(), ['lavamonths', 'lavarise', 'snakepit']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
@@ -1108,4 +1108,19 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   const spec = LEVELS.lavarise, kit = spec.kit;
   spec.kit = undefined;
   try { assert.equal(run(96, { levelId: 'lavarise' }, PORTRAIT).stateHash(), a.stateHash()); } finally { spec.kit = kit; }
+});
+test('Sonderfolge Geburtsmonate: Kader months12 mit Schildern, eigene Frage, Seed 254 ohne Hänger, Laden gleich, Lava-Rennen unverändert', () => {
+  const L = LEVELS.lavamonths, C = EBS.KnockoutCast.get('months12');
+  assert.equal(C.members.length, 12); assert.ok(C.members.every((m) => /^[A-Z]{3}$/.test(m.tag) && m.name.startsWith(m.tag)));
+  assert.equal(new Set(C.members.map((m) => m.color)).size, 12);
+  const make = () => makeSim(EBS, { seed: 254, aspect: '9:16', params: { mode: 'level', levelId: 'lavamonths', intro: 'off' } });
+  const a = make(); assert.equal(a.hook, L.hook); assert.ok(/BIRTH MONTH/.test(a.hook));
+  let saved = null;
+  for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) { a.stepOnce(); if (!saved && a.t >= 7) saved = a.saveState(); }
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`); assert.equal(a.runners.filter((u) => !u.out).length, 1);
+  const b = make(); b.loadState(saved);
+  for (let n = 0; b.phase !== 'end' && n < 60 * 40; n++) b.stepOnce();
+  assert.equal(b.stateHash(), a.stateHash());
+  assert.equal(makeSim(EBS, { seed: 96, aspect: '9:16', params: { mode: 'level', levelId: 'lavarise', intro: 'off' } }).hook, 'THE LAVA IS RISING');
 });

@@ -27,7 +27,7 @@ gezeichnet). Läuft: Stopp 1,
 das Urteil des Nutzers zu Bilderbogen und Probe. Offen in dieser Reihenfolge (Vorgabe des Nutzers vom 12.12.2026,
 zuerst nur Shorts): J3 Wurm, J6 Short WORM TOWER, J5, J7; danach die langen Videos J4, J4b, J8.
 **Neu am 13.12.2026:** Davor kommen drei neue Bühnen, damit sich die Shorts schon im ersten Bild unterscheiden: J9
-THE MAP IS BURNING, J10 THE LAVA IS RISING, J11 SNAKE PIT (Jagd-Plan, Abschnitt 13). **Erledigt:** J9 (Short THE MAP IS
+THE MAP IS BURNING, J10 THE LAVA IS RISING, J11 SNAKE PIT (Jagd-Plan, Abschnitt 13). **Erledigt:** Sonderfolge Geburtsmonate auf der Lava-Leiter (`lavamonths`, 22.12., Probe fertig, ganzer Export offen); J9 (Short THE MAP IS
 BURNING, Papier brennt ab, in Arbeit bis Stopp 5), nachgebessert am 13.12.: Kamera folgt dem Blatt, neue Schutzzone für
 alle Shorts (Jagd-Plan, Abschnitt 13); zweite Nachbesserung am 14.12.: Funkenflug und Duell am Tor, damit das Ende offen
 bleibt. J10 (Short THE LAVA IS RISING, Neon, Lava steigt, Flucht nach oben über Aufwind-Säulen, in Arbeit bis Stopp 6)

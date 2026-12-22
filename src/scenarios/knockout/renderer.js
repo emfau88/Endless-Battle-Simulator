@@ -686,7 +686,7 @@
       // 1 · Regelzeile: in der Wolke; blendet aus, wenn die Wolke aus dem Bild fährt
       if (sim.winnerT < 0) {
         const y = storm ? edge.ys - 300 * edge.k : burn || snake ? Math.max(92, SF.top + 72) : H * 0.07, k = (storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1) * ((storm || burn || snake) && z.t0 >= 0 ? Math.max(0, Math.min(1, (z.t0 + 3.2 - now) / 0.4)) : 1);   // in der Wolke nur die ersten drei Sekunden
-        if (k > 0) { if (lava) { g.save(); g.shadowColor = '#ff5a00'; g.shadowBlur = 30; } A.text(g, rule, mx, Math.max(70, y), burn ? 62 : snake ? 84 : 54, { align: 'center', weight: 900, spacing: snake ? 6 : 3, color: lava || snake ? '#ffe28a' : burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: sw * 0.92 }); if (lava) g.restore(); }
+        if (k > 0) { if (lava) { g.save(); g.shadowColor = '#ff5a00'; g.shadowBlur = 30; } const two = rule.includes('\n'), size = two ? 82 : burn ? 62 : snake ? 84 : 54; rule.split('\n').forEach((line, i) => A.text(g, line, mx, Math.max(70, y) + i * size * 1.08, size, { align: 'center', weight: 900, spacing: snake ? 6 : 3, color: lava || snake ? '#ffe28a' : burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: sw * 0.92 })); if (lava) g.restore(); }
       }
       const scr = (x, y) => [W / 2 + (x - cam.x) * cam.z, H / 2 + (y - cam.y) * cam.z];
       const placed = [], free = (b) => !placed.some((p) => b.x0 < p.x0 + p.w && p.x0 < b.x0 + b.w && b.y0 < p.y0 + p.h + 6 && p.y0 < b.y0 + b.h + 6);
