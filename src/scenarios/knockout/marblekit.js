@@ -82,8 +82,13 @@
       if (w === 'TURBO') return ['kit_pickup', 'kit_turbo'];
       if (w === 'ROCKET') return ['kit_pickup', 'kit_rocket'];
       if (w === 'BOING') return ['kit_spring'];
+      if (w === 'SWAP') return ['kit_pickup', 'kit_whoosh'];                                             // Geschenke (levels/santa.js)
+      if (w === 'BOUNCE' || w === 'SPEED STRIP') return [];                                              // Trampolin klingt schon selbst
     }
     if (note.kind === 'bad' && note.what === 'CRUMBLE') return ['kit_crumble'];
+    if (note.kind === 'bad' && note.what === 'BONK') return ['kit_spring', 'kit_thud'];
+    if (note.kind === 'bad' && note.what === 'SNOW BOMB') return ['kit_burst'];
+    if (note.kind === 'bad' && note.what === 'FROZEN') return ['cue_freeze'];
     if (note.kind === 'phew') return ['kit_phew'];
     if (note.kind === 'winner') return ['kit_confetti'];
     const t = C.cueOf(note);
