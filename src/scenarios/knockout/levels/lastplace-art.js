@@ -117,7 +117,9 @@
   // ------------------------------------------------------------------ Anzeige (fest im Bild)
   function standings(p, g, sim) {
     const x0 = X().PANEL, w = 1920 - x0 - 16, h = 37.6, y0 = 98, live = sim.runners.filter((u) => !u.out).sort((a, b) => (a.rank || 99) - (b.rank || 99) || a.rid - b.rid);
-    const outs = sim.outList.slice().reverse(), bad = new Set(danger(sim).map((u) => u.rid)), now = sim.t;
+    // Ausgeschiedene: zuletzt raus steht oben; fliegen zwei zugleich, bleibt die Bessere vor der Letzten
+    const when = {}; for (const q of sim.notes) if (q.kind === 'out') when[q.rid] = q.t;
+    const outs = sim.outList.map((rid, i) => ({ rid, i })).sort((a, b) => (when[b.rid] || 0) - (when[a.rid] || 0) || a.i - b.i).map((q) => q.rid), bad = new Set(danger(sim).map((u) => u.rid)), now = sim.t;
     g.save(); g.fillStyle = 'rgba(10,13,38,0.82)'; g.beginPath(); g.roundRect(x0, 18, w, 1044, 22); g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,0.22)'; g.stroke(); g.restore();
     A.text(g, 'LIVE STANDINGS', x0 + w / 2, 56, 23, { align: 'center', weight: 900, spacing: 1.5 });
     A.text(g, sim.winnerT >= 0 ? 'WINNER FOUND' : `${live.length} LEFT`, x0 + w / 2, 84, 20, { align: 'center', weight: 800, spacing: 2, color: '#ffd23f' });
