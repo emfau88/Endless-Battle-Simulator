@@ -152,6 +152,17 @@
     }
 
     // ------------------------------------------------------------ Abschnitte
+    /** spec.bands (LAST PLACE): Höhe eines Abschnitts. Bewegte Teile rechnen nur im laufenden Abschnitt und seinen Nachbarn;
+     *  bei 20 Runden mit eigenen Drehkreuzen, Trommeln und Böden dauerte ein Lauf sonst sechsmal so lange. */
+    physics(h) {
+      const S = this.level.bands, W = this.world;
+      if (S && this.nearNo !== this.secNo) {
+        this.nearNo = this.secNo;
+        for (const b of W.bodies) if (b.band === undefined) b.band = Math.floor(b.pose(0).y / S);
+        W.near = W.bodies.filter((b) => Math.abs(b.band - this.secNo) <= 1);
+      }
+      BASE.physics.call(this, h);
+    }
     enterSection(i) {
       const sec = this.sections[i];
       this.secNo = i; this.stageNo = i; this.sec = sec; this.spec = sec;
@@ -1328,6 +1339,10 @@
         const fr = sec.frame || sch.box, z = zfit(fr.x1 - fr.x0, fr.y1 - fr.y0);
         if (z >= cam.o.zmin) return { x: (fr.x0 + fr.x1) / 2, y: (fr.y0 + fr.y1) / 2, z, hold: true, lag: 0.75 };
       }
+      // SANTA IS DROPPING GIFTS (levels/santa.js): eigene Kamera, das ganze Feld im sicheren Bereich
+      if (this.level.santa) return EBS.KnockoutSanta.focus(this);
+      // Weitere Weihnachts-Shorts (level.xmas: Name des Bausteins, levels/naughty.js und xmastree.js): eigene Kamera
+      if (this.level.xmas) return EBS['Knockout' + this.level.xmas].focus(this);
       const span = this.format === 'long' ? this.W : this.H, look = this.R.look * span;
       // Gewitterwolke (J2, Plan Abschnitt 5): Die Kante steht von Anfang an fest bei 20 % (Hochformat) bzw. 30 %
       // (Querformat) der Bildhöhe, das Startregal darunter; die Kamera folgt ihr ohne Ruhezone (hold), damit die Wolke
@@ -1552,6 +1567,10 @@
         b.shapes.forEach((sh, k) => { if (q[9][k]) [sh.wax, sh.way, sh.wbx, sh.wby, sh.ux, sh.uy, sh.speed] = q[9][k]; });
       });
       this.stage.elements.forEach((el, i) => Object.assign(el, s.elements[i]));
+      // Bänder liegen in den festen Bahnteilen: Ohne diese Zeile lief das Band nach dem Laden einen Schritt lang mit dem
+      // Tempo vom Start (gefunden am 23.12. mit LAST PLACE). nearNo: die Auswahl naher Teile gehört zur Simulation, nicht zum Stand.
+      for (const el of this.stage.elements) if (el.type === 'conveyor') for (const sh of el.shapes) sh.speed = el.speed;
+      this.nearNo = -1;
       Object.assign(this.cam, s.cam);
       this.events = s.events.map((e) => (e ? { ...e } : e));
       this.sec = this.spec = this.sections[this.secNo];
@@ -1570,7 +1589,7 @@
     destroy() {}
   }
   // Aus dem bisherigen Ablauf übernommen (rechnen mit this.stage.path, this.world, this.slow, this.roster)
-  for (const k of ['physics', 'sounds', 'slowRate', 'slowAt', 'triggerSlow', 'progress', 'nudge', 'checkInvariants']) KnockoutLevelSimulation.prototype[k] = BASE[k];
+  for (const k of ['sounds', 'slowRate', 'slowAt', 'triggerSlow', 'progress', 'nudge', 'checkInvariants']) KnockoutLevelSimulation.prototype[k] = BASE[k];
 
   const titleCase = (s) => s.toLowerCase().replace(/(^|[\s-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
   /** Alle einfachen Werte eines Objekts (Zahlen, Wahrheitswerte, Texte). */
