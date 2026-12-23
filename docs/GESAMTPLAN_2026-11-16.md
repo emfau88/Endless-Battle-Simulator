@@ -35,6 +35,8 @@ am 14.12., am selben Tag nachgebessert: ruhige Lava, liegende Tempo-Kapseln BOOS
 **Offen:** Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
 **Neu am 23.12.2026:** Weihnachts-Short SANTA IS DROPPING GIFTS gebaut ([Bericht](LIGA_SHORT_SANTA_2026-12-23.md)). **Erledigt:**
 Freigabe, ganzer Export (Seed 100, 21,8 s) und Veröffentlichung am 23.12. **Offen:** Pull Request zusammenführen.
+**Ebenfalls am 23.12.2026:** NAUGHTY OR NICE? und WHO LIGHTS THE TREE? gebaut ([Bericht](LIGA_SHORTS_WEIHNACHTEN_2026-12-23.md)).
+**Offen:** Urteil des Nutzers, ganzer Export, Veröffentlichung (gedacht für den 24. und 25.12.), Pull Request.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
