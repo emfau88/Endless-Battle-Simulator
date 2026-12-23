@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels.sort(), ['birthmonths', 'lavamonths', 'lavarise', 'onebyone', 'snakepit']);
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
@@ -1108,4 +1108,79 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   const spec = LEVELS.lavarise, kit = spec.kit;
   spec.kit = undefined;
   try { assert.equal(run(96, { levelId: 'lavarise' }, PORTRAIT).stateHash(), a.stateHash()); } finally { spec.kit = kit; }
+});
+
+test('Langvideo ONE BY ONE (R51): 21 Räume, je Raum genau eine raus, Finale zu dritt, Kamera 1080 breit, Laden gleich', () => {
+  const OBO = EBS.KnockoutOneByOne, spec = LEVELS.onebyone, SEED = OBO.SEED;
+  assert.equal(resolve({ levelId: 'onebyone' }, false).id, 'onebyone');
+  assert.equal(spec.sections.length, 22); assert.equal(spec.castN, 24); assert.equal(spec.kit, 'marble-kit-v1'); assert.equal(spec.sound, 'cues');
+  assert.deepEqual([...spec.quota], [...Array.from({ length: 21 }, (_, i) => 23 - i), 1]);
+  assert.ok(!spec.sections.some((s) => ['blackhole', 'geysers', 'cannon'].includes(s.id)), 'BLACK HOLE, GEYSERS und CANNON bleiben draußen');
+  for (const s of spec.sections) if (s.hazard) assert.equal(s.trapsAt, 1, s.id);
+  const make = () => new Sim({ seed: SEED, params: { mode: 'level', levelId: 'onebyone' }, world: LANDSCAPE });
+  const a = make(), outs = new Array(22).fill(0);
+  assert.equal(a.cam.W, 1080); assert.equal(a.W, 1920);
+  let zRoom = 0, zFin = 0, sec = 0, n0 = 0, saved = null;
+  for (let n = 0; a.phase !== 'end' && n < 60 * 600; n++) {
+    a.stepOnce();
+    if (a.sec.fin) zFin = Math.max(zFin, a.cam.z); else zRoom = Math.max(zRoom, a.cam.z);
+    if (a.secNo !== sec) { outs[sec] = a.outList.length - n0; n0 = a.outList.length; sec = a.secNo; }
+    if (!saved && a.t >= 120) saved = a.saveState();
+  }
+  assert.equal(a.phase, 'end');
+  assert.deepEqual(outs.slice(0, 21), new Array(21).fill(1), 'je Raum genau eine raus');
+  assert.equal(a.runners.filter((u) => !u.out).length, 3, 'Finale zu dritt');
+  assert.equal(a.roster[a.winner].name, OBO.WINNER);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0, 'kein Anstoß');
+  assert.equal(a.stats.stuck, 0); assert.equal(a.stats.timeUp, 0);
+  assert.ok(Math.abs(a.t - OBO.LENGTH) < 0.05, `Länge ${a.t}`);
+  // In den Räumen nie näher als Zoom 1: der ganze Raum (1080 breit) bleibt zwischen den Seitenflächen; im Finale näher
+  assert.ok(zRoom <= 1 + 1e-9, `Zoom im Raum ${zRoom}`); assert.ok(zFin > 1.05 && zFin <= 1.25 + 1e-9, `Zoom im Finale ${zFin}`);
+  // Laden mitten im Lauf ergibt denselben Ausgang
+  const b = make(); b.loadState(saved);
+  for (let n = 0; b.phase !== 'end' && n < 60 * 600; n++) b.stepOnce();
+  assert.equal(b.stateHash(), a.stateHash());
+});
+test('Sonderfolge Geburtsmonate: Kader months12 mit Schildern, eigene Frage, Seed 254 ohne Hänger, Laden gleich, Lava-Rennen unverändert', () => {
+  const L = LEVELS.lavamonths, C = EBS.KnockoutCast.get('months12');
+  assert.equal(C.members.length, 12); assert.ok(C.members.every((m) => /^[A-Z]{3}$/.test(m.tag) && m.name.startsWith(m.tag)));
+  assert.equal(new Set(C.members.map((m) => m.color)).size, 12);
+  const make = () => makeSim(EBS, { seed: 254, aspect: '9:16', params: { mode: 'level', levelId: 'lavamonths', intro: 'off' } });
+  const a = make(); assert.equal(a.hook, L.hook); assert.ok(/BIRTH MONTH/.test(a.hook));
+  let saved = null;
+  for (let n = 0; a.phase !== 'end' && n < 60 * 40; n++) { a.stepOnce(); if (!saved && a.t >= 7) saved = a.saveState(); }
+  assert.ok(a.snapshot().ended && a.checkInvariants().ok); assert.equal(a.stats.stuck + a.stats.timeUp, 0);
+  assert.ok(a.t >= 20 && a.t <= 25, `Länge ${a.t}`); assert.equal(a.runners.filter((u) => !u.out).length, 1);
+  const b = make(); b.loadState(saved);
+  for (let n = 0; b.phase !== 'end' && n < 60 * 40; n++) b.stepOnce();
+  assert.equal(b.stateHash(), a.stateHash());
+  assert.equal(makeSim(EBS, { seed: 96, aspect: '9:16', params: { mode: 'level', levelId: 'lavarise', intro: 'off' } }).hook, 'THE LAVA IS RISING');
+});
+
+test('Langvideo Geburtsmonate: zwei Leben je Monat, je Raum genau eine raus, erster Monat spät verloren, Los ändert das Rennen nicht', () => {
+  const BM = EBS.KnockoutMonths, spec = LEVELS.birthmonths, cast = EBS.KnockoutCast.get('months24');
+  assert.equal(spec.sections.length, 22); assert.ok(/in Arbeit/.test(spec.menu));
+  assert.ok(BM.ROOMS.filter((r) => !EBS.KnockoutOneByOne.ROOMS.includes(r)).length >= 19, 'fast nur andere Räume als ONE BY ONE');
+  const count = {}; for (const n of EBS.KnockoutCast.lineup(cast, spec)) count[n] = (count[n] || 0) + 1;
+  assert.equal(Object.keys(count).length, 12); assert.ok(Object.values(count).every((n) => n === 2));
+  const make = () => new Sim({ seed: BM.SEED, params: { mode: 'level', levelId: 'birthmonths' }, world: LANDSCAPE });
+  // Los: nur Namen, dasselbe Rennen
+  const p = make(), draw = spec.draw; spec.draw = 5; let q; try { q = make(); } finally { spec.draw = draw; }
+  assert.notDeepEqual(p.roster.map((m) => m.name), q.roster.map((m) => m.name));
+  for (let i = 0; i < 60 * 12; i++) { p.stepOnce(); q.stepOnce(); }
+  assert.deepEqual(p.outList, q.outList); assert.deepEqual(p.runners.map((u) => [u.pm.x, u.pm.y]), q.runners.map((u) => [u.pm.x, u.pm.y]));
+  // Ganzer Lauf; Laden kurz vor dem Finale gibt denselben Ausgang
+  const a = make(), outs = []; let sec = 0, n0 = 0, saved = null, first = -1;
+  while (a.phase !== 'end' && a.t < 600) {
+    a.stepOnce();
+    if (a.secNo !== sec) { outs.push(a.outList.length - n0); n0 = a.outList.length; sec = a.secNo; }
+    if (first < 0 && BM.lives(a).some((m) => !m.alive)) first = a.t;
+    if (!saved && a.t >= 300) saved = a.saveState();
+  }
+  assert.deepEqual(outs, new Array(21).fill(1)); assert.ok(first > 120, `erster Monat raus ${first}`);
+  assert.equal(a.roster[a.winner].name, BM.WINNER); assert.ok(Math.abs(a.t - BM.LENGTH) < 0.05, `Länge ${a.t}`); assert.ok(a.finalGap < 0.2);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0) + a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(new Set(a.runners.filter((u) => !u.out).map((u) => a.roster[u.rid].name)).size, 3);
+  const b = make(); b.loadState(saved); while (b.phase !== 'end') b.stepOnce();
+  assert.equal(b.stateHash(), a.stateHash());
 });
