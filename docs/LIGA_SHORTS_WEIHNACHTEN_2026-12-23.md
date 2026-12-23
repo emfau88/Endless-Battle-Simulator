@@ -1,7 +1,8 @@
 # Murmel-Liga · Weihnachts-Shorts NAUGHTY OR NICE? und WHO LIGHTS THE TREE? (23.12.2026)
 
 Auftrag des Nutzers vom 23.12.2026: zwei weitere Weihnachts-Shorts, gedacht für den 24. und 25.12. Stand: gebaut, je eine
-Probe von 20 s mit Ton. Ganzer Export und Veröffentlichung sind noch nicht freigegeben.
+Probe von 20 s mit Ton. Ganzer Export am 23.12. freigegeben und
+gelaufen: beide 1080 × 1920, 60 Bilder pro Sekunde, 22,2 s und 25,5 s, mit Ton, Prüfung OK.
 
 ## Umfang
 
