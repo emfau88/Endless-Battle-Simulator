@@ -31,8 +31,9 @@ hoch, die Kamera steht still und gleitet nur zwischen den Runden nach unten.
 - Neuer Test für das Level (zwei Runden, Laden gleich, `bands` ändert nichts), dazu HOT POTATO, Sound-Kit, SNAKE PIT,
   SANTA, NAUGHTY und TREE: 7 von 7 grün. Die ganze Liga-Testdatei lief nicht.
 - `npm run golden`: 36 Fälle gleich mit der Referenz.
-- Sprungprobe zwischen 1 s und 588 s: Zustand überall gleich. Während der Kamerafahrt (20,3 und 20,4 s) wichen in zwei Läufen
-  höchstens drei Bildpunkte ab, in einem dritten keiner.
+- Sprungprobe an 13 Zeitpunkten zwischen 1 s und 588 s: Zustand nach der Korrektur der Laufbänder überall gleich. An einigen
+  Zeitpunkten weichen wenige Bildpunkte ab, und das Skript meldet dann „FEHLER“. Gegenprobe: Der Browser malt auch
+  dasselbe Bild mit demselben Stand zweimal leicht verschieden (bei 20,3 s und 121 s), es liegt also nicht am Level.
 - Node und Browser kommen zum selben Ergebnis.
 
 ## Grenzen
