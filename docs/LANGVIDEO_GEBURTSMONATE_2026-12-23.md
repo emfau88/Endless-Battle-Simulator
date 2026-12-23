@@ -1,7 +1,7 @@
 # Bericht: Langvideo Geburtsmonate, WHICH BIRTH MONTH SURVIVES? (R52)
 
 Stand 23.12.2026. Auftrag des Nutzers vom 23.12.: Die Geburtsmonate nicht als Lava-Short (Lava lief gerade erst, die
-meisten Monate wären nach Sekunden weg), sondern als Langvideo. In Arbeit bis zum Urteil des Nutzers.
+meisten Monate wären nach Sekunden weg), sondern als Langvideo. Vom Nutzer am 23.12. freigegeben, ganz exportiert.
 
 ## 1 · Idee
 
@@ -47,5 +47,6 @@ Vorsprung vor JULY. Bis 2:12 min sind alle zwölf Monate dabei, nach 3 min noch 
 
 ## 6 · Grenzen
 
+- Ganzer Export: 326,3 s, 1080p60, −23,9 LUFS, Spitze −6 dBFS, Prüfung OK, Endstand `80bc047e`; nur lokal.
 - Kleine Karten (zum Beispiel an den Haken) können sich kurz überlappen, wie in ONE BY ONE.
-- Der Export ist langsam: Die Probe lief mit 3,6 Bildern je Sekunde, allerdings neben anderen Rechnungen.
+- Die Probe lief neben anderen Rechnungen nur mit 3,6 Bildern je Sekunde; der ganze Export allein mit rund 17.
