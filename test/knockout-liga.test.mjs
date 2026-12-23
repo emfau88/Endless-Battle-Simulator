@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'lastplace']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
@@ -1172,4 +1172,19 @@ test('Short HOT POTATO: Berührung gibt weiter, wer sie beim Knall hat, ist raus
   // kein Startplatz liegt auf einem Eigelb
   const s = makeSim(EBS, { seed: 168, aspect: '9:16', params: { mode: 'level', levelId: 'hotpotato', intro: 'off' } });
   for (const u of s.runners) for (const [x, y, r] of X.PAN.eggs) assert.ok(Math.hypot(u.pm.x - x, u.pm.y - y) > r + X.R);
+});
+
+test('Langvideo LAST PLACE IS OUT: 20 Runden, je Runde genau die Letzten raus, nur nahe Teile rechnen ändert nichts, Laden gleich', () => {
+  const X = EBS.KnockoutLast, L = LEVELS.lastplace, make = () => makeSim(EBS, { seed: 37, aspect: '16:9', params: { mode: 'level', levelId: 'lastplace', intro: 'off' } });
+  assert.ok(/in Arbeit/.test(L.menu)); assert.equal(X.ROUNDS.length, 20); assert.equal(X.quota.length, 20); assert.equal(X.quota[18], 2);
+  assert.equal(X.ROUNDS.filter((q) => q.out === 2).map((q) => q.id).join(), 'floors,waves,bounce');
+  const a = make(); assert.equal(a.runners.length, X.N); assert.ok(X.SLOPES.every((k) => k >= 1.9), 'jede Bahn hat Gefälle: ' + X.SLOPES);
+  // zwei Runden: genau die Letzte ist raus, niemand hängt
+  let mid = null; while (a.secNo < 2 && a.t < 90) { a.stepOnce(); if (!mid && a.t > 30) mid = a.saveState(); }
+  assert.equal(a.secNo, 2); assert.equal(a.outList.length, 2); assert.equal(a.stats.stuck, 0); assert.ok(a.world.near.length < a.world.bodies.length / 3);
+  const at = (s) => s.runners.map((u) => u.pm.x + ',' + u.pm.y).join(' ');
+  const b = make(); b.loadState(mid); while (b.t < a.t - 1e-9) b.stepOnce(); assert.equal(at(b), at(a), 'geladener Lauf gleich');
+  // mit allen Teilen gerechnet kommt dasselbe heraus
+  const p = make(), q = make(), bands = L.bands; for (let i = 0; i < 480; i++) p.stepOnce();
+  try { L.bands = 0; for (let i = 0; i < 480; i++) q.stepOnce(); } finally { L.bands = bands; } assert.equal(at(p), at(q));
 });
