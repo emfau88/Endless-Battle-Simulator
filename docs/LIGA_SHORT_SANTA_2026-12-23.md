@@ -26,7 +26,7 @@ Rakete und gewinnt mit 0,06 s Vorsprung. Alle sechs Geschenkarten kommen vor.
 
 - Neuer Test in `test/knockout-liga.test.mjs` (Seed 100, alle Arten, Rakete entscheidet, Laden gleich), dazu die Tests
   zu Sound-Kit, LAVA, SNAKE PIT und STORM TOWER. Die ganze Liga-Testdatei lief nicht.
-- `npm run golden`: 36 Fälle gleich mit der Referenz (vor den letzten Änderungen an Anzeige und Klangzuordnung).
+- `npm run golden`: 36 Fälle gleich mit der Referenz.
 - Sprungprobe: zehn Zeitpunkte in `santa` und zwei in STORM TOWER pixelgleich.
 - **Berichtigung der Sprungprobe:** Sie meldete zuerst einen Fehler, immer nur beim ersten Zeitpunkt. Ursache war nicht
   die Zeichnung: Beide Bilder bestehen aus denselben 1.122 Zeichenschritten, der Unterschied bleibt auch nach `reset()`.
