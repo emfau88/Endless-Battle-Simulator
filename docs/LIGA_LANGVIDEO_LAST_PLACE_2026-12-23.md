@@ -1,7 +1,7 @@
 # Murmel-Liga · Langvideo LAST PLACE IS OUT! (23.12.2026)
 
-Auftrag des Nutzers vom 23.12.2026: nach Hot Potato das Long bauen, zuerst nur als Probe. Stand: gebaut, Bilder und Probe
-gezeigt. Ganzer Export und Veröffentlichung sind noch nicht freigegeben.
+Auftrag des Nutzers vom 23.12.2026: nach Hot Potato das Long bauen, zuerst nur als Probe. Stand: Bilder und Probe gezeigt,
+am 23.12. freigegeben, ganz exportiert (Seed 37, 594,45 s, 60 fps, Prüfung OK, 28 min Rechenzeit) und für den 27.12. geplant.
 
 ## Idee
 

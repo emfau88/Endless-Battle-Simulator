@@ -37,10 +37,10 @@ am 14.12., am selben Tag nachgebessert: ruhige Lava, liegende Tempo-Kapseln BOOS
 Freigabe, ganzer Export (Seed 100, 21,8 s) und Veröffentlichung am 23.12. **Offen:** Pull Request zusammenführen.
 **Ebenfalls am 23.12.2026:** NAUGHTY OR NICE? und WHO LIGHTS THE TREE? gebaut ([Bericht](LIGA_SHORTS_WEIHNACHTEN_2026-12-23.md)).
 **Erledigt:** Freigabe, ganzer Export und Planung für den 24. und 25.12. **Offen:** Pull Request zusammenführen.
-**Short HOT POTATO** am 23.12.2026 gebaut ([Bericht](LIGA_SHORT_HOT_POTATO_2026-12-23.md)). **Offen:** Urteil des Nutzers,
-ganzer Export, Veröffentlichung (gedacht für den 26.12.), Pull Request.
-**Langvideo LAST PLACE IS OUT!** am 23.12.2026 gebaut ([Bericht](LIGA_LANGVIDEO_LAST_PLACE_2026-12-23.md)). **Offen:**
-Urteil des Nutzers, ganzer Export, Veröffentlichung, Pull Request.
+**Short HOT POTATO** am 23.12.2026 gebaut ([Bericht](LIGA_SHORT_HOT_POTATO_2026-12-23.md)). **Erledigt:** Freigabe,
+ganzer Export (Seed 168, 24,8 s) und Planung für den 26.12. **Offen:** Pull Request zusammenführen.
+**Langvideo LAST PLACE IS OUT!** am 23.12.2026 gebaut ([Bericht](LIGA_LANGVIDEO_LAST_PLACE_2026-12-23.md)). **Erledigt:**
+Freigabe, ganzer Export (Seed 37, 9:54 min) und Planung für den 27.12. **Offen:** Pull Request zusammenführen.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
