@@ -179,6 +179,8 @@ Bedarf), dann Welle 3 (Anzeige und Fließband), Welle 4 (Strecken, zuerst CLOCKW
    Beulen, Abtauchen, Sandwirbel, Kapseln, OOPS! und PHEW!, dazu die neuen Klänge (Zischen, Schnappen, Schlucken,
    Graben, Auftauchen)? Soll der ganze Short exportiert werden? Geschmacksfragen im
    [Plan](LIGA_JAGD_PLAN_2026-12-12.md), Abschnitt 13 (J11).
+   Sonderfolge Geburtsmonate (`lavamonths`, 22.12.): gebaut und geprüft, Seed 254; offen: Abnahme der Probe und ganzer
+   Export. Läuft sie gut, folgt ein Langvideo mit dem Kader `months12`.
 
 Getroffene Entscheidungen stehen im [CHANGELOG](CHANGELOG.md#entscheidungen).
 

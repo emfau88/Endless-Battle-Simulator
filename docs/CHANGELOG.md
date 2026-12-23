@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 22.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R49, Murmel-Liga, **Sonderfolge Geburtsmonate: Short WHICH BIRTH MONTH SURVIVES?** Neues Level `lavamonths` auf der Leiter von THE LAVA IS RISING (gleiche Regeln, eigene Rennen), neuer Kader `months12` (zwölf Murmeln mit Namensschild JAN bis DEC), Winterfassung `neonXmas` (Rot, Grün, Gold, Schnee auf den Böden, Tannen, Flocken), eigene Frage im ersten Bild (`ownHook`, zweizeilig). Seed 254: 21,1 s, JANUARY überlebt. `lavarise` unverändert, Referenz-Hashes identisch | (dieser PR) | [Jagd-Plan, Abschnitt 13](LIGA_JAGD_PLAN_2026-12-12.md) |
+
 ## 18.12.2026
 
 | Was | Commit | Bericht |

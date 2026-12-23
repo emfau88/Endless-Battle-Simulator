@@ -1123,6 +1123,21 @@ für Regel 5 hatte dort den Siegernamen mit ersetzt; zurückgesetzt, die Liga-Da
   16,4, 19,0, 19,6, 20,83 und 21,6 s; Bilderbogen mit und ohne Maske und Probe (20 s, 60 fps, mit Ton) lokal in
   `output/jagd-j11/`. Die Referenz-Hashes berührt die Änderung nicht (nur `snakepit`), `npm run golden` einmal.
 
+**Sonderfolge Geburtsmonate (22.12.2026, vom Nutzer freigegeben):** Level `lavamonths` in `levels/lava.js`, Menü „Jagd ·
+Birth Months vs. Lava“. Leiter, Lava, Kapseln und Bomben wie `lavarise`; neu sind nur Kader, Stil und Frage.
+
+- **Kader `months12`** (`cast.js`): zwölf Farben, je Murmel ein kurzes Schild (`tag`, gezeichnet von `castTag` in
+  `art.js`), Augen etwas höher. Länder bleiben draußen; der eigene Kader `league24` bleibt der Standard.
+- **Stil `neonXmas`:** gleiche Zeichnung wie `neon`, andere Farben (`LOOKS[..].neon`), Schnee, Tannen, Flocken. Damit
+  unterscheidet sich der Short im ersten Bild vom Lava-Short.
+- **Messung, 260 Läufe:** in den ersten 50 immer genau eine Übrige, keine Hänger, keine Anstöße, 35 zwischen 20 und 25 s;
+  die Führende 5 s vor dem Ziel gewinnt in 24. **Seed 254:** 21,1 s, alle sechs Ereignisarten, zehn Kapseln; eine
+  Lavabombe trifft die führende SEPTEMBER kurz vor dem Ziel, **JANUARY überlebt**.
+- **Geprüft:** Liga-Tests J9 bis J11, Sound-Kit und neuer Test grün; `npm run golden` identisch; Bild von `lavarise`
+  (Seed 96, 1 und 12 s) unverändert; Seek-Probe bei 1,0, 7,0, 16,4 und 19,9 s gleich; Probe (20 s, 60 fps, mit Ton) lokal
+  in `output/monate/`. Ganzer Export offen.
+- **Grenze:** `LAVA BOMB!` kann für etwa eine halbe Sekunde eine Kapsel-Karte überdecken (wie bei `lavarise`).
+
 **Reihenfolge (Vorgabe des Nutzers vom 13.12.2026):** J9, dann J10, dann J11. Wurm (J3, J6), Gags (J5) und Schleim
 (J7) rücken dahinter; ob der Wurm danach als Turm oder gleich auf einer neuen Bühne kommt, entscheidet der Nutzer
 nach J9.

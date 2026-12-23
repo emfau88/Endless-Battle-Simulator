@@ -107,7 +107,7 @@
       // Bausteine mit eigenem Schritt (J10: Mini-Ereignisse der Lava), laufen nach der Jagd
       this.ticks = this.stage.elements.filter((el) => typeof el.tick === 'function');
       // Regelzeile im ersten Bild je Jäger, wenn keine Folge eine eigene Frage setzt (nur Darstellung)
-      if (this.hunt && !(typeof params.hook === 'string' && params.hook)) this.hook = HK.KIND[this.hunt.kind].rule;
+      if (this.hunt && !spec.ownHook && !(typeof params.hook === 'string' && params.hook)) this.hook = HK.KIND[this.hunt.kind].rule;
       this.doors = this.stage.elements.filter((el) => el.type === 'doorf');              // Tür und Truhe (F2 LAST DOOR)
       this.ices = this.stage.elements.filter((el) => el.type === 'icef');                // Eisscholle (F7 THIN ICE)
       for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws, ...this.cupsF, ...this.doors, ...this.ices]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
