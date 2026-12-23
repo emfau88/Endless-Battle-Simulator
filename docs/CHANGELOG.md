@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 23.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R52, **Langvideo Geburtsmonate** (Level `birthmonths`, in Arbeit): Ablauf von ONE BY ONE, jeder Monat mit zwei Murmeln als zwei Leben (`months24`), 19 von 21 Räumen neu gegenüber ONE BY ONE, Rand-Anzeige mit zwölf Monaten und Herzen, Band beim Aus eines Monats, Auslosung der Namen getrennt vom Rennen (`draw`). 48 Seeds, gewählt Seed 38 mit Los 18: 5:26 min, erster Monat nach 2:12 min ganz raus, JUNE gewinnt mit 0,18 s. ONE BY ONE unverändert, Referenz-Hashes identisch. Der Lava-Short `lavamonths` erscheint nicht | (dieser PR) | [Bericht](LANGVIDEO_GEBURTSMONATE_2026-12-23.md) |
+
 ## 22.12.2026
 
 | Was | Commit | Bericht |

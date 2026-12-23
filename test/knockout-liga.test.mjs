@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels.sort(), ['lavamonths', 'lavarise', 'onebyone', 'snakepit']);
+  assert.deepEqual(kitLevels.sort(), ['birthmonths', 'lavamonths', 'lavarise', 'onebyone', 'snakepit']);
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
@@ -1155,4 +1155,32 @@ test('Sonderfolge Geburtsmonate: Kader months12 mit Schildern, eigene Frage, See
   for (let n = 0; b.phase !== 'end' && n < 60 * 40; n++) b.stepOnce();
   assert.equal(b.stateHash(), a.stateHash());
   assert.equal(makeSim(EBS, { seed: 96, aspect: '9:16', params: { mode: 'level', levelId: 'lavarise', intro: 'off' } }).hook, 'THE LAVA IS RISING');
+});
+
+test('Langvideo Geburtsmonate: zwei Leben je Monat, je Raum genau eine raus, erster Monat spät verloren, Los ändert das Rennen nicht', () => {
+  const BM = EBS.KnockoutMonths, spec = LEVELS.birthmonths, cast = EBS.KnockoutCast.get('months24');
+  assert.equal(spec.sections.length, 22); assert.ok(/in Arbeit/.test(spec.menu));
+  assert.ok(BM.ROOMS.filter((r) => !EBS.KnockoutOneByOne.ROOMS.includes(r)).length >= 19, 'fast nur andere Räume als ONE BY ONE');
+  const count = {}; for (const n of EBS.KnockoutCast.lineup(cast, spec)) count[n] = (count[n] || 0) + 1;
+  assert.equal(Object.keys(count).length, 12); assert.ok(Object.values(count).every((n) => n === 2));
+  const make = () => new Sim({ seed: BM.SEED, params: { mode: 'level', levelId: 'birthmonths' }, world: LANDSCAPE });
+  // Los: nur Namen, dasselbe Rennen
+  const p = make(), draw = spec.draw; spec.draw = 5; let q; try { q = make(); } finally { spec.draw = draw; }
+  assert.notDeepEqual(p.roster.map((m) => m.name), q.roster.map((m) => m.name));
+  for (let i = 0; i < 60 * 12; i++) { p.stepOnce(); q.stepOnce(); }
+  assert.deepEqual(p.outList, q.outList); assert.deepEqual(p.runners.map((u) => [u.pm.x, u.pm.y]), q.runners.map((u) => [u.pm.x, u.pm.y]));
+  // Ganzer Lauf; Laden kurz vor dem Finale gibt denselben Ausgang
+  const a = make(), outs = []; let sec = 0, n0 = 0, saved = null, first = -1;
+  while (a.phase !== 'end' && a.t < 600) {
+    a.stepOnce();
+    if (a.secNo !== sec) { outs.push(a.outList.length - n0); n0 = a.outList.length; sec = a.secNo; }
+    if (first < 0 && BM.lives(a).some((m) => !m.alive)) first = a.t;
+    if (!saved && a.t >= 300) saved = a.saveState();
+  }
+  assert.deepEqual(outs, new Array(21).fill(1)); assert.ok(first > 120, `erster Monat raus ${first}`);
+  assert.equal(a.roster[a.winner].name, BM.WINNER); assert.ok(Math.abs(a.t - BM.LENGTH) < 0.05, `Länge ${a.t}`); assert.ok(a.finalGap < 0.2);
+  assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0) + a.stats.stuck + a.stats.timeUp, 0);
+  assert.equal(new Set(a.runners.filter((u) => !u.out).map((u) => a.roster[u.rid].name)).size, 3);
+  const b = make(); b.loadState(saved); while (b.phase !== 'end') b.stepOnce();
+  assert.equal(b.stateHash(), a.stateHash());
 });

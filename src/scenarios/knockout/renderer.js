@@ -783,6 +783,7 @@
       // Seitenflächen im Querformat (R51 ONE BY ONE, levels/onebyone-art.js): eigene Anzeige, in der Mitte die der Liga
       if (!short && lv.sides === 'onebyone' && EBS.KnockoutOneByOne && EBS.KnockoutOneByOne.overlay) { EBS.KnockoutOneByOne.overlay(this, g); return; }
       if (short && sim.hunt) { this.huntShort(g); return; }             // Jagd im Short (J2): nur Regelzeile, Marke, Karten
+      if (!short && lv.sides === 'months' && EBS.KnockoutMonths && EBS.KnockoutMonths.overlay) { EBS.KnockoutMonths.overlay(this, g); return; }
       if (short && hud && hud !== 'classic') { this.ligaOverlay(g, since, alive, hud); return; }
       if (!short && sim.hunt) { this.huntOverlay(g, alive, podium); return; }
       if (short) {

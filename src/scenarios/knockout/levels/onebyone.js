@@ -28,8 +28,9 @@
   const RULE = { popcorn: 'POP UP AND OVER', claw: "DON'T GET GRABBED", press: 'MIND THE PRESS' };
   const N = 24;
 
-  /** Level anmelden; id und rooms nur für Messungen mit anderer Raumfolge (scripts/onebyone-measure.mjs --rooms). */
-  function build(id = 'onebyone', rooms = ROOMS) {
+  /** Level anmelden; id und rooms für Messungen mit anderer Raumfolge (scripts/onebyone-measure.mjs --rooms) und für
+   *  weitere Langvideos mit demselben Ablauf (levels/months.js). over: Felder des Levels, over.ruleText: Regelzeilen. */
+  function build(id = 'onebyone', rooms = ROOMS, over = {}) {
     const BASE = LEVELS.clocktower, SR = G.SPRINT_RULE || {};
     const parts = rooms.map((id) => {
       const P = G.PARTS.find((q) => q.id === id);
@@ -54,10 +55,11 @@
       quota: [...rooms.map((_, i) => N - 1 - i), 1],
       sections: [
         ...parts.map((P) => ({ id: P.id, title: P.title, world: P.world, hazard: !!P.hazard, trapsAt: P.hazard ? 1 : undefined, hurry: P.hurry,
-          build: G.stage(P), tags: P.tags, rule: RULE[P.id] || SR[P.id] || '' })),
+          build: G.stage(P), tags: P.tags, rule: (over.ruleText || {})[P.id] || RULE[P.id] || SR[P.id] || '' })),
         { id: 'final', title: 'THE TURNTABLE', world: 'gold', build: F.build, tags: G.T([], ['turntable'], []), rule: 'FIRST ACROSS THE LINE' },
       ],
       menu: id === 'onebyone' ? 'Langvideo · One by One (in Arbeit)' : undefined,
+      ...over,
     });
   }
   const spec = build();

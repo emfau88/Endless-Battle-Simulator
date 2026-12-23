@@ -44,7 +44,8 @@
   function register(id, members) {
     if (CASTS[id]) throw new Error(`Marble Knockout: Kader ${id} ist schon angemeldet`);
     const byName = {};
-    for (const m of members) { if (byName[m.name]) throw new Error(`Kader ${id}: ${m.name} doppelt`); byName[m.name] = m; }
+    // twin: zweite Murmel mit demselben Namen und Aussehen (zwei Leben je Monat); byName zeigt auf die erste
+    for (const m of members) { if (m.twin && byName[m.name]) continue; if (byName[m.name]) throw new Error(`Kader ${id}: ${m.name} doppelt`); byName[m.name] = m; }
     CASTS[id] = { id, members, byName, field: members.map((m) => m.name) };
     return CASTS[id];
   }
@@ -66,6 +67,18 @@
     { no: 11, name: 'NOVEMBER', tag: 'NOV', color: '#2f6be0' },
     { no: 12, name: 'DECEMBER', tag: 'DEC', color: '#22c4dc' },
   ]);
+  // Langvideo Geburtsmonate (23.12.2026): jeder Monat zweimal, erst alle zwölf, dann noch einmal alle zwölf
+  const M12 = CASTS.months12.members;
+  register('months24', [...M12, ...M12.map((m) => ({ ...m, no: m.no + 12, twin: true }))]);
 
-  EBS.KnockoutCast = { CASTS, register, get: (id) => CASTS[id] || null };
+  /** Namen in der Reihenfolge der Murmeln. castN: nur die ersten castN. spec.draw (Zahl): Auslosung, welche Murmel welchen
+   *  Namen trägt, aus eigenem Seed-Strom; das Rennen selbst ändert sich dadurch nicht (nur Name und Aussehen). */
+  function lineup(cast, spec) {
+    const l = spec.castN ? cast.field.slice(0, spec.castN) : cast.field.slice();
+    if (!(spec.draw >= 0)) return l;
+    const rng = new EBS.RNG(EBS.util.hashSeed(spec.draw, 'draw', cast.id));
+    for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+    return l;
+  }
+  EBS.KnockoutCast = { CASTS, register, lineup, get: (id) => CASTS[id] || null };
 })(typeof window !== 'undefined' ? window : globalThis);
