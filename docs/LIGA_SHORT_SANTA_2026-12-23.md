@@ -1,7 +1,8 @@
 # Murmel-Liga · Weihnachts-Short SANTA IS DROPPING GIFTS (23.12.2026)
 
 Auftrag des Nutzers vom 23.12.2026: ein Weihnachts-Short, der nicht wie STORM TOWER wirkt und bei dem in den ersten
-Sekunden niemand ausscheidet. Stand: gebaut, in Arbeit bis zum Urteil des Nutzers.
+Sekunden niemand ausscheidet. Stand: am 23.12. vom Nutzer freigegeben, ganz exportiert (21,8 s, 60 fps, −23,2 LUFS,
+Prüfung OK) und veröffentlicht.
 
 ## Umfang
 
