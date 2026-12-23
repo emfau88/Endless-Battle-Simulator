@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 23.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R48, Murmel-Liga, Shorts: **Weihnachts-Short SANTA IS DROPPING GIFTS** (Level `santa`, in Arbeit). Reines Rennen ohne Ausscheiden: Ein Schlitten wirft Geschenke, grüne helfen, rote stören, ein goldenes tauscht mit der Führenden; Ziel ist der Kamin. Eigene Weihnachtsnacht, eigene Anzeige, vorhandene Kit-Klänge. 270 Läufe ohne Anstöße und Hänger, Seed 100 (21,3 s, 0,06 s Vorsprung). Sprungprobe `knockout-seek.mjs` berichtigt: Sie meldete im ersten Bild einer neuen Zeichenfläche einen Fehler, der vom Browser kam. | (dieser PR) | [Bericht](LIGA_SHORT_SANTA_2026-12-23.md) |
+
 ## 15.12.2026
 
 | Was | Commit | Bericht |

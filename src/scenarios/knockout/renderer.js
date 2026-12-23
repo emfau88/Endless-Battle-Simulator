@@ -203,6 +203,7 @@
       const sim = this.sim, st = sim.stage;
       // SNAKE PIT (J11, Draufsicht): Zeichnung in levels/arena-art.js, meldet die Optik 'sand' an
       if (sim.level.arena && EBS.KnockoutArenaArt) EBS.KnockoutArenaArt.install(A);
+      if (sim.level.santa && EBS.KnockoutSantaArt) EBS.KnockoutSantaArt.install(A);
       this.px = this.scale * sim.cam.o.zmax;                         // Bildpunkte je Welt-Einheit in den Kacheln
       this.tracks = st.tracks.map((tr) => ({ tr, b: boxOf(tr.pts, tr.w * 2 + 24) }));
       this.pegBox = st.pegs.map((p) => ({ p, b: { x0: p.x - p.rad - 12, y0: p.y - p.rad - 12, x1: p.x + p.rad + 12, y1: p.y + p.rad + 12 } }));
@@ -279,6 +280,8 @@
       const paper = !!sim.level.paper, bz = sim.hunter && sim.hunter.kind === 'burn' ? sim.hunter : null;
       // Lava steigt (J10): Bahnen als Neonröhren statt der Kacheln, Hitze über der Lava, die Lava vor den Murmeln
       const lava = !!sim.level.lava, lz = sim.hunter && sim.hunter.kind === 'lava' ? sim.hunter : null;
+      const SA = sim.level.santa ? EBS.KnockoutSantaArt : null;                                            // Weihnachts-Short (levels/santa-art.js)
+      if (SA) SA.back(g, sim, v);
       if (arena) AR.back(g, sim, this);
       else if (lava) { if (lz) A.lavaHeat(g, lz, sim, v); A.neonStage(g, sim, v); }
       else if (paper) { A.paperDesk(g, v); g.drawImage(this.paperC || (this.paperC = A.paperSheet(sim, this.px)), 0, 0, sim.W, sim.H); }
@@ -288,7 +291,7 @@
         }
       }
       if (st.finish && lava) A.neonExit(g, st.finish, sim);
-      else if (st.finish && !paper) A.finishLine(g, st.finish, sim.T);
+      else if (st.finish && !paper && !SA) A.finishLine(g, st.finish, sim.T);
       for (const el of st.elements) if (seen(el, v)) { if (lava) A.neonElement(g, el, sim, rt); else if (paper) A.paperElement(g, el, rt); else A.drawElement(g, el, sim, rt, sim.t); }
       if (lz) A.lavaBombs(g, lz, sim);
       for (const { t, b } of this.tramps) if (hit(b, v)) (paper ? A.paperSpring : A.tramp)(g, t, A.trampSquash(sim, t));
@@ -345,6 +348,7 @@
       if (sz) { g.save(); g.translate(cam.x, cam.y); g.scale(1 / cam.z, 1 / cam.z); g.translate(-W / 2, -H / 2); A.stormArt(g, sz, sim); g.restore(); }
       if (paper && bz) { A.burnFront(g, bz, sim); A.sparkFlight(g, bz, sim); }                       // Stichflamme und Asche (J9), in der Welt
       if (lz) { A.lavaArt(g, lz, sim, v); A.lavaFront(g, lz, sim); A.lavaFlight(g, lz, sim); }          // Lava, Fontäne, Bomben (J10)
+      if (SA) SA.front(g, sim);
       if (arena) AR.front(g, sim);                                                                       // Kopf, Schlucken, Sand (J11)
       if (lava) for (const el of st.elements) if (el.type === 'lavaev') A.lavaEvFront(g, el, sim);       // Schild, BOOST, HEAVY (J10)
       // Jagd-Rennen (J1): Ziel-Marke auf der Markierten; blendet nach dem Setzen oder Springen in 0,15 s ein
@@ -774,6 +778,7 @@
       const alive = sim.roster.filter((m) => m.alive).length, since = sim.t - Math.max(sim.secT, (sim.introT || 0) + sim.R.ready);
       // Murmel-Liga (Bauplan B2): eigene Anzeige im Short, gewählt vom Level (hud) oder für eine Vorschau per Parameter
       const hud = sim.cfg.hud || lv.hud;
+      if (lv.santa) { EBS.KnockoutSantaArt.overlay(this, g); return; }
       if (short && sim.hunt) { this.huntShort(g); return; }             // Jagd im Short (J2): nur Regelzeile, Marke, Karten
       if (short && hud && hud !== 'classic') { this.ligaOverlay(g, since, alive, hud); return; }
       if (!short && sim.hunt) { this.huntOverlay(g, alive, podium); return; }
