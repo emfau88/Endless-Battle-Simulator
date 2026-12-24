@@ -57,17 +57,17 @@ Die Spitze wechselt 39-mal (auf der Tafel sind davon zehn zu sehen), fünf versc
 
 ## Geprüft
 
-- Tests: Der neue Test und der zum Sound-Kit sind grün (2 von 2). Die ganze Liga-Testdatei lief vor den
-  beiden Korrekturen unten mit 44 von 44 grün, der Lauf danach steht noch aus.
-- `npm run golden`: 36 Fälle gleich mit der Referenz. Danach änderte sich nur noch die Anzeige dieses Levels.
+- Tests: Die ganze Liga-Testdatei ist nach den beiden Korrekturen unten grün (44 von 44), samt neuem Pflichttest.
+- `npm run golden`: 36 Fälle gleich mit der Referenz, ebenfalls nach den Korrekturen.
 - Klänge: `node scripts/build-marble-kit-audio.mjs --check` ohne Abweichung (58 Klänge).
 - **Sprungprobe:** Der erste Lauf war an drei von sieben Zeitpunkten rot (254,8 / 541,4 / 599,8 s). Ursache: Beim Sichern
   eines Zustands wurden Listen eines Bausteins nur als Verweis weitergegeben, der laufende Stand änderte den gesicherten
-  also mit. `saveState` und `loadState` in `levelsim.js` kopieren Listen jetzt. In Node sind danach alle sieben geprüften
-  Zeitpunkte gleich, der Pflichttest sichert seither ohne Umweg über JSON. Die Bildprobe im Browser steht noch aus.
+  also mit. `saveState` und `loadState` in `levelsim.js` kopieren Listen jetzt. Danach sind Zustand und Bild an
+  allen sieben Zeitpunkten gleich (0 abweichende Werte). Der Pflichttest sichert seither ohne Umweg über JSON.
 - **Probe mit Ton** (585 bis 605 s): 20,0 s, 1920 × 1080, 60 Bilder pro Sekunde, Prüfung OK. Die ganze Episode lag bei
   −31,0 LUFS, Spitze −6,8 dBFS, und damit rund 6 dB unter den anderen Videos der Liga. Das Level hat deshalb einen eigenen
-  Zuschlag von 5 dB (`kitGainDb`). Die Probe mit dem neuen Pegel steht noch aus.
+  Zuschlag von 5 dB (`kitGainDb`). Neue Probe: ganze Episode −26,1 LUFS, Spitze −6,0 dBFS, der Begrenzer senkt höchstens 4,2 dB ab.
+  Im Ausschnitt liegen die letzten Rennsekunden bei −25,4 LUFS, Sieg und Feuerwerk ab 0:00 bei −16,9 LUFS.
 
 ## Grenzen
 
