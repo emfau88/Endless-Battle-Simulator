@@ -248,6 +248,10 @@ Nachtrag 24.12.2026 (×2 OR ×3): fünf Klänge am Ende angehängt, die 47 Datei
 `mk1-stomp`, `mk1-pops-0`, `mk1-pops-1`, `mk1-flood`, `mk1-rewind`, alle nur Synthese (eigenes Werk, keine Aufnahme,
 nichts aus dem Netz).
 
+Nachtrag 24.12.2026 (10 MINUTE TIMER): sechs Klänge am Ende angehängt, eigene Vorsilbe `lt1-`, die 52 Dateien davor sind
+bitgleich geblieben: `lt1-lap`, `lt1-lead`, `lt1-shift`, `lt1-tick`, `lt1-bell`, `lt1-fire`, alle nur Synthese (eigenes
+Werk, keine Aufnahme, nichts aus dem Netz).
+
 Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--check` (vergleicht die Prüfsummen in
 `MARBLE_KIT_AUDIO.json`; dort stehen je Datei Quellen samt Prüfsumme, Anteile, Tiefpass, Länge und Spitze). Die
 Zuordnung Ereignis → Klang und das feste Mischprofil stehen in `src/scenarios/knockout/marblekit.js`; ein Level schaltet

@@ -125,6 +125,8 @@ function normalizeParams(input) {
   if (out.mode === 'level') out.level = p.level === 'rush' || p.level === 'kamin' || p.level === 'kids' ? p.level : 'standard';
   // Murmel-Liga (L1): ein angemeldetes Level direkt wählen; geht vor level. Ohne Angabe bleibt alles wie bisher
   if (out.mode === 'level' && typeof p.levelId === 'string' && EBS.KnockoutLevels.LEVELS[p.levelId]) out.levelId = p.levelId;
+  // 10 MINUTE TIMER: Länge der Uhr; der Schlüssel steht nur bei diesem Level (alte Hashes bleiben gleich)
+  if (out.levelId === 'laptimer') { const m = Math.round(Number(p.minutes)); out.minutes = m === 5 || m === 15 ? m : 10; }
   // Welt (Themenwelten, 06.12.2026): Optik unabhängig von der Strecke, nur Darstellung. Ohne Angabe die des Levels
   if (out.mode === 'level' && LOOK_CHOICES.some(([id]) => id === p.look)) out.look = p.look;
   // Frage im ersten Bild (Fahrplan Shorts P0.5): eigener Text für eine Folge, nur Darstellung. Ohne Angabe die des Levels
@@ -240,6 +242,8 @@ EBS.registerScenario({
       options: [['standard', 'Standard: The Tower / The Gauntlet'], ['rush', 'Rush: Trap Tower / The Avalanche'], ['kamin', 'Rush Kaminzimmer: Trap Tower neu / The Avalanche'], ['kids', 'Kids: Toy Tower / Toy Avalanche (quer in Arbeit)']] },
     { key: 'levelId', label: 'Strecke der Murmel-Liga (in Arbeit)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level',
       options: [['', 'keine (Level wie oben)'], ...EBS.KnockoutLevels.menu()] },
+    { key: 'minutes', label: 'Uhr (10 Minute Timer)', type: 'select', restart: true, affectsDuration: true, visible: (p) => p.mode === 'level' && p.levelId === 'laptimer',
+      options: [[10, '10 Minuten'], [5, '5 Minuten'], [15, '15 Minuten']] },
     { key: 'look', label: 'Welt (Optik)', type: 'select', restart: true, visible: (p) => p.mode === 'level',
       options: [['', 'wie die Strecke'], ...LOOK_CHOICES] },
     { key: 'cam', label: 'Kamera im Querformat (Gesamtlevel)', type: 'select', restart: true, visible: (p) => p.mode === 'level',

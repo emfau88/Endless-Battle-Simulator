@@ -314,6 +314,18 @@ const SPECS = [
   { name: 'rewind', label: 'Zurückspulen', cut: 1900, sec: 1.35, peak: 0.36, rec: [],
     syn: () => { const all = (t) => Math.min(1, t / 0.08) * Math.min(1, Math.max(0, 1.33 - t) / 0.12), wob = (t) => 0.55 + 0.45 * Math.sin(2 * Math.PI * (13 * t + 5 * t * t));
       return [[glide(1.35, (t) => 260 + 330 * t / 1.35 + 70 * Math.sin(2 * Math.PI * (13 * t + 5 * t * t)), (t) => all(t) * wob(t), [1, 0.2, 0.06]), 0.72], [swish(1.35, 128, (t) => 600 + 700 * t / 1.35, 1.3, (t) => all(t) * wob(t)), 0.28]]; } },
+  // 10 MINUTE TIMER (levels/laptimer.js), Vorsilbe lt1-: Runde, Umbau, neue Führende, Ticken, Glocke bei 0:00, Feuerwerk
+  { pre: 'lt1-', name: 'lap', label: 'Runde voll (kleiner Marimba-Ton)', cut: 1900, sec: 0.34, peak: 0.36, rec: [], syn: () => [[mallet(0.34, 659.26, 0.1), 0.9], [bubble(0.08, 420, 620), 0.1]] },
+  { pre: 'lt1-', name: 'lead', label: 'Neue Führende (zwei Marimba-Töne)', cut: 2000, sec: 0.7, peak: 0.4, rec: [],
+    syn: () => [[add(add(new Float64Array(N(0.7)), mallet(0.5, 523.25, 0.15), 0.8, 0), mallet(0.5, 783.99, 0.17), 0.9, 0.12), 1]] },
+  { pre: 'lt1-', name: 'shift', label: 'Umbau der Strecke (Holz klappt um)', cut: 1500, sec: 0.95, peak: 0.46, rec: [],
+    syn: () => { let x = new Float64Array(N(0.95)); [[0.02, 190], [0.17, 235], [0.29, 262], [0.4, 311], [0.52, 349], [0.64, 392]].forEach(([at, f], i) => { x = add(x, modes(0.26, [[f, 1, 0.055], [f * 2.6, 0.24, 0.02], [f * 0.5, 0.3, 0.05]]), 0.95 - 0.07 * i, at); });
+      return [[x, 0.86], [swish(0.8, 141, (t) => 380 + 500 * t, 0.8, env.swell(0.1, 0.2, 0.8)), 0.14]]; } },
+  { pre: 'lt1-', name: 'tick', label: 'Weiches Ticken der letzten zehn Sekunden', cut: 1500, sec: 0.2, peak: 0.4, rec: [], syn: () => [[modes(0.2, [[523.25, 1, 0.032], [1318, 0.18, 0.012], [262, 0.35, 0.04]]), 1]] },
+  { pre: 'lt1-', name: 'bell', label: 'Glocke bei 0:00', cut: 1700, sec: 2.6, peak: 0.5, rec: [],
+    syn: () => { const b = modes(2.6, [[196, 0.5, 1.2], [392, 1, 0.95], [588, 0.3, 0.5], [784, 0.42, 0.42], [1176, 0.12, 0.2]]); return [[add(add(new Float64Array(N(2.6)), b, 1, 0), b, 0.7, 0.62), 0.94], [glide(0.2, (t) => 90 + 120 * Math.exp(-t / 0.03), env.pluck(0.06), [1, 0.1]), 0.06]]; } },
+  { pre: 'lt1-', name: 'fire', label: 'Feuerwerk von weitem (dumpfer Knall, Prasseln)', cut: 1100, sec: 0.9, peak: 0.42, rec: [],
+    syn: () => [[glide(0.5, (t) => 58 + 90 * Math.exp(-t / 0.04), env.pluck(0.12), [1, 0.2]), 0.62], [swish(0.9, 143, (t) => 700 - 260 * t, 0.7, env.pluck(0.2)), 0.38]] },
 ];
 
 const version = ff(['-version']).toString().split(/\r?\n/)[0];
@@ -324,7 +336,7 @@ const manifest = { kit: KIT, profile: KIT, sampleRate: SR, license: 'CC0-1.0',
 const prior = check ? JSON.parse(readFileSync(new URL('MARBLE_KIT_AUDIO.json', DIR), 'utf8')) : null;
 let index = 0;
 for (const sp of SPECS) {
-  const name = PREFIX + sp.name, out = new URL(name + '.ogg', DIR);
+  const name = (sp.pre || PREFIX) + sp.name, out = new URL(name + '.ogg', DIR);
   let mix = new Float64Array(N(sp.sec));
   const used = [];
   for (const r of sp.rec) {

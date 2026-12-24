@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'redlight', 'tugwar', 'multiply', 'lastplace']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'redlight', 'tugwar', 'multiply', 'lastplace', 'laptimer']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
@@ -1187,6 +1187,25 @@ test('Langvideo LAST PLACE IS OUT: 20 Runden, je Runde genau die Letzten raus, n
   // mit allen Teilen gerechnet kommt dasselbe heraus
   const p = make(), q = make(), bands = L.bands; for (let i = 0; i < 480; i++) p.stepOnce();
   try { L.bands = 0; for (let i = 0; i < 480; i++) q.stepOnce(); } finally { L.bands = bands; } assert.equal(at(p), at(q));
+});
+
+test('Langvideo 10 MINUTE TIMER: 0:00 genau bei 600 s, danach steht die Wertung, niemand scheidet aus, Laden gleich', () => {
+  const X = EBS.KnockoutLaptimer, make = (minutes, seed = SEED_HIER) => makeSim(EBS, { seed, aspect: '16:9', params: { mode: 'level', levelId: 'laptimer', intro: 'off', minutes } });
+  assert.ok(/in Arbeit/.test(LEVELS.laptimer.menu)); assert.equal(X.SETS.length, 10);
+  // je Minute ein anderer Aufbau, zuletzt immer die Schlussminute; 15 Minuten wiederholen Aufbauten, aber nie zwei gleiche hintereinander
+  for (const m of [5, 10, 15]) { const o = Array.from({ length: m }, (_, e) => X.setOf(e, m)); assert.equal(o[m - 1], 0); assert.ok(o.every((s, i) => s >= 0 && s < 10 && (!i || s !== o[i - 1])), o.join()); if (m <= 10) assert.equal(new Set(o).size, m); }
+  const el = (s) => s.stage.elements.find((e) => e.type === 'laptimer'), at = (s) => s.runners.map((u) => u.pm.x + ',' + u.pm.y).join(' ');
+  const a = make(10), A = el(a); assert.equal(a.runners.length, 12); let mid = null;
+  while (a.step < 36000 - 1) { a.stepOnce(); if (!mid && a.step === 33000) mid = JSON.parse(JSON.stringify(a.saveState())); }
+  assert.equal(A.done, 0); assert.equal(a.winner, -1); a.stepOnce();                                                  // Schritt 36.000 = 600,0 s
+  assert.ok(Math.abs(a.t - 600) < 1e-6, `Zeit ${a.t}`); assert.equal(A.done, 1); assert.equal(a.outList.length, 0);
+  // meiste Runden gewinnt, bei Gleichstand wer weiter ist; Runden und Sterne ergeben die Punkte, die letzte Minute zählt doppelt
+  const win = a.runners.findIndex((u) => u.rid === a.winner), sc = (i) => A.pts[i] + A.way[i]; assert.ok(A.pts.every((_, i) => i === win || sc(i) < sc(win))); assert.equal(A.rk[win], 0);
+  const plus = Array(12).fill(0), two = (q) => (q.two ? 2 : 1); for (const q of a.notes) if (q.kind === 'lt' && (q.what === 'lap' || q.what === 'star')) { assert.equal(!!q.two, q.t >= 540 - 0.02, `doppelt bei ${q.t}`); plus[a.runners.findIndex((u) => u.rid === q.rid)] += two(q); }
+  assert.equal(plus.join(), A.pts.join());
+  const b = make(10); b.loadState(mid); while (b.step < a.step) b.stepOnce(); assert.equal(at(b), at(a), 'geladener Lauf gleich'); assert.equal(el(b).pts.join(), A.pts.join()); assert.equal(b.stateHash(), a.stateHash());
+  // danach steht die Wertung, und das Video endet rund 20 s später
+  const end = A.pts.join() + A.rk.join() + a.winner; while (a.phase !== 'end' && a.t < 640) a.stepOnce(); assert.equal(A.pts.join() + A.rk.join() + a.winner, end); assert.ok(a.t > 619 && a.t < 622, `Länge ${a.t}`);
 });
 
 test('Short RED LIGHT, GREEN LIGHT: Wer bei Rot rollt, ist raus; Ente, Niesen und Gier kommen vor, Laden gleich', () => {

@@ -73,6 +73,16 @@
     fall: { label: 'Sturz im Finale', ...S('mk1-out', 0.22, { semis: -3, detune: 0.4, minGap: 0.5 }) },
     plank: { label: 'Planke löst sich', ...S(vars('roll', 2), 0.3, { detune: 0.6, minGap: 0.2 }) },
     kit_heave: { label: 'Zug am Seil (Katzen höher, Hunde tiefer)', ...S('mk1-heave', 0.14, { detune: 0.5, minGap: 0.12, scale: [3, -2] }) },
+    // 10 MINUTE TIMER (levels/laptimer.js): eigene Dateien lt1-*, alles leise; Glocke und Umbau haben Vorrang
+    lt_bell: { label: 'Glocke bei 0:00 (Timer)', ...S('lt1-bell', 0.34, { detune: 0, minGap: 2 }) },
+    lt_final: { label: 'Schlussminute beginnt (Timer)', ...S('lt1-bell', 0.2, { semis: 5, detune: 0, minGap: 2 }) },
+    lt_shift: { label: 'Umbau der Strecke (Timer)', ...S('lt1-shift', 0.24, { detune: 0.3, minGap: 1 }) },
+    lt_tick: { label: 'Ticken der letzten zehn Sekunden (Timer)', ...S('lt1-tick', 0.2, { detune: 0, minGap: 0.3, scale: [0, 3] }) },
+    lt_turbo: { label: 'Rad läuft schneller (Timer)', ...S('mk1-turbo', 0.13, { semis: -4, detune: 0, minGap: 2 }) },
+    lt_star: { label: 'Stern erscheint, Stern geholt (Timer)', ...S('mk1-pickup-1', 0.17, { detune: 0, minGap: 0.4, scale: [-5, 0] }) },
+    lt_lead: { label: 'Neue Führende (Timer)', ...S('lt1-lead', 0.13, { detune: 0, minGap: 1.5 }) },
+    lt_fire: { label: 'Feuerwerk (Timer)', ...S('lt1-fire', 0.17, { detune: 1.5, minGap: 0.3 }) },
+    lt_lap: { label: 'Runde voll (Timer)', ...S('lt1-lap', 0.085, { detune: 0, minGap: 0.35, scale: [0, 4] }) },
     // ×2 OR ×3 (levels/multiply.js): Tritte steigen mit jeder Stufe, das kleine Bonbon höher als der dicke Planet
     kit_flood: { label: 'Erstes Glas platzt, Murmeln prasseln', ...S('mk1-flood', 0.34, { detune: 0, minGap: 1 }) },
     kit_flood2: { label: 'Zweites Glas platzt (leiser)', ...S('mk1-flood', 0.2, { semis: -2, detune: 0, minGap: 1 }) },
