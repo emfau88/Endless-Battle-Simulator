@@ -8,9 +8,9 @@ Repository ist öffentlich.
 
 | Paket | Video | Stand |
 |---|---|---|
-| H1 bis H5 | HOW MANY MARBLES IS TOO MANY? | **Offen** |
-| T1 bis T4 | 10 MINUTE TIMER: MOST LAPS WINS | **Offen** |
-| R0 bis R4 | 4 ROBOTS, 4 ARENAS, 1 CHAMPION | **Offen** |
+| H1 bis H4 | HOW MANY MARBLES IS TOO MANY? | **Erledigt** ([Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md)); H5 (Export, Texte) läuft |
+| T1 bis T4 | 10 MINUTE TIMER: MOST LAPS WINS | **Läuft**, Zwischenstand im Zweig `liga/timer` |
+| R0 bis R4 | 4 ROBOTS, 4 ARENAS, 1 CHAMPION | **Läuft**, Zwischenstand im Zweig `scrap/pokal` |
 
 ## 1 · Reihenfolge und Termine
 
