@@ -14,7 +14,7 @@
   const ell = (x, y, a, b, rot = 0) => (z) => z.ellipse(x, y, a, b, rot, 0, TAU), rr = (x, y, w, h, r) => (z) => z.roundRect(x, y, w, h, r);
   const poly = (P) => (z) => { P.forEach(([x, y], i) => z[i ? 'lineTo' : 'moveTo'](x, y)); z.closePath(); };
   /** Lage aus Papier: weicher Schatten nach unten, helle Schnittkante. Nur in festen Bildern (Schatten ist teuer). */
-  function paper(g, fill, path, o = {}) { g.save(); g.shadowColor = o.shade || 'rgba(30,14,50,0.34)'; g.shadowBlur = (o.blur ?? 22) * (g._k || 1); g.shadowOffsetY = (o.dy ?? 7) * (g._k || 1); g.fillStyle = fill; g.beginPath(); path(g); g.fill(); g.restore(); g.save(); g.beginPath(); path(g); g.clip(); g.lineWidth = o.edge ?? 6; g.strokeStyle = 'rgba(255,255,255,0.42)'; g.beginPath(); path(g); g.stroke(); if (o.grain !== 0) grain(g, o.box || [0, 0, 1920, 1080], o.seed || 1, o.grain || 0.05); g.restore(); }
+  function paper(g, fill, path, o = {}) { g.save(); g.shadowColor = o.shade || 'rgba(30,14,50,0.34)'; g.shadowBlur = (o.blur ?? 22) * (g._k || 1); g.shadowOffsetY = (o.dy ?? 7) * (g._k || 1); g.fillStyle = fill; g.beginPath(); path(g); g.fill(); g.restore(); g.save(); g.beginPath(); path(g); g.clip(); if (o.edge !== 0) { g.lineWidth = o.edge ?? 6; g.strokeStyle = 'rgba(255,255,255,0.42)'; g.beginPath(); path(g); g.stroke(); } if (o.grain !== 0) grain(g, o.box || [0, 0, 1920, 1080], o.seed || 1, o.grain || 0.05); g.restore(); }
   function grain(g, [x, y, w, h], seed, a) { for (let i = 0; i < 260; i++) { g.fillStyle = i % 2 ? `rgba(255,255,255,${a})` : `rgba(40,10,50,${a})`; const px = x + w * H(i, seed), py = y + h * H(i, seed + 1); g.fillRect(px, py, 14 + 50 * H(i, seed + 2), 1.6); } }
   function lin(g, x0, y0, x1, y1, ...c) { const q = g.createLinearGradient(x0, y0, x1, y1); c.forEach((v, i) => (Array.isArray(v) ? q.addColorStop(v[0], v[1]) : q.addColorStop(i / Math.max(1, c.length - 1), v))); return q; }
   /** Schrift mit dickem dunklen Rand. */
@@ -101,7 +101,7 @@
     const now = R.broke >= 0 ? rank(def, R.num) : rank(def, R.count); g.save(); g.globalAlpha = off; def.opts.forEach((v, i) => { const q = smooth((u - card + 0.5) / 0.5), hx = L.chips + 74 + 161 * i, hy = 100, w0 = lerp(360, 148, q), h0 = lerp(150, 76, q); if (q > 0) chip(g, lerp(960 + (i - 1) * 420, hx, q), lerp(700, hy, q), w0, h0, i, v, i < now ? 'out' : ''); }); g.restore();
     // Welle
     if (ad && R.broke < 0) { const a = u - ad.u, [cx, cy] = L.add || [550, 172]; if (a < 1.15) text(g, '+' + fmt(ad.n), cx, cy - 26 * smooth(a / 1.1), ad.n > 9 ? 110 : 84, { col: '#ffe14a', sc: pop(a, 0.25), a: 1 - smooth((a - 0.75) / 0.4) }); }
-    const tr = note(R, 'trickle'); if (tr && u - tr.u < 2.2) text(g, def.drip ? 'CAREFUL NOW…' : 'ONE BY ONE…', 960, 330, 72, { col: '#ffffff', sc: pop(u - tr.u, 0.3), a: 1 - smooth((u - tr.u - 1.8) / 0.4) });
+    const tr = note(R, 'trickle'); if (tr && u - tr.u < 2.2) text(g, def.drip ? 'CAREFUL NOW…' : 'ONE BY ONE…', ...(L.say || [960, 330]), 72, { col: '#ffffff', sc: pop(u - tr.u, 0.3), a: 1 - smooth((u - tr.u - 1.8) / 0.4) });
   }
   /** Karte vor dem Test. */
   function card(g, R, no, of) {

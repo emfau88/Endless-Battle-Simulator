@@ -77,7 +77,7 @@ EBS.registerScenario({
   id: 'toomany', title: 'How Many Is Too Many (in Arbeit)', defaults, normalizeParams,
   controls: [{ key: 'chapter', label: 'Test', type: 'select', restart: true, affectsDuration: true, options: [['all', 'Ganzes Video'], ['bridge', 'Hängebrücke'], ['trampoline', 'Trampolin'], ['boat', 'Boot'], ['balloon', 'Ballon'], ['dam', 'Damm'], ['chonk', 'CHONK']] }],
   supportsCamera: false, supportsClips: true,
-  audio: { events: EVENTS, keyCount: KEY, mixProfile: 'marble-kit-v1', fixedGainDb: 5, ceilingDb: -6 }, createAudioMixPlan,
+  audio: { events: EVENTS, keyCount: KEY, mixProfile: 'marble-kit-v1', fixedGainDb: 9, ceilingDb: -6 }, createAudioMixPlan,
   hasNaturalDuration: () => true, createExportPlan: exportPlan,
   durationLabel: { pending: 'Länge wird berechnet …', complete: 'Automatisch: bis zum Ende der Schlusstafel.' },
   chapters: (sim) => sim.chapterLog.map((c) => ({ timeSec: c.t, title: c.title })),

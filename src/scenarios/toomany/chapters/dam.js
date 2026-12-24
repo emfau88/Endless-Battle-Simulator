@@ -4,7 +4,7 @@
   'use strict';
   const T = global.EBS.TooMany, { sin } = global.EBS.KnockoutMath, N = 13, DX = 900, TOP = 330, BOT = 890;
   T.CHAPTERS.push({
-    id: 'dam', title: 'The Dam', head: 'THE DAM', ask: ['HOW MANY MARBLES', 'BREAK THE DAM?'], opts: [1000, 3000, 10000], unit: 'BEHIND THE DAM', r: 10, hit: 'wood', drip: 4, hud: { x: 950, chips: 1400, add: [1130, 330] },
+    id: 'dam', title: 'The Dam', head: 'THE DAM', ask: ['HOW MANY MARBLES', 'BREAK THE DAM?'], opts: [1000, 3000, 10000], unit: 'BEHIND THE DAM', r: 10, hit: 'wood', drip: 4, hud: { x: 950, chips: 1400, add: [1130, 330], say: [1290, 455] },
     waves: [1, 10, 50, 100, 250, 400, 550, 700, 850, 950, 1050, 1120], more: 30, rate: 110, gap: 1.8, pourSec: 1.8, after: 6.2, world: { sub: 6, linkIter: 5, grav: 1500, nd: 2.5, drag: 0.03, x0: -120, x1: 2060, y0: -200, y1: 1200 },
     DX, TOP, BOT, N,
     setup(R) {
