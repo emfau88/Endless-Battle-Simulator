@@ -2,6 +2,25 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 24.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R53, **Langvideo HOW MANY MARBLES IS TOO MANY?** (neues Szenario `toomany`, in Arbeit). Sechs Belastungstests: Murmeln, bis Brücke, Trampolin, Boot, Ballon oder Damm nachgeben, zum Schluss heben sie eine Katze; drei Antworten zum Mitraten, die Zahl kommt aus der Simulation. Eigener kleiner Löser mit Seilen, Tuch und Auftrieb, Ton aus vorhandenen Klängen. 172 Läufe, 7:10 min | (dieser PR) | [Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md) |
+| R53, **Plan für drei Langvideos** (HOW MANY MARBLES IS TOO MANY?, 10 MINUTE TIMER, 4 ROBOTS, 4 ARENAS) mit Drehbuch, Paketen, Zeiten und Risiken; nur Dokumentation | (dieser PR) | [Plan](LANGVIDEOS_PLAN_2026-12-24.md) |
+| R48, Murmel-Liga, Shorts: **Short ×2 OR ×3: WHO BREAKS OUT FIRST?** (Level `multiply`). Zwei Kaugummi-Automaten, jeder Tritt vervielfacht die Baby-Murmeln, ab 500 platzt das Glas; am Ende spult das Bild zurück ins erste Bild. Eigene kleine Physik für 1241 Babys, fünf neue Klänge im Sound-Kit, neuer Haken `loop`. 260 Läufe, Seed 93 (17,5 s) | (dieser PR) | [Bericht](LIGA_SHORT_MULTIPLY_2026-12-24.md) |
+| R48, Murmel-Liga, Shorts: **Short TUG OF WAR: CATS VS DOGS** (Level `tugwar`). Vier Katzen gegen vier Hunde am Seil über dem Schlamm; Laserpunkt, Eichhörnchen, ein Riese und ein Winzling drehen das Spiel. Sieben neue Klänge im Sound-Kit, neue Haken `castPick`, `ownMarbles` und `last`. 280 Läufe, Seed 153 (20,7 s). Zweite Fassung: alles Wichtige über der Shorts-Leiste, zwölf eigene Tiere, neuer Graben | (dieser PR) | [Bericht](LIGA_SHORT_TUG_OF_WAR_2026-12-24.md) |
+| R48, Murmel-Liga, Shorts: **Short RED LIGHT, GREEN LIGHT** (Level `redlight`). Zehn Murmeln schleichen um eine schlafende Katze; wer rollt, wenn sie die Augen aufmacht, landet per Pfotenhieb im Napf. Drei neue Klänge im Sound-Kit (Miau, Quietschen, Schnurren). 260 Läufe, Seed 116 (20,6 s) | (dieser PR) | [Bericht](LIGA_SHORT_RED_LIGHT_2026-12-24.md) |
+
+## 23.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R48, Murmel-Liga: **Langvideo LAST PLACE IS OUT!** (Level `lastplace`, in Arbeit). 24 Murmeln, 20 Runden, die Letzte fliegt raus; volle Bildbreite, feste Kamera je Runde, Live-Rangliste. Neues Level-Feld `bands` (nur nahe Teile rechnen), Laufbänder nach dem Laden mit richtigem Tempo. 56 Läufe, Seed 37 (9:54 min) | (dieser PR) | [Bericht](LIGA_LANGVIDEO_LAST_PLACE_2026-12-23.md) |
+| R48, Murmel-Liga, Shorts: **Short HOT POTATO** (Level `hotpotato`, in Arbeit). Acht Murmeln in einer Bratpfanne von oben, die heiße Kartoffel springt bei Berührung weiter; wer sie beim Knall hat, wird zu Pommes. Neues Level-Feld `noCrown`. 250 Läufe, Seed 168 (24,3 s) | (dieser PR) | [Bericht](LIGA_SHORT_HOT_POTATO_2026-12-23.md) |
+| R48, Murmel-Liga, Shorts: **Weihnachts-Shorts NAUGHTY OR NICE? und WHO LIGHTS THE TREE?** (Level `naughtynice` und `xmastree`, in Arbeit). Santa sortiert acht Murmeln an drei Kontrollen, die Bösen werden zu Kohle, eine besticht ihn mit einem Keks. Zwölf Murmeln rollen durch einen dunklen Riesenbaum, die Erste am Schalter lässt ihn in ihrer Farbe leuchten, die Kamera fährt dabei zurück. Neues Level-Feld `xmas` für eigene Kamera, Zeichnung und Anzeige. Je 250 Läufe, Seeds 216 und 12 | (dieser PR) | [Bericht](LIGA_SHORTS_WEIHNACHTEN_2026-12-23.md) |
+| R48, Murmel-Liga, Shorts: **Weihnachts-Short SANTA IS DROPPING GIFTS** (Level `santa`, in Arbeit). Reines Rennen ohne Ausscheiden: Ein Schlitten wirft Geschenke, grüne helfen, rote stören, ein goldenes tauscht mit der Führenden; Ziel ist der Kamin. Eigene Weihnachtsnacht, eigene Anzeige, vorhandene Kit-Klänge. 270 Läufe ohne Anstöße und Hänger, Seed 100 (21,3 s, 0,06 s Vorsprung). Sprungprobe `knockout-seek.mjs` berichtigt: Sie meldete im ersten Bild einer neuen Zeichenfläche einen Fehler, der vom Browser kam. | (dieser PR) | [Bericht](LIGA_SHORT_SANTA_2026-12-23.md) |
+
 ## 15.12.2026
 
 | Was | Commit | Bericht |

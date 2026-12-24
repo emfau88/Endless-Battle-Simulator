@@ -224,7 +224,8 @@ function racePlan(cfg, world) {
     if (sim.phase !== 'end' && sim.t < 1500) return { done: false };
     if (sim.phase !== 'end') throw new Error(`Marble Knockout: Seed ${cfg.seed} endet nicht in 25 Minuten.`);
     const fps = cfg.video.fps, tempo = cfg.video.tempo || 1;
-    return { done: true, durationSec: Math.ceil((sim.t / tempo + 0.5) * fps) / fps };
+    const tail = sim.level && sim.level.loop ? 0 : 0.5;                         // loop: Video endet genau im ersten Bild (×2 OR ×3)
+    return { done: true, durationSec: Math.ceil((sim.t / tempo + tail) * fps) / fps };
   } };
 }
 
