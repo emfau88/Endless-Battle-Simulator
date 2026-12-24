@@ -74,7 +74,7 @@
     plank: { label: 'Planke löst sich', ...S(vars('roll', 2), 0.3, { detune: 0.6, minGap: 0.2 }) },
     kit_heave: { label: 'Zug am Seil (Katzen höher, Hunde tiefer)', ...S('mk1-heave', 0.14, { detune: 0.5, minGap: 0.12, scale: [3, -2] }) },
     // 10 MINUTE TIMER (levels/laptimer.js): eigene Dateien lt1-*, alles leise; Glocke und Umbau haben Vorrang
-    lt_bell: { label: 'Glocke bei 0:00 (Timer)', ...S('lt1-bell', 0.34, { detune: 0, minGap: 2 }) },
+    lt_bell: { label: 'Glocke bei 0:00 (Timer)', ...S('lt1-bell', 0.2, { detune: 0, minGap: 2 }) },
     lt_final: { label: 'Schlussminute beginnt (Timer)', ...S('lt1-bell', 0.2, { semis: 5, detune: 0, minGap: 2 }) },
     lt_shift: { label: 'Umbau der Strecke (Timer)', ...S('lt1-shift', 0.24, { detune: 0.3, minGap: 1 }) },
     lt_tick: { label: 'Ticken der letzten zehn Sekunden (Timer)', ...S('lt1-tick', 0.2, { detune: 0, minGap: 0.3, scale: [0, 3] }) },
