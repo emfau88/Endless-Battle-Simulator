@@ -45,8 +45,9 @@ Freigabe, ganzer Export (Seed 37, 9:54 min) und Planung für den 27.12. **Offen:
 Freigabe, ganzer Export (Seed 116, 21,2 s) und Planung für den 27.12. **Offen:** Pull Request zusammenführen.
 
 **Short TUG OF WAR: CATS VS DOGS** am 24.12.2026 gebaut ([Bericht](LIGA_SHORT_TUG_OF_WAR_2026-12-24.md)). **Erledigt:**
-Spiel, Zeichnung, sieben Klänge, Lauf gewählt (Seed 153, 20,7 s), Probe. **Offen:** Urteil des Nutzers, ganzer Export,
-Planung für den 28.12., Pull Request zusammenführen.
+Spiel, Zeichnung, sieben Klänge, Lauf gewählt (Seed 153, 20,7 s), Probe, zweite Fassung nach dem Urteil des Nutzers
+(Aufbau über der Shorts-Leiste, zwölf eigene Tiere, neuer Graben), ganzer Export und Planung für den 28.12. **Offen:**
+Pull Request zusammenführen.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;

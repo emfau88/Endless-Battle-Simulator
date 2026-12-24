@@ -22,15 +22,15 @@
   const { register } = EBS.KnockoutLevels;
   const { sin, cos } = EBS.KnockoutMath;
 
-  const N = 8, R = 60, PI = Math.PI, BIG = 8, TINY = 9;
+  const N = 8, R = 66, PI = Math.PI, BIG = 8, TINY = 9;
   /** Seil im Bild: Mitte und Neigung (Bogenmaß); die Katzen ziehen nach rechts oben, die Hunde nach links unten. */
-  const AX = { cx: 500, cy: 975, a: 22 * PI / 180 };
+  const AX = { cx: 490, cy: 842, a: 30 * PI / 180 };
   const CA = cos(AX.a), SA = sin(AX.a);
   const world = (q, s) => [AX.cx + q * CA - s * SA, AX.cy + q * SA + s * CA];
   /** Graben (halbe Breite), Plätze am Seil: vorderster, Abstand, quer; Riese dahinter, Winzling am Seilende; w: Dort
    *  sitzt der Winzling beider Teams von Anfang an und will mitmachen. */
-  const PIT = 100, SLOT = { s0: 270, d: 90, q: 54, big: 698, tiny: 652, w: [425, 322] }, L = SLOT.s0 - PIT;
-  const RAD = (c) => (c === BIG ? 108 : c === TINY ? 34 : R);
+  const PIT = 100, SLOT = { s0: 262, d: 80, q: 62, big: 640, tiny: 592, w: [200, 264] }, L = SLOT.s0 - PIT;
+  const RAD = (c) => (c === BIG ? 108 : c === TINY ? 46 : R);
   const C = {
     go: 0.4, beat: [0.6, 0.46], fast: 14,                                       // Pfiff, Zeit je Zug am Anfang und nach fast Sekunden
     k: 232, c: 3.1, hold: 0.36, pull: 1.12, amp: 0.34, lean: 0.55,               // Seil: Kraft, Reibung; Haltekraft, Zug, Streuung je Zug; wer zurückliegt, stemmt sich dagegen
@@ -49,15 +49,15 @@
   const sgn = (g) => (g ? 1 : -1);                                              // Katzen ziehen nach minus, Hunde nach plus
   /** Platz einer Figur am Seil (ohne Seilweg): [quer, längs]. */
   function slot(el, c) {
-    if (c === BIG) return [-86 * sgn(el.bg), sgn(el.bg) * SLOT.big];
-    if (c === TINY) return [26 * sgn(el.kg), sgn(el.kg) * SLOT.tiny];
+    if (c === BIG) return [-98 * sgn(el.bg), sgn(el.bg) * SLOT.big];
+    if (c === TINY) return [58 * sgn(el.kg), sgn(el.kg) * SLOT.tiny];
     const j = c & 3; return [(j % 2 ? -1 : 1) * SLOT.q * (c < 4 ? 1 : -1), (c < 4 ? -1 : 1) * (SLOT.s0 + j * SLOT.d)];
   }
   /** Weg der Ablenkung (Laserpunkt oder Eichhörnchen) a Sekunden nach dem Auftauchen, im Feld neben dem Seil. */
   function lure(g, a) {
     const k = a / C.lure, w = a * 4.6;
     // Eichhörnchen: quer hinter dem Team vorbei, Haken schlagen und wieder zurück; Laserpunkt: kreist unruhig
-    return g ? [k < 0.6 ? 620 - 1250 * k : -130 + 1150 * (k - 0.6), 470 + 34 * sin(w * 1.5) - 60 * (k < 0.2 ? 1 - 5 * k : 0)] : [-300 + 112 * sin(w) + 38 * sin(w * 2.3), -(400 + 104 * cos(w * 0.8) + 26 * sin(w * 3.1))];
+    return g ? [k < 0.6 ? 600 - 1210 * k : -126 + 1150 * (k - 0.6), 452 + 30 * sin(w * 1.5) - 60 * (k < 0.2 ? 1 - 5 * k : 0)] : [-292 + 112 * sin(w) + 34 * sin(w * 2.3), -(306 + 66 * cos(w * 0.8) + 20 * sin(w * 3.1))];
   }
 
   function tugwar(b) {
