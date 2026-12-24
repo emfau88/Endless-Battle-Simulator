@@ -9,7 +9,7 @@ Repository ist öffentlich.
 | Paket | Video | Stand |
 |---|---|---|
 | H1 bis H5 | HOW MANY MARBLES IS TOO MANY? | **Erledigt**, ganz exportiert, 7:10 min ([Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md)); offen ist die Freigabe zur Veröffentlichung |
-| T1 bis T4 | 10 MINUTE TIMER: MOST LAPS WINS | **Läuft**, Zwischenstand im Zweig `liga/timer` |
+| T1 bis T4 | 10 MINUTE TIMER: MOST LAPS WINS | **Erledigt**, ganz exportiert, 10:20 min ([Bericht](LIGA_LANGVIDEO_TIMER_2026-12-24.md)); offen ist die Freigabe zur Veröffentlichung |
 | R0 bis R4 | 4 ROBOTS, 4 ARENAS, 1 CHAMPION | **Erledigt**, ganz exportiert, 9:41 min ([Bericht](SCRAP_POKAL_2026-12-24.md)); offen ist die Freigabe zur Veröffentlichung |
 
 ## 1 · Reihenfolge und Termine

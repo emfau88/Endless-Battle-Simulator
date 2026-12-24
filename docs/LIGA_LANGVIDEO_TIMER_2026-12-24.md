@@ -67,7 +67,12 @@ Die Spitze wechselt 39-mal (auf der Tafel sind davon zehn zu sehen), fünf versc
 - **Probe mit Ton** (585 bis 605 s): 20,0 s, 1920 × 1080, 60 Bilder pro Sekunde, Prüfung OK. Die ganze Episode lag bei
   −31,0 LUFS, Spitze −6,8 dBFS, und damit rund 6 dB unter den anderen Videos der Liga. Das Level hat deshalb einen eigenen
   Zuschlag von 5 dB (`kitGainDb`). Neue Probe: ganze Episode −26,1 LUFS, Spitze −6,0 dBFS, der Begrenzer senkt höchstens 4,2 dB ab.
-  Im Ausschnitt liegen die letzten Rennsekunden bei −25,4 LUFS, Sieg und Feuerwerk ab 0:00 bei −16,9 LUFS.
+- **Ende leiser:** Bei 0:00 sprang der Ton um rund 10 dB (kurzzeitig −12 statt −22 LUFS), weil Glocke, Sieg-Akkord und
+  Zielton zugleich klingen. Die Glocke ist jetzt leiser (0,34 → 0,2), der Sieg-Akkord steht in der Export-Konfiguration auf
+  40 % (`volume.winner`). Der Sprung liegt damit bei rund 7 dB; ganz weg soll er nicht, ein Timer muss am Ende hörbar sein.
+- **Ganzer Export:** 620,5 s, 1080p60, −26,3 LUFS, Spitze −6 dBFS, Prüfung OK; Bilder alle 15 s und sechs Schlüsselszenen
+  angesehen.
+- Nicht gelaufen: der vollständige `npm test`.
 
 ## Grenzen
 
