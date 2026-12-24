@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'redlight', 'lastplace']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'redlight', 'tugwar', 'lastplace']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
@@ -1201,4 +1201,17 @@ test('Short RED LIGHT, GREEN LIGHT: Wer bei Rot rollt, ist raus; Ente, Niesen un
   assert.equal(a.roster[a.winner].name, 'LIME'); assert.ok(el['an' + a.runners.findIndex((u) => u.rid === a.winner)] >= 360);
   // die letzte Freie bleibt immer im Spiel: jeder Lauf hat eine Siegerin
   for (const seed of [8, 41, 90]) { const s = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'redlight', intro: 'off' } }); while (s.phase !== 'end' && s.t < 40) s.stepOnce(); assert.ok(s.winner >= 0, `Seed ${seed}`); }
+});
+
+test('Short TUG OF WAR: Niemand fliegt vor der Entscheidung, das Seil entscheidet, der Winzling dreht es, Laden gleich', () => {
+  const X = EBS.KnockoutTugwar, a = twice('tugwar', 153, 14), el = a.stage.elements.find((e) => e.type === 'tugwar'), tug = a.notes.filter((q) => q.kind === 'tug' && q.what !== 'beat'), of = (w) => tug.filter((q) => q.what === w);
+  assert.ok(a.t > 20 && a.t < 22, `Länge ${a.t}`); assert.ok(/in Arbeit/.test(LEVELS.tugwar.menu));
+  assert.equal(a.roster.map((m) => m.name).join(), 'RUBY,EMBER,SUNNY,ROSIE,COBALT,AQUA,MINT,FERN');                   // castPick: vier Katzen, vier Hunde
+  // Drehbuch: erst lenkt es die Katzen ab, dann die Hunde, dann kommt der Riese zu den Katzen und der Winzling zu den Hunden
+  assert.equal(tug.filter((q) => ['go', 'lure', 'big', 'tiny', 'yank', 'win', 'shake'].includes(q.what)).map((q) => q.what + (q.g === undefined ? '' : q.g)).join(), 'go,lure0,lure1,big0,tiny1,yank1,win1,shake');
+  const win = of('win')[0], out = a.notes.filter((q) => q.how);
+  assert.ok(out.length === 4 && out.every((q) => q.how === 'mud' && q.t > win.t && q.rid < 4)); assert.equal(of('splash').length, 5); assert.ok(of('splash')[4].big);
+  assert.ok(win.tiny && win.margin > 0.85 * X.L && el.Dw >= X.L, `Rand ${win.margin}`); assert.ok(a.winner >= 4);           // Hunde hingen fast im Schlamm
+  // jeder Lauf hat eine Entscheidung, und sie fällt immer am Rand
+  for (const seed of [8, 41, 90]) { const s = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'tugwar', intro: 'off' } }), e = s.stage.elements.find((q) => q.type === 'tugwar'); while (s.phase !== 'end' && s.t < 45) s.stepOnce(); assert.ok(s.winner >= 0 && Math.abs(e.Dw) >= X.L, `Seed ${seed}`); assert.equal(e.Dw > 0, s.winner >= 4); }
 });

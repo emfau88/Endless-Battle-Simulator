@@ -6,6 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
+| R48, Murmel-Liga, Shorts: **Short TUG OF WAR: CATS VS DOGS** (Level `tugwar`). Vier Katzen gegen vier Hunde am Seil über dem Schlamm; Laserpunkt, Eichhörnchen, ein Riese und ein Winzling drehen das Spiel. Sieben neue Klänge im Sound-Kit, neue Haken `castPick`, `ownMarbles` und `last`. 280 Läufe, Seed 153 (20,7 s) | (dieser PR) | [Bericht](LIGA_SHORT_TUG_OF_WAR_2026-12-24.md) |
 | R48, Murmel-Liga, Shorts: **Short RED LIGHT, GREEN LIGHT** (Level `redlight`). Zehn Murmeln schleichen um eine schlafende Katze; wer rollt, wenn sie die Augen aufmacht, landet per Pfotenhieb im Napf. Drei neue Klänge im Sound-Kit (Miau, Quietschen, Schnurren). 260 Läufe, Seed 116 (20,6 s) | (dieser PR) | [Bericht](LIGA_SHORT_RED_LIGHT_2026-12-24.md) |
 
 ## 23.12.2026

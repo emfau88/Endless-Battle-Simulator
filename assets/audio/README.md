@@ -240,6 +240,10 @@ Synthese-Schichten. Neu kopiert aus dem lokalen Kenney-Ordner (Impact Sounds, CC
 Nachtrag 24.12.2026 (RED LIGHT, GREEN LIGHT): drei Klänge am Ende angehängt, die 37 Dateien davor sind bitgleich
 geblieben: `mk1-meow`, `mk1-squeak`, `mk1-purr`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
 
+Nachtrag 24.12.2026 (TUG OF WAR): sieben Klänge am Ende angehängt, die 40 Dateien davor sind bitgleich geblieben:
+`mk1-heave`, `mk1-whistle`, `mk1-laser`, `mk1-chitter`, `mk1-bark`, `mk1-mud`, `mk1-shake`, alle nur Synthese (eigenes
+Werk, keine Aufnahme, nichts aus dem Netz).
+
 Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--check` (vergleicht die Prüfsummen in
 `MARBLE_KIT_AUDIO.json`; dort stehen je Datei Quellen samt Prüfsumme, Anteile, Tiefpass, Länge und Spitze). Die
 Zuordnung Ereignis → Klang und das feste Mischprofil stehen in `src/scenarios/knockout/marblekit.js`; ein Level schaltet
