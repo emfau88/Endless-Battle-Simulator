@@ -1093,9 +1093,11 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'redlight', 'tugwar', 'multiply', 'lastplace', 'laptimer']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
+  // eigener Pegelzuschlag nur beim Timer, alle anderen behalten 5 dB
+  assert.deepEqual(kitLevels.filter((id) => sc.audioForParams({ mode: 'level', levelId: id }).fixedGainDb !== 5), ['laptimer']);
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
   const types = new Set(), a = new Sim({ seed: 96, params: { mode: 'level', levelId: 'lavarise', intro: 'off' }, world: PORTRAIT });
   let seq = 0;
@@ -1108,4 +1110,143 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   const spec = LEVELS.lavarise, kit = spec.kit;
   spec.kit = undefined;
   try { assert.equal(run(96, { levelId: 'lavarise' }, PORTRAIT).stateHash(), a.stateHash()); } finally { spec.kit = kit; }
+});
+
+test('Weihnachts-Short SANTA: Rennen ohne Ausscheiden, Geschenke treffen, Rakete entscheidet, Laden gleich', () => {
+  const L = LEVELS.santa, S = EBS.KnockoutSanta;
+  assert.equal(L.castN, 12); assert.ok(/in Arbeit/.test(L.menu)); assert.equal(L.rules.hunt, undefined);
+  const make = () => makeSim(EBS, { seed: 100, aspect: '9:16', params: { mode: 'level', levelId: 'santa', intro: 'off' } });
+  const a = make(); let saved = null;
+  while (a.phase !== 'end' && a.t < 40) { a.stepOnce(); if (!saved && a.t >= 8) saved = JSON.parse(JSON.stringify(a.saveState())); }
+  assert.equal(a.phase, 'end'); assert.ok(a.t > 20 && a.t < 25, `Länge ${a.t}`);
+  assert.equal(a.outList.length, 0); assert.equal(a.stats.stuck, 0); assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0);
+  assert.equal(a.roster[a.winner].name, 'SUNNY'); assert.ok(a.finalGap >= 0 && a.finalGap < 0.1);
+  const g = a.notes.filter((q) => S.KINDS.includes(q.what));
+  assert.deepEqual([...new Set(g.map((q) => q.what))].sort(), [...S.KINDS].sort());                  // alle sechs Arten
+  const last = g.filter((q) => q.t < a.winnerT).pop(); assert.equal(last.what, 'ROCKET'); assert.equal(last.rid, a.winner);
+  const el = a.stage.elements.find((e) => e.type === 'santa');
+  for (let k = 0; k < el.n; k++) assert.ok(el['gt' + k] < 0 || Math.abs(el['gt' + k] - el['ga' + k] - S.G.fly) < 0.02);
+  const b = make(); b.loadState(saved); while (b.phase !== 'end') b.stepOnce();
+  assert.equal(b.stateHash(), a.stateHash());
+});
+
+/** Ein Level zu Ende rechnen, unterwegs bei Sekunde at sichern und den Rest aus dem gesicherten Stand noch einmal. */
+function twice(levelId, seed, at) {
+  const make = () => makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId, intro: 'off' } });
+  const a = make(); let saved = null;
+  while (a.phase !== 'end' && a.t < 40) { a.stepOnce(); if (!saved && a.t >= at) saved = JSON.parse(JSON.stringify(a.saveState())); }
+  const b = make(); b.loadState(saved); while (b.phase !== 'end' && b.t < 40) b.stepOnce();
+  assert.equal(a.phase, 'end'); assert.equal(b.stateHash(), a.stateHash());
+  assert.equal(a.stats.stuck, 0); assert.equal(a.runners.reduce((s, u) => s + u.nudges, 0), 0);
+  return a;
+}
+
+test('Weihnachts-Short NAUGHTY OR NICE: jede wird geprüft, sieben werden Kohle, die Bestecherin gewinnt, Laden gleich', () => {
+  const X = EBS.KnockoutNaughty, a = twice('naughtynice', 216, 11), el = a.stage.elements.find((e) => e.type === 'judge');
+  assert.ok(a.t > 20 && a.t < 25, `Länge ${a.t}`); assert.ok(/in Arbeit/.test(LEVELS.naughtynice.menu));
+  X.GATES.forEach((q, g) => {                                                                        // je Kontrolle genau so viele wie geplant
+    const v = []; for (let k = 0; k < el.n; k++) if (el['eg' + k] === g) v.push(el['ev' + k]);
+    assert.equal(v.length, q.IN); assert.equal(v.filter((x) => x === 1).length, q.bad);
+  });
+  assert.equal(a.outList.length, X.N - 1); assert.ok(a.notes.filter((q) => q.how).every((q) => q.how === 'naughty'));
+  assert.ok(a.notes.find((q) => q.how).t > 3); assert.equal(a.winner, el.br); assert.equal(a.roster[a.winner].name, 'FERN');
+});
+
+test('Weihnachts-Short WHO LIGHTS THE TREE: niemand scheidet aus, kaputte Lampen treffen je einmal, RUBY am Schalter, Laden gleich', () => {
+  const X = EBS.KnockoutXmasTree, a = twice('xmastree', 12, 9), el = a.stage.elements.find((e) => e.type === 'bulbs');
+  assert.ok(a.t > 20 && a.t < 25.5, `Länge ${a.t}`); assert.ok(/in Arbeit/.test(LEVELS.xmastree.menu));
+  assert.equal(a.outList.length, 0); assert.equal(a.roster[a.winner].name, 'RUBY'); assert.ok(a.finalGap > 0 && a.finalGap < 0.4);
+  const zaps = a.notes.filter((q) => q.what === 'ZAPPED'); assert.ok(zaps.length >= 4 && zaps.length <= X.ZAP.on.length);
+  assert.equal(zaps.length, X.ZAP.on.filter((i) => el['zr' + i] >= 0).length);
+  assert.ok(new Set(X.LAMPS.map((_, k) => el['br' + k]).filter((r) => r >= 0)).size >= 5);            // Lampen in vielen Farben
+  assert.ok(a.cam.z < 0.4, `Zoom ${a.cam.z}`);                                                       // am Ende ist der ganze Baum im Bild
+});
+
+test('Short HOT POTATO: Berührung gibt weiter, wer sie beim Knall hat, ist raus, zwei Kartoffeln in Runde 3, Laden gleich', () => {
+  const X = EBS.KnockoutPotato, a = twice('hotpotato', 168, 10), el = a.stage.elements.find((e) => e.type === 'potato');
+  assert.ok(a.t > 20 && a.t < 25, `Länge ${a.t}`); assert.ok(/in Arbeit/.test(LEVELS.hotpotato.menu));
+  const pass = a.notes.filter((q) => q.what === 'pass'), out = a.notes.filter((q) => q.how);
+  assert.equal(a.outList.length, X.N - 1); assert.ok(out.every((q) => q.how === 'fries')); assert.ok(out[0].t > 4);  // erster Knall erst nach 4 s
+  assert.equal(X.ROUNDS.map((q) => q.n).join(), '1,1,2,1,1,1'); assert.equal(new Set(out.map((q) => q.t)).size, X.ROUNDS.length);
+  for (const q of pass) assert.ok(q.rid !== q.to && q.left > -0.02);
+  for (const q of out) { const last = pass.filter((p) => p.t <= q.t && (p.to === q.rid || p.rid === q.rid)).pop(); assert.ok(!last || last.to === q.rid, 'raus ist, wer sie zuletzt bekam'); }
+  assert.equal(a.roster[a.winner].name, 'EMBER'); assert.equal(pass[pass.length - 1].rid, a.winner);                  // im letzten Moment losgeworden
+  // kein Startplatz liegt auf einem Eigelb
+  const s = makeSim(EBS, { seed: 168, aspect: '9:16', params: { mode: 'level', levelId: 'hotpotato', intro: 'off' } });
+  for (const u of s.runners) for (const [x, y, r] of X.PAN.eggs) assert.ok(Math.hypot(u.pm.x - x, u.pm.y - y) > r + X.R);
+});
+
+test('Langvideo LAST PLACE IS OUT: 20 Runden, je Runde genau die Letzten raus, nur nahe Teile rechnen ändert nichts, Laden gleich', () => {
+  const X = EBS.KnockoutLast, L = LEVELS.lastplace, make = () => makeSim(EBS, { seed: 37, aspect: '16:9', params: { mode: 'level', levelId: 'lastplace', intro: 'off' } });
+  assert.ok(/in Arbeit/.test(L.menu)); assert.equal(X.ROUNDS.length, 20); assert.equal(X.quota.length, 20); assert.equal(X.quota[18], 2);
+  assert.equal(X.ROUNDS.filter((q) => q.out === 2).map((q) => q.id).join(), 'floors,waves,bounce');
+  const a = make(); assert.equal(a.runners.length, X.N); assert.ok(X.SLOPES.every((k) => k >= 1.9), 'jede Bahn hat Gefälle: ' + X.SLOPES);
+  // zwei Runden: genau die Letzte ist raus, niemand hängt
+  let mid = null; while (a.secNo < 2 && a.t < 90) { a.stepOnce(); if (!mid && a.t > 30) mid = a.saveState(); }
+  assert.equal(a.secNo, 2); assert.equal(a.outList.length, 2); assert.equal(a.stats.stuck, 0); assert.ok(a.world.near.length < a.world.bodies.length / 3);
+  const at = (s) => s.runners.map((u) => u.pm.x + ',' + u.pm.y).join(' ');
+  const b = make(); b.loadState(mid); while (b.t < a.t - 1e-9) b.stepOnce(); assert.equal(at(b), at(a), 'geladener Lauf gleich');
+  // mit allen Teilen gerechnet kommt dasselbe heraus
+  const p = make(), q = make(), bands = L.bands; for (let i = 0; i < 480; i++) p.stepOnce();
+  try { L.bands = 0; for (let i = 0; i < 480; i++) q.stepOnce(); } finally { L.bands = bands; } assert.equal(at(p), at(q));
+});
+
+test('Langvideo 10 MINUTE TIMER: 0:00 genau bei 600 s, danach steht die Wertung, niemand scheidet aus, Laden gleich', () => {
+  const X = EBS.KnockoutLaptimer, make = (minutes, seed = 35) => makeSim(EBS, { seed, aspect: '16:9', params: { mode: 'level', levelId: 'laptimer', intro: 'off', minutes } });
+  assert.ok(/in Arbeit/.test(LEVELS.laptimer.menu)); assert.equal(X.SETS.length, 10);
+  // je Minute ein anderer Aufbau, zuletzt immer die Schlussminute; 15 Minuten wiederholen Aufbauten, aber nie zwei gleiche hintereinander
+  for (const m of [5, 10, 15]) { const o = Array.from({ length: m }, (_, e) => X.setOf(e, m)); assert.equal(o[m - 1], 0); assert.ok(o.every((s, i) => s >= 0 && s < 10 && (!i || s !== o[i - 1])), o.join()); if (m <= 10) assert.equal(new Set(o).size, m); }
+  const el = (s) => s.stage.elements.find((e) => e.type === 'laptimer'), at = (s) => s.runners.map((u) => u.pm.x + ',' + u.pm.y).join(' ');
+  const a = make(10), A = el(a); assert.equal(a.runners.length, 12); let mid = null;
+  while (a.step < 36000 - 1) { a.stepOnce(); if (!mid && a.step === 33000) mid = a.saveState(); }          // ohne Umweg über JSON: Der laufende Stand darf den gesicherten nicht mehr ändern
+  assert.equal(A.done, 0); assert.equal(a.winner, -1); a.stepOnce();                                                  // Schritt 36.000 = 600,0 s
+  assert.ok(Math.abs(a.t - 600) < 1e-6, `Zeit ${a.t}`); assert.equal(A.done, 1); assert.equal(a.outList.length, 0);
+  // meiste Runden gewinnt, bei Gleichstand wer weiter ist; Runden und Sterne ergeben die Punkte, die letzte Minute zählt doppelt
+  const win = a.runners.findIndex((u) => u.rid === a.winner), sc = (i) => A.pts[i] + A.way[i]; assert.ok(A.pts.every((_, i) => i === win || sc(i) < sc(win))); assert.equal(A.rk[win], 0);
+  const plus = Array(12).fill(0), two = (q) => (q.two ? 2 : 1); for (const q of a.notes) if (q.kind === 'lt' && (q.what === 'lap' || q.what === 'star')) { assert.equal(!!q.two, q.t >= 540 - 0.02, `doppelt bei ${q.t}`); plus[a.runners.findIndex((u) => u.rid === q.rid)] += two(q); }
+  assert.equal(plus.join(), A.pts.join());
+  const b = make(10); b.loadState(mid); while (b.step < a.step) b.stepOnce(); assert.equal(at(b), at(a), 'geladener Lauf gleich'); assert.equal(el(b).pts.join(), A.pts.join()); assert.equal(b.stateHash(), a.stateHash());
+  // danach steht die Wertung, und das Video endet rund 20 s später
+  const end = A.pts.join() + A.rk.join() + a.winner; while (a.phase !== 'end' && a.t < 640) a.stepOnce(); assert.equal(A.pts.join() + A.rk.join() + a.winner, end); assert.ok(a.t > 619 && a.t < 622, `Länge ${a.t}`);
+});
+
+test('Short RED LIGHT, GREEN LIGHT: Wer bei Rot rollt, ist raus; Ente, Niesen und Gier kommen vor, Laden gleich', () => {
+  const X = EBS.KnockoutRedlight, a = twice('redlight', 116, 10), el = a.stage.elements.find((e) => e.type === 'redlight'), of = (w) => a.notes.filter((q) => q.what === w);
+  assert.ok(a.t > 20 && a.t < 25, `Länge ${a.t}`); assert.ok(/in Arbeit/.test(LEVELS.redlight.menu));
+  const red = of('red'), green = of('green'), hit = of('caught'), out = a.notes.filter((q) => q.how);
+  assert.ok(out.length === hit.length && out.every((q) => q.how === 'cat')); assert.ok(out[0].t > 5);               // erster Hieb erst nach 5 s
+  // erwischt wird nur bei Rot und nach der Schonfrist; vor dem nächsten Grün ist der Hieb vorbei
+  for (const q of hit) { const r = red.filter((x) => x.t <= q.t).pop(), g = green.find((x) => x.t > q.t); assert.ok(q.t - r.t >= X.C.grace - 0.02 && g.t > out.find((o) => o.rid === q.rid).t); }
+  assert.deepEqual([...new Set(hit.map((q) => q.why))].sort().join(), 'greedy,late,push,sneeze'); assert.equal(of('squeak').length, 1); assert.equal(of('achoo').length, 1);
+  const gr = hit.find((q) => q.why === 'greedy'); assert.ok(gr.left > 0 && gr.left < 12, `knapp vor dem Ziel: ${gr.left}°`);
+  assert.equal(a.roster[a.winner].name, 'LIME'); assert.ok(el['an' + a.runners.findIndex((u) => u.rid === a.winner)] >= 360);
+  // die letzte Freie bleibt immer im Spiel: jeder Lauf hat eine Siegerin
+  for (const seed of [8, 41, 90]) { const s = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'redlight', intro: 'off' } }); while (s.phase !== 'end' && s.t < 40) s.stepOnce(); assert.ok(s.winner >= 0, `Seed ${seed}`); }
+});
+
+test('Short ×2 OR ×3: jeder Tritt vervielfacht genau, das Glas platzt ab 500, das Bild spult zum Anfang zurück, Laden gleich', () => {
+  const X = EBS.KnockoutMultiply, a = twice('multiply', 93, 9), el = a.stage.elements.find((e) => e.type === 'multiply'), N = a.notes.filter((q) => q.kind === 'mul'), of = (w) => N.filter((q) => q.what === w);
+  assert.ok(a.t > 16 && a.t < 19, `Länge ${a.t}`); assert.ok(/in Arbeit/.test(LEVELS.multiply.menu)); assert.equal(a.roster.map((m) => m.name).join(), 'CANDY,GALAXY');
+  // neun Tritte ×2 gegen sechs Tritte ×3, je ein Patzer; das Bonbon gewinnt knapp
+  assert.equal(of('stomp').filter((q) => q.g === 0).length, 9); assert.equal(of('stomp').filter((q) => q.g === 1).length, 6); assert.equal(of('miss').length + of('jam').length, 2);
+  assert.equal(X.count(el, 0), 512); assert.equal(X.count(el, 1), 729); const b = of('burst'); assert.ok(b.length === 2 && b[0].g === 0 && b[1].t - b[0].t > 0.15 && b[1].t - b[0].t < 0.75);
+  assert.equal(a.winner, 0); assert.equal(a.runners.filter((u) => u.outT >= 0 && u.rid === 0).length, 0);
+  // Schleife: am Ende zeigt das Bild wieder Zeit null; niemand liegt unter der Theke oder außerhalb des Bildes
+  assert.ok(X.viewTime(el, a.t) < 0.02, `Bildzeit ${X.viewTime(el, a.t)}`); assert.equal(el.hist[0].length, 6);
+  for (let i = 0; i < el.bx.length; i++) assert.ok(el.bx[i] > 0 && el.bx[i] < 1080 && el.by[i] < X.FLOOR);
+  // jeder Lauf endet mit einer Siegerin, und der Zähler steht nur auf vollen Stufen, sobald die Teilung durch ist
+  for (const seed of [6, 41]) { const s = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'multiply', intro: 'off' } }), e = s.stage.elements.find((q) => q.type === 'multiply'); while (s.phase !== 'end' && s.t < 30) { s.stepOnce(); for (const g of [0, 1]) if (e['w' + g] >= 0 && s.t > e['w' + g] + X.C.wave + 0.02) assert.equal(X.count(e, g), X.MUL[g] ** e['g' + g]); } assert.ok(s.winner >= 0, `Seed ${seed}`); }
+});
+
+test('Short TUG OF WAR: Niemand fliegt vor der Entscheidung, das Seil entscheidet, der Winzling dreht es, Laden gleich', () => {
+  const X = EBS.KnockoutTugwar, a = twice('tugwar', 153, 14), el = a.stage.elements.find((e) => e.type === 'tugwar'), tug = a.notes.filter((q) => q.kind === 'tug' && q.what !== 'beat'), of = (w) => tug.filter((q) => q.what === w);
+  assert.ok(a.t > 20 && a.t < 22, `Länge ${a.t}`); assert.ok(/in Arbeit/.test(LEVELS.tugwar.menu));
+  assert.equal(a.roster.map((m) => m.name).join(), 'RUBY,EMBER,SUNNY,ROSIE,COBALT,AQUA,MINT,FERN');                   // castPick: vier Katzen, vier Hunde
+  // Drehbuch: erst lenkt es die Katzen ab, dann die Hunde, dann kommt der Riese zu den Katzen und der Winzling zu den Hunden
+  assert.equal(tug.filter((q) => ['go', 'lure', 'big', 'tiny', 'yank', 'win', 'shake'].includes(q.what)).map((q) => q.what + (q.g === undefined ? '' : q.g)).join(), 'go,lure0,lure1,big0,tiny1,yank1,win1,shake');
+  const win = of('win')[0], out = a.notes.filter((q) => q.how);
+  assert.ok(out.length === 4 && out.every((q) => q.how === 'mud' && q.t > win.t && q.rid < 4)); assert.equal(of('splash').length, 5); assert.ok(of('splash')[4].big);
+  assert.ok(win.tiny && win.margin > 0.85 * X.L && el.Dw >= X.L, `Rand ${win.margin}`); assert.ok(a.winner >= 4);           // Hunde hingen fast im Schlamm
+  // jeder Lauf hat eine Entscheidung, und sie fällt immer am Rand
+  for (const seed of [8, 41, 90]) { const s = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'tugwar', intro: 'off' } }), e = s.stage.elements.find((q) => q.type === 'tugwar'); while (s.phase !== 'end' && s.t < 45) s.stepOnce(); assert.ok(s.winner >= 0 && Math.abs(e.Dw) >= X.L, `Seed ${seed}`); assert.equal(e.Dw > 0, s.winner >= 4); }
 });

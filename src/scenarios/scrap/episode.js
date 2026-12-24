@@ -6,7 +6,11 @@
   'use strict';
   const { clamp, num, bool, hashSeed, fnv1a } = EBS.util;
   const EVENT_LIMIT = 4096;
-  const normalizeParams = (p = {}) => withShort(p, {
+  // Pokal (cup.js): feste Regeln, die Arena wechselt im Ablauf; die Felder arena, rulesVersion und items sind vorgegeben.
+  const normalizeParams = (p = {}) => p.episodeMode === 'cup' ? {
+    rulesVersion: 'v4', episodeMode: 'cup', arena: 'yard', workshop: false, repeatRounds: true,
+    endPauseSec: clamp(Math.round(num(p.endPauseSec, 4)), 2, 8), items: 'rockets',
+  } : withShort(p, {
     rulesVersion: p.rulesVersion === 'v4' ? 'v4' : p.arena === 'sunshine' ? 'v3' : ['v2','v3'].includes(p.rulesVersion) ? p.rulesVersion : 'classic',
     episodeMode: p.episodeMode === 'tournament' ? 'tournament' : 'endless',
     arena: Object.hasOwn(EBS.ScrapRules.arenas, p.arena) ? p.arena : 'yard',
@@ -322,11 +326,13 @@
     }
     destroy() { this.events.length = 0; }
   }
+  // Der Pokal ist eine eigene Episode in cup.js; alle anderen Formate bleiben bei der bisherigen.
+  const createEpisode = ctx => normalizeParams(ctx.params).episodeMode === 'cup' ? new EBS.ScrapCup.Episode(ctx) : new Episode(ctx);
   // Same pure simulation in live UI and export preflight. Bounded chunks allow
   // UI updates/cancellation; no images or audio are created during planning.
   function createExportPlan(cfg, world) {
     if (!hasNaturalEnd(cfg, world)) return null;
-    const sim = new Episode({ seed: cfg.seed, params: cfg.params, world, timeScale: cfg.video.tempo });
+    const sim = createEpisode({ seed: cfg.seed, params: cfg.params, world, timeScale: cfg.video.tempo });
     return { advance() {
       for (let i = 0; i < 1200 && sim.phase !== 'ended'; i++) sim.stepOnce();
       if (sim.step > 1200 * 60) throw new Error('Ablauf überschreitet die maximale Laufzeit.');
@@ -339,10 +345,10 @@
   // Turnier und Short enden von selbst; die Videolänge folgt aus der Simulation.
   function hasNaturalEnd(cfg, world) {
     const p = normalizeParams(cfg.params);
-    if (p.episodeMode === 'tournament') return true;
+    if (p.episodeMode === 'tournament' || p.episodeMode === 'cup') return true;
     if (p.layout !== 'short') return false;
     const size = world || (cfg.video ? EBS.videoSize(cfg.video) : null);
     return !size || (size.h ?? size.logicalHeight) > (size.w ?? size.logicalWidth);
   }
-  EBS.Scrap = { Episode, normalizeParams, layout, EVENT_LIMIT, createExportPlan, hasNaturalEnd, SHORT_END_SEC, SLOW, SHORT_SEEDS, castSeed, LONG_SEEDS, castTournamentSeed };
+  EBS.Scrap = { Episode, createEpisode, observe, normalizeParams, layout, EVENT_LIMIT, createExportPlan, hasNaturalEnd, SHORT_END_SEC, SLOW, SHORT_SEEDS, castSeed, LONG_SEEDS, castTournamentSeed };
 })();

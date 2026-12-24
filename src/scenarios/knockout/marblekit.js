@@ -42,6 +42,20 @@
     kit_gulp: { label: 'Schlange schluckt (Fang)', ...S('mk1-gulp', 0.22, { detune: 0.4, minGap: 0.4 }) },
     kit_dig: { label: 'Schlange taucht in den Sand', ...S('mk1-dig', 0.2, { detune: 0.3, minGap: 1 }) },
     kit_burst: { label: 'Schlange taucht auf', ...S('mk1-burst', 0.22, { detune: 0.3, minGap: 1 }) },
+    // RED LIGHT, GREEN LIGHT: Katze wacht auf, Ente quietscht, Katze schnurrt
+    kit_meow: { label: 'Katze wacht auf (Miau)', ...S('mk1-meow', 0.19, { detune: 0.7, minGap: 0.5 }) },
+    kit_squeak: { label: 'Quietsche-Ente', ...S('mk1-squeak', 0.18, { detune: 0.2, minGap: 0.5 }) },
+    kit_purr: { label: 'Katze schnurrt', ...S('mk1-purr', 0.1, { detune: 0, minGap: 2 }) },
+    // TUG OF WAR: CATS VS DOGS: Pfiff, Ablenkungen, Riese, Winzling, Schlamm, Schütteln (Miau und Wuff je Größe verstimmt)
+    kit_plop: { label: 'Platsch in den Schlamm (Stufe je Figur)', ...S('mk1-mud', 0.24, { detune: 0.2, minGap: 0.08, scale: [-7, 0, 2, 4, 5, 7] }) },
+    kit_shake: { label: 'Nasses Fell schüttelt sich', ...S('mk1-shake', 0.22, { detune: 0, minGap: 2 }) },
+    kit_whistle: { label: 'Schiedsrichter pfeift', ...S('mk1-whistle', 0.12, { detune: 0, minGap: 2 }) },
+    kit_laser: { label: 'Laserpunkt taucht auf', ...S('mk1-laser', 0.16, { detune: 0, minGap: 2 }) },
+    kit_chitter: { label: 'Eichhörnchen schnattert', ...S('mk1-chitter', 0.17, { detune: 0, minGap: 2 }) },
+    kit_bigmeow: { label: 'Riesenkatze (Miau tief)', ...S('mk1-meow', 0.24, { semis: -8, detune: 0, minGap: 2 }) },
+    kit_bigwoof: { label: 'Riesenhund (Wuff tief)', ...S('mk1-bark', 0.24, { semis: -8, detune: 0, minGap: 2 }) },
+    kit_mew: { label: 'Kätzchen (Miau hoch)', ...S('mk1-meow', 0.17, { semis: 6, detune: 0, minGap: 2 }) },
+    kit_yip: { label: 'Welpe (Wuff hoch)', ...S('mk1-bark', 0.18, { semis: 8, detune: 0, minGap: 2 }) },
     cue_bubble: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },
     cue_rumble: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },
     cue_crackle: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },
@@ -58,6 +72,28 @@
     traps: { label: 'Fallen zu', ...S(vars('gate', 2), 0.26, { semis: -3, minGap: 1 }) },
     fall: { label: 'Sturz im Finale', ...S('mk1-out', 0.22, { semis: -3, detune: 0.4, minGap: 0.5 }) },
     plank: { label: 'Planke löst sich', ...S(vars('roll', 2), 0.3, { detune: 0.6, minGap: 0.2 }) },
+    kit_heave: { label: 'Zug am Seil (Katzen höher, Hunde tiefer)', ...S('mk1-heave', 0.14, { detune: 0.5, minGap: 0.12, scale: [3, -2] }) },
+    // 10 MINUTE TIMER (levels/laptimer.js): eigene Dateien lt1-*, alles leise; Glocke und Umbau haben Vorrang
+    lt_bell: { label: 'Glocke bei 0:00 (Timer)', ...S('lt1-bell', 0.2, { detune: 0, minGap: 2 }) },
+    lt_final: { label: 'Schlussminute beginnt (Timer)', ...S('lt1-bell', 0.2, { semis: 5, detune: 0, minGap: 2 }) },
+    lt_shift: { label: 'Umbau der Strecke (Timer)', ...S('lt1-shift', 0.24, { detune: 0.3, minGap: 1 }) },
+    lt_tick: { label: 'Ticken der letzten zehn Sekunden (Timer)', ...S('lt1-tick', 0.2, { detune: 0, minGap: 0.3, scale: [0, 3] }) },
+    lt_turbo: { label: 'Rad läuft schneller (Timer)', ...S('mk1-turbo', 0.13, { semis: -4, detune: 0, minGap: 2 }) },
+    lt_star: { label: 'Stern erscheint, Stern geholt (Timer)', ...S('mk1-pickup-1', 0.17, { detune: 0, minGap: 0.4, scale: [-5, 0] }) },
+    lt_lead: { label: 'Neue Führende (Timer)', ...S('lt1-lead', 0.13, { detune: 0, minGap: 1.5 }) },
+    lt_fire: { label: 'Feuerwerk (Timer)', ...S('lt1-fire', 0.17, { detune: 1.5, minGap: 0.3 }) },
+    lt_lap: { label: 'Runde voll (Timer)', ...S('lt1-lap', 0.085, { detune: 0, minGap: 0.35, scale: [0, 4] }) },
+    // ×2 OR ×3 (levels/multiply.js): Tritte steigen mit jeder Stufe, das kleine Bonbon höher als der dicke Planet
+    kit_flood: { label: 'Erstes Glas platzt, Murmeln prasseln', ...S('mk1-flood', 0.34, { detune: 0, minGap: 1 }) },
+    kit_flood2: { label: 'Zweites Glas platzt (leiser)', ...S('mk1-flood', 0.2, { semis: -2, detune: 0, minGap: 1 }) },
+    kit_rewind: { label: 'Zurückspulen', ...S('mk1-rewind', 0.16, { detune: 0, minGap: 1 }) },
+    kit_stomp2: { label: 'Tritt ×2 (steigt je Stufe)', ...S('mk1-stomp', 0.2, { detune: 0, minGap: 0.2, scale: [0, 2, 4, 7, 9, 12, 14, 16, 19] }) },
+    kit_stomp3: { label: 'Tritt ×3 (tiefer, steigt je Stufe)', ...S('mk1-stomp', 0.27, { detune: 0, minGap: 0.2, scale: [-12, -10, -8, -5, -3, 0] }) },
+    kit_jam: { label: 'Knopf klemmt', ...S('mk1-spring-0', 0.2, { semis: -7, detune: 0.2 }) },
+    kit_slip: { label: 'Danebengetreten', ...S('mk1-squeak', 0.13, { semis: -3, detune: 0.2 }) },
+    kit_crack: { label: 'Glas bekommt einen Sprung (weich)', ...S('mk1-snap', 0.13, { detune: 0.2, minGap: 0.1, scale: [-4, -1] }) },
+    kit_popmany: { label: 'Babys teilen sich (viele)', ...S('mk1-pops-1', 0.12, { detune: 0.4, minGap: 0.1 }) },
+    kit_popfew: { label: 'Babys teilen sich (wenige)', ...S('mk1-pops-0', 0.11, { detune: 0.4, minGap: 0.1 }) },
     // Aufprall (Vorrang danach; Dichte begrenzt der Mischplan)
     hit_track: { label: 'Murmel trifft Bahn', ...S([...vars('hit-light', 3), ...vars('hit-mid', 2)], 0.3, { ref: 0.6, detune: 0.8, minGap: 0.03 }) },
     hit_marble: { label: 'Murmel trifft Murmel', ...S(vars('marble', 3), 0.17, { ref: 0.6, detune: 0.6, minGap: 0.085 }) },
@@ -82,8 +118,16 @@
       if (w === 'TURBO') return ['kit_pickup', 'kit_turbo'];
       if (w === 'ROCKET') return ['kit_pickup', 'kit_rocket'];
       if (w === 'BOING') return ['kit_spring'];
+      if (w === 'SWAP') return ['kit_pickup', 'kit_whoosh'];                                             // Geschenke (levels/santa.js)
+      if (w === 'NICE') return ['kit_pickup'];                                                           // Urteil (levels/naughty.js)
+      if (w === 'ZAPPED') return ['cue_zap'];                                                            // kaputte Lampe (levels/xmastree.js)
+      if (w === 'COOKIE') return ['kit_gulp', 'kit_boost'];
+      if (w === 'BOUNCE' || w === 'SPEED STRIP') return [];                                              // Trampolin klingt schon selbst
     }
     if (note.kind === 'bad' && note.what === 'CRUMBLE') return ['kit_crumble'];
+    if (note.kind === 'bad' && note.what === 'BONK') return ['kit_spring', 'kit_thud'];
+    if (note.kind === 'bad' && note.what === 'SNOW BOMB') return ['kit_burst'];
+    if (note.kind === 'bad' && note.what === 'FROZEN') return ['cue_freeze'];
     if (note.kind === 'phew') return ['kit_phew'];
     if (note.kind === 'winner') return ['kit_confetti'];
     const t = C.cueOf(note);
