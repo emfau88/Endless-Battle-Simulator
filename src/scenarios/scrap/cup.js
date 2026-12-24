@@ -14,13 +14,20 @@
   // Neue Namen nur im Pokal (Reihenfolge wie die Roboternummern der Runde)
   const NAMES = ['BLAZE', 'ZIGGY', 'NUGGET', 'PICKLE'];
   const TRAITS = ['SMASHES EVERYTHING', 'ONE EYE, NEVER BLINKS', 'BIG BELLY, BIG ROCKETS', 'TOO FAST TO CATCH'];
+  // Geprüfte Seeds (scripts/scrap-cup-casting.mjs, gerechnet in Chromium). Nach jeder Änderung an Regeln oder Fahren neu suchen.
+  const SEEDS = [226, 144, 54];
   // Fahren im Pokal: kürzer stehen, dafür mehr unterwegs sein. Kurze Wege nach hinten fährt der Roboter rückwärts,
   // statt sich jedes Mal ganz umzudrehen (gemessen auf allen vier Karten, siehe Bericht).
-  const DRIVING = { dwell: .7, backAngle: 1.9, backExit: 1.2, backMax: 190, backSpeed: .8 };
+  // Dazu ein flüssiger Fahrstil: Wer eine Stellung gewählt hat, fährt sie zu Ende und schießt dabei, statt bei jeder
+  // Bewegung des Gegners neu zu wählen. `near` AE vor dem Ziel wird schon die nächste Stellung gewählt, möglichst in
+  // Fahrtrichtung (`ahead`) und `leg` AE entfernt; `patience` Sekunden Zugabe, dann gilt das Ziel als verpasst.
+  const DRIVING = { dwell: .7, backAngle: 1.9, backExit: 1.2, backMax: 190, backSpeed: .8, near: 46, ahead: 1.1, leg: 190, patience: 1.2,
+    // Stau: Wer `jamSec` lang Nase an Nase mit einem anderen Roboter steht, setzt zurück und fährt woanders hin
+    jamSec: .25, jamNear: 64, avoidSec: 1.4 };
   // Letzte Runde jeder Arena: Raketen von Anfang an und dreimal so schnell nachgeliefert
   const RUSH = { first: [1.8, 1.8], period: 3 };
-  // Weniger als vier Roboter: Schaden so, dass Duelle rund 20 s und ein Stechen zu dritt rund 25 s dauern
-  const PACE = { 3: { damage: .95, duel: .8 }, 2: { duel: .75 } };
+  // Schaden, gemessen mit dem flüssigen Fahrstil: Runden zu viert rund 32 s, Duelle und Stechen rund 20 s
+  const PACE = { 4: { opening: 1.55, damage: .34, duel: .66 }, 3: { damage: .85, duel: .7 }, 2: { duel: .55 } };
 
   class CupRound extends T.Round {
     constructor(options) {
@@ -33,7 +40,7 @@
         this.pads.forEach((pad, i) => { pad.readyIn = RUSH.first[i]; pad.period = RUSH.period; });
       }
       for (const r of this.robots) {
-        r.name = NAMES[r.id]; r.odo = 0; r.backing = false;
+        r.name = NAMES[r.id]; r.odo = 0; r.backing = false; r.jam = 0; r.avoid = null; r.avoidUntil = 0;
         r.modules = [...(options.parts?.[r.id] || [])]; r.reloadFactor = 1;
         for (const key of r.modules) {
           const m = MODULES[key];
@@ -76,6 +83,48 @@
         c.x = x - c.w / 2; c.y = y - c.h / 2; c.openAt = times[slot];
       }
     }
+    // Nächste Stellung: Punkte rund um den Gegner, freie Sicht, gut erreichbar, möglichst geradeaus weiter
+    _flowGoal(r, target) {
+      const band = T.BEHAVIOUR.range[r.weapon.kind], scale = T.CHARACTERS[r.id % 4].range, lo = band[0] * scale, hi = band[1] * scale;
+      const now = Math.hypot(r.x - target.x, r.y - target.y), bearing = Math.atan2(r.y - target.y, r.x - target.x), D = DRIVING;
+      const others = this.robots.filter(o => o !== r && o !== target && o.alive && !o.caged);
+      const avoid = r.avoid !== null && this.t < r.avoidUntil ? this.robots[r.avoid] : null, away = avoid ? Math.atan2(r.y - avoid.y, r.x - avoid.x) : 0;
+      let best = null, score = Infinity;
+      for (const [ring, extra] of [[clamp(now, lo, hi), 0], [clamp(now, lo, hi) * .72, .2], [Math.max(90, lo * .5), .45]]) for (let k = 0; k < 16; k++) {
+        const a = bearing + k * Math.PI / 8, x = target.x + Math.cos(a) * ring, y = target.y + Math.sin(a) * ring;
+        if (!this._freeAt(x, y)) continue;
+        const far = Math.hypot(x - r.x, y - r.y); if (far < D.near + 30) continue;
+        let v = extra + Math.abs(far - D.leg) / 260 + D.ahead * Math.abs(angleDiff(Math.atan2(y - r.y, x - r.x), r.heading)) / Math.PI;
+        if (this._blocked(x, y, target.x, target.y, T.PATH.smooth)) v += 1;
+        if (!this._walkable(r.x, r.y, x, y)) v += .35;
+        if (others.some(o => Math.hypot(o.x - x, o.y - y) < 90)) v += .3;
+        if (avoid) v += 1.2 * Math.max(0, Math.abs(angleDiff(Math.atan2(y - r.y, x - r.x), away)) - .9);
+        if (v < score - 1e-9) { score = v; best = [x, y]; }
+      }
+      return best || [target.x, target.y];
+    }
+    // Entscheiden im Pokal: Rakete holen geht vor, sonst gilt das gewählte Ziel, bis es erreicht oder verpasst ist
+    _think(r) {
+      if (!r.weapon) { super._think(r); return; }
+      r.thinkIn = .3 + this.rng.next() * .15;
+      const now = this.t, { w, h, edge } = this.bounds, rocket = now < r.avoidUntil ? null : this._rocketGoal(r), target = this._chooseTarget(r);
+      if (rocket) { r.mode = 'fetch'; r.goalUntil = 0; r.goalX = rocket.x; r.goalY = rocket.y; }
+      else if (!target) r.mode = 'idle';
+      else {
+        const low = r.hp / r.maxHp < T.CHARACTERS[r.id % 4].coverHp, left = Math.hypot(r.goalX - r.x, r.goalY - r.y);
+        const going = (r.mode === 'attack' || r.mode === 'cover') && now < r.goalUntil && left > DRIVING.near && !r.nudge;
+        if (!going) {
+          // Angeschlagen: einmal hinter Deckung fahren, danach wieder angreifen
+          const cover = low && r.mode !== 'cover' && now >= r.coverBlock ? this._coverGoal(r) : null;
+          const goal = cover || this._flowGoal(r, target);
+          r.mode = cover ? 'cover' : 'attack'; r.nudge = false; if (cover) r.coverBlock = now + this.pace.coverPause;
+          [r.goalX, r.goalY] = goal; r.goalFor = target.id;
+          r.goalUntil = now + this._travel(r.x, r.y, r.goalX, r.goalY) / r.speed + DRIVING.patience;
+        }
+      }
+      r.goalX = clamp(r.goalX, edge + r.r + 5, w - edge - r.r - 5); r.goalY = clamp(r.goalY, edge + r.r + 5, h - edge - r.r - 5);
+      this._plan(r, !r.path);
+    }
     _shoot(r) {
       const shots = this.stats.shots;
       super._shoot(r);
@@ -88,6 +137,8 @@
       if (r.mode !== 'fetch' && Math.hypot(r.vx, r.vy) < 8 && this.t - Math.max(r.shotAt ?? -9, r.nudgedAt ?? -9) > this.pace.idleSec) {
         r.nudge = true; r.nudgedAt = this.t; r.thinkIn = 0;
       }
+      // Kurz vor dem Ziel gleich weiterplanen: Der Roboter rollt durch, statt anzuhalten
+      if (r.mode !== 'fetch' && r.weapon && r.thinkIn < .28 && Math.hypot(r.goalX - r.x, r.goalY - r.y) < DRIVING.near) r.thinkIn = 0;
       if (r.thinkIn <= 0) this._think(r);
       r.thinkIn -= dt;
       const D = T.DRIVE, want = this._desired(r);
@@ -109,6 +160,9 @@
       r.x += r.vx * dt; r.y += r.vy * dt;
       this._resolveRobot(r);
       this._checkStuck(r);
+      const block = want.speed > 0 && Math.hypot(r.vx, r.vy) < 14 && this.t >= r.avoidUntil ? this.robots.find(o => o !== r && o.alive && !o.caged && Math.hypot(o.x - r.x, o.y - r.y) < DRIVING.jamNear) : null;
+      r.jam = block ? r.jam + dt : 0;
+      if (block && r.jam > DRIVING.jamSec) { r.jam = 0; r.avoid = block.id; r.avoidUntil = this.t + DRIVING.avoidSec; r.nudge = true; r.thinkIn = 0; if (r.mode === 'fetch') r.mode = 'attack'; }
       r.odo += (drive < 0 ? -1 : 1) * Math.hypot(r.x - x, r.y - y) + Math.abs(angleDiff(r.heading, h)) * 14;
     }
     _pathLeft(r) {
@@ -272,5 +326,5 @@
   CupEpisode.INTRO = { steps: [1.9, 2.8, 3.7, 4.6], call: 5.6 };
   CupEpisode.WORKSHOP = { first: 1.3, gap: 1.05 };
 
-  EBS.ScrapCup = { CUP, NAMES, TRAITS, DRIVING, RUSH, PACE, Round: CupRound, Episode: CupEpisode };
+  EBS.ScrapCup = { CUP, NAMES, TRAITS, SEEDS, DRIVING, RUSH, PACE, Round: CupRound, Episode: CupEpisode };
 })();

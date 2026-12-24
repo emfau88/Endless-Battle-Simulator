@@ -8,6 +8,7 @@
 //   5. jede Runde dauert 11–50 s, das Video 9:00–10:30 Minuten
 //   6. kein Hänger ab 2 s (alle stehen, niemand schießt)
 //   node scripts/scrap-cup-casting.mjs --from 1 --to 250 --top 12
+//   node scripts/scrap-cup-casting.mjs --story 111,136   Drehbuch einzelner Seeds, Runde für Runde
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { launchBrowser, openExportPage } from '../lib/browser.mjs';
@@ -52,7 +53,8 @@ export function judgeCup(r) {
 
 async function main() {
   const arg = (name, fallback) => { const i = process.argv.indexOf('--' + name); return i > 0 && process.argv[i + 1] ? Number(process.argv[i + 1]) : fallback; };
-  const from = arg('from', 1), to = arg('to', 250), top = arg('top', 12), seeds = Array.from({ length: to - from + 1 }, (_, i) => from + i), rows = [], N = ['BLAZE', 'ZIGGY', 'NUGGET', 'PICKLE'];
+  const from = arg('from', 1), to = arg('to', 250), top = arg('top', 12), at = process.argv.indexOf('--story'), story = at > 0 ? process.argv[at + 1].split(',').map(Number) : null,
+    seeds = story || Array.from({ length: to - from + 1 }, (_, i) => from + i), rows = [], N = ['BLAZE', 'ZIGGY', 'NUGGET', 'PICKLE'];
   const browser = await launchBrowser({ gpu: false });
   try {
     const { page, errors } = await openExportPage(browser, { scenario: 'scrap', seed: 1, video: { aspect: '16:9', resolution: 720 } });
@@ -60,6 +62,14 @@ async function main() {
     for (let i = 0; i < seeds.length; i += 2) { rows.push(...await page.evaluate(([list, params]) => window.castCups(window.EBS, list, params), [seeds.slice(i, i + 2), PARAMS])); if (errors.length) throw errors[0]; }
   } finally { await browser.close(); }
   rows.forEach(judgeCup);
+  if (story) {
+    for (const r of rows) {
+      console.log(`\nSeed ${r.seed} · ${r.length.toFixed(2)} s · Sieger ${N[r.champion]} · erfüllt ${r.checks.map(Number).join('')} · größter Hänger ${r.hang.toFixed(1)} s`);
+      for (const x of r.rounds) console.log(`${String(x.round).padStart(2)} ${x.kind.padEnd(8)}${x.arena.padEnd(11)}${x.rush ? 'RUSH' : '    '} ${x.start.toFixed(1)}–${x.end.toFixed(1)} (${(x.end - x.start).toFixed(1)}) ${N[x.winner].padEnd(7)}${(x.hp * 100).toFixed(0).padStart(3)} % · K.o. ${x.ko.map(id => N[id][0]).join('')} · ${x.points.join('/')}`);
+      console.log(r.chapters.map(c => `${Math.floor(c.timeSec / 60)}:${String(Math.floor(c.timeSec % 60)).padStart(2, '0')} ${c.title}`).join(' | '));
+    }
+    return;
+  }
   const median = list => [...list].sort((a, b) => a - b)[list.length >> 1], champions = [0, 0, 0, 0], wins = [0, 0, 0, 0];
   for (const r of rows) { if (r.champion !== null) champions[r.champion]++; r.wins.forEach((w, i) => { wins[i] += w; }); }
   console.log(`${rows.length} Pokale · Länge Median ${median(rows.map(r => r.length)).toFixed(0)} s · Pokalsiege ${champions.join('/')} · Rundensiege ${wins.join('/')} · Stechen ${rows.filter(r => r.playoff).length} · größter Hänger ${Math.max(...rows.map(r => r.hang)).toFixed(1)} s`);

@@ -10,7 +10,9 @@
   // Einschwingen mit leichtem Überschießen
   const pop = u => { u = clamp01(u); return u === 0 ? 0 : 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2; };
   const ARENA_NAMES = { yard: 'SCRAPYARD', foundry: 'FOUNDRY', crossroads: 'CROSSROADS', sunshine: 'SUNNY YARD' };
-  const FLOOR = { yard: ['#7d6340', '#5f4a30', '#3b2d1f', 'rgba(255,190,110,.35)'], foundry: ['#7c3f2c', '#5a2b22', '#351a18', 'rgba(255,120,70,.35)'], crossroads: ['#3d7f8c', '#285f70', '#17394a', 'rgba(110,220,255,.3)'] };
+  const FLOOR = { yard: ['#7d6340', '#5f4a30', '#3b2d1f', 'rgba(255,190,110,.35)'], foundry: ['#3a302e', '#2a2325', '#191619', 'rgba(255,170,120,.14)'], crossroads: ['#6a5f94', '#4d4574', '#2b2746', 'rgba(190,160,255,.28)'] };
+  // Wirkung der Ausbauteile in Worten, die man in einer Sekunde versteht
+  const PART_TEXT = { plating: ['MORE ARMOR', 'a bit slower'], drive: ['MORE SPEED', 'less armor'], capacitor: ['FASTER FIRE', 'less armor'] };
   const PARTY = ['#ff725e', '#54dce8', '#ffce63', '#b0e779', '#ffffff', '#c49bff'];
 
   function write(g, value, x, y, size, color = '#ffffff', align = 'center', outline = .2) {
@@ -19,6 +21,8 @@
     g.fillStyle = color; g.fillText(value, x, y); g.restore();
   }
   const widthOf = (g, value, size) => { g.save(); g.font = `900 ${size}px ${HEAVY}`; const w = g.measureText(value).width; g.restore(); return w; };
+
+  const star5 = (g, x, y, r) => { g.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * .5 : r, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); };
 
   class CupArena extends ArenaRenderer {
     _robot(g, robot, t) {
@@ -115,7 +119,7 @@
       if (s.phase === 'running') { this._koWords(g); this._roundTitle(g, start); }
       if (start < .3) this._iris(g, start / .3); else if (left < .28) this._iris(g, left / .28);
     }
-    // Jede Industriekarte bekommt eine eigene Farbstimmung (rostiger Sand, Glut, kühles Blaugrün). Nur der Boden wird
+    // Jede Industriekarte bekommt eine eigene Farbstimmung (heller Sand, dunkles Gusseisen, Violett: Farben, die kein Roboter trägt). Nur der Boden wird
     // eingefärbt; Deckung, Roboter und Effekte bleiben, wie sie sind.
     _floorMood() {
       const s = this.sim, l = this.layout, arena = s.cfg.arena, mood = FLOOR[arena]; if (!mood) return;
@@ -166,7 +170,7 @@
     _story() {
       const s = this.sim, c = s.cup, id = s.roundSim.winner, log = s.cupLog, now = log.at(-1);
       if (id === null) return 'NOBODY SCORES';
-      if (c.kind === 'final') return c.champion !== null ? 'WINS THE CUP!' : Math.min(...c.finalists.map(f => c.finalWins[f])) === 1 ? 'IT\'S ALL TIED UP!' : 'ONE MORE WIN FOR THE CUP';
+      if (c.kind === 'final') return c.champion !== null ? 'THE CUP IS MINE!' : Math.min(...c.finalists.map(f => c.finalWins[f])) === 1 ? 'IT\'S ALL TIED UP!' : 'ONE MORE WIN FOR THE CUP';
       if (c.kind === 'playoff') return 'GOES TO THE FINAL!';
       const before = s.wins.map((v, i) => v - (i === id ? 1 : 0)), best = Math.max(...before.filter((_, i) => i !== id));
       if (now.hp < .08) return 'BARELY ALIVE!';
@@ -200,7 +204,7 @@
       if (c.kind !== 'playoff') field.forEach((f, i) => {
         const x = x0 + i * gap, fresh = f === id && t > 1.25 ? 1 + .5 * Math.max(0, 1 - (t - 1.25) / .35) : 1;
         g.drawImage(A.portrait(f, f === id ? 'joy' : 'normal'), x - 34, 32, 64, 64); g.save(); g.translate(x + 60, 65); g.scale(fresh, fresh); write(g, String(this._points(f)), 0, 0, 50, f === id ? '#ffd34d' : '#e6eef1', 'center', .12); g.restore();
-        if (f === id && t > .75 && t < 1.25) { const u = ease((t - .75) / .5); g.save(); g.translate(-316 + (x + 60 + 316) * u, -60 + 125 * u - Math.sin(Math.PI * u) * 90); g.rotate(u * 5); A.star(g, 0, 0, 40 - 12 * u); paint(g, '#ffd34d', 5); g.restore(); }
+        if (f === id && t > .75 && t < 1.25) { const u = ease((t - .75) / .5); g.save(); g.translate(-316 + (x + 60 + 316) * u, -60 + 125 * u - Math.sin(Math.PI * u) * 90); g.rotate(u * 5); star5(g, 0, 0, 40 - 12 * u); paint(g, '#ffd34d', 5); g.restore(); }
       });
       g.restore();
     }
@@ -218,11 +222,11 @@
         g.drawImage(A.portrait(f, !alive ? 'dead' : won ? 'joy' : hp < 1 / 3 ? 'worried' : 'normal'), x + 4, y0 + H / 2 - 32, 64, 64);
         const compact = W < 300, nx = x + 76, size = compact ? 21 : 26; write(g, CUP.NAMES[f], nx, y0 + 19, size, alive ? C.text : '#73828c', 'left', 0);
         if (!compact) robot.modules.forEach((m, j) => { g.globalAlpha = alive ? 1 : .45; A.part(g, m, nx + widthOf(g, CUP.NAMES[f], size) + 26 + j * 31, y0 + 18, .4, 0); g.globalAlpha = 1; });
-        const bw = W - 76 - (compact ? 56 : 84); rect(g, nx, y0 + H - 25, bw, 14, 7); g.fillStyle = '#060c12'; g.fill();
+        const bw = W - 76 - (compact ? 56 : c.kind === 'final' ? 136 : 84); rect(g, nx, y0 + H - 25, bw, 14, 7); g.fillStyle = '#060c12'; g.fill();
         if (alive && hp > 0) { rect(g, nx, y0 + H - 25, Math.max(8, bw * hp), 14, Math.min(7, bw * hp / 2)); g.fillStyle = hp < .3 ? '#ff5a3c' : C.text; g.fill(); rect(g, nx + 4, y0 + H - 23, Math.max(0, bw * hp - 8), 4, 2); g.fillStyle = rgba('#ffffff', .4); g.fill(); }
         else write(g, 'K.O.', nx + bw / 2, y0 + H - 18, 16, '#93a1aa', 'center', 0);
         const px = x + W - (compact ? 26 : 40);
-        if (c.kind === 'final') for (let j = 0; j < 2; j++) { A.star(g, px - 34 + j * 42, y0 + H / 2, 21); paint(g, j < this._points(f) ? '#ffd34d' : '#2b3c4d', 3.5); }
+        if (c.kind === 'final') for (let j = 0; j < 2; j++) { star5(g, px - 40 + j * 50, y0 + H / 2 + 1, 24); paint(g, j < this._points(f) ? '#ffd34d' : '#2b3c4d', 3.5, j < this._points(f) ? INK : '#5f7486'); }
         else { const p = this._points(f), lead = p === top && p > 0; write(g, String(p), px, y0 + H / 2 + 1, compact ? 38 : 46, lead ? '#ffd34d' : '#ffffff', 'center', .1); }
       });
     }
@@ -291,7 +295,7 @@
       const s = this.sim, c = s.cup, W = CUP.Episode.WORKSHOP, xs = [270, 730, 1190, 1650], y = 806, order = s.ranking(), top = s.wins[order[0]]; this._garage(g);
       write(g, `WORKSHOP ${c.arenaIndex + 1}`, 960, 74, 96, '#ffd34d', 'center', .18); write(g, 'ONE NEW PART FOR EVERY ROBOT', 960, 150, 34, '#ffffff', 'center', .2);
       c.awards.forEach((a, i) => {
-        const id = a.team, x = xs[id], at = W.first + i * W.gap, done = t >= at, u = t - at, m = EBS.ScrapRules.modules[a.module], [plus, minus] = m.note.split(' / ');
+        const id = a.team, x = xs[id], at = W.first + i * W.gap, done = t >= at, u = t - at, [plus, minus] = PART_TEXT[a.module];
         oval(g, x, y + 16, 196, 40); paint(g, '#23282f', 6); oval(g, x, y + 4, 196, 40); paint(g, lin(g, x - 190, 0, x + 190, 0, [0, '#8b95a0'], [.4, '#dbe2e7'], [1, '#69737e']), 6); oval(g, x, y + 4, 168, 31); g.strokeStyle = LOOK[id].base; g.lineWidth = 9; g.stroke();
         const old = c.parts[id].filter(p => p !== a.module);
         A.front(g, id, x, y + 6, 1.36, { t, mood: done ? 'joy' : t > at - .8 ? 'shock' : 'normal', look: done ? [0, 0] : [0, t > at - 1 ? -1 : 0], squash: u > 0 && u < .7 ? .13 * Math.exp(-u * 5) * Math.cos(u * 24) : Math.sin(t * 6 + id) * .012, lift: u > .7 ? Math.abs(Math.sin(u * 6)) * 14 * clamp01(2 - u) : 0,
@@ -301,7 +305,7 @@
         rect(g, x - 42, 192, 84, 40, 9); paint(g, '#33414c', 6);
         if (u > 0 && u < .5) for (let j = 0; j < 14; j++) { const a2 = j / 14 * TAU + noise(id, j), d0 = 60 + 190 * ease(u / .5); line(g, x + Math.cos(a2) * d0, y - 150 + Math.sin(a2) * d0 * .8, x + Math.cos(a2) * (d0 + 34 * (1 - u * 2)), y - 150 + Math.sin(a2) * (d0 + 34 * (1 - u * 2)) * .8, j % 2 ? '#fff3b0' : '#ff9a2e', 9 * (1 - u * 2)); }
         this._plate(g, id, x - 34, 902, 40); g.save(); circle(g, x + 118, 902, 36); paint(g, '#101a26', 5, s.wins[id] === top ? '#ffd34d' : '#7d8f9d'); write(g, String(s.wins[id]), x + 118, 903, 44, s.wins[id] === top ? '#ffd34d' : '#ffffff', 'center', 0); g.restore();
-        if (done) { g.save(); g.globalAlpha = clamp01(u / .2); write(g, plus, x, 974 - 10 * (1 - ease(u / .3)), 42, '#b9f36b', 'center', .2); write(g, minus, x, 1020, 26, '#ffb3a3', 'center', .2); g.restore(); }
+        if (done) { g.save(); g.globalAlpha = clamp01(u / .2); write(g, plus, x, 974 - 10 * (1 - ease(u / .3)), 42, '#b9f36b', 'center', .2); write(g, minus.toUpperCase(), x, 1020, 26, '#ffb3a3', 'center', .2); g.restore(); }
       });
       const from = W.first + 3 * W.gap + 1.1; if (t > from) { const last = c.arenaIndex === 2, line2 = s.wins[order[1]], tie = s.wins.filter(v => v >= line2).length > 2, label = last ? tie ? 'IT\'S A TIE! TIEBREAK NEXT' : 'NEXT: THE FINAL!' : `NEXT: ${ARENA_NAMES[CUP.CUP.arenas[c.arenaIndex + 1]]}`; const k = pop((t - from) / .3); g.save(); g.translate(960, 500); g.scale(k, k); const w = widthOf(g, label, 92) / 2 + 60; poly(g, [[-w + 26, -76], [w + 26, -76], [w - 26, 76], [-w - 26, 76]]); paint(g, rgba('#101a26', .94), 7, '#ffd34d'); write(g, label, 0, 2, 92, '#ffffff', 'center', 0); g.restore(); }
     }
