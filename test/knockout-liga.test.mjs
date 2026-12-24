@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'redlight', 'tugwar', 'multiply', 'lastplace', 'laptimer']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'redlight', 'tugwar', 'multiply', 'chonk', 'lastplace', 'laptimer']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // eigener Pegelzuschlag nur beim Timer, alle anderen behalten 5 dB
@@ -1236,6 +1236,18 @@ test('Short ×2 OR ×3: jeder Tritt vervielfacht genau, das Glas platzt ab 500, 
   for (let i = 0; i < el.bx.length; i++) assert.ok(el.bx[i] > 0 && el.bx[i] < 1080 && el.by[i] < X.FLOOR);
   // jeder Lauf endet mit einer Siegerin, und der Zähler steht nur auf vollen Stufen, sobald die Teilung durch ist
   for (const seed of [6, 41]) { const s = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'multiply', intro: 'off' } }), e = s.stage.elements.find((q) => q.type === 'multiply'); while (s.phase !== 'end' && s.t < 30) { s.stepOnce(); for (const g of [0, 1]) if (e['w' + g] >= 0 && s.t > e['w' + g] + X.C.wave + 0.02) assert.equal(X.count(e, g), X.MUL[g] ** e['g' + g]); } assert.ok(s.winner >= 0, `Seed ${seed}`); }
+});
+
+test('Short CAN CHONK FIT THROUGH?: sechs Engstellen der Reihe nach, Fläche bleibt, PIP hilft im Mauseloch, Schleife passt', () => {
+  const X = EBS.KnockoutChonk, a = twice('chonk', 242, 9), el = a.stage.elements.find((e) => e.type === 'chonk'), N = a.notes.filter((q) => q.kind === 'chonk'), of = (w) => N.filter((q) => q.what === w);
+  assert.ok(a.t > 20 && a.t < 21, `Länge ${a.t}`); assert.ok(/in Arbeit/.test(LEVELS.chonk.menu)); assert.equal(a.notes.filter((q) => q.how).length, 0);
+  // Drehbuch: jede Engstelle erst aufkommen, dann hindurch; im Mauseloch steckt er, bis PIP springt; dann Karton, dann reißt der Boden
+  assert.equal(N.filter((q) => ['land', 'tube', 'jump', 'stomp', 'through', 'sit', 'rip'].includes(q.what)).map((q) => q.what + (['land', 'through'].includes(q.what) ? q.s : '')).join(), 'land0,through0,land1,through1,land2,tube,through2,land3,through3,land4,jump,stomp,through4,land5,sit,rip,through5');
+  assert.ok(of('push').filter((q) => q.s === 4).length === 3 && of('stomp')[0].t - of('land')[4].t > 2.8); assert.ok(of('through')[0].t < 2.2, 'erstes Loch schnell geschafft');
+  // Schleife: Haus und Kamera stehen am Ende genau eine Haushöhe tiefer, CHONK fehlt nur noch ein Bild Fallweg
+  const cy = el.py.reduce((u, v) => u + v, 0) / X.N - X.P; assert.ok(Math.abs(el.cam - X.P - X.CAM0) < 0.01, `Kamera ${el.cam}`); assert.ok(Math.abs(cy - X.Y0 + X.V0 / 60) < 0.5, `Höhe ${cy}`);
+  // jeder Lauf kommt durch; dabei bleibt die Fläche (kein Schrumpfen) und er bleibt in der Mitte
+  for (const seed of [6, 41]) { const s = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'chonk', intro: 'off' } }), e = s.stage.elements.find((q) => q.type === 'chonk'); while (s.phase !== 'end' && s.t < 40) { s.stepOnce(); assert.ok(Math.abs(X.areaBelow(e, -1e9) / X.A0 - 1) < 0.05, `Fläche Seed ${seed} bei ${s.t}`); } assert.ok(s.t < 24, `Seed ${seed}: ${s.t}`); assert.ok(Math.abs(e.px.reduce((u, v) => u + v, 0) / X.N - X.CX) < 60); }
 });
 
 test('Short TUG OF WAR: Niemand fliegt vor der Entscheidung, das Seil entscheidet, der Winzling dreht es, Laden gleich', () => {

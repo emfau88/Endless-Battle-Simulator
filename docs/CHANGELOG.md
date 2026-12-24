@@ -2,6 +2,13 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 25.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R48, Murmel-Liga, Shorts: **Short CAN CHONK FIT THROUGH?** (Level `chonk`, in Arbeit). Der dicke Kater als weicher Körper quetscht sich durch sechs Engstellen eines Hauses, im Mauseloch hilft PIP; Schleife ohne Naht. Sieben neue Klänge im Sound-Kit. 270 Läufe, Seed 242 (20,5 s) | (dieser PR) | [Bericht](LIGA_SHORT_CHONK_2026-12-25.md) |
+| R53: Die drei Langvideos sind freigegeben, hochgeladen und für den 03., 06. und 10.01.2027 geplant; nur Dokumentation | (dieser PR) | [Plan](LANGVIDEOS_PLAN_2026-12-24.md) |
+
 ## 24.12.2026
 
 | Was | Commit | Bericht |

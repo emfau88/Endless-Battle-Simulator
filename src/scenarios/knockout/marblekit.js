@@ -93,6 +93,14 @@
     kit_slip: { label: 'Danebengetreten', ...S('mk1-squeak', 0.13, { semis: -3, detune: 0.2 }) },
     kit_crack: { label: 'Glas bekommt einen Sprung (weich)', ...S('mk1-snap', 0.13, { detune: 0.2, minGap: 0.1, scale: [-4, -1] }) },
     kit_popmany: { label: 'Babys teilen sich (viele)', ...S('mk1-pops-1', 0.12, { detune: 0.4, minGap: 0.1 }) },
+    // CAN CHONK FIT THROUGH? (levels/chonk.js): eigene Dateien ck1-*; je enger das Loch, desto höher Quetschen und Plopp
+    kit_squash: { label: 'PIP landet auf CHONK', ...S('ck1-squash', 0.32, { detune: 0, minGap: 1 }) },
+    kit_pop: { label: 'CHONK ploppt heraus (Stufe je Loch)', ...S('ck1-pop', 0.3, { detune: 0, minGap: 0.4, scale: [-5, -3, 0, 2, 7, -2] }) },
+    kit_rip: { label: 'Kartonboden reißt', ...S('ck1-rip', 0.24, { detune: 0, minGap: 1 }) },
+    kit_land: { label: 'CHONK plumpst auf', ...S('ck1-land', 0.3, { detune: 0.5, minGap: 0.4 }) },
+    kit_slide: { label: 'CHONK rutscht durchs Glasrohr', ...S('ck1-slide', 0.13, { detune: 0, minGap: 1 }) },
+    kit_crank: { label: 'Nudelwalzen drehen', ...S('ck1-crank', 0.19, { detune: 0, minGap: 1 }) },
+    kit_squeeze: { label: 'CHONK quetscht sich (Stufe je Loch)', ...S('ck1-squeeze', 0.17, { detune: 0.4, minGap: 0.2, scale: [-5, -3, 0, 2, 4, -2] }) },
     kit_popfew: { label: 'Babys teilen sich (wenige)', ...S('mk1-pops-0', 0.11, { detune: 0.4, minGap: 0.1 }) },
     // Aufprall (Vorrang danach; Dichte begrenzt der Mischplan)
     hit_track: { label: 'Murmel trifft Bahn', ...S([...vars('hit-light', 3), ...vars('hit-mid', 2)], 0.3, { ref: 0.6, detune: 0.8, minGap: 0.03 }) },

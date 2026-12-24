@@ -51,12 +51,15 @@ Pull Request zusammenführen.
 **Short ×2 OR ×3: WHO BREAKS OUT FIRST?** am 24.12.2026 gebaut ([Bericht](LIGA_SHORT_MULTIPLY_2026-12-24.md)).
 **Erledigt:** Spiel mit eigener kleiner Physik, Zeichnung, fünf Klänge, Lauf gewählt (Seed 93, 17,5 s), Freigabe,
 ganzer Export und Planung für den 29.12. **Offen:** Pull Request zusammenführen.
+**Short CAN CHONK FIT THROUGH?** am 25.12.2026 gebaut ([Bericht](LIGA_SHORT_CHONK_2026-12-25.md)). **Erledigt:** Spiel mit
+weichem Körper, Zeichnung, sieben Klänge, Lauf gewählt (Seed 242, 20,5 s), Probe. **Offen:** Freigabe für ganzen Export
+und Upload (Vorschlag 30.12.), Pull Request zusammenführen.
 
 **Neu am 24.12.2026:** Plan für [drei Langvideos](LANGVIDEOS_PLAN_2026-12-24.md) (R53): Belastungstests mit Murmeln,
 Runden-Timer und Roboter-Pokal. **Erledigt:** Plan, Freigabe, Langvideo HOW MANY MARBLES IS TOO MANY? mit ganzem Export
 ([Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md)) , Roboter-Pokal ([Bericht](SCRAP_POKAL_2026-12-24.md)) und Runden-Timer ([Bericht](LIGA_LANGVIDEO_TIMER_2026-12-24.md)),
-alle drei ganz exportiert. **Offen:** Freigabe zur
-Veröffentlichung, Pull Requests zusammenführen.
+alle drei ganz exportiert, am 25.12. freigegeben und für den 03., 06. und 10.01.2027 geplant. **Offen:** Hörurteil,
+Pull Requests zusammenführen.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;

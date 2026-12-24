@@ -91,7 +91,7 @@ Klänge der Mischung `soft-v1`, dazu Auftritt, Ausbauteil und Punkt aus vorhande
   liegt bei −21,3 LUFS und damit im üblichen Bereich der weichen Scrap-Mischung.
 - Ganzer Export: 581,1 s, 1080p60, −21,3 LUFS, Spitze −6 dBFS, Prüfung OK; Bilder alle 12 s und vier Schlüsselszenen
   angesehen.
-- Nicht gelaufen: der vollständige `npm test`. Offen sind Hörurteil und Freigabe zur Veröffentlichung.
+- Nicht gelaufen: der vollständige `npm test`. Offen ist das Hörurteil. Am 25.12. freigegeben und für den 10.01.2027 geplant.
 
 ## Grenzen
 
