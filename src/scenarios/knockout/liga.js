@@ -33,6 +33,7 @@
     melted: K('MELTED', 'hunt'),                                     // Lava (J10, THE LAVA IS RISING)
     naughty: K('NAUGHTY', 'morph'),                                   // Kohle (Weihnachts-Short NAUGHTY OR NICE?)
     fries: K('TURNED INTO FRIES', 'morph'),                           // Kartoffel geplatzt (HOT POTATO)
+    cat: K('CAUGHT BY THE CAT', 'morph'),                             // Pfotenhieb (RED LIGHT, GREEN LIGHT)
     // Glücksfach, Überleben, Rest
     door: K('WRONG DOOR', 'luck'), roulette: K('RED POCKET', 'luck'), arena: K('FELL OFF', 'arena'), stuck: K('GOT STUCK', 'other'),
   };
