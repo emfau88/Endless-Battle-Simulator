@@ -253,9 +253,9 @@
     // Unter der Zeit: wie die Strecke gerade heißt, kurz vor dem Umbau die nächste
     const q = X().minute(t, X().minutesOf(sim)), S = X().SETS, next = !el.done && q.u >= 50 && q.e + 1 < X().minutesOf(sim);
     if (el.done) return;
-    const nm = next ? S[X().setOf(q.e + 1, X().minutesOf(sim))] : S[q.cur], k = next ? smooth((q.u - 50) / 0.4) : smooth(q.u / 0.4), first = q.e === 0 && !next;
+    const nm = next ? S[X().setOf(q.e + 1, X().minutesOf(sim))] : S[q.cur], k = next ? smooth((q.u - 50) / 0.4) : smooth(q.u / 0.4);
     if (last) { A.text(g, 'LAPS COUNT DOUBLE', c, d + 156, 36, { align: 'center', weight: 900, spacing: 1, color: GOLD, max: 400 }); return; }
-    A.text(g, next ? 'NEXT' : 'COURSE', c, d + 132, 22, { align: 'center', weight: 800, spacing: 5, color: '#9fb0ea', alpha: k }); A.text(g, first ? 'ZIG ZAG' : next && q.e + 1 === X().minutesOf(sim) - 1 ? 'FINAL MINUTE' : nm.title, c, d + 172, 36, { align: 'center', weight: 900, spacing: 1, alpha: k, max: 360 });
+    A.text(g, next ? 'NEXT' : 'COURSE', c, d + 132, 22, { align: 'center', weight: 800, spacing: 5, color: '#9fb0ea', alpha: k }); A.text(g, next && q.e + 1 === X().minutesOf(sim) - 1 ? 'FINAL MINUTE' : nm.title, c, d + 172, 36, { align: 'center', weight: 900, spacing: 1, alpha: k, max: 360 });
   }
   function winnerFace(g, sim, el, a) {
     const { W } = X(), M = sim.roster[sim.winner], i = sim.runners.findIndex((u) => u.rid === sim.winner), k = back1(a / 0.45), c = W.x, d = W.y;
@@ -320,6 +320,7 @@
     const min = X().minutesOf(sim), q = X().minute(Math.min(t, min * 60 - 1e-6), min), { TOP, WALL, topY, floorY, H, W } = X();
     // Boden, Rampe und rechte Wand: helles Holz auf Stelzen
     for (const x of [1440, 1640, 1840]) { box(g, x - 9, floorY(x) + 8, 18, 1000 - floorY(x), 3, INK); box(g, x - 6, floorY(x) + 8, 12, 996 - floorY(x), 2, '#8b99bd'); }
+    { const w = X().WEDGE, p = () => { g.beginPath(); g.moveTo(w[0][0], w[0][1] + H); g.lineTo(w[1][0], w[1][1] + H); g.lineTo(w[0][0], floorY(WALL) + H); g.closePath(); }; p(); g.fillStyle = '#7d5128'; g.fill(); plank(g, ...w.flatMap(([x, y]) => [x, y + H]), 16, '#f0cd96', '#a06c36'); }      // Keil in der Ecke
     plank(g, WALL, floorY(WALL) + H, 948, floorY(960) + H + 0.4, 16, '#f0cd96', '#a06c36');
     for (const p of el.parts) {
       const k = showing(p, q); if (k === 0) continue; const a = Math.abs(k); g.save();
@@ -406,12 +407,12 @@
       const b = a - X().fireAt(i), up = X().FIRE.up, life = 2; if (b < 0 || b > up + life) continue;
       const k = (i * 2) % 3, h = (n) => A.hash(i, 200 + n), px = k === 0 ? 510 + 130 * h(3) : k === 1 ? 800 + 320 * h(3) : 1190 + 130 * h(3), y = k === 1 ? 50 + 60 * h(9) : 90 + 230 * h(9);
       if (b < up) { const q = b / up, e = 1 - (1 - q) * (1 - q), ry = 930 - (930 - y) * e, tail = 90 * (1 - q) + 14, gr = g.createLinearGradient(0, ry, 0, ry + tail); gr.addColorStop(0, 'rgba(255,240,190,0.95)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); g.lineCap = 'round'; g.lineWidth = 6; g.strokeStyle = gr; g.beginPath(); g.moveTo(px, ry); g.lineTo(px + 3 * Math.sin(b * 30), ry + tail); g.stroke(); continue; }
-      const q = (b - up) / life, open = 1 - Math.pow(1 - q, 4), R = 165 + 85 * h(11), c0 = SPARK[Math.floor(5 * h(13))], c1 = SPARK[(Math.floor(5 * h(13)) + 2) % 5], al = Math.pow(1 - q, 1.15), fall = 95 * q * q;
+      const q = (b - up) / life, open = 1 - Math.pow(1 - q, 4), R = 165 + 85 * h(11), c0 = SPARK[Math.floor(5 * h(13))], c1 = SPARK[(Math.floor(5 * h(13)) + 2) % 5], al = Math.pow(1 - q, 0.75), fall = 95 * q * q;
       const gl = g.createRadialGradient(px, y, 4, px, y, R * 1.25); gl.addColorStop(0, c0); gl.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.5 * Math.pow(1 - q, 3); g.fillStyle = gl; g.beginPath(); g.arc(px, y, R * 1.25, 0, TAU); g.fill();
       if (q < 0.07) { g.globalAlpha = 1 - q / 0.07; disc(g, px, y, 34, '#ffffff'); }
       for (const [n, z, col, w0] of [[30, 1, c0, 5], [18, 0.6, c1, 4.4], [9, 0.28, '#ffffff', 3.6]]) for (let j = 0; j < n; j++) {
         const w = (j + 0.35 * A.hash(i * 40 + j, 215)) * TAU / n + i, r1 = R * z * open * (0.9 + 0.2 * A.hash(i * 40 + j, 217)), r0 = r1 * (0.45 + 0.5 * q), co = Math.cos(w), si = Math.sin(w), tw = q > 0.55 ? 0.55 + 0.45 * Math.sin(b * 34 + j * 2.1) : 1;
-        g.globalAlpha = al * 0.75; line(g, [[px + r0 * co, y + r0 * si + fall * 0.8], [px + r1 * co, y + r1 * si + fall]], w0 * (1 - 0.55 * q), col); g.globalAlpha = al * tw; disc(g, px + r1 * co, y + r1 * si + fall, w0 * 0.95, '#fff8e0');
+        g.globalAlpha = al * 0.9; line(g, [[px + r0 * co, y + r0 * si + fall * 0.8], [px + r1 * co, y + r1 * si + fall]], w0 * (1 - 0.55 * q), col); g.globalAlpha = al * tw; disc(g, px + r1 * co, y + r1 * si + fall, w0 * 0.95, '#fff8e0');
       }
     }
     g.restore();

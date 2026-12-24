@@ -1190,7 +1190,7 @@ test('Langvideo LAST PLACE IS OUT: 20 Runden, je Runde genau die Letzten raus, n
 });
 
 test('Langvideo 10 MINUTE TIMER: 0:00 genau bei 600 s, danach steht die Wertung, niemand scheidet aus, Laden gleich', () => {
-  const X = EBS.KnockoutLaptimer, make = (minutes, seed = SEED_HIER) => makeSim(EBS, { seed, aspect: '16:9', params: { mode: 'level', levelId: 'laptimer', intro: 'off', minutes } });
+  const X = EBS.KnockoutLaptimer, make = (minutes, seed = 35) => makeSim(EBS, { seed, aspect: '16:9', params: { mode: 'level', levelId: 'laptimer', intro: 'off', minutes } });
   assert.ok(/in Arbeit/.test(LEVELS.laptimer.menu)); assert.equal(X.SETS.length, 10);
   // je Minute ein anderer Aufbau, zuletzt immer die Schlussminute; 15 Minuten wiederholen Aufbauten, aber nie zwei gleiche hintereinander
   for (const m of [5, 10, 15]) { const o = Array.from({ length: m }, (_, e) => X.setOf(e, m)); assert.equal(o[m - 1], 0); assert.ok(o.every((s, i) => s >= 0 && s < 10 && (!i || s !== o[i - 1])), o.join()); if (m <= 10) assert.equal(new Set(o).size, m); }

@@ -28,15 +28,17 @@
   const W = { x: 960, y: 505, r0: 336, r1: 397, rc: 416, n: 24, turn: 17, turbo: 0.75, at: 30, len: 10 };
   const TOP = { x0: 984, y0: 171, x1: 1784, k: 0.062 }, FLOOR = { x: 960, y: 913, k: 0.062 }, WALL = 1900, ARCH = 1236;
   const topY = (x) => TOP.y0 + (x - TOP.x0) * TOP.k, floorY = (x) => FLOOR.y - (x - FLOOR.x) * FLOOR.k;   // Oberkanten
+  /** Keil in der Ecke rechts unten: Wer herunterfällt, rollt sofort weg, statt die Nächsten aufzuhalten. */
+  const WEDGE = [[WALL, floorY(WALL) - 34], [WALL - 104, floorY(WALL - 104)]];
   /** Rechte Außenkante der Verkleidung in der Höhe y (linker Rand des Tals). */
   const sx = (y) => W.x + Math.sqrt(Math.max(0, (W.rc + H) * (W.rc + H) - (y - W.y) * (y - W.y)));
   const ON = 0.75, STEP = 0.11;                                                    // Umbau: neue Teile ab ON s, je Reihe STEP später
   /** Sterne: Zeitpunkte in jeder Minute; wer zuerst dran ist, bekommt eine Runde geschenkt. Reichweite über den Radius hinaus. */
   const STAR = { at: [14, 44], reach: 25 };
-  const NUDGE = 3, STAY = 70;                                                      // Stau: so lange im Umkreis STAY, dann ein Schubs
+  const NUDGE = 2.6, STAY = 70;                                                    // Stau: so lange im Umkreis STAY, dann ein Schubs
 
   /** Bahn mit steilem Anlauf (sonst staut sich das Feld, wo es herunterfällt), dann sanft: drei Punkte der Oberkante. */
-  const lanePts = (d) => [[d.x0, d.y0 - 14], [d.x0 + 76 * d.dir, d.y0 + 11], [d.x1, d.y1]];
+  const lanePts = (d) => [[d.x0, d.y0 - 22], [d.x0 + 76 * d.dir, d.y0 + 11], [d.x1, d.y1]];
   const laneY = (d, x) => { const [a, k, z] = lanePts(d), f = (x - a[0]) / (k[0] - a[0]); return f < 1 ? a[1] + (k[1] - a[1]) * f : k[1] + (z[1] - k[1]) * (x - k[0]) / (z[0] - k[0]); };
 
   /** Aufbauten vom letzten zum ersten: SETS[0] ist die Schlussminute, SETS[9] der Anfang der 10-Minuten-Fassung. */
@@ -50,7 +52,7 @@
     { id: 'waves', title: 'BIG WAVES', rule: 'RIDE THEM' },
     { id: 'bounce', title: 'TRAMPOLINES', rule: 'BOING' },
     { id: 'mills', title: 'WINDMILLS', rule: 'WAIT FOR YOUR SLOT' },
-    { id: 'roll', title: 'MOST LAPS WINS', rule: '12 MARBLES' },
+    { id: 'roll', title: 'ZIG ZAG', rule: 'NO TRICKS, JUST SPEED' },
   ];
   /** Welcher Aufbau steht in der e-ten Minute (e ab 0)? */
   const setOf = (e, minutes) => { const rem = minutes - e; return rem <= SETS.length ? rem - 1 : ((rem - 2) % (SETS.length - 1)) + 1; };
@@ -88,6 +90,7 @@
     const hid = { rad: H, hidden: true };
     b.track([[TOP.x0, topY(TOP.x0) + H], [TOP.x1, topY(TOP.x1) + H]], hid);
     b.track([[WALL, floorY(WALL) + H], [FLOOR.x - 20, FLOOR.y + H + 0.4]], hid);
+    b.track(WEDGE.map(([x, y]) => [x, y + H]), hid);
     b.track([[WALL, -220], [WALL, floorY(WALL) + 20]], { ...hid, rest: 0.25 });
     const arc = EBS.KnockoutElements.arcPts, deg = PI / 180;
     b.track(arc(W.x, W.y, W.rc, 90 * deg, 262 * deg, 62), { ...hid, fric: 0.12, rest: 0.05 });
@@ -176,7 +179,7 @@
     S = 1;
     for (let k = 1; k <= 4; k++) {
       const d = deck(k), [x, y] = at(d, 0.62); lane(k, d);
-      put(k, 'gate', still([{ ax: 0, ay: 0, bx: 0, by: -58, rad: 6 }], x, y - 4, 'gate'), { x, y, period: 3.4, open: 1.5, shift: 0.85 * k });
+      put(k, 'gate', still([{ ax: 0, ay: 0, bx: 0, by: -58, rad: 6 }], x, y - 4, 'gate'), { x, y, period: 3.4, open: 1.9, shift: 0.85 * k });
     }
     // 0 · Schlussminute: vier Express-Bänder, die Runden werden kürzer
     S = 0;
@@ -219,6 +222,12 @@
     return 0.14 + 0.44 * Math.max(0, Math.min(1, (m.y - 230) / (floorY(m.x) - 292)));
   }
 
+  /** Laufrichtung an dieser Stelle (−1 links, 1 rechts, 0 offen), damit ein Schubs weiterhilft: Boden links, Reihen im Wechsel. */
+  function onward(m, set) {
+    if (m.x < 1262) return 0; if (m.y > floorY(m.x) - 100) return -1; if (m.y < topY(m.x) + 6) return 1;
+    return SETS[set].id === 'forest' ? 0 : Math.floor((m.y - 270) / 128) % 2 ? 1 : -1;
+  }
+
   function tick(el, sim) {
     const T = lenOf(sim), minutes = minutesOf(sim), t1 = (sim.step + 1) / 60, q = minute(t1, minutes), rt = sim.world.t;
     sim.secRt = rt;                                                              // keine Zeitgrenze je Abschnitt
@@ -248,12 +257,12 @@
       const dx = m.x - el.ax[i], dy = m.y - el.ay[i];
       if (el.at[i] < 0 || dx * dx + dy * dy > STAY * STAY) { if (el.at[i] >= 0 && t1 - el.at[i] > el.long) el.long = t1 - el.at[i]; el.ax[i] = m.x; el.ay[i] = m.y; el.at[i] = t1; }
       else if (t1 - el.at[i] > NUDGE && fm(sim.step + i * 7, 36) === 0) {
-        el.kicks++; const h = EBS.util.hashSeed(sim.seed, 'lt', i, sim.step) >>> 0; const k = Math.min(2, 1 + 0.5 * (t1 - el.at[i] - NUDGE)); m.vx += (h % 2 ? 1 : -1) * (120 + h % 90) * k; m.vy -= (200 + h % 120) * k;   // je länger, desto kräftiger
+        el.kicks++; const h = EBS.util.hashSeed(sim.seed, 'lt', i, sim.step) >>> 0; const k = Math.min(2, 1 + 0.5 * (t1 - el.at[i] - NUDGE)); m.vx += (onward(m, q.cur) || (h % 2 ? 1 : -1)) * (120 + h % 90) * k; m.vy -= (200 + h % 120) * k;   // je länger, desto kräftiger
         if (t1 - el.at[i] > el.long) el.long = t1 - el.at[i];
       }
       u.prog = 1000 * (el.pts[i] + el.way[i]); u.best = u.prog; u.idle = 0; u.nudges = 0; u.seg = 0;
     }
-    if (!el.done && (sim.step + 1) % 30 === 0) board(el, sim, 15);
+    if (!el.done && ((sim.step + 1) % 30 === 0 || T - t1 < 10)) board(el, sim, 15);     // zuletzt sofort: Da zählt jede Runde
     if (!el.done) stars(el, sim, t1, q, T);
     // 0:00: werten. Der Stand der zwölf bleibt danach stehen.
     if (!el.done && sim.step + 1 >= T * 60) {
@@ -283,7 +292,7 @@
     const two = T - t1 < 60, u = sim.runners[best]; el.star = 0; el.stars[best]++; el.pts[best] += two ? 2 : 1; el.lapT[best] = sim.t; u.prog = 1000 * (el.pts[best] + el.way[best]);
     sim.notes.push({ kind: 'lt', what: 'star', t: sim.t, rid: u.rid, x: el.stX, y: el.stY, two: two ? 1 : 0 }); sim.emit('lt_star', el.stX, el.stY, 0, 1);
   }
-  /** Tafel: Plätze alle halbe Sekunde neu ordnen. slack: So viel (Tausendstel Runde) muss eine bei gleichem Stand weiter
+  /** Tafel: Plätze alle halbe Sekunde neu ordnen, in den letzten zehn Sekunden sofort. slack: So viel (Tausendstel Runde) muss eine bei gleichem Stand weiter
    *  sein, sonst flackert die Reihenfolge, wenn zwei nebeneinander rollen. */
   function board(el, sim, slack) {
     const P = sim.runners.map((u) => u.prog), o = []; el.rk.forEach((k, i) => { o[k] = i; });
@@ -306,5 +315,5 @@
   });
   const focus = () => ({ x: 960, y: 540, z: 1, hold: true });
 
-  EBS.KnockoutLaptimer = { N, R, H, W, TOP, FLOOR, WALL, ARCH, ON, STEP, SETS, STAR, FIRE, fireAt, setOf, minutesOf, lenOf, minute, active, isOpen, beltV, wheelA, turbo, topY, floorY, sx, lanePts, laneY, focus };
+  EBS.KnockoutLaptimer = { N, R, H, W, TOP, FLOOR, WALL, WEDGE, ARCH, ON, STEP, SETS, STAR, FIRE, fireAt, setOf, minutesOf, lenOf, minute, active, isOpen, beltV, wheelA, turbo, topY, floorY, sx, lanePts, laneY, focus };
 })(typeof window !== 'undefined' ? window : globalThis);
