@@ -1,14 +1,14 @@
 # Drei Langvideos für mehr Wiedergabezeit: Umsetzungsplan (24.12.2026)
 
-**Status:** Plan, gebaut ist noch nichts. Auftrag des Nutzers vom 24.12.2026: mehr lange Videos, Ziel Wiedergabezeit;
-Plan für die drei Empfehlungen. Aufgabe in der [ROADMAP](ROADMAP.md): R53. Kanalzahlen stehen hier bewusst nicht, das
+**Status:** Freigegeben am 24.12.2026 („alle drei, rendern nacheinander“), Stand in Abschnitt 0. Auftrag des Nutzers: mehr
+lange Videos, Ziel Wiedergabezeit; Plan für die drei Empfehlungen. Aufgabe in der [ROADMAP](ROADMAP.md): R53. Kanalzahlen stehen hier bewusst nicht, das
 Repository ist öffentlich.
 
 ## 0 · Umsetzungsstand
 
 | Paket | Video | Stand |
 |---|---|---|
-| H1 bis H4 | HOW MANY MARBLES IS TOO MANY? | **Erledigt** ([Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md)); H5 (Export, Texte) läuft |
+| H1 bis H5 | HOW MANY MARBLES IS TOO MANY? | **Erledigt**, ganz exportiert, 7:10 min ([Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md)); offen ist die Freigabe zur Veröffentlichung |
 | T1 bis T4 | 10 MINUTE TIMER: MOST LAPS WINS | **Läuft**, Zwischenstand im Zweig `liga/timer` |
 | R0 bis R4 | 4 ROBOTS, 4 ARENAS, 1 CHAMPION | **Läuft**, Zwischenstand im Zweig `scrap/pokal` |
 

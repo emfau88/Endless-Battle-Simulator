@@ -26,4 +26,5 @@ Referenz-Hashes (36 Fälle, identisch), `config`, `core`, `marble` und `presets`
 
 **Erster ganzer Export** (7:10 min, 60 fps, Prüfung OK) zeigte Kerben in den Wolken, einen Hinweis über der Anzeige beim
 Damm und einen Ton, der mit −29 LUFS rund 4 dB leiser war als die letzten Videos. Alles drei ist behoben.
+**Zweiter ganzer Export:** 430,5 s, 60 fps, −25,2 LUFS, Spitze −6 dBFS, Prüfung OK.
 **Offen:** Hörurteil zum Ton, Freigabe zur Veröffentlichung.
