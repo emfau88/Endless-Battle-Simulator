@@ -128,7 +128,8 @@
         s.ux = dx / len; s.uy = dy / len;
       }
     }
-    _poses(t) { for (const b of this.bodies) if (b.enabled) this._pose(b, t); }
+    /** near (LAST PLACE): nur diese Körper rechnen, die übrigen stehen weit weg von allen Murmeln; ohne near alle. */
+    _poses(t) { for (const b of this.near || this.bodies) if (b.enabled) this._pose(b, t); }
 
     // ------------------------------------------------------------ Schritt
     /** Rechnet die Zeit dt in festen Teilschritten. impacts sammelt harte Stöße für den Ton. */
@@ -197,7 +198,7 @@
         const speed = Math.sqrt(m.vx * m.vx + m.vy * m.vy), margin = speed * h + 2;
         const list = this.grid.get(this._key(Math.floor(m.x / g), Math.floor(m.y / g)));
         if (list) for (const sh of list) this._shapeContact(m, sh, h, margin);
-        if (!(m.area && m.area.pass)) for (const b of this.bodies) {        // Zone pass (T3): nicht mit Körpern
+        if (!(m.area && m.area.pass)) for (const b of this.near || this.bodies) {        // Zone pass (T3): nicht mit Körpern
           if (!b.enabled) continue;
           const dx = m.x - b.x, dy = m.y - b.y, vb = Math.sqrt(b.vx * b.vx + b.vy * b.vy) + (b.w < 0 ? -b.w : b.w) * b.reach;
           const lim = b.reach + m.r + margin + vb * h;

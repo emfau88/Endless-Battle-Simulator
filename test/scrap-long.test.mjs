@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { ROOT, launchBrowser, openExportPage } from '../lib/browser.mjs';
 import { chapterList, exportVideo, verifyResult } from '../lib/exporter.mjs';
 import { castTournaments, judge, PARAMS } from '../scripts/scrap-tournament-casting.mjs';
+import { castCups, judgeCup, PARAMS as CUP_PARAMS } from '../scripts/scrap-cup-casting.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'ebs-scrap-long-'));
 let browser;
@@ -104,4 +105,72 @@ test('Scrap-Langvideo: Export der letzten zwei Sekunden schreibt die Kapitelzeit
   assert.equal(meta.chaptersScope, 'full-episode');
   // Die Begleitdatei bleibt ein gültiges Rezept
   assert.equal(meta.config.params.episodeMode, 'tournament');
+});
+
+const cupPreset = () => JSON.parse(readFileSync(join(ROOT, 'presets', 'production', 'scrap-cup.json'), 'utf8'));
+
+test('Scrap-Pokal: eigener Ablauf nur mit episodeMode cup; alte Abläufe bekommen keine neuen Schlüssel', async () => {
+  const { page, errors } = await openExportPage(browser, preset('long'));
+  try {
+    const out = await page.evaluate(() => {
+      const sc = EBS.getScenario('scrap'), world = { w: 1920, h: 1080 }, make = params => EBS.Scrap.createEpisode({ seed: 5, params, world, view: { camera: false }, timeScale: 1 });
+      const control = key => sc.controls.find(c => c.key === key), cup = sc.normalizeParams({ episodeMode: 'cup' }), sim = make({ episodeMode: 'cup' });
+      const soft = { soundMix: 'soft-v1' };
+      return { modes: control('episodeMode').options.map(o => o[0]), locked: ['rulesVersion', 'arena', 'items', 'layout'].map(k => control(k).enabled(cup)),
+        plain: ['endless', 'tournament'].map(episodeMode => { const s = make({ rulesVersion: 'v4', episodeMode }); return [s instanceof EBS.ScrapCup.Episode, 'cup' in s, Object.keys(s.cfg).includes('cup')]; }),
+        cup: [sim instanceof EBS.ScrapCup.Episode, sim.phase, sim.cfg.rulesVersion, sim.cfg.items, sim.cfg.arena], names: sim.roundSim.robots.map(r => r.name), oldNames: make({ rulesVersion: 'v4' }).roundSim.robots.map(r => r.name),
+        sounds: ['cup', 'tournament'].map(episodeMode => Object.keys(sc.audioForParams({ ...soft, episodeMode }).events).filter(k => k.startsWith('cup_'))) };
+    });
+    assert.deepEqual(out.modes, ['endless', 'tournament', 'cup']); assert.deepEqual(out.locked, [false, false, false, false]);
+    assert.deepEqual(out.plain, [[false, false, false], [false, false, false]]);
+    assert.deepEqual(out.cup, [true, 'scene', 'v4', 'rockets', 'yard']);
+    assert.deepEqual(out.names, ['BLAZE', 'ZIGGY', 'NUGGET', 'PICKLE']); assert.ok(out.oldNames.every(n => !out.names.includes(n)));
+    assert.deepEqual(out.sounds, [['cup_step', 'cup_part', 'cup_note'], []]);
+    assert.deepEqual(errors.map(e => e.message), []);
+  } finally { await page.close(); }
+});
+
+test('Scrap-Pokal: gewählter Lauf bleibt offen, Kapitel und Ablauf stimmen, zweimal gerechnet gleich', async () => {
+  const cup = cupPreset();
+  assert.deepEqual({ ...CUP_PARAMS, soundMix: 'soft-v1' }, cup.params, 'Casting rechnet mit den Werten der Vorlage');
+  assert.deepEqual([cup.video.aspect, cup.video.fps, cup.view.camera], ['16:9', 60, false]);
+  const { page, errors } = await openExportPage(browser, cup);
+  try {
+    await page.addScriptTag({ content: `window.castCups = ${castCups.toString()};` });
+    const [a, b] = await page.evaluate(([seed, params]) => window.castCups(EBS, [seed, seed], params), [cup.seed, CUP_PARAMS]), r = judgeCup(a);
+    assert.deepEqual(judgeCup(b), r, 'gleicher Seed, gleicher Pokal');
+    assert.ok(r.complete, JSON.stringify({ checks: r.checks, wins: r.wins, length: r.length, hang: r.hang }));
+    const arena = r.rounds.filter(x => x.kind === 'arena');
+    assert.deepEqual(arena.map(x => x.arena), ['yard', 'foundry', 'crossroads'].flatMap(x => [x, x, x, x]));
+    assert.deepEqual(arena.map(x => x.rush), Array.from({ length: 12 }, (_, i) => i % 4 === 3));
+    assert.ok(r.rounds.filter(x => x.kind === 'final').every(x => x.arena === 'sunshine' && x.field.length === 2));
+    assert.equal(r.wins.reduce((x, y) => x + y), 12); assert.equal(r.finalWins[r.champion], 2);
+    const titles = r.chapters.map(c => c.title).filter(x => x !== 'Tiebreak');
+    assert.deepEqual(titles, ['Arena 1 – Scrapyard', 'Arena 2 – Foundry', 'Arena 3 – Crossroads', 'The Final – Sunny Yard', 'The Trophy']);
+    assert.equal(r.chapters[0].timeSec, 0); r.chapters.forEach((c, i) => { if (i) assert.ok(c.timeSec - r.chapters[i - 1].timeSec >= 10, 'Kapitel mindestens 10 s lang'); });
+    assert.deepEqual(errors.map(e => e.message), []);
+  } finally { await page.close(); }
+});
+
+test('Scrap-Pokal: Sprung an fünf Zeitpunkte zeigt dasselbe Bild wie durchgehende Wiedergabe', async () => {
+  const cup = cupPreset(), cfg = { ...cup, video: { ...cup.video, resolution: 720 } };
+  const { page, errors } = await openExportPage(browser, cfg);
+  try {
+    const rows = await page.evaluate(({ cfg, params }) => {
+      // Auftakt, Kampf, Werkstatt, Finale, Siegerbild
+      const probe = EBS.Scrap.createEpisode({ seed: cfg.seed, params, world: { w: 1920, h: 1080 }, view: { camera: false }, timeScale: 1 });
+      const at = { intro: 3.1 }; while (probe.phase !== 'ended') { probe.stepOnce(); const s = probe.cup.scene, t = probe.step / 60;
+        if (!at.fight && probe.phase === 'running' && t - probe.cupLog[0].start > 14) at.fight = t; if (!at.workshop && s === 'workshop') at.workshop = t + 3.6;
+        if (!at.final && probe.phase === 'pause' && probe.cup.kind === 'final') at.final = t + 1.1; if (!at.ceremony && s === 'ceremony') at.ceremony = t + 6; }
+      const picture = () => exportAPI.renderFrames(1, 1, 'image/png')[0];
+      return Object.entries(at).map(([name, t]) => {
+        const frames = Math.round(t * 60), images = [];
+        for (const drawn of [0, 45]) { exportAPI.restart(cfg); exportAPI.simulate((frames - drawn) / 60); if (drawn) exportAPI.renderFrames(drawn); images.push(picture()); }
+        return [name, images[0] === images[1], images[0].length];
+      });
+    }, { cfg, params: CUP_PARAMS });
+    assert.deepEqual(rows.map(r => r[0]).sort(), ['ceremony', 'fight', 'final', 'intro', 'workshop']);
+    for (const [name, same, size] of rows) { assert.ok(size > 40000, name + ': Bild ist leer'); assert.ok(same, name + ': Sprung zeigt ein anderes Bild'); }
+    assert.deepEqual(errors.map(e => e.message), []);
+  } finally { await page.close(); }
 });
