@@ -318,7 +318,7 @@
       [a, b].forEach((id, i) => { const d = i ? 1 : -1, u = t - at[i], step = ease(u / .4), x = home[id] + (960 + d * 330 - home[id]) * duel, push = t > 3 ? Math.sin(t * 9) * 7 : 0;
         A.front(g, id, x - d * push, 930 + 40 * duel, 1.3 + .25 * step + .5 * duel, { t, mood: t > 2.5 ? 'normal' : u > 0 ? 'joy' : 'normal', look: [t > 2.4 ? -d : 0, 0], lift: u > 0 && u < .4 ? Math.sin(Math.PI * u / .4) * 80 : 0, modules: c.parts[id], odo: t * 60, step: 1, tilt: -d * .06 * duel });
         if (duel > .5) this._plate(g, id, 960 + d * 480, 1018, 62); });
-      if (duel === 0) for (const id of [0, 1, 2, 3]) { this._plate(g, id, home[id], 1012, 38); circle(g, home[id] + 138, 1012, 34); paint(g, '#101a26', 5, LOOK[id].text); write(g, String(s.wins[id]), home[id] + 138, 1013, 40, '#ffffff', 'center', 0); }
+      if (duel === 0) for (const id of [0, 1, 2, 3]) { this._plate(g, id, home[id] - 14, 1012, 38); circle(g, home[id] + 146, 1012, 34); paint(g, '#101a26', 5, LOOK[id].text); write(g, String(s.wins[id]), home[id] + 146, 1013, 40, '#ffffff', 'center', 0); }
       if (t < 2.5) write(g, 'WHO GOES TO THE FINAL?', 960, 116, 92, '#ffffff', 'center', .18);
       else { const k = pop((t - 2.6) / .3); if (k > 0) { g.save(); g.translate(960, 780); g.rotate(-.06); g.scale(k, k); write(g, 'VS', 0, 0, 170, '#ffd34d', 'center', .2); g.restore(); } write(g, 'THE FINAL', 960, 92, 116, '#ffd34d', 'center', .18); write(g, 'FIRST TO 2 WINS THE CUP', 960, 182, 44, '#ffffff', 'center', .2); }
     }
