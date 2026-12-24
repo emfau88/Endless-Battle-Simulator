@@ -89,8 +89,9 @@ Klänge der Mischung `soft-v1`, dazu Auftritt, Ausbauteil und Punkt aus vorhande
 - `npm run golden`: 36 Fälle identisch mit der Referenz. `scripts/scrap-map-hashes.mjs`: 6 Karten identisch.
 - 20-Sekunden-Probe (1:31 bis 1:51) in 1080p60 mit Ton: Export-Prüfung OK, −20,5 LUFS, Spitze −6,0 dBFS. Die ganze Episode
   liegt bei −21,3 LUFS und damit im üblichen Bereich der weichen Scrap-Mischung.
-- Nicht gelaufen: der vollständige `npm test` und der ganze Export. Nach den Tests wurden nur noch zwei Punktekreise und
-  Namensschilder in der Finalisten-Szene um wenige Pixel verschoben.
+- Ganzer Export: 581,1 s, 1080p60, −21,3 LUFS, Spitze −6 dBFS, Prüfung OK; Bilder alle 12 s und vier Schlüsselszenen
+  angesehen.
+- Nicht gelaufen: der vollständige `npm test`. Offen sind Hörurteil und Freigabe zur Veröffentlichung.
 
 ## Grenzen
 

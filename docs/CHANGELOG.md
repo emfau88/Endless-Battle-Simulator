@@ -6,6 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
+| R53, Scrap Wars: **Langvideo 4 ROBOTS, 4 ARENAS, 1 CHAMPION** (`episodeMode: 'cup'`, in Arbeit). Pokal über drei Arenen mit Werkstatt, Stechen und Finale; vier Roboter mit eigener Form (BLAZE, ZIGGY, NUGGET, PICKLE). Flüssigerer Fahrstil nur im Pokal: Stillstand 21 bis 24 % → 3 bis 4 %. 250 Pokale, Seed 226 (9:41 min) | (dieser PR) | [Bericht](SCRAP_POKAL_2026-12-24.md) |
 | R53, **Langvideo HOW MANY MARBLES IS TOO MANY?** (neues Szenario `toomany`, in Arbeit). Sechs Belastungstests: Murmeln, bis Brücke, Trampolin, Boot, Ballon oder Damm nachgeben, zum Schluss heben sie eine Katze; drei Antworten zum Mitraten, die Zahl kommt aus der Simulation. Eigener kleiner Löser mit Seilen, Tuch und Auftrieb, Ton aus vorhandenen Klängen. 172 Läufe, 7:10 min | (dieser PR) | [Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md) |
 | R53, **Plan für drei Langvideos** (HOW MANY MARBLES IS TOO MANY?, 10 MINUTE TIMER, 4 ROBOTS, 4 ARENAS) mit Drehbuch, Paketen, Zeiten und Risiken; nur Dokumentation | (dieser PR) | [Plan](LANGVIDEOS_PLAN_2026-12-24.md) |
 | R48, Murmel-Liga, Shorts: **Short ×2 OR ×3: WHO BREAKS OUT FIRST?** (Level `multiply`). Zwei Kaugummi-Automaten, jeder Tritt vervielfacht die Baby-Murmeln, ab 500 platzt das Glas; am Ende spult das Bild zurück ins erste Bild. Eigene kleine Physik für 1241 Babys, fünf neue Klänge im Sound-Kit, neuer Haken `loop`. 260 Läufe, Seed 93 (17,5 s) | (dieser PR) | [Bericht](LIGA_SHORT_MULTIPLY_2026-12-24.md) |
