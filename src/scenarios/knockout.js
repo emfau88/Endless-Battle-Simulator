@@ -47,10 +47,10 @@ function audioFor(params) {
   const p = params || {}, spec = p.mode === 'level' && p.levelId ? EBS.KnockoutLevels.LEVELS[p.levelId] : null;
   const tone = p.mode === 'level' ? CUES.toneOf(p, spec) : 'classic';
   if (tone === 'classic') return AUDIO_CLASSIC;
-  // Sound-Kit „Murmel“ (marblekit.js): eigene Klangtabelle und festes Mischprofil, nur für Level mit kit-Zeile
+  // Sound-Kit „Murmel“ (marblekit.js): eigene Klangtabelle und festes Mischprofil, nur für Level mit kit-Zeile; kitGainDb: eigener Zuschlag eines Levels
   if (EBS.MarbleKit && EBS.MarbleKit.on(spec)) {
     const K = EBS.MarbleKit, M = K.MIX, ld = tone === 'loud' ? CUES.LOUD_DB : 0;
-    return { events: K.EVENTS, keyCount: K.KEY, mixProfile: M.profile, fixedGainDb: M.fixedGainDb + ld, ceilingDb: M.ceilingDb + ld, density: M };
+    return { events: K.EVENTS, keyCount: K.KEY, mixProfile: M.profile, fixedGainDb: M.fixedGainDb + ld + (spec.kitGainDb || 0), ceilingDb: M.ceilingDb + ld, density: M };
   }
   const loud = tone === 'loud' ? CUES.LOUD_DB : 0, bed = tone === 'cues' ? null : CUES.BEDS[CUES.worldOf(p.look || (spec && spec.look))];
   return { events: AUDIO_CUE_EVENTS, keyCount: AUDIO_CUE_KEY, mixProfile: 'marbleworks-soft-v1', fixedGainDb: 1 + loud, ceilingDb: -6 + loud,

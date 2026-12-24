@@ -57,10 +57,17 @@ Die Spitze wechselt 39-mal (auf der Tafel sind davon zehn zu sehen), fünf versc
 
 ## Geprüft
 
-- Tests: Der neue Test und der zum Sound-Kit sind grün (2 von 2). Die ganze Liga-Testdatei steht noch aus.
+- Tests: Der neue Test und der zum Sound-Kit sind grün (2 von 2). Die ganze Liga-Testdatei lief vor den
+  beiden Korrekturen unten mit 44 von 44 grün, der Lauf danach steht noch aus.
 - `npm run golden`: 36 Fälle gleich mit der Referenz. Danach änderte sich nur noch die Anzeige dieses Levels.
 - Klänge: `node scripts/build-marble-kit-audio.mjs --check` ohne Abweichung (58 Klänge).
-- Sprungprobe und 20-Sekunden-Probe mit Ton stehen noch aus.
+- **Sprungprobe:** Der erste Lauf war an drei von sieben Zeitpunkten rot (254,8 / 541,4 / 599,8 s). Ursache: Beim Sichern
+  eines Zustands wurden Listen eines Bausteins nur als Verweis weitergegeben, der laufende Stand änderte den gesicherten
+  also mit. `saveState` und `loadState` in `levelsim.js` kopieren Listen jetzt. In Node sind danach alle sieben geprüften
+  Zeitpunkte gleich, der Pflichttest sichert seither ohne Umweg über JSON. Die Bildprobe im Browser steht noch aus.
+- **Probe mit Ton** (585 bis 605 s): 20,0 s, 1920 × 1080, 60 Bilder pro Sekunde, Prüfung OK. Die ganze Episode lag bei
+  −31,0 LUFS, Spitze −6,8 dBFS, und damit rund 6 dB unter den anderen Videos der Liga. Das Level hat deshalb einen eigenen
+  Zuschlag von 5 dB (`kitGainDb`). Die Probe mit dem neuen Pegel steht noch aus.
 
 ## Grenzen
 

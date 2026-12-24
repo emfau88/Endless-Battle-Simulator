@@ -307,7 +307,7 @@
     id: 'laptimer', title: '10 MINUTE TIMER', format: 'long', xmas: 'Laptimer', noCrown: true,
     r: R, T: 16, field: null, cast: 'league24', castPick: CAST, quota: [1], stages: 1, phys: { gravity: 1600 },
     rules: { ready: 0, release: 0.4, look: 0.22, endHold: 20, lateMax: 9, lateAny: true, quietStart: 9999, slowFinal: false, slowCut: false },
-    hook: 'MOST LAPS WINS', hud: 'liga', sound: 'cues', kit: 'marble-kit-v1',
+    hook: 'MOST LAPS WINS', hud: 'liga', sound: 'cues', kit: 'marble-kit-v1', kitGainDb: 5,
     cam: { zmin: 1, zmax: 1 }, fx: false, gags: true, look: 'laptimer', gold: null,
     bounds: { x0: 0, y0: 0, x1: 1920, y1: 1080 },
     sections: [{ id: 'laptimer', title: '10 MINUTE TIMER', world: 'dusk', build, rule: 'MOST LAPS WINS' }],

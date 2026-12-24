@@ -1096,6 +1096,8 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'redlight', 'tugwar', 'multiply', 'lastplace', 'laptimer']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
+  // eigener Pegelzuschlag nur beim Timer, alle anderen behalten 5 dB
+  assert.deepEqual(kitLevels.filter((id) => sc.audioForParams({ mode: 'level', levelId: id }).fixedGainDb !== 5), ['laptimer']);
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
   const types = new Set(), a = new Sim({ seed: 96, params: { mode: 'level', levelId: 'lavarise', intro: 'off' }, world: PORTRAIT });
   let seq = 0;
@@ -1196,7 +1198,7 @@ test('Langvideo 10 MINUTE TIMER: 0:00 genau bei 600 s, danach steht die Wertung,
   for (const m of [5, 10, 15]) { const o = Array.from({ length: m }, (_, e) => X.setOf(e, m)); assert.equal(o[m - 1], 0); assert.ok(o.every((s, i) => s >= 0 && s < 10 && (!i || s !== o[i - 1])), o.join()); if (m <= 10) assert.equal(new Set(o).size, m); }
   const el = (s) => s.stage.elements.find((e) => e.type === 'laptimer'), at = (s) => s.runners.map((u) => u.pm.x + ',' + u.pm.y).join(' ');
   const a = make(10), A = el(a); assert.equal(a.runners.length, 12); let mid = null;
-  while (a.step < 36000 - 1) { a.stepOnce(); if (!mid && a.step === 33000) mid = JSON.parse(JSON.stringify(a.saveState())); }
+  while (a.step < 36000 - 1) { a.stepOnce(); if (!mid && a.step === 33000) mid = a.saveState(); }          // ohne Umweg über JSON: Der laufende Stand darf den gesicherten nicht mehr ändern
   assert.equal(A.done, 0); assert.equal(a.winner, -1); a.stepOnce();                                                  // Schritt 36.000 = 600,0 s
   assert.ok(Math.abs(a.t - 600) < 1e-6, `Zeit ${a.t}`); assert.equal(A.done, 1); assert.equal(a.outList.length, 0);
   // meiste Runden gewinnt, bei Gleichstand wer weiter ist; Runden und Sterne ergeben die Punkte, die letzte Minute zählt doppelt
