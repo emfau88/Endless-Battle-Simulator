@@ -1,7 +1,7 @@
 # Drei Langvideos für mehr Wiedergabezeit: Umsetzungsplan (24.12.2026)
 
 **Status:** Plan, gebaut ist noch nichts. Auftrag des Nutzers vom 24.12.2026: mehr lange Videos, Ziel Wiedergabezeit;
-Plan für die drei Empfehlungen. Aufgabe in der [ROADMAP](ROADMAP.md): R50. Kanalzahlen stehen hier bewusst nicht, das
+Plan für die drei Empfehlungen. Aufgabe in der [ROADMAP](ROADMAP.md): R53. Kanalzahlen stehen hier bewusst nicht, das
 Repository ist öffentlich.
 
 ## 0 · Umsetzungsstand
