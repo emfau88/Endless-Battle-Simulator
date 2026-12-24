@@ -1,7 +1,8 @@
 # Murmel-Liga · Short RED LIGHT, GREEN LIGHT (24.12.2026)
 
 Auftrag des Nutzers vom 24.12.2026: Red Light, Green Light für den 27.12. bauen, zuerst nur Bilder und eine Probe.
-Stand: Probe mit Ton gezeigt. Offen: Urteil des Nutzers, ganzer Export, Planung.
+Stand: Probe gezeigt, am 24.12. freigegeben, ganz exportiert (Seed 116, 21,2 s, 60 fps, Prüfung OK) und für den 27.12.
+geplant.
 
 ## Umfang
 

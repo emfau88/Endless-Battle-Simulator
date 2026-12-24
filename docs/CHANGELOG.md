@@ -6,7 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
-| R48, Murmel-Liga, Shorts: **Short RED LIGHT, GREEN LIGHT** (Level `redlight`, in Arbeit). Zehn Murmeln schleichen um eine schlafende Katze; wer rollt, wenn sie die Augen aufmacht, landet per Pfotenhieb im Napf. Drei neue Klänge im Sound-Kit (Miau, Quietschen, Schnurren). 260 Läufe, Seed 116 (20,6 s) | (dieser PR) | [Bericht](LIGA_SHORT_RED_LIGHT_2026-12-24.md) |
+| R48, Murmel-Liga, Shorts: **Short RED LIGHT, GREEN LIGHT** (Level `redlight`). Zehn Murmeln schleichen um eine schlafende Katze; wer rollt, wenn sie die Augen aufmacht, landet per Pfotenhieb im Napf. Drei neue Klänge im Sound-Kit (Miau, Quietschen, Schnurren). 260 Läufe, Seed 116 (20,6 s) | (dieser PR) | [Bericht](LIGA_SHORT_RED_LIGHT_2026-12-24.md) |
 
 ## 23.12.2026
 

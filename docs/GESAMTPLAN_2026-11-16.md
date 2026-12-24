@@ -41,8 +41,8 @@ Freigabe, ganzer Export (Seed 100, 21,8 s) und Veröffentlichung am 23.12. **Off
 ganzer Export (Seed 168, 24,8 s) und Planung für den 26.12. **Offen:** Pull Request zusammenführen.
 **Langvideo LAST PLACE IS OUT!** am 23.12.2026 gebaut ([Bericht](LIGA_LANGVIDEO_LAST_PLACE_2026-12-23.md)). **Erledigt:**
 Freigabe, ganzer Export (Seed 37, 9:54 min) und Planung für den 27.12. **Offen:** Pull Request zusammenführen.
-**Short RED LIGHT, GREEN LIGHT** am 24.12.2026 gebaut ([Bericht](LIGA_SHORT_RED_LIGHT_2026-12-24.md)). **Läuft:** Urteil des
-Nutzers zur Probe. **Offen:** ganzer Export, Planung für den 27.12., Pull Request zusammenführen.
+**Short RED LIGHT, GREEN LIGHT** am 24.12.2026 gebaut ([Bericht](LIGA_SHORT_RED_LIGHT_2026-12-24.md)). **Erledigt:**
+Freigabe, ganzer Export (Seed 116, 21,2 s) und Planung für den 27.12. **Offen:** Pull Request zusammenführen.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
