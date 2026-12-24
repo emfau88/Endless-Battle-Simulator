@@ -16,9 +16,14 @@ Auftakt, sechs Belastungstests, Schlusstafel; Querformat, rund 7:10 min.
 - **Aufbau:** `solver.js` (Lage-Korrektur, Seile, geführte Körper), `episode.js` (Ablauf), `chapters/` (Tests), `art.js`,
   `scenes.js`, `renderer.js`. Ton aus den vorhandenen `mk1`-Klängen mit eigener Tabelle, keine neuen Dateien.
 - **Tauzieh-Short:** `critter` in `tugwar-art.js` ist jetzt exportiert und kennt die Laune `sleep`; ohne sie zeichnet es
-  wie bisher. Ein eigener Bildvergleich dazu ist nicht gelaufen.
+  wie bisher. Bildvergleich an acht Zeitpunkten: sieben gleich; im Schlussbild weichen bis zu 90
+  von 518.400 Pixeln um eine Helligkeitsstufe ab, auch zwischen zwei Läufen mit der alten Datei.
 - **Kürzer als geplant** (rund 10 min): Jeder Test dauert 55 bis 80 s, ohne Füllzeit.
 
-**Gelaufen:** `toomany.test.mjs` (4 grün), `toomany-browser.test.mjs` (2 grün, mit Sprungprobe in einer Welt).
-**Nicht gelaufen:** Referenz-Hashes (`npm run golden`), die geänderten Szenario-Listen in den vier alten Testdateien,
-kompletter `npm test`. **Offen:** ganzer Export prüfen, Hörurteil zum Ton, Freigabe zur Veröffentlichung.
+**Gelaufen:** `toomany.test.mjs` (4 grün), `toomany-browser.test.mjs` (2 grün, mit Sprungprobe in einer Welt),
+Referenz-Hashes (36 Fälle, identisch), `config`, `core`, `marble` und `presets` (34 grün).
+**Nicht gelaufen:** kompletter `npm test`.
+
+**Erster ganzer Export** (7:10 min, 60 fps, Prüfung OK) zeigte Kerben in den Wolken, einen Hinweis über der Anzeige beim
+Damm und einen Ton, der mit −29 LUFS rund 4 dB leiser war als die letzten Videos. Alles drei ist behoben.
+**Offen:** Hörurteil zum Ton, Freigabe zur Veröffentlichung.
