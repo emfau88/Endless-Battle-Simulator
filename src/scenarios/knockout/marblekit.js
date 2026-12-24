@@ -73,6 +73,17 @@
     fall: { label: 'Sturz im Finale', ...S('mk1-out', 0.22, { semis: -3, detune: 0.4, minGap: 0.5 }) },
     plank: { label: 'Planke löst sich', ...S(vars('roll', 2), 0.3, { detune: 0.6, minGap: 0.2 }) },
     kit_heave: { label: 'Zug am Seil (Katzen höher, Hunde tiefer)', ...S('mk1-heave', 0.14, { detune: 0.5, minGap: 0.12, scale: [3, -2] }) },
+    // ×2 OR ×3 (levels/multiply.js): Tritte steigen mit jeder Stufe, das kleine Bonbon höher als der dicke Planet
+    kit_flood: { label: 'Erstes Glas platzt, Murmeln prasseln', ...S('mk1-flood', 0.34, { detune: 0, minGap: 1 }) },
+    kit_flood2: { label: 'Zweites Glas platzt (leiser)', ...S('mk1-flood', 0.2, { semis: -2, detune: 0, minGap: 1 }) },
+    kit_rewind: { label: 'Zurückspulen', ...S('mk1-rewind', 0.16, { detune: 0, minGap: 1 }) },
+    kit_stomp2: { label: 'Tritt ×2 (steigt je Stufe)', ...S('mk1-stomp', 0.2, { detune: 0, minGap: 0.2, scale: [0, 2, 4, 7, 9, 12, 14, 16, 19] }) },
+    kit_stomp3: { label: 'Tritt ×3 (tiefer, steigt je Stufe)', ...S('mk1-stomp', 0.27, { detune: 0, minGap: 0.2, scale: [-12, -10, -8, -5, -3, 0] }) },
+    kit_jam: { label: 'Knopf klemmt', ...S('mk1-spring-0', 0.2, { semis: -7, detune: 0.2 }) },
+    kit_slip: { label: 'Danebengetreten', ...S('mk1-squeak', 0.13, { semis: -3, detune: 0.2 }) },
+    kit_crack: { label: 'Glas bekommt einen Sprung (weich)', ...S('mk1-snap', 0.13, { detune: 0.2, minGap: 0.1, scale: [-4, -1] }) },
+    kit_popmany: { label: 'Babys teilen sich (viele)', ...S('mk1-pops-1', 0.12, { detune: 0.4, minGap: 0.1 }) },
+    kit_popfew: { label: 'Babys teilen sich (wenige)', ...S('mk1-pops-0', 0.11, { detune: 0.4, minGap: 0.1 }) },
     // Aufprall (Vorrang danach; Dichte begrenzt der Mischplan)
     hit_track: { label: 'Murmel trifft Bahn', ...S([...vars('hit-light', 3), ...vars('hit-mid', 2)], 0.3, { ref: 0.6, detune: 0.8, minGap: 0.03 }) },
     hit_marble: { label: 'Murmel trifft Murmel', ...S(vars('marble', 3), 0.17, { ref: 0.6, detune: 0.6, minGap: 0.085 }) },

@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'redlight', 'tugwar', 'lastplace']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'redlight', 'tugwar', 'multiply', 'lastplace']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
@@ -1201,6 +1201,20 @@ test('Short RED LIGHT, GREEN LIGHT: Wer bei Rot rollt, ist raus; Ente, Niesen un
   assert.equal(a.roster[a.winner].name, 'LIME'); assert.ok(el['an' + a.runners.findIndex((u) => u.rid === a.winner)] >= 360);
   // die letzte Freie bleibt immer im Spiel: jeder Lauf hat eine Siegerin
   for (const seed of [8, 41, 90]) { const s = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'redlight', intro: 'off' } }); while (s.phase !== 'end' && s.t < 40) s.stepOnce(); assert.ok(s.winner >= 0, `Seed ${seed}`); }
+});
+
+test('Short ×2 OR ×3: jeder Tritt vervielfacht genau, das Glas platzt ab 500, das Bild spult zum Anfang zurück, Laden gleich', () => {
+  const X = EBS.KnockoutMultiply, a = twice('multiply', 93, 9), el = a.stage.elements.find((e) => e.type === 'multiply'), N = a.notes.filter((q) => q.kind === 'mul'), of = (w) => N.filter((q) => q.what === w);
+  assert.ok(a.t > 16 && a.t < 19, `Länge ${a.t}`); assert.ok(/in Arbeit/.test(LEVELS.multiply.menu)); assert.equal(a.roster.map((m) => m.name).join(), 'CANDY,GALAXY');
+  // neun Tritte ×2 gegen sechs Tritte ×3, je ein Patzer; das Bonbon gewinnt knapp
+  assert.equal(of('stomp').filter((q) => q.g === 0).length, 9); assert.equal(of('stomp').filter((q) => q.g === 1).length, 6); assert.equal(of('miss').length + of('jam').length, 2);
+  assert.equal(X.count(el, 0), 512); assert.equal(X.count(el, 1), 729); const b = of('burst'); assert.ok(b.length === 2 && b[0].g === 0 && b[1].t - b[0].t > 0.15 && b[1].t - b[0].t < 0.75);
+  assert.equal(a.winner, 0); assert.equal(a.runners.filter((u) => u.outT >= 0 && u.rid === 0).length, 0);
+  // Schleife: am Ende zeigt das Bild wieder Zeit null; niemand liegt unter der Theke oder außerhalb des Bildes
+  assert.ok(X.viewTime(el, a.t) < 0.02, `Bildzeit ${X.viewTime(el, a.t)}`); assert.equal(el.hist[0].length, 6);
+  for (let i = 0; i < el.bx.length; i++) assert.ok(el.bx[i] > 0 && el.bx[i] < 1080 && el.by[i] < X.FLOOR);
+  // jeder Lauf endet mit einer Siegerin, und der Zähler steht nur auf vollen Stufen, sobald die Teilung durch ist
+  for (const seed of [6, 41]) { const s = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'multiply', intro: 'off' } }), e = s.stage.elements.find((q) => q.type === 'multiply'); while (s.phase !== 'end' && s.t < 30) { s.stepOnce(); for (const g of [0, 1]) if (e['w' + g] >= 0 && s.t > e['w' + g] + X.C.wave + 0.02) assert.equal(X.count(e, g), X.MUL[g] ** e['g' + g]); } assert.ok(s.winner >= 0, `Seed ${seed}`); }
 });
 
 test('Short TUG OF WAR: Niemand fliegt vor der Entscheidung, das Seil entscheidet, der Winzling dreht es, Laden gleich', () => {

@@ -863,6 +863,66 @@
       "seconds": 0.9473,
       "decodedPeak": 0.424424,
       "decodedRms": 0.071445
+    },
+    {
+      "name": "mk1-stomp",
+      "label": "Tritt auf den Knopf (steigender Ton)",
+      "layers": [],
+      "synthLayers": 3,
+      "lowpassHz": 1900,
+      "preEncodePcmSha256": "013b65201bde15ad8bb32e29bafa64ba9c07109b8b9503a138a9873cdc2ff581",
+      "oggSha256": "c1c782d0948925291e62fd1745d31a2c34ae9ae8ff062b34799a510bded7578d",
+      "seconds": 0.4973,
+      "decodedPeak": 0.497953,
+      "decodedRms": 0.085916
+    },
+    {
+      "name": "mk1-pops-0",
+      "label": "Teilung (wenige Plopps)",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 2300,
+      "preEncodePcmSha256": "865e04c2c70ddc5fff1896dfe833ff31c91b0d8965fb9513a4f925a98e302eed",
+      "oggSha256": "0502ca6ebf28170812f3e4891f827193a9ed2ac286431fc509d36c94425e4f80",
+      "seconds": 0.4573,
+      "decodedPeak": 0.424466,
+      "decodedRms": 0.127113
+    },
+    {
+      "name": "mk1-pops-1",
+      "label": "Teilung (viele Plopps)",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 2300,
+      "preEncodePcmSha256": "c11b3e9e21479be9c3816f9d66ba226e266c77d45636320b09c1ecfb079cd5f9",
+      "oggSha256": "e0d4f02b36fb1957832e6d844c001850dab87d7704b78452e9d3cdc2f11dda81",
+      "seconds": 0.5173,
+      "decodedPeak": 0.397904,
+      "decodedRms": 0.103454
+    },
+    {
+      "name": "mk1-flood",
+      "label": "Glas platzt, Murmeln prasseln",
+      "layers": [],
+      "synthLayers": 3,
+      "lowpassHz": 1700,
+      "preEncodePcmSha256": "b7ff4adce1470affcf918483e3440c98eac8b736f298cba87892c6f835828b07",
+      "oggSha256": "4bf8104eb49e8b2bbec98b1bbfa77adba5444ac74df4db56984e2aac144114c7",
+      "seconds": 2.6,
+      "decodedPeak": 0.553625,
+      "decodedRms": 0.088841
+    },
+    {
+      "name": "mk1-rewind",
+      "label": "Zurückspulen",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1900,
+      "preEncodePcmSha256": "0c911707637e5a0cd42cbbf4540b918688d61224a13e8903416e65f79091ccfc",
+      "oggSha256": "94649cc867000154c70579a963543460ade9c70f544ad7f8313a3e58580f3e7e",
+      "seconds": 1.35,
+      "decodedPeak": 0.355453,
+      "decodedRms": 0.091304
     }
   ]
 }

@@ -299,6 +299,21 @@ const SPECS = [
     syn: () => { let ph = 0, last = 0; const flap = (t) => { ph += (t - last) * (16 - 5 * t); last = t; return Math.sin(Math.PI * (ph % 1)) ** 2; }, all = (t) => Math.min(1, t / 0.05) * (t < 0.6 ? 1 : Math.exp(-(t - 0.6) / 0.11));
       const a = swish(0.95, 122, (t) => 620 + 160 * Math.sin(2 * Math.PI * 7 * t), 0.8, (t) => all(t) * (0.12 + 0.88 * flap(t))); ph = 0; last = 0;
       return [[a, 0.72], [glide(0.95, (t) => 135 + 20 * Math.sin(2 * Math.PI * 7 * t), (t) => all(t) * flap(t), [1, 0.4, 0.2]), 0.28]]; } },
+  // Tritt auf den Knopf: weicher Stups mit Marimba-Ton, die Tonhöhe steigt im Spiel mit jeder Stufe
+  { name: 'stomp', label: 'Tritt auf den Knopf (steigender Ton)', cut: 1900, sec: 0.5, peak: 0.5, rec: [],
+    syn: () => [[mallet(0.5, E4, 0.17), 0.52], [glide(0.3, (t) => 62 + 130 * Math.exp(-t / 0.03), env.pluck(0.08), [1, 0.15]), 0.42], [swish(0.12, 123, () => 700, 0.8, env.pluck(0.02)), 0.06]] },
+  // Babys teilen sich: ein Schwall kleiner Plopps, erst wenige, dann viele
+  ...[[9, 0.3, 0.42], [30, 0.36, 0.4]].map(([n, span, peak], v) => ({
+    name: 'pops-' + v, label: v ? 'Teilung (viele Plopps)' : 'Teilung (wenige Plopps)', cut: 2300, sec: span + 0.16, peak, rec: [],
+    syn: () => { const r = noiseGen(124 + v); let x = new Float64Array(N(span + 0.16)); for (let i = 0; i < n; i++) { const p = 330 + 420 * i / n + 130 * r(); x = add(x, bubble(0.05 + 0.02 * Math.abs(r()), p, p * 1.7), 0.6 + 0.35 * r(), span * (i + 0.4 * r() + 0.4) / n); } return [[x, 1]]; } })),
+  // Flut: dumpfer Platzer, dann prasseln Hunderte Murmeln weich herunter und werden weniger
+  { name: 'flood', label: 'Glas platzt, Murmeln prasseln', cut: 1700, sec: 2.6, peak: 0.56, rec: [],
+    syn: () => { const r = noiseGen(126); let x = new Float64Array(N(2.6)), at = 0.09; for (let i = 0; i < 190 && at < 2.4; i++) { const f = 300 + 260 * Math.abs(r()), k = at < 0.8 ? 1 : Math.exp(-(at - 0.8) / 0.75); x = add(x, modes(0.09, [[f, 1, 0.02], [f * 2.1, 0.22, 0.011]]), k * (0.45 + 0.4 * r()), at); at += (0.0045 + 0.011 * Math.abs(r())) * (1 + 2.2 * Math.max(0, at - 0.7)); }
+      return [[x, 0.5], [glide(0.7, (t) => 48 + 120 * Math.exp(-t / 0.06), env.pluck(0.2), [1, 0.2]), 0.36], [swish(1.6, 127, (t) => 380 + 520 * Math.exp(-t / 0.25), 0.7, env.swell(0.03, 0.42, 1.6)), 0.14]]; } },
+  // Zurückspulen: weiches Zwitschern einer Kassette, wird schneller und höher
+  { name: 'rewind', label: 'Zurückspulen', cut: 1900, sec: 1.35, peak: 0.36, rec: [],
+    syn: () => { const all = (t) => Math.min(1, t / 0.08) * Math.min(1, Math.max(0, 1.33 - t) / 0.12), wob = (t) => 0.55 + 0.45 * Math.sin(2 * Math.PI * (13 * t + 5 * t * t));
+      return [[glide(1.35, (t) => 260 + 330 * t / 1.35 + 70 * Math.sin(2 * Math.PI * (13 * t + 5 * t * t)), (t) => all(t) * wob(t), [1, 0.2, 0.06]), 0.72], [swish(1.35, 128, (t) => 600 + 700 * t / 1.35, 1.3, (t) => all(t) * wob(t)), 0.28]]; } },
 ];
 
 const version = ff(['-version']).toString().split(/\r?\n/)[0];
