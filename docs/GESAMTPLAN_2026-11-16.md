@@ -49,8 +49,8 @@ Spiel, Zeichnung, sieben Klänge, Lauf gewählt (Seed 153, 20,7 s), Probe, zweit
 (Aufbau über der Shorts-Leiste, zwölf eigene Tiere, neuer Graben), ganzer Export und Planung für den 28.12. **Offen:**
 Pull Request zusammenführen.
 **Short ×2 OR ×3: WHO BREAKS OUT FIRST?** am 24.12.2026 gebaut ([Bericht](LIGA_SHORT_MULTIPLY_2026-12-24.md)).
-**Erledigt:** Spiel mit eigener kleiner Physik, Zeichnung, fünf Klänge, Lauf gewählt (Seed 93, 17,5 s), Probe. **Offen:**
-Urteil des Nutzers, Planung für den 29.12., Pull Request zusammenführen.
+**Erledigt:** Spiel mit eigener kleiner Physik, Zeichnung, fünf Klänge, Lauf gewählt (Seed 93, 17,5 s), Freigabe,
+ganzer Export und Planung für den 29.12. **Offen:** Pull Request zusammenführen.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;

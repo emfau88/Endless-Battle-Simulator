@@ -1,7 +1,8 @@
 # Murmel-Liga · Short ×2 OR ×3: WHO BREAKS OUT FIRST? (24.12.2026)
 
 Auftrag des Nutzers vom 24.12.2026: Short für Dienstag, den 29.12., nach dem Muster „eine einzige Frage, sofort
-verständlich“. Vom Vorbild ist nur das Prinzip übernommen (zwei Zahlen im Wettlauf), nicht Bild oder Ablauf.
+verständlich“. Vom Vorbild ist nur das Prinzip übernommen (zwei Zahlen im Wettlauf), nicht Bild oder Ablauf. Die Probe
+ist freigegeben und auf ausdrücklichen Wunsch für den 29.12. geplant.
 
 ## Umfang
 
