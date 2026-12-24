@@ -105,6 +105,16 @@ function swish(sec, seed, fc, q, env) {
 function bubble(sec, f0, f1) { return glide(sec, (t) => f0 + (f1 - f0) * Math.min(1, t / sec), (t) => Math.sin(Math.PI * Math.min(1, t / sec)) ** 2, [1, 0.1]); }
 /** Glockenartiger, weicher Ton (Marimba): Grundton plus schnell abklingende 4. Teiltöne. */
 const mallet = (sec, f, d = 0.35) => modes(sec, [[f, 1, d], [f * 3.9, 0.12, d * 0.18], [f * 2, 0.08, d * 0.4]]);
+/** Stimme: Obertöne eines gleitenden Grundtons f(t), geformt von wandernden Formanten form(t) = [[Mitte, Anteil, Breite], …]. */
+function voice(sec, f, form, env, n = 14) {
+  const x = new Float64Array(N(sec)); let ph = 0;
+  for (let i = 0; i < x.length; i++) {
+    const t = i / SR, f0 = f(t), F = form(t); ph += 2 * Math.PI * f0 / SR;
+    let v = 0; for (let k = 1; k <= n; k++) { let a = 0; for (const [m, g, b] of F) a += g * Math.exp(-(((k * f0 - m) / b) ** 2)); v += (a + 0.25 / (k * k)) * Math.sin(k * ph); }
+    x[i] = v * env(t);
+  }
+  return x;
+}
 /** Fügt b ab Sekunde at mit Faktor g in a ein (a wird nötigenfalls verlängert). */
 function add(a, b, g = 1, at = 0) {
   const o = N(at), out = a.length >= o + b.length ? a : (() => { const y = new Float64Array(o + b.length); y.set(a); return y; })();
@@ -244,6 +254,51 @@ const SPECS = [
   { name: 'burst', label: 'Schlange taucht auf', cut: 1400, sec: 0.6, peak: 0.48,
     rec: [{ src: 'footstep_snow_003', k: 0.55, rate: 0.75, cut: 1200, attack: 0.01 }, { src: 'impactSoft_heavy_001', k: 0.35, rate: 0.85, cut: 900 }],
     syn: () => [[swish(0.6, 92, (t) => 500 + 700 * Math.exp(-t / 0.15), 0.9, env.pluck(0.18)), 0.35]] },
+  // ---- RED LIGHT, GREEN LIGHT (27.12.2026): nur Synthese, wieder am Ende angehängt ----------------------------------
+  // Miau (Katze wacht auf): kurz und empört, Mund geht auf und zu, Höhen gedämpft
+  { name: 'meow', label: 'Katze wacht auf (Miau)', cut: 2400, sec: 0.52, peak: 0.44, rec: [],
+    syn: () => {
+      const s = (a, b, t) => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); }, mid = (t) => s(0, 0.16, t) * (1 - s(0.22, 0.5, t));
+      return [[voice(0.52, (t) => (400 + 190 * mid(t) - 70 * s(0.25, 0.52, t)) * (1 + 0.012 * Math.sin(2 * Math.PI * 7 * t)),
+        (t) => [[430 + 420 * mid(t), 1, 230], [1750 - 650 * s(0.05, 0.4, t), 0.42, 300]], (t) => s(0, 0.05, t) * (1 - s(0.3, 0.52, t))), 0.94],
+        [swish(0.52, 101, () => 1100, 0.9, (t) => s(0, 0.05, t) * (1 - s(0.2, 0.5, t))), 0.06]];
+    } },
+  // Quietsche-Ente: Gummi drückt (hoch) und zieht Luft (runter)
+  { name: 'squeak', label: 'Quietsche-Ente', cut: 2200, sec: 0.46, peak: 0.42, rec: [],
+    syn: () => [[add(glide(0.2, (t) => 640 + 560 * Math.min(1, t / 0.09), (t) => Math.sin(Math.PI * Math.min(1, t / 0.2)) ** 1.2, [1, 0.3, 0.1]),
+      glide(0.24, (t) => 980 - 420 * Math.min(1, t / 0.2), (t) => Math.sin(Math.PI * Math.min(1, t / 0.24)) ** 1.4, [1, 0.25, 0.08]), 0.7, 0.21), 0.9], [swish(0.46, 102, () => 1300, 1.2, env.swell(0.03, 0.12, 0.46)), 0.1]] },
+  // Schnurren: tiefes Brummen in Stößen, 24 je Sekunde
+  { name: 'purr', label: 'Katze schnurrt', cut: 900, sec: 1.6, peak: 0.46, rec: [],
+    syn: () => { const e = (t) => Math.sin(Math.PI * Math.min(1, t / 1.6)) ** 0.7 * (0.16 + 0.84 * (0.5 + 0.5 * Math.sin(2 * Math.PI * 24 * t)) ** 2);
+      return [[glide(1.6, (t) => 92 + 8 * Math.sin(2 * Math.PI * 0.6 * t), e, [1, 0.6, 0.35, 0.2]), 0.62], [swish(1.6, 103, () => 330, 0.8, e), 0.38]]; } },
+  // ---- TUG OF WAR: CATS VS DOGS (28.12.2026): nur Synthese, wieder am Ende angehängt --------------------------------
+  // Hau-Ruck: kurzes, gemütliches „Hup“ mit leisem Seil-Knarzen
+  { name: 'heave', label: 'Zug am Seil (Hup)', cut: 1100, sec: 0.26, peak: 0.42, rec: [],
+    syn: () => { const e = (t) => Math.min(1, t / 0.025) * (t < 0.1 ? 1 : Math.exp(-(t - 0.1) / 0.035));
+      return [[voice(0.26, (t) => 168 - 46 * Math.min(1, t / 0.2), () => [[430, 1, 170], [820, 0.35, 200]], e, 9), 0.8], [swish(0.26, 111, (t) => 420 + 500 * t, 2.2, (t) => env.swell(0.05, 0.05, 0.26)(t) * (0.45 + 0.55 * Math.sin(2 * Math.PI * 46 * t) ** 2)), 0.2]]; } },
+  // Trillerpfeife des Schweins: weich, ohne Schärfe
+  { name: 'whistle', label: 'Schiedsrichter pfeift', cut: 1900, sec: 0.5, peak: 0.36, rec: [],
+    syn: () => { const e = (t) => Math.min(1, t / 0.02) * (t < 0.36 ? 1 : Math.exp(-(t - 0.36) / 0.03)) * (0.62 + 0.38 * Math.sin(2 * Math.PI * 27 * t));
+      return [[glide(0.5, (t) => 1180 + 34 * Math.sin(2 * Math.PI * 27 * t), e, [1, 0.05]), 0.9], [swish(0.5, 112, () => 1200, 2, e), 0.1]]; } },
+  // Laserpunkt: neugieriges Flirren
+  { name: 'laser', label: 'Laserpunkt taucht auf', cut: 1700, sec: 0.55, peak: 0.36, rec: [],
+    syn: () => [[glide(0.55, (t) => 560 + 300 * Math.sin(Math.PI * Math.min(1, t / 0.4)) + 26 * Math.sin(2 * Math.PI * 17 * t), (t) => Math.min(1, t / 0.03) * Math.exp(-Math.max(0, t - 0.2) / 0.12), [1, 0.12, 0.03]), 1]] },
+  // Eichhörnchen: sechs schnelle, weiche Schnatterlaute
+  { name: 'chitter', label: 'Eichhörnchen schnattert', cut: 2100, sec: 0.62, peak: 0.36, rec: [],
+    syn: () => { let x = new Float64Array(N(0.62)); [0, 0.08, 0.155, 0.27, 0.35, 0.425].forEach((at, k) => { x = add(x, glide(0.085, (t) => (980 - 40 * k) * (1 - 0.32 * Math.min(1, t / 0.06)), (t) => Math.sin(Math.PI * Math.min(1, t / 0.085)) ** 1.3, [1, 0.25, 0.08]), 1 - 0.07 * k, at); x = add(x, swish(0.05, 113 + k, () => 1300, 1.4, env.pluck(0.014)), 0.3, at); }); return [[x, 1]]; } },
+  // Bellen: „Wuff-wuff“, Mund auf und zu; tiefer für den Riesen, höher für den Winzling
+  { name: 'bark', label: 'Hund bellt (Wuff)', cut: 1800, sec: 0.5, peak: 0.44, rec: [],
+    syn: () => { const one = (k) => voice(0.2, (t) => (250 + 70 * Math.sin(Math.PI * Math.min(1, t / 0.12)) - 60 * Math.min(1, t / 0.2)) * k, (t) => { const m = Math.sin(Math.PI * Math.min(1, t / 0.17)); return [[380 + 380 * m, 1, 210], [1050 + 250 * m, 0.4, 260]]; }, (t) => Math.min(1, t / 0.012) * Math.exp(-Math.max(0, t - 0.06) / 0.04), 10);
+      return [[add(one(1), one(0.94), 0.85, 0.24), 0.9], [add(swish(0.2, 119, () => 800, 0.8, env.pluck(0.045)), swish(0.2, 120, () => 760, 0.8, env.pluck(0.045)), 0.85, 0.24), 0.1]]; } },
+  // Platsch in den Schlamm: dicker Plopp mit Blasen
+  { name: 'mud', label: 'Platsch in den Schlamm', cut: 1300, sec: 0.55, peak: 0.52, rec: [],
+    syn: () => { let b = new Float64Array(N(0.55)); [[0.12, 170, 300], [0.2, 220, 380], [0.31, 190, 330]].forEach(([at, p, q], k) => { b = add(b, bubble(0.09, p, q), 0.8 - 0.18 * k, at); });
+      return [[glide(0.3, (t) => 95 + 250 * Math.exp(-t / 0.028), env.pluck(0.075), [1, 0.15]), 0.52], [swish(0.55, 121, (t) => 420 + 620 * Math.exp(-t / 0.09), 0.8, env.pluck(0.11)), 0.3], [b, 0.24]]; } },
+  // Schütteln: nasses Fell flattert, wird langsamer
+  { name: 'shake', label: 'Nasses Fell schüttelt sich', cut: 1500, sec: 0.95, peak: 0.44, rec: [],
+    syn: () => { let ph = 0, last = 0; const flap = (t) => { ph += (t - last) * (16 - 5 * t); last = t; return Math.sin(Math.PI * (ph % 1)) ** 2; }, all = (t) => Math.min(1, t / 0.05) * (t < 0.6 ? 1 : Math.exp(-(t - 0.6) / 0.11));
+      const a = swish(0.95, 122, (t) => 620 + 160 * Math.sin(2 * Math.PI * 7 * t), 0.8, (t) => all(t) * (0.12 + 0.88 * flap(t))); ph = 0; last = 0;
+      return [[a, 0.72], [glide(0.95, (t) => 135 + 20 * Math.sin(2 * Math.PI * 7 * t), (t) => all(t) * flap(t), [1, 0.4, 0.2]), 0.28]]; } },
 ];
 
 const version = ff(['-version']).toString().split(/\r?\n/)[0];
