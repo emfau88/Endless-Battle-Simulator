@@ -42,6 +42,10 @@
     kit_gulp: { label: 'Schlange schluckt (Fang)', ...S('mk1-gulp', 0.22, { detune: 0.4, minGap: 0.4 }) },
     kit_dig: { label: 'Schlange taucht in den Sand', ...S('mk1-dig', 0.2, { detune: 0.3, minGap: 1 }) },
     kit_burst: { label: 'Schlange taucht auf', ...S('mk1-burst', 0.22, { detune: 0.3, minGap: 1 }) },
+    // RED LIGHT, GREEN LIGHT: Katze wacht auf, Ente quietscht, Katze schnurrt
+    kit_meow: { label: 'Katze wacht auf (Miau)', ...S('mk1-meow', 0.19, { detune: 0.7, minGap: 0.5 }) },
+    kit_squeak: { label: 'Quietsche-Ente', ...S('mk1-squeak', 0.18, { detune: 0.2, minGap: 0.5 }) },
+    kit_purr: { label: 'Katze schnurrt', ...S('mk1-purr', 0.1, { detune: 0, minGap: 2 }) },
     cue_bubble: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },
     cue_rumble: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },
     cue_crackle: { label: 'Warnung/Marke', ...S('mk1-warn', 0.16, { detune: 0.2, minGap: 0.8 }) },
@@ -82,8 +86,16 @@
       if (w === 'TURBO') return ['kit_pickup', 'kit_turbo'];
       if (w === 'ROCKET') return ['kit_pickup', 'kit_rocket'];
       if (w === 'BOING') return ['kit_spring'];
+      if (w === 'SWAP') return ['kit_pickup', 'kit_whoosh'];                                             // Geschenke (levels/santa.js)
+      if (w === 'NICE') return ['kit_pickup'];                                                           // Urteil (levels/naughty.js)
+      if (w === 'ZAPPED') return ['cue_zap'];                                                            // kaputte Lampe (levels/xmastree.js)
+      if (w === 'COOKIE') return ['kit_gulp', 'kit_boost'];
+      if (w === 'BOUNCE' || w === 'SPEED STRIP') return [];                                              // Trampolin klingt schon selbst
     }
     if (note.kind === 'bad' && note.what === 'CRUMBLE') return ['kit_crumble'];
+    if (note.kind === 'bad' && note.what === 'BONK') return ['kit_spring', 'kit_thud'];
+    if (note.kind === 'bad' && note.what === 'SNOW BOMB') return ['kit_burst'];
+    if (note.kind === 'bad' && note.what === 'FROZEN') return ['cue_freeze'];
     if (note.kind === 'phew') return ['kit_phew'];
     if (note.kind === 'winner') return ['kit_confetti'];
     const t = C.cueOf(note);
