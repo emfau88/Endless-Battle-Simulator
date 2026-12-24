@@ -170,11 +170,11 @@
   }
   /** Augen: Iris in eigener Farbe, Pupille (Katzen schmal, Hunde rund), zwei Lichter, Lider für die Laune. */
   function eyesOf(g, r, B, o, base, dog) {
-    const mood = o.mood || '', [lx, ly] = o.look || [0, 0], big = (B.eye || 1) * (mood === 'fear' ? 1.12 : 1), t = o.t, blink = !mood && !o.brow && ((t * 0.31 + H(o.id || 0, 17)) % 1) < 0.03, lid = mix(o.muddy ? '#80512f' : base, '#ffffff', 0.35), closed = blink || mood === 'hit' || mood === 'win';
+    const mood = o.mood || '', [lx, ly] = o.look || [0, 0], big = (B.eye || 1) * (mood === 'fear' ? 1.12 : 1), t = o.t, blink = !mood && !o.brow && ((t * 0.31 + H(o.id || 0, 17)) % 1) < 0.03, lid = mix(o.muddy ? '#80512f' : base, '#ffffff', 0.35), closed = blink || mood === 'hit' || mood === 'win' || mood === 'sleep';
     g.lineCap = 'round'; g.lineJoin = 'round';
     for (const s of [-1, 1]) {
       const cx = s * r * 0.35 + lx * r * 0.03, cy = -r * 0.12 + ly * r * 0.03, rx = r * 0.285 * big, ry = r * 0.335 * big, rim = ell(cx, cy, rx, ry);
-      if (closed) { shape(g, lid, 0, rim); g.strokeStyle = INK; g.lineWidth = r * 0.1; g.beginPath(); if (blink) { g.moveTo(cx - rx * 0.8, cy); g.quadraticCurveTo(cx, cy + ry * 0.25, cx + rx * 0.8, cy); } else if (mood === 'hit') { g.moveTo(cx + s * rx * 0.6, cy - ry * 0.5); g.lineTo(cx - s * rx * 0.55, cy); g.lineTo(cx + s * rx * 0.6, cy + ry * 0.5); } else g.arc(cx, cy + ry * 0.42, rx * 0.78, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); }
+      if (closed) { shape(g, lid, 0, rim); g.strokeStyle = INK; g.lineWidth = r * 0.1; g.beginPath(); if (mood === 'sleep') g.arc(cx, cy - ry * 0.3, rx * 0.78, Math.PI * 0.12, Math.PI * 0.88); else if (blink) { g.moveTo(cx - rx * 0.8, cy); g.quadraticCurveTo(cx, cy + ry * 0.25, cx + rx * 0.8, cy); } else if (mood === 'hit') { g.moveTo(cx + s * rx * 0.6, cy - ry * 0.5); g.lineTo(cx - s * rx * 0.55, cy); g.lineTo(cx + s * rx * 0.6, cy + ry * 0.5); } else g.arc(cx, cy + ry * 0.42, rx * 0.78, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); }
       else {
         const w = g.createLinearGradient(0, cy - ry, 0, cy + ry); w.addColorStop(0, '#cfd9ee'); w.addColorStop(0.4, '#ffffff'); w.addColorStop(1, '#ffffff'); shape(g, w, 0, rim); g.save(); g.beginPath(); rim(g); g.clip();
         if (mood === 'dizzy') { g.strokeStyle = INK; g.lineWidth = r * 0.055; g.beginPath(); for (let q = 1; q <= 44; q++) { const a = q * 0.32 + t * 6 * s, k = q / 44 * rx * 0.92; g.lineTo(cx + Math.cos(a) * k, cy + Math.sin(a) * k * ry / rx); } g.stroke(); }
@@ -503,5 +503,5 @@
   }
   /** Ganz zuletzt, auch über dem Konfetti: Schlamm auf der Linse. */
   function last(g, sim) { g.save(); try { lens(g, sim, elOf(sim)); } finally { g.restore(); } }
-  EBS.KnockoutTugwarArt = { install, back, front, overlay, last };
+  EBS.KnockoutTugwarArt = { install, back, front, overlay, last, critter };
 })(typeof window !== 'undefined' ? window : globalThis);
