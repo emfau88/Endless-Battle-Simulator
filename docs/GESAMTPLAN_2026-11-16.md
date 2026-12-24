@@ -52,6 +52,10 @@ Pull Request zusammenführen.
 **Erledigt:** Spiel mit eigener kleiner Physik, Zeichnung, fünf Klänge, Lauf gewählt (Seed 93, 17,5 s), Freigabe,
 ganzer Export und Planung für den 29.12. **Offen:** Pull Request zusammenführen.
 
+**Neu am 24.12.2026:** Plan für [drei Langvideos](LANGVIDEOS_PLAN_2026-12-24.md) (R50): Belastungstests mit Murmeln,
+Runden-Timer und Roboter-Pokal. **Erledigt:** Plan. **Offen:** Freigabe des Nutzers, danach die Pakete H1 bis H5, T1 bis T4
+und R0 bis R4; ihr Stand steht im Plan, Abschnitt 0.
+
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
 keine neue Arbeitsanweisung, kein Kanal-Audit und keine Änderung an Produktionsplänen oder offenen Aufgaben.
