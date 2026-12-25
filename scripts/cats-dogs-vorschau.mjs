@@ -12,7 +12,7 @@ import { FILES } from './knockout-lab.mjs';
 const argv = process.argv.slice(2), arg = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
 const out = resolve(arg('out', 'output/cats-dogs')), only = arg('only', ''), ref = argv.includes('--ref');
 const NAMES = { hook: '01-einschlag', frage: '02-frage', start: '03-garten', evolve: '04-piraten', event: '05-wohnzimmer', last: '06-mond', win: '07-sieg', stages: '08-alle-stufen', thumbA: '09-vorschaubild-a', thumbB: '10-vorschaubild-b' };
-const EXTRA = ['src/scenarios/knockout/art.js', 'src/scenarios/knockout/levels/tugwar-art.js', 'src/scenarios/toomany/solver.js', 'src/scenarios/toomany/art.js', ...['werkzeug', 'festungen', 'orte', 'bilder'].map((n) => `docs/reference/cats-dogs/${n}.js`)];
+const EXTRA = ['src/scenarios/knockout/art.js', 'src/scenarios/knockout/levels/tugwar-art.js', 'src/scenarios/toomany/solver.js', 'src/scenarios/toomany/art.js', ...['game', 'licht', 'festungen', 'orte', 'requisiten'].map((n) => `src/scenarios/catsdogs/${n}.js`), 'docs/reference/cats-dogs/bilder.js'];
 const browser = await launchBrowser({ gpu: false });
 try {
   const page = await browser.newPage(), errors = [];

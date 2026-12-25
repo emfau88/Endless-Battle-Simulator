@@ -153,7 +153,7 @@
           const home = GEO.FORT[f.s] + d * (230 + 26 * (f.id % 9)); if (Math.abs(home - f.x) > 6) f.x += (home > f.x ? 1 : -1) * Math.min(150 * f.sp * DT, Math.abs(home - f.x)); continue;
         }
         if (f.st === 'flee') this._set(f, 'walk');
-        if (lure && lure.kind === f.s) { const q = this.t - lure.t, L = X.lure(lure.kind, q), k = (f.id * 7) % 5; if (f.st !== 'chase') this._set(f, 'chase'); const gx = L.x + (k - 2) * 46, gy = clamp(L.y + ((f.id * 3) % 5 - 2) * 13, -34, 48), dx = gx - f.x; f.face = dx > 0 ? 1 : -1; f.x += clamp(dx, -330 * f.sp * DT, 330 * f.sp * DT); f.y += clamp(gy - f.y, -60 * DT, 60 * DT); continue; }
+        if (lure && lure.kind === f.s) { const q = this.t - lure.t, L = X.lure(lure.kind, q), k = (f.id * 7) % 5; if (f.st !== 'chase') this._set(f, 'chase'); const back = lure.kind ? (X.lure(1, q + 0.05).x >= L.x ? -1 : 1) * (120 + k * 40) : (k - 2) * 46, gx = L.x + back, gy = clamp(L.y + ((f.id * 3) % 5 - 2) * 13, -34, 48), dx = gx - f.x; f.face = dx > 0 ? 1 : -1; f.x += clamp(dx, -330 * f.sp * DT, 330 * f.sp * DT); f.y += clamp(gy - f.y, -60 * DT, 60 * DT); continue; }
         if (f.st === 'chase') this._set(f, 'walk');
         // Gegner suchen
         let e = null, bd = 1e9; for (const o of F) { if (o.s === f.s || !fight(o)) continue; const dx = (o.x - f.x) * d, q = (dx < 0 ? -dx * 2.2 : dx) + Math.abs(o.y - f.y) * 0.8; if (dx > -130 && q < bd) { bd = q; e = o; } }

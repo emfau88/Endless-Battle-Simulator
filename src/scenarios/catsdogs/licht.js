@@ -1,12 +1,13 @@
-/* CATS VS DOGS · Vorschau (R56), Teil 1: Licht, Effekte, Figuren.
+/* CATS VS DOGS · Zeichenwerkzeug, Teil 1 (R56, C2): Licht, feste Lagen, Effekte, Figuren.
  *
- * Alles Bewegte wird zuerst auf eine eigene Lage gezeichnet und dort beleuchtet: Licht von oben, kühler Schatten unten,
- * farbiges Kantenlicht von der Seite des Gegners. Leuchtendes kommt zusätzlich auf eine Lichtlage (emit), die am Ende
- * weich über das Bild gelegt wird. Nur Vorschau, kein Szenario. Figuren aus levels/tugwar-art.js.
+ * Alles Bewegte wird einmal auf eine eigene Lage gezeichnet und dort beleuchtet: Licht von oben, kühler Schatten unten,
+ * farbiges Kantenlicht von der Seite des Gegners. bake() merkt sich diese Lagen, blit() setzt sie nur noch ins Bild; das
+ * macht ein Bild bezahlbar. Leuchtendes liegt getrennt daneben und kommt zusätzlich auf eine Lichtlage (emit), die am
+ * Ende weich über das Bild gelegt wird. Kein Zustand hängt an der Zahl gezeichneter Bilder. Figuren: levels/tugwar-art.js.
  */
 (function (global) {
   'use strict';
-  const EBS = global.EBS, T = EBS.TooMany, A = T.Art, { TAU, INK, lerp, clamp, H, mix, shape, ell, rr, poly, lin, text } = A;
+  const EBS = global.EBS, X = (EBS.CatsDogs = EBS.CatsDogs || {}), T = EBS.TooMany, A = T.Art, { TAU, INK, lerp, clamp, H, mix, shape, ell, rr, poly, lin, text } = A;
   const W = 1920, HH = 1080, GROUND = 1012;
   const CAT = { name: 'CATS', c: '#ff8a1f', hi: '#ffc46b', dk: '#a8361f', f0: '#b8432c', f1: '#6e1f35' };
   const DOG = { name: 'DOGS', c: '#2f86f0', hi: '#8fd0ff', dk: '#1a3f96', f0: '#2b63cc', f1: '#152f78' };
@@ -26,13 +27,34 @@
   function blurred(g, px, f, x = 0, y = 0, w = W, h = HH) { const c = layer(w, h), q = c.getContext('2d'); q.translate(-x, -y); f(q); g.save(); g.filter = `blur(${px}px)`; g.drawImage(c, x, y); g.restore(); }
 
   // ------------------------------------------------------------------ Lichtlage
-  const E = { cv: null, g: null }, SC = 0.25;
-  function begin() { E.cv = layer(W * SC, HH * SC); E.g = E.cv.getContext('2d'); E.g.scale(SC, SC); E.g.globalCompositeOperation = 'lighter'; }
-  const emit = (f) => f(E.g);
+  const E = { cv: null, g: null, bake: null, b1: null, b2: null, S: 1 }, SC = 0.25;
+  /** Neues Bild. S: Pixel je Längeneinheit der Leinwand. */
+  function begin(S = 1) { E.S = S; if (!E.cv) { E.cv = layer(W * SC, HH * SC); E.b1 = layer(W * SC, HH * SC); E.b2 = layer(W * SC, HH * SC); } E.g = E.cv.getContext('2d'); E.g.setTransform(1, 0, 0, 1, 0, 0); E.g.globalAlpha = 1; E.g.globalCompositeOperation = 'source-over'; E.g.clearRect(0, 0, E.cv.width, E.cv.height); E.g.scale(SC, SC); E.g.globalCompositeOperation = 'lighter'; }
+  const light = (w, h, x, y) => { const c = layer(w * SC, h * SC), q = c.getContext('2d'); q.scale(SC, SC); q.translate(-x, -y); q.globalCompositeOperation = 'lighter'; return q; };
+  /** Leuchtendes nur auf die Lichtlage (beim Backen: auf eine eigene). */
+  const emit = (f) => { if (E.bake) { const B = E.bake; f(B.m || (B.m = light(B.w, B.h, B.x, B.y))); } else f(E.g); };
   /** Leuchtpunkt: sofort sichtbar und auf der Lichtlage. */
-  function glow(g, x, y, r, col, a = 0.6) { const d = (q, k) => { q.save(); q.globalCompositeOperation = 'lighter'; q.globalAlpha *= k; q.fillStyle = rad(q, x, y, 0, r, col, col + '55', col + '00'); q.fillRect(x - r, y - r, 2 * r, 2 * r); q.restore(); }; d(g, a); if (E.g) d(E.g, a * 0.5); }
+  const GLOW = new Map();
+  function glow(g, x, y, r, col, a = 0.6) {
+    let c = GLOW.get(col); if (!c) { c = layer(128, 128); const q = c.getContext('2d'); q.fillStyle = rad(q, 64, 64, 0, 64, col, col + '55', col + '00'); q.fillRect(0, 0, 128, 128); GLOW.set(col, c); }
+    const d = (q, k) => { q.save(); q.globalCompositeOperation = 'lighter'; q.globalAlpha *= clamp(k); q.drawImage(c, x - r, y - r, 2 * r, 2 * r); q.restore(); };
+    if (E.bake) { const B = E.bake; d(B.l || (B.l = light(B.w, B.h, B.x, B.y)), a); } else { d(g, a); if (E.g) d(E.g, a * 0.5); }
+  }
+  /** Feste Lage: zeichnet f einmal in das Rechteck x, y, w, h (eigenes Maß), Leuchtendes getrennt. */
+  function bake(x, y, w, h, f, k = 1) { const c = layer(w * k, h * k), q = c.getContext('2d'), keep = E.bake; E.bake = { x, y, w, h, l: null, m: null }; q.scale(k, k); q.translate(-x, -y); f(q); const B = E.bake; E.bake = keep; return { c, l: B.l && B.l.canvas, m: B.m && B.m.canvas, x, y, w, h }; }
+  const STORE = new Map();
+  /** Lage aus dem Vorrat oder neu. Die ältesten fallen heraus, wenn der Vorrat zu groß wird; am Bild ändert das nichts. */
+  function keep(key, make) { let v = STORE.get(key); if (v) { STORE.delete(key); STORE.set(key, v); return v; } v = make(); STORE.set(key, v); let sum = 0; for (const q of STORE.values()) sum += q.c.width * q.c.height; for (const [k, q] of STORE) { if (sum < 9e7) break; if (k === key) continue; sum -= q.c.width * q.c.height; q.c.width = q.c.height = 1; STORE.delete(k); } return v; }
+  /** Setzt eine Lage an den Nullpunkt des laufenden Maßes von g (Verschieben, Drehen, Strecken macht der Aufrufer). */
+  function blit(g, v, a = 1, lum = 1) {
+    g.save(); g.globalAlpha *= a; g.drawImage(v.c, v.x, v.y, v.w, v.h); if (v.l) { g.globalCompositeOperation = 'lighter'; g.globalAlpha *= lum; g.drawImage(v.l, v.x, v.y, v.w, v.h); }
+    if (v.l || v.m) { const m = g.getTransform(), q = E.g, k = SC / E.S; q.save(); q.setTransform(m.a * k, m.b * k, m.c * k, m.d * k, m.e * k, m.f * k); if (v.l) { q.globalAlpha = 0.5 * a * lum; q.drawImage(v.l, v.x, v.y, v.w, v.h); } if (v.m) { q.globalAlpha = a * lum; q.drawImage(v.m, v.x, v.y, v.w, v.h); } q.restore(); } g.restore();
+  }
+  const spot = (g, v, x, y, k = 1, rot = 0, a = 1, flip = 1) => { g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(k * flip, k); blit(g, v, a); g.restore(); };
+  /** Lichtlage weich über das Bild, dann Farbstimmung und dunkler Rand. Weichgezeichnet wird klein, das spart viel Zeit. */
   function finish(g, o = {}) {
-    g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingQuality = 'high'; g.filter = 'blur(9px)'; g.globalAlpha = 0.45; g.drawImage(E.cv, 0, 0, W, HH); g.filter = 'blur(42px)'; g.globalAlpha = 0.55; g.drawImage(E.cv, 0, 0, W, HH); g.restore();
+    for (const [c, px] of [[E.b1, 2.4], [E.b2, 10.5]]) { const q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, c.width, c.height); q.filter = `blur(${px}px)`; q.drawImage(E.cv, 0, 0); q.filter = 'none'; }
+    g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingQuality = 'high'; g.globalAlpha = 0.45; g.drawImage(E.b1, 0, 0, W, HH); g.globalAlpha = 0.55; g.drawImage(E.b2, 0, 0, W, HH); g.restore();
     g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = lin(g, 0, 0, W, 0, [0, o.warm || 'rgba(255,150,60,0.3)'], [0.5, 'rgba(255,240,220,0.06)'], [1, o.cool || 'rgba(60,120,255,0.3)']); g.fillRect(0, 0, W, HH); g.restore();
     const v = o.vig === undefined ? 0.34 : o.vig; g.fillStyle = rad(g, 960, 620, 640, 1260, 'rgba(16,4,40,0)', `rgba(16,4,40,${v})`); g.fillRect(0, 0, W, HH);
   }
@@ -144,5 +166,5 @@
   /** Kämpfer fällt aus einem Fach. */
   function drop(g, x, y, dog, i, lv, o = {}) { add(g, () => { for (const s of [-28, 0, 28]) { g.fillStyle = lin(g, 0, y - 210, 0, y - 90, 'rgba(255,255,255,0)', 'rgba(255,255,255,0.75)'); g.fillRect(x + s - 4, y - 210 + Math.abs(s), 8, 118); } }, 0.8); trooper(g, { x, y, dog, i, lv, noShadow: true, mouth: 'happy', r: 40, ...o }); }
 
-  global.CD = { W, HH, GROUND, TAU, INK, A, lerp, clamp, H, mix, shape, ell, rr, poly, lin, rad, text, CAT, DOG, team, CATS, DOGS, BEAN, BISCUIT, CHONK, PIP, crit, at, line, layer, clip, add, blurred, begin, emit, glow, finish, lit, shadow, pawMark, bone, fish, emblem, star, yarn, rays, big, smoke, puff, flame, cloud, sparks, boom, beam, shot, hat, glass, scarf, weapon, trooper, Troop, tag, dust, brawl, drop };
+  X.Draw = { W, HH, GROUND, TAU, INK, A, lerp, clamp, H, mix, shape, ell, rr, poly, lin, rad, text, CAT, DOG, team, CATS, DOGS, BEAN, BISCUIT, CHONK, PIP, crit, at, line, layer, clip, add, blurred, begin, emit, glow, finish, bake, keep, blit, spot, lit, shadow, pawMark, bone, fish, emblem, star, yarn, rays, big, smoke, puff, flame, cloud, sparks, boom, beam, shot, hat, glass, scarf, weapon, trooper, Troop, tag, dust, brawl, drop };
 })(typeof window !== 'undefined' ? window : globalThis);

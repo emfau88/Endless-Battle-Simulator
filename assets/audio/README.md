@@ -261,6 +261,11 @@ bitgleich geblieben: `em1-horn`, `em1-clash-0`, `em1-clash-1`, `em1-march`, `em1
 `em1-flame`, `em1-coin`, `em1-drum`, `em1-fanfare`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
 Zuordnung in `src/scenarios/empire.js`.
 
+Nachtrag 25.12.2026 (CATS VS DOGS): elf Klänge am Ende angehängt, eigene Vorsilbe `cd1-`, die 76 Dateien davor sind
+bitgleich geblieben: `cd1-vacuum`, `cd1-burp`, `cd1-evolve`, `cd1-grown`, `cd1-sling`, `cd1-cannon`, `cd1-tank`,
+`cd1-claw`, `cd1-beam`, `cd1-bonk`, `cd1-pew`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
+Zuordnung in `src/scenarios/catsdogs.js`.
+
 Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--check` (vergleicht die Prüfsummen in
 `MARBLE_KIT_AUDIO.json`; dort stehen je Datei Quellen samt Prüfsumme, Anteile, Tiefpass, Länge und Spitze). Die
 Zuordnung Ereignis → Klang und das feste Mischprofil stehen in `src/scenarios/knockout/marblekit.js`; ein Level schaltet

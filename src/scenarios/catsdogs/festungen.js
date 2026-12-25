@@ -1,8 +1,8 @@
-/* CATS VS DOGS · Vorschau (R56), Teil 2: Festungen, Stufe 1 bis 6, mit sichtbarem Schaden (dm 0 bis 1).
+/* CATS VS DOGS · Zeichenwerkzeug, Teil 2 (R56, C2): Festungen, Stufe 1 bis 6, mit sichtbarem Schaden (dm 0 bis 1).
  * Eigenes Maß: Boden y = 0, Gegner bei +x, Höhe bis etwa 370. Schaden schneidet echte Stücke aus der Lage. */
 (function (global) {
   'use strict';
-  const D = global.CD, { TAU, INK, H, mix, shape, ell, rr, poly, lin, rad, text, team, at, line, clip, add, glow, lit, shadow, emblem, bone, fish, pawMark, crit, hat, glass, scarf, puff, flame, sparks, CHONK, PIP } = D;
+  const D = global.EBS.CatsDogs.Draw, { TAU, INK, H, mix, shape, ell, rr, poly, lin, rad, text, team, at, line, clip, add, glow, lit, shadow, emblem, bone, fish, pawMark, crit, hat, glass, scarf, puff, flame, sparks, CHONK, PIP } = D;
   const METAL = [[0, '#7d8cb0'], [0.18, '#ffffff'], [0.4, '#c9d4ea'], [0.72, '#8a98ba'], [1, '#515d80']];
   const metal = (g, x0, x1) => lin(g, x0, 0, x1, 0, ...METAL);
   const bolt = (g, x, y, r = 5) => { shape(g, '#4a5474', 0, ell(x, y + 1.5, r, r)); shape(g, rad(g, x - r * 0.3, y - r * 0.4, 0, r, '#ffffff', '#aebbd6', '#6c7a9c'), 1.5, ell(x, y, r, r)); };
@@ -16,6 +16,12 @@
   function planks(g, x, y, k, rot, c = '#c98a4a') { at(g, x, y, () => { for (const r of [0.5, -0.45]) at(g, 0, 0, () => { shape(g, lin(g, 0, -11, 0, 11, mix(c, '#ffffff', 0.4), c, mix(c, INK, 0.3)), 4, rr(-46, -11, 92, 22, 4)); for (const s of [-36, 36]) bolt(g, s, 0, 3.5); }, 1, r); }, k, rot); }
   function champ(g, dog, x, y, r, o) { at(g, x, y, () => { crit(g, { x: 0, y: 0, r, M: dog ? PIP : CHONK, dog, look: [0.8, 0.1], brow: o.mood ? 0 : 0.9, mouth: 'grit', id: dog ? 5 : 0, ...o, t: o.t || 1.3 }); if (dog || (o.lv > 1 && o.lv < 6)) scarf(g, r, dog, 0.4); hat(g, o.lv, r, dog); }); }
 
+  /** Rechter Arm des Roboters: Kralle (Katzen) oder Bohrer (Hunde). Einzeln, damit er weit ausfahren kann (hand: nur vorderer Teil). */
+  function arm(g, dog, hand = false) {
+    const t = team(dog);
+    at(g, hand ? 0 : 120, hand ? 0 : -172, () => { if (!hand) { shape(g, lin(g, 0, -24, 0, 24, ...METAL), 6, rr(16, -24, 92, 48, 16)); for (const x of [48, 62, 76]) line(g, 'rgba(40,40,80,0.55)', 4, (z) => { z.moveTo(x, -21); z.lineTo(x, 21); }); shape(g, rad(g, -12, -14, 2, 48, t.hi, t.c, t.dk), 6, ell(0, 0, 43, 43)); bolt(g, 0, 0, 8); }
+        if (dog) { shape(g, lin(g, 0, -46, 0, 46, '#fff6b8', '#ffd23a', '#a86208'), 6, poly([[104, -46], [212, 0], [104, 46]])); for (const q of [118, 142, 166, 188]) line(g, '#8a5206', 5, (z) => { z.moveTo(q, -40 + (q - 104) * 0.43); z.quadraticCurveTo(q + 14, 0, q + 6, 38 - (q - 98) * 0.43); }); line(g, 'rgba(255,255,255,0.8)', 4, (z) => { z.moveTo(112, -28); z.lineTo(186, -4); }); } else { shape(g, rad(g, 104, -12, 2, 46, t.hi, t.c, t.dk), 6, ell(118, 0, 38, 38)); for (const q of [-0.6, 0, 0.6]) at(g, 134 + 6 * Math.cos(q), 29 * q, () => shape(g, lin(g, 0, -12, 0, 12, '#ffffff', '#c3cde6', '#7f8cb0'), 5, (z) => { z.moveTo(0, -13); z.quadraticCurveTo(54, -16, 72, 14); z.quadraticCurveTo(36, 9, 0, 13); z.closePath(); }), 1, q * 0.6); } }, 1, hand ? 0 : -0.2);
+  }
   const DRAW = {
     1(g, dog, dm, C, cr, u, lamp) {
       if (!dog) {
@@ -68,8 +74,7 @@
       at(g, -120, -170, () => { shape(g, metal(g, -24, 24), 6, rr(-22, 12, 44, 78, 14)); for (const y of [36, 54, 72]) line(g, 'rgba(40,40,80,0.55)', 4, (z) => { z.moveTo(-20, y); z.lineTo(20, y); }); shape(g, paint(-32, 32), 6, ell(0, 106, 32, 30)); shape(g, rad(g, -12, -14, 2, 46, t.hi, t.c, t.dk), 6, ell(0, 0, 41, 41)); bolt(g, 0, 0, 8); }, 1, 0.16);
       const body = (z) => { z.moveTo(-112, -206); z.lineTo(112, -206); z.quadraticCurveTo(112, -120, 84, -76); z.lineTo(-84, -76); z.quadraticCurveTo(-112, -120, -112, -206); z.closePath(); }; shape(g, metal(g, -112, 112), 7, body); clip(g, body, () => { g.fillStyle = paint(-112, 112); g.fillRect(-120, -206, 240, 34); for (let i = 0; i < 9; i++) { g.fillStyle = 'rgba(20,10,40,0.35)'; g.beginPath(); g.moveTo(-120 + i * 30, -172); g.lineTo(-106 + i * 30, -172); g.lineTo(-94 + i * 30, -206); g.lineTo(-108 + i * 30, -206); g.fill(); } for (const x of [-62, 62]) line(g, 'rgba(50,60,100,0.6)', 3.5, (z) => { z.moveTo(x, -170); z.lineTo(x * 0.86, -76); }); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) line(g, 'rgba(30,30,70,0.6)', 4, (z) => { z.moveTo(s * 72, -112 + i * 9); z.lineTo(s * 90, -112 + i * 9); }); }); for (const [x, y] of [[-96, -158], [96, -158], [-72, -88], [72, -88]]) bolt(g, x, y);
       shape(g, metal(g, -46, 46), 5, ell(0, -126, 47, 47)); shape(g, rad(g, 0, -126, 2, 38, '#ffffff', t.hi, t.c), 4, ell(0, -126, 36, 36)); lamp(0, -126, 170, t.hi, 0.9); emblem(g, dog, 0, -126, 23, '#ffffff', dog ? -0.4 : 0, 3.5); champ(g, dog, 0, -262, cr * 0.86, C); glass(g, 0, -266, 104, t.hi); shape(g, metal(g, -92, 92), 6, rr(-94, -216, 188, 26, 13)); for (const x of [-76, -38, 0, 38, 76]) bolt(g, x, -203, 4.5);
-      at(g, 120, -172, () => { shape(g, metal(g, 16, 100), 0, rr(14, -24, 1, 1, 0)); shape(g, lin(g, 0, -24, 0, 24, ...METAL), 6, rr(16, -24, 92, 48, 16)); for (const x of [48, 62, 76]) line(g, 'rgba(40,40,80,0.55)', 4, (z) => { z.moveTo(x, -21); z.lineTo(x, 21); }); shape(g, rad(g, -12, -14, 2, 48, t.hi, t.c, t.dk), 6, ell(0, 0, 43, 43)); bolt(g, 0, 0, 8);
-        if (dog) { shape(g, lin(g, 0, -46, 0, 46, '#fff6b8', '#ffd23a', '#a86208'), 6, poly([[104, -46], [212, 0], [104, 46]])); for (const q of [118, 142, 166, 188]) line(g, '#8a5206', 5, (z) => { z.moveTo(q, -40 + (q - 104) * 0.43); z.quadraticCurveTo(q + 14, 0, q + 6, 38 - (q - 98) * 0.43); }); line(g, 'rgba(255,255,255,0.8)', 4, (z) => { z.moveTo(112, -28); z.lineTo(186, -4); }); } else { shape(g, rad(g, 104, -12, 2, 46, t.hi, t.c, t.dk), 6, ell(118, 0, 38, 38)); for (const q of [-0.6, 0, 0.6]) at(g, 134 + 6 * Math.cos(q), 29 * q, () => shape(g, lin(g, 0, -12, 0, 12, '#ffffff', '#c3cde6', '#7f8cb0'), 5, (z) => { z.moveTo(0, -13); z.quadraticCurveTo(54, -16, 72, 14); z.quadraticCurveTo(36, 9, 0, 13); z.closePath(); }), 1, q * 0.6); } }, 1, -0.2);
+      if (!C.bare) arm(g, dog);
       if (dm > 0.2) { bite(g, [[40, -176], [86, -182], [98, -150], [74, -132], [50, -146]], '#2a2440', 8); scorch(g, 70, -150, 70); for (const [a, c] of [[0, '#ff4d5e'], [1, '#4fd06a'], [2, '#ffd23a']]) line(g, c, 5, (z) => { z.moveTo(58 + a * 10, -168); z.quadraticCurveTo(66 + a * 14, -140, 50 + a * 18, -128 + a * 8); }); } if (dm > 0.5) { line(g, 'rgba(255,255,255,0.95)', 4, (z) => { z.moveTo(28, -356); z.lineTo(44, -322); z.lineTo(26, -302); z.moveTo(44, -322); z.lineTo(74, -316); z.moveTo(44, -322); z.lineTo(56, -290); }); plaster(g, -62, -150, 0.7, 0.5); }
     },
     6(g, dog, dm, C, cr, u, lamp) {
@@ -84,16 +89,21 @@
   };
   /** Festung in der Welt. o: y, k (Maß), dm, mood, mouth, rot, L (Licht: warm, cool, key, low). */
   function fort(g, x, dog, lv, o = {}) {
-    const k = o.k || 1.3, y = o.y || D.GROUND, d = dog ? -1 : 1, cr = dog ? 74 : 92, L = o.L || D.Troop.L || {}, dm = o.dm || 0, lamps = [];
-    const C = { lv, mood: o.mood || '', mouth: o.mouth || 'grit', sad: o.sad || 0, look: o.look || [0.8, 0.1] };
+    const k = o.k || 1.3, y = o.y ?? D.GROUND, d = dog ? -1 : 1, cr = dog ? 74 : 92, L = o.L || D.Troop.L || {}, dm = o.dm || 0, lamps = [];
+    const C = { lv, mood: o.mood || '', mouth: o.mouth || 'grit', sad: o.sad || 0, look: o.look || [0.8, 0.1], bare: o.bare };
     if (lv === 6) { const c = team(dog).hi; add(g, () => { g.fillStyle = lin(g, 0, y - 90 * k, 0, y + 14, c + 'b0', c + '08'); g.beginPath(); g.moveTo(x - 74 * k, y - 80 * k); g.lineTo(x + 74 * k, y - 80 * k); g.lineTo(x + 150 * k, y + 12); g.lineTo(x - 150 * k, y + 12); g.fill(); }, 0.8); glow(g, x, y + 4, 230, c, 0.35); }
     if (!o.noShadow) shadow(g, x, y + 4, (lv > 2 ? 222 : 184) * k, 26 * k, lv === 6 ? 0.4 : 0.62);
     const R = 350 * k, top = 420 * k; lit(g, x - R, y - top, 2 * R, top + 24, (q) => { q.translate(x, y); q.scale(d * k, k); if (o.rot) q.rotate(o.rot);
       const u = (s, a, b, size, col, rot = 0, lw) => at(q, a, b, () => text(q, s, 0, 0, size, { col, lw: lw === undefined ? size * 0.22 : lw, rot: rot * d }), d, 0, 1); DRAW[lv](q, dog, dm, C, cr, u, (a, b, r, c, s = 0.8) => lamps.push([a, b, r, c, s]));
     }, { top: L.top || 'rgba(255,246,214,0.5)', low: L.low || 'rgba(46,18,92,0.42)', y0: 0.12, rim: [[-d * 13, 2, dog ? L.cool || '#cfe6ff' : L.warm || '#ffe0a8', 0.8], [d * 4, 12, L.key || '#ffffff', 0.5]] });
     const c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0); for (const [a, b, r, col, v] of lamps) glow(g, x + d * k * (a * c - b * s), y + k * (a * s + b * c), r * k * 0.8, col, v * 0.55);
-    // Rauch und Funken an den Bruchstellen
-    if (dm > 0.2) { const [sx, sy] = [[96, -110], [132, -190], [150, -150], [62, -130], [84, -160], [160, -92]][lv - 1], px = x + d * k * sx, py = y + k * sy; for (let i = 11; i >= 0; i--) puff(g, px + d * (i * 5 + 26 * (H(i, lv) - 0.5)), py - 10 - i * 19 * (0.6 + dm * 0.6), (22 + i * 6) * (0.7 + dm * 0.5), i % 2 ? '#4a3c5c' : '#5e5070', 0.8 - i * 0.055); if (dm > 0.45) { glow(g, px, py, 120, '#ff7a2a', 0.5); for (let i = 0; i < 4; i++) { flame(g, px + (i - 1.5) * 13 * k, py + 9 + 6 * (i % 2), (7 + 6 * (i === 1 || i === 2 ? 1.6 : 0.5) + 5 * H(i, lv + 3)) * k * 0.8); } if (lv > 4) sparks(g, px, py, 14, 66 * k, 12, '#9fe8ff', lv); } }
+    if (dm > 0.2 && !o.calm) smolder(g, x, y, dog, lv, dm, k, o.t || 0);
   }
-  Object.assign(D, { fort, wheel, barrel, metal, bolt, plaster, planks });
+  /** Rauch und Flammen an der Bruchstelle, laufen mit der Zeit t. */
+  const HOLE = [[96, -110], [132, -190], [150, -150], [62, -130], [84, -160], [160, -92]];
+  function smolder(g, x, y, dog, lv, dm, k = 1.3, t = 0) {
+    const d = dog ? -1 : 1, [sx, sy] = HOLE[lv - 1], px = x + d * k * sx, py = y + k * sy, n = 12; for (let j = 0; j < n; j++) { const i = (n - 1 - j + ((t * 2.2) % 1)); puff(g, px + d * (i * 5 + 26 * (H((n - 1 - j - Math.floor(t * 2.2)) & 63, lv) - 0.5)), py - 10 - i * 19 * (0.6 + dm * 0.6), (22 + i * 6) * (0.7 + dm * 0.5), (n - 1 - j - Math.floor(t * 2.2)) & 1 ? '#4a3c5c' : '#5e5070', Math.min(1, i / 0.6 + 0.2) * (0.8 - i * 0.062)); }
+    if (dm > 0.45) { glow(g, px, py, 120, '#ff7a2a', 0.46 + 0.08 * Math.sin(t * 17)); for (let i = 0; i < 4; i++) flame(g, px + (i - 1.5) * 13 * k + 3 * Math.sin(t * 11 + i * 2), py + 9 + 6 * (i % 2), (7 + 6 * (i === 1 || i === 2 ? 1.6 : 0.5) + 5 * H(i, lv + 3) + 2.4 * Math.sin(t * 13 + i * 1.7)) * k * 0.8); if (lv > 4 && (t * 1.3) % 1 < 0.3) sparks(g, px, py, 14, 66 * k, 12, '#9fe8ff', lv + Math.floor(t * 1.3)); }
+  }
+  Object.assign(D, { fort, smolder, arm, wheel, barrel, metal, bolt, plaster, planks });
 })(typeof window !== 'undefined' ? window : globalThis);

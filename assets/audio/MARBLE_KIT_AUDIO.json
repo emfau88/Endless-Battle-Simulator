@@ -1211,6 +1211,138 @@
       "seconds": 2.5,
       "decodedPeak": 0.484931,
       "decodedRms": 0.11035
+    },
+    {
+      "name": "cd1-vacuum",
+      "label": "Staubsauger läuft",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1100,
+      "preEncodePcmSha256": "f9a33e54ecd759d2f8081290d2634b850c7c8ccb8229a90a424a9c98bb89f94c",
+      "oggSha256": "9fb13382d62ed958d179dfd6c65879679a5315afcf8948ae343ddad820376648",
+      "seconds": 2.6,
+      "decodedPeak": 0.422521,
+      "decodedRms": 0.120029
+    },
+    {
+      "name": "cd1-burp",
+      "label": "Staubsauger rülpst",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 1000,
+      "preEncodePcmSha256": "327d5b12bf01ce5d6d115541dee9baae9ce35778dcf8120fa113f5c9d1ff4ea1",
+      "oggSha256": "c9b6636c4e6b7c17511a891f820da7e8120b77ee3023456ceb25052846c08615",
+      "seconds": 0.8973,
+      "decodedPeak": 0.492497,
+      "decodedRms": 0.070397
+    },
+    {
+      "name": "cd1-evolve",
+      "label": "Festung lädt sich auf",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1700,
+      "preEncodePcmSha256": "84ff1d190bfab87325f7baf2cb27e8a6b3160bb7a786223d6c8f8d0a02471bd7",
+      "oggSha256": "520e982f3526c5e6d95c18a1cd567460a48128401c973c1f5563b488195e509f",
+      "seconds": 0.9973,
+      "decodedPeak": 0.419775,
+      "decodedRms": 0.107642
+    },
+    {
+      "name": "cd1-grown",
+      "label": "Neue Stufe steht da",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1600,
+      "preEncodePcmSha256": "d4c6185546919d8dc69ce2fb8cb0b219148f36f967d85a1816059fca662f95eb",
+      "oggSha256": "acc5f56a3d26143eb54bd8d702f1efa40875ce77d03b1600979d8fda1fb70e9d",
+      "seconds": 1.4,
+      "decodedPeak": 0.49601,
+      "decodedRms": 0.065689
+    },
+    {
+      "name": "cd1-sling",
+      "label": "Katapult schnellt hoch",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1400,
+      "preEncodePcmSha256": "99d20693604b65de2da1aa507b8eac99874805923fab5621ad561be782743671",
+      "oggSha256": "fa11269f12e19ed448e9d5720d916c0d3474336dceec9e2f5205c19350c16103",
+      "seconds": 0.5973,
+      "decodedPeak": 0.454773,
+      "decodedRms": 0.081073
+    },
+    {
+      "name": "cd1-cannon",
+      "label": "Kanone (weich und tief)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 900,
+      "preEncodePcmSha256": "1130bec3c7c797508ea23926fdf0a433b1ea0429fcdf07a68ee1e6a3882605a4",
+      "oggSha256": "5ed25448ae9176a09e420f86751d6d7b2254ed1900e9c3c34a6cea8e2a25cae9",
+      "seconds": 0.6973,
+      "decodedPeak": 0.52687,
+      "decodedRms": 0.081437
+    },
+    {
+      "name": "cd1-tank",
+      "label": "Panzer rollt vor",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 800,
+      "preEncodePcmSha256": "600b6ceadc0fe8a6aafea782acd8faa11acfa8e42734872d4611961d9538b8c8",
+      "oggSha256": "b506ec8ab809fee019379dd52e632b39c3039fe1dc0543c19da70ac230fd952d",
+      "seconds": 1.6,
+      "decodedPeak": 0.418686,
+      "decodedRms": 0.092624
+    },
+    {
+      "name": "cd1-claw",
+      "label": "Roboterarm fährt aus",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1400,
+      "preEncodePcmSha256": "fcc2df8fd7e24a83e0aa78e7c79df56b07dece9ecb9a9de6c6dac317c3f7f710",
+      "oggSha256": "497acec03b229a11e4fec1540bdebd9c34ff1226460cef5bc980e3e795b68917",
+      "seconds": 0.7473,
+      "decodedPeak": 0.397132,
+      "decodedRms": 0.082903
+    },
+    {
+      "name": "cd1-beam",
+      "label": "Strahl",
+      "layers": [],
+      "synthLayers": 3,
+      "lowpassHz": 1300,
+      "preEncodePcmSha256": "e91e960d632f1efbc0f8a1c6da03c4cb2b1a1cc2d2b82b21eee911d579f04e23",
+      "oggSha256": "351cd6a59844d3b8f321382ca9c6b01074b56cd7a07a864ef692d05ecb639ecb",
+      "seconds": 1.9,
+      "decodedPeak": 0.42433,
+      "decodedRms": 0.120709
+    },
+    {
+      "name": "cd1-bonk",
+      "label": "Kämpfer fliegt weg (Bonk)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "a8a6de777bd3bea18a81541ef4db0dc79bbf73ab1ee9f1a40c8c5cf8a31bfc30",
+      "oggSha256": "b0bcbb8d1185776d2ca856db93e0a6eda7f5f3e277c4f5e09ad5b569002d5a70",
+      "seconds": 0.3373,
+      "decodedPeak": 0.468491,
+      "decodedRms": 0.087972
+    },
+    {
+      "name": "cd1-pew",
+      "label": "Blaster der Kämpfer (weich)",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "2a5606965b2845b2e5035255aa7042580808047f2a8829d860401a7607b63dcb",
+      "oggSha256": "fd9421d85aa1f95d6c8208f43f028553739fcff489ee2dbc46944b87b3718efc",
+      "seconds": 0.2373,
+      "decodedPeak": 0.363276,
+      "decodedRms": 0.087772
     }
   ]
 }

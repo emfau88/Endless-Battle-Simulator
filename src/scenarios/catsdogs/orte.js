@@ -1,9 +1,9 @@
-/* CATS VS DOGS · Vorschau (R56), Teil 3: Schauplätze (Garten, Wohnzimmer, Mond), Nagelbretter, Fächer, Kopfzeile.
- * Die Murmeln sind gerechnet (toomany/solver.js), gesucht wird das Bild, in dem gerade die gewünschten Fächer getroffen werden. */
+/* CATS VS DOGS · Zeichenwerkzeug, Teil 3 (R56, C2): Schauplätze (Garten, Wohnzimmer, Mond), Nagelbretter, Kopfzeile.
+ * Bretter und Kopfzeile sind in feste Teile und Bewegtes getrennt; Maße und Nägel kommen aus game.js. */
 (function (global) {
   'use strict';
-  const D = global.CD, T = global.EBS.TooMany, { W, HH, TAU, INK, lerp, clamp, H, mix, shape, ell, rr, poly, lin, rad, text, team, CATS, DOGS, crit, at, line, layer, clip, add, blurred, emit, glow, lit, shadow, pawMark, bone, star, smoke, bolt } = D;
-  const SEAM = 960, TOP = 98, SLOT_Y = 408, PLATE = 426, STRIP = 492, R = 44, N = 5, PW = 926, SW = PW / N, ROWS = [176, 266, 356];
+  const X = global.EBS.CatsDogs, D = X.Draw, T = global.EBS.TooMany, { W, HH, TAU, INK, lerp, clamp, H, mix, shape, ell, rr, poly, lin, rad, text, team, CATS, DOGS, crit, at, line, layer, clip, add, blurred, emit, glow, lit, shadow, pawMark, bone, star, smoke, bolt } = D;
+  const { SEAM, TOP, SLOT_Y, PLATE, STRIP, R, N, PW, SW } = X.GEO;
   const LIGHT = {
     yard: { warm: '#fff0b8', cool: '#e6f4ff', key: '#fffbe0', top: 'rgba(255,244,205,0.55)', low: 'rgba(40,30,110,0.4)' },
     room: { warm: '#ffc27a', cool: '#9fc4ff', key: '#ffe6c0', top: 'rgba(255,224,170,0.5)', low: 'rgba(40,10,70,0.5)' },
@@ -43,7 +43,7 @@
       // Regal
       for (const y of [596, 700]) { shape(q, 'rgba(10,0,30,0.35)', 0, (z) => z.rect(1440, y + 14, 330, 12)); shape(q, lin(q, 0, y, 0, y + 15, '#d99a5a', '#8a5228'), 0, (z) => z.rect(1432, y, 330, 15)); for (let i = 0; i < 9; i++) { const h = 48 + 26 * H(i, y); if (H(i, y + 1) > 0.18) shape(q, ['#ff7a6a', '#ffd23a', '#5ab8f0', '#8fd67a', '#c98af0'][Math.floor(5 * H(i, y + 2))], 0, (z) => z.rect(1446 + i * 34, y - h, 27, h)); } }
     });
-    glow(g, 540, 620, 430, '#ffb35a', 0.55); emit((q) => { q.fillStyle = rad(q, 540, 610, 0, 190, '#ffe0a0', 'rgba(255,170,80,0)'); q.fillRect(300, 480, 480, 330); }); add(g, () => { g.fillStyle = lin(g, 1400, 520, 900, 1080, 'rgba(120,170,255,0.26)', 'rgba(120,170,255,0)'); g.beginPath(); g.moveTo(1152, 520); g.lineTo(1386, 520); g.lineTo(1240, HH); g.lineTo(760, HH); g.fill(); });
+    glow(g, 540, 620, 400, '#ffb35a', 0.26); emit((q) => { q.fillStyle = rad(q, 540, 610, 0, 170, 'rgba(255,214,140,0.42)', 'rgba(255,170,80,0)'); q.fillRect(300, 480, 480, 330); }); add(g, () => { g.fillStyle = lin(g, 1400, 520, 900, 1080, 'rgba(120,170,255,0.26)', 'rgba(120,170,255,0)'); g.beginPath(); g.moveTo(1152, 520); g.lineTo(1386, 520); g.lineTo(1240, HH); g.lineTo(760, HH); g.fill(); });
     shape(g, lin(g, 0, 868, 0, 900, '#fff2e0', '#c9a8a0'), 0, (z) => z.rect(0, 868, W, 34)); g.fillStyle = 'rgba(40,10,50,0.5)'; g.fillRect(0, 900, W, 6); g.fillStyle = lin(g, 0, 902, 0, HH, '#8a4a32', '#b8683c', '#8a4426'); g.fillRect(0, 904, W, 180);
     clip(g, (z) => z.rect(0, 904, W, 180), () => { for (let i = -17; i <= 17; i++) { const a = 960 + i * 86, b = 960 + i * 190; g.fillStyle = `rgba(${H(i + 20, 3) > 0.5 ? '255,200,140' : '50,10,30'},${0.05 + 0.1 * H(i + 20, 4)})`; g.beginPath(); g.moveTo(a, 904); g.lineTo(a + 86, 904); g.lineTo(b + 190, HH); g.lineTo(b, HH); g.fill(); line(g, 'rgba(50,14,24,0.6)', 3, (z) => { z.moveTo(a, 904); z.lineTo(b, HH); }); } g.save(); g.translate(960, 1000); g.scale(1, 0.15); for (const [r, c] of [[540, '#7a1f4a'], [500, '#ffd23a'], [478, '#c93a5a'], [330, '#ffe0a8'], [308, '#a82a52']]) shape(g, c, 0, ell(0, 0, r, r)); g.restore(); g.fillStyle = rad(g, 620, 930, 0, 640, 'rgba(255,190,110,0.42)', 'rgba(255,170,90,0)'); g.fillRect(0, 904, W, 180); g.fillStyle = lin(g, 0, 904, 0, 960, 'rgba(30,5,50,0.5)', 'rgba(30,5,50,0)'); g.fillRect(0, 904, W, 60); });
   }
@@ -63,10 +63,9 @@
 
   // ------------------------------------------------------------------ Nagelbretter
   /** Von außen nach innen: erst die Festung (liegt genau darunter), dann die Truppen (fallen auf die Wiese). */
-  const SLOTS = [['bomb', '#ff4668'], ['evo', '#ffc21f'], ['t1', ''], ['t3', ''], ['t10', '']], px0 = (dog) => (dog ? W - 22 - PW : 22);
+  const SLOTS = [['bomb', '#ff4668'], ['evo', '#ffc21f'], ['t1', ''], ['t3', ''], ['t10', '']], px0 = (dog) => X.px0(dog ? 1 : 0);
   const slotX = (id, dog) => { const i = SLOTS.findIndex((q) => q[0] === id); return px0(dog) + ((dog ? N - 1 - i : i) + 0.5) * SW; };
-  const pegs = (dog, w) => { const out = []; ROWS.forEach((y, j) => { const off = j % 2 ? 0 : SW / 2; for (let i = j % 2 ? 1 : 0; i < N; i++) { if (w === 'room' && j === 1 && (i === 1 || i === N - 1)) continue; out.push([px0(dog) + off + i * SW, y]); } }); return out; };
-  const crosses = (dog, w) => (w === 'room' ? [1, N - 1].map((i, k) => [px0(dog) + i * SW, ROWS[1], 0.5 + k * 0.9 + (dog ? 0.4 : 0), 50]) : []);
+  const pegs = (dog, w) => X.pegs(dog ? 1 : 0, w), crosses = (dog, w) => X.crosses(dog ? 1 : 0, w).map((c) => [c.x, c.y, c.a, c.l]);
   const LOOK = { yard: { grav: 1250, a: '#e8b070', b: '#8a5228', c: '#5a3014' }, room: { grav: 1250, a: '#ffe49a', b: '#c98a2a', c: '#7a4a10' }, moon: { grav: 520, a: '#e8eeff', b: '#8a98cc', c: '#454f86' } };
   const MEMO = {};
   const marbles = (...a) => (MEMO[a.join()] = MEMO[a.join()] || findMarbles(...a));
@@ -89,7 +88,8 @@
     if (id === 'evo') { star(g, x, y, 28, lin(g, 0, y - 28, 0, y + 28, '#ffffff', '#fff0a0', '#ffb01f'), 4); line(g, '#a85a08', 6, (z) => { z.moveTo(x - 7, y + 4); z.lineTo(x, y - 4); z.lineTo(x + 7, y + 4); }); return; }
     const s = '+' + id.slice(1), wd = id === 't10' ? 30 : 20; pawMark(g, x - wd - 10, y + 1, 19, '#ffffff'); text(g, s, x + 18, y - 1, 47, { lw: 10 });
   }
-  function board(g, dog, ms, lit0, world) {
+  /** Rückwand mit Nägeln und Trennwänden. */
+  function boardBack(g, dog, world, lit0 = []) {
     const t = team(dog), K = LOOK[world], x0 = px0(dog), x1 = x0 + PW; g.save(); g.filter = 'blur(16px)'; shape(g, 'rgba(10,0,30,0.6)', 0, rr(x0 - 8, TOP + 10, PW + 16, STRIP - TOP - 6, 26)); g.restore();
     shape(g, lin(g, 0, TOP - 16, 0, STRIP, [0, K.a], [0.08, K.b], [0.9, K.b], [1, K.c]), 4, rr(x0 - 15, TOP - 14, PW + 30, STRIP - TOP + 4, 24)); clip(g, rr(x0 - 15, TOP - 14, PW + 30, STRIP - TOP + 4, 24), () => { for (let i = 0; i < 34; i++) line(g, i % 2 ? 'rgba(255,255,255,0.16)' : 'rgba(40,10,20,0.2)', 1.6, (z) => { const y = TOP - 12 + i * 12; z.moveTo(x0 - 15, y); z.bezierCurveTo(x0 + 300, y + 6 * H(i, 3), x0 + 600, y - 6 * H(i, 4), x1 + 15, y + 3); }); line(g, 'rgba(255,255,255,0.7)', 4, (z) => { z.moveTo(x0 + 6, TOP - 10); z.lineTo(x1 - 6, TOP - 10); }); });
     shape(g, t.c, 3.5, rr(x0 - 4, TOP - 4, PW + 8, STRIP - TOP - 12, 17)); const nz = (q) => { q.strokeStyle = t.hi; q.lineWidth = 3; q.beginPath(); q.roundRect(x0 - 3, TOP - 3, PW + 6, STRIP - TOP - 14, 16); q.stroke(); }; nz(g); g.save(); emit((q) => { q.save(); q.globalAlpha = 0.55; nz(q); q.restore(); }); g.restore();
@@ -98,34 +98,53 @@
       for (let i = 0; i < N; i++) { const s = SLOTS[dog ? N - 1 - i : i], c = s[1] || t.hi, on = lit0.includes(s[0]); g.fillStyle = lin(g, 0, SLOT_Y - (on ? 170 : 60), 0, STRIP, c + '00', c + (on ? 'a8' : '55')); g.fillRect(x0 + i * SW, SLOT_Y - 170, SW, 280); if (on) glow(g, x0 + (i + 0.5) * SW, SLOT_Y + 14, 130, c, 0.3); }
       g.save(); g.filter = 'blur(9px)'; g.lineWidth = 26; g.strokeStyle = 'rgba(12,0,34,0.75)'; g.beginPath(); g.roundRect(x0 - 6, TOP - 6, PW + 12, STRIP, 18); g.stroke(); g.restore();
     });
-    // Drehkreuze, Nägel und Trennwände mit Schatten auf dem Feld
-    for (const [x, y, r, l] of crosses(dog, world)) for (const [ox, oy, sh] of [[7, 11, 1], [0, 0, 0]]) { for (const q of [0, Math.PI / 2]) at(g, x + ox, y + oy, () => (sh ? shape(g, 'rgba(12,0,34,0.4)', 0, rr(-l - 8, -9, 2 * l + 16, 18, 9)) : shape(g, lin(g, 0, -9, 0, 9, '#ffffff', t.hi, t.dk), 3.5, rr(-l - 8, -9, 2 * l + 16, 18, 9))), 1, r + q); if (!sh) bolt(g, x, y, 13); }
+    // Nägel und Trennwände mit Schatten auf dem Feld
     for (const [x, y] of pegs(dog, world)) { g.fillStyle = rad(g, x + 7, y + 12, 3, 23, 'rgba(12,0,34,0.6)', 'rgba(12,0,34,0)'); g.fillRect(x - 20, y - 14, 54, 54); shape(g, rad(g, x - 5, y - 6, 0, 17, '#ffffff', K.a, K.b, K.c), 2.5, ell(x, y, 13.5, 13.5)); shape(g, 'rgba(255,255,255,0.95)', 0, ell(x - 4.5, y - 5.5, 3.6, 2.6, -0.7)); }
     for (let i = 1; i < N; i++) { const x = x0 + i * SW; shape(g, 'rgba(12,0,34,0.35)', 0, rr(x + 3, SLOT_Y + 6, 16, 74, 8)); shape(g, lin(g, x - 9, 0, x + 9, 0, K.b, '#ffffff', K.a, K.c), 3, rr(x - 9, SLOT_Y - 2, 18, STRIP - SLOT_Y - 6, 9)); }
-    clip(g, (z) => z.rect(x0 - 4, TOP + 2, PW + 8, STRIP - TOP), () => { for (const m of ms) {
+  }
+  /** Drehkreuz, Mitte im Nullpunkt; sh: nur der Schatten. */
+  function cross(g, dog, rot, l, sh) { const t = team(dog); for (const q of [0, Math.PI / 2]) at(g, 0, 0, () => (sh ? shape(g, 'rgba(12,0,34,0.4)', 0, rr(-l - 8, -9, 2 * l + 16, 18, 9)) : shape(g, lin(g, 0, -9, 0, 9, '#ffffff', t.hi, t.dk), 3.5, rr(-l - 8, -9, 2 * l + 16, 18, 9))), 1, rot + q); if (!sh) bolt(g, 0, 0, 13); }
+  function boardMarbles(g, dog, ms) {
+    const t = team(dog), x0 = px0(dog); clip(g, (z) => z.rect(x0 - 4, TOP + 2, PW + 8, STRIP - TOP), () => { for (const m of ms) {
       if (m.dog !== dog) continue; g.fillStyle = rad(g, m.x + 13, m.y + 20, R * 0.3, R * 1.2, 'rgba(12,0,34,0.55)', 'rgba(12,0,34,0)'); g.fillRect(m.x - 50, m.y - 40, 130, 130); const v = Math.hypot(m.vx, m.vy), ux = m.vx / (v || 1), uy = m.vy / (v || 1); if (v > 300) add(g, () => { for (let i = 1; i < 6; i++) { g.fillStyle = t.hi; g.globalAlpha = 0.15 - i * 0.022; g.beginPath(); g.arc(m.x - ux * i * 15, m.y - uy * i * 15, R * (1 - i * 0.07), 0, TAU); g.fill(); } });
       lit(g, m.x - 96, m.y - 96, 192, 192, (q) => { crit(q, { x: m.x, y: m.y, r: R, M: m.hero ? (dog ? D.BISCUIT : D.BEAN) : (dog ? DOGS : CATS)[m.i], dog, id: m.n, look: [clamp(m.vx / 300, -1, 1), clamp(m.vy / 400, -1, 1)], mouth: v > 380 ? 'open' : m.n % 3 ? 'line' : 'happy', rot: clamp(m.vx / 900, -0.35, 0.35), t: 0.8 }); }, { top: 'rgba(255,255,240,0.5)', low: 'rgba(40,8,80,0.36)', y0: 0.22, y1: 0.8, rim: [[0, 8, '#fff4d8', 0.7], [dog ? 8 : -8, 0, t.hi, 0.6]] });
     } });
-    // Fächer: dicke Knöpfe mit Auslauf nach unten
+  }
+  /** Fächer: dicke Knöpfe mit Auslauf nach unten. only: nur dieses Fach (leuchtend, für den Treffer). */
+  function boardFront(g, dog, world, lit0 = [], only = '') {
+    const t = team(dog), K = LOOK[world], x0 = px0(dog), field = rr(x0 + 2, TOP + 2, PW - 4, STRIP - TOP - 22, 13);
     for (let i = 0; i < N; i++) {
-      const s = SLOTS[dog ? N - 1 - i : i], c = s[1] || t.c, x = x0 + (i + 0.5) * SW, on = lit0.includes(s[0]), w = SW - 20; shape(g, lin(g, x - 60, 0, x + 60, 0, K.c, K.a, K.b, K.c), 4, poly([[x - 54, STRIP - 22], [x + 54, STRIP - 22], [x + 43, STRIP + 8], [x - 43, STRIP + 8]])); shape(g, on ? '#fff6d0' : '#1c1030', 0, ell(x, STRIP + 6, 37, 5)); if (on) glow(g, x, STRIP + 14, 110, c, 0.55);
+      const s = SLOTS[dog ? N - 1 - i : i], c = s[1] || t.c, x = x0 + (i + 0.5) * SW, on = lit0.includes(s[0]), w = SW - 20; if (only && s[0] !== only) continue; shape(g, lin(g, x - 60, 0, x + 60, 0, K.c, K.a, K.b, K.c), 4, poly([[x - 54, STRIP - 22], [x + 54, STRIP - 22], [x + 43, STRIP + 8], [x - 43, STRIP + 8]])); shape(g, on ? '#fff6d0' : '#1c1030', 0, ell(x, STRIP + 6, 37, 5)); if (on) glow(g, x, STRIP + 14, 110, c, 0.55);
       shape(g, mix(c, INK, 0.55), 4, rr(x - w / 2, PLATE + 6, w, 60, 17)); shape(g, lin(g, 0, PLATE, 0, PLATE + 56, mix(c, '#ffffff', on ? 0.85 : 0.5), on ? mix(c, '#ffffff', 0.25) : c, mix(c, INK, on ? 0.05 : 0.22)), 0, rr(x - w / 2, PLATE, w, 56, 16)); g.save(); g.globalAlpha = 0.55; shape(g, lin(g, 0, PLATE + 3, 0, PLATE + 26, 'rgba(255,255,255,0.95)', 'rgba(255,255,255,0.1)'), 0, rr(x - w / 2 + 6, PLATE + 4, w - 12, 21, 11)); g.restore(); if (on) line(g, '#ffffff', 5, (z) => z.roundRect(x - w / 2 - 2, PLATE - 2, w + 4, 62, 18)); icon(g, s[0], x, PLATE + 29, dog, on);
     }
-    add(g, () => clip(g, field, () => { for (const [a, w, k] of [[0.1, 90, 0.07], [0.24, 34, 0.06], [0.72, 130, 0.05]]) { g.fillStyle = `rgba(255,255,255,${k})`; const x = x0 + PW * a; g.beginPath(); g.moveTo(x + 150, TOP); g.lineTo(x + 150 + w, TOP); g.lineTo(x + w - 20, SLOT_Y); g.lineTo(x - 20, SLOT_Y); g.fill(); } }));
+    if (!only) add(g, () => clip(g, field, () => { for (const [a, w, k] of [[0.1, 90, 0.07], [0.24, 34, 0.06], [0.72, 130, 0.05]]) { g.fillStyle = `rgba(255,255,255,${k})`; const x = x0 + PW * a; g.beginPath(); g.moveTo(x + 150, TOP); g.lineTo(x + 150 + w, TOP); g.lineTo(x + w - 20, SLOT_Y); g.lineTo(x - 20, SLOT_Y); g.fill(); } }));
   }
+
+  function board(g, dog, ms, lit0, world) { boardBack(g, dog, world, lit0); for (const [x, y, r, l] of crosses(dog, world)) { at(g, x + 7, y + 11, () => cross(g, dog, r, l, true)); at(g, x, y, () => cross(g, dog, r, l)); } boardMarbles(g, dog, ms); boardFront(g, dog, world, lit0); }
 
   // ------------------------------------------------------------------ Kopfzeile
   /** Bild der Anführer, Leben, sechs Punkte; daneben die nächste Stufe als Schattenriss mit Fortschrittsring. */
-  function head(g, dog, hp, lv, xp = 0.4, was = hp) {
-    const t = team(dog), X = (v) => (dog ? W - v : v), s = dog ? -1 : 1, box = (a, y, w, h, r) => rr(dog ? W - a - w : a, y, w, h, r); if (!dog) { g.fillStyle = lin(g, 0, 0, W, 0, [0, '#54202e'], [0.5, '#170d2c'], [1, '#16326e']); g.fillRect(0, 0, W, TOP - 14); g.fillStyle = lin(g, 0, 0, 0, TOP - 14, 'rgba(255,255,255,0.14)', 'rgba(255,255,255,0)', 'rgba(0,0,0,0.3)'); g.fillRect(0, 0, W, TOP - 14); }
+  const headX = (dog) => ({ X: (v) => (dog ? W - v : v), s: dog ? -1 : 1, box: (a, y, w, h, r) => rr(dog ? W - a - w : a, y, w, h, r) });
+  const headBack = (g) => { g.fillStyle = lin(g, 0, 0, W, 0, [0, '#54202e'], [0.5, '#170d2c'], [1, '#16326e']); g.fillRect(0, 0, W, TOP - 14); g.fillStyle = lin(g, 0, 0, 0, TOP - 14, 'rgba(255,255,255,0.14)', 'rgba(255,255,255,0)', 'rgba(0,0,0,0.3)'); g.fillRect(0, 0, W, TOP - 14); };
+  /** Balken: k Leben 0 bis 1, was: was gerade verloren ging. */
+  function headBar(g, dog, hp, was, t0 = 0) {
+    const t = team(dog), { X, box } = headX(dog);
     const bw = 640, bx = 128, k = hp / 1000, low = k < 0.25, c = low ? '#ff3048' : t.c; shape(g, '#0f0720', 5, box(bx, 12, bw, 44, 22)); const f = (v, col) => { const w = Math.max(40, (bw - 8) * v); shape(g, col, 0, box(bx + 4, 16, w, 36, 18)); }; if (was > hp) f(was / 1000, '#ffffff'); f(k, lin(g, 0, 16, 0, 52, mix(c, '#ffffff', 0.65), c, mix(c, INK, 0.35))); clip(g, box(bx + 4, 16, bw - 8, 36, 18), () => { for (let i = 1; i < 10; i++) { g.fillStyle = 'rgba(15,5,35,0.35)'; g.fillRect(X(bx + 4 + (bw - 8) * i / 10) - 1.5, 16, 3, 36); } }); shape(g, 'rgba(255,255,255,0.45)', 0, box(bx + 16, 20, Math.max(8, (bw - 30) * k), 8, 4)); if (low) glow(g, X(bx + 40), 34, 90, '#ff3048', 0.8);
+  }
+  /** Alles Feste über dem Balken: Name, sechs Punkte, Anführer, nächste Stufe als Schattenriss. */
+  function headFront(g, dog, lv, low) {
+    const t = team(dog), { X, s } = headX(dog), bx = 128;
     text(g, t.name, X(bx + 40), 33, 36, { align: dog ? 'right' : 'left', lw: 9, sp: 2 });
     line(g, '#0f0720', 9, (z) => { z.moveTo(X(bx + 44), 71); z.lineTo(X(bx + 264), 71); }); if (lv > 1) line(g, '#ffd23a', 4, (z) => { z.moveTo(X(bx + 44), 71); z.lineTo(X(bx + 44 + 44 * (lv - 1)), 71); }); for (let i = 0; i < 6; i++) { const x = X(bx + 44 + i * 44); shape(g, i < lv ? rad(g, x - 3, 68, 0, 12, '#ffffff', '#ffd23a', '#d98a0a') : '#3a2856', 3, ell(x, 71, 10, 10)); if (i < lv) star(g, x, 71, 6.5, '#ffffff'); }
     // Anführer
     const mx = X(66), my = 53; shape(g, rad(g, mx, my, 10, 58, t.hi, t.c, t.dk), 5, ell(mx, my, 53, 53)); clip(g, (z) => { z.rect(mx - 60, my - 60, 120, 60); z.arc(mx, my, 46, 0, TAU); }, () => at(g, mx, my + 10, () => { crit(g, { x: 0, y: 0, r: 37, M: dog ? D.PIP : D.CHONK, dog, look: [0.8, 0], brow: low ? 0 : 0.9, mood: low ? 'fear' : '', mouth: low ? 'open' : 'grit' }); D.hat(g, lv, 37, dog); }, s, 0, 1)); line(g, 'rgba(255,255,255,0.75)', 3, (z) => z.arc(mx, my, 49, Math.PI * 0.75, Math.PI * 1.9)); const lx = X(108), ly = 82; shape(g, lin(g, 0, ly - 18, 0, ly + 18, '#fff2a0', '#ffc21f', '#d98a0a'), 4, ell(lx, ly, 21, 21)); text(g, String(lv), lx, ly - 1, 32, { lw: 7 });
     // Nächste Stufe als Schattenriss
-    if (lv < 6) { const nx = X(828), ny = 47; shape(g, '#0f0720', 4, ell(nx, ny, 42, 42)); shape(g, rad(g, nx, ny, 4, 38, mix(t.c, '#ffffff', 0.25), mix(t.c, INK, 0.45)), 0, ell(nx, ny, 34, 34)); const q = layer(560, 460), p = q.getContext('2d'), keep = D.Troop.L; D.fort(p, 280, dog, lv + 1, { y: 430, k: 1, noShadow: true, L: {} }); D.Troop.L = keep; p.globalCompositeOperation = 'source-in'; p.fillStyle = '#12082a'; p.fillRect(0, 0, 560, 460); clip(g, ell(nx, ny, 34, 34), () => g.drawImage(q, nx - 39, ny - 36, 78, 64)); g.save(); g.lineCap = 'butt'; g.lineWidth = 7; g.strokeStyle = 'rgba(255,255,255,0.22)'; g.beginPath(); g.arc(nx, ny, 38, 0, TAU); g.stroke(); g.strokeStyle = '#ffd23a'; g.lineCap = 'round'; g.beginPath(); g.arc(nx, ny, 38, -Math.PI / 2, -Math.PI / 2 + s * TAU * xp, dog); g.stroke(); g.restore(); text(g, '?', nx + s * 27, ny + 24, 30, { lw: 8, col: '#fff27a' }); }
+    if (lv < 6) { const nx = X(828), ny = 47; shape(g, '#0f0720', 4, ell(nx, ny, 42, 42)); shape(g, rad(g, nx, ny, 4, 38, mix(t.c, '#ffffff', 0.25), mix(t.c, INK, 0.45)), 0, ell(nx, ny, 34, 34)); const q = layer(560, 460), p = q.getContext('2d'), keep = D.Troop.L; D.fort(p, 280, dog, lv + 1, { y: 430, k: 1, noShadow: true, L: {} }); D.Troop.L = keep; p.globalCompositeOperation = 'source-in'; p.fillStyle = '#12082a'; p.fillRect(0, 0, 560, 460); clip(g, ell(nx, ny, 34, 34), () => g.drawImage(q, nx - 39, ny - 36, 78, 64)); g.save(); g.lineCap = 'butt'; g.lineWidth = 7; g.strokeStyle = 'rgba(255,255,255,0.22)'; g.beginPath(); g.arc(nx, ny, 38, 0, TAU); g.stroke();  g.restore(); text(g, '?', nx + s * 27, ny + 24, 30, { lw: 8, col: '#fff27a' }); }
     if (dog) { shape(g, rad(g, SEAM - 10, 36, 4, 50, '#ffffff', '#ffe27a', '#e8900a'), 5, ell(SEAM, 50, 42, 42)); shape(g, '#1c0f36', 0, ell(SEAM, 50, 34, 34)); text(g, 'VS', SEAM, 49, 36, { lw: 0, col: '#fff27a' }); }
   }
-  Object.assign(D, { WORLDS, LIGHT, SEAM, STRIP, SLOTS, slotX, marbles, board, head });
+  /** Ring um die nächste Stufe, xp 0 bis 1. */
+  function headRing(g, dog, xp) { const { X, s } = headX(dog), nx = X(828), ny = 47; g.save(); g.lineWidth = 7; g.strokeStyle = '#ffd23a'; g.lineCap = 'round'; g.beginPath(); g.arc(nx, ny, 38, -Math.PI / 2, -Math.PI / 2 + s * TAU * xp, dog); g.stroke(); g.restore(); }
+  /** Kopfzeile am Stück: Anführer, Leben, sechs Punkte, nächste Stufe mit Fortschrittsring. */
+  function head(g, dog, hp, lv, xp = 0.4, was = hp) { if (!dog) headBack(g); headBar(g, dog, hp, was); headFront(g, dog, lv, hp < 250); if (lv < 6) headRing(g, dog, xp); }
+  Object.assign(D, { boardBack, boardFront, cross, headBack, headBar, headFront, headRing, icon, WORLDS, LIGHT, SEAM, STRIP, SLOTS, slotX, marbles, board, head });
 })(typeof window !== 'undefined' ? window : globalThis);
