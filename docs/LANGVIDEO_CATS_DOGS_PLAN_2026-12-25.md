@@ -1,21 +1,23 @@
 # Langvideo CATS VS DOGS: WHO WINS THE WAR? · Vorschau und Ablaufplan (25.12.2026, zweite Fassung)
 
-**Status:** Vorschau, noch nichts gebaut. Zweite Fassung mit zehn Verbesserungen, die der Nutzer am 25.12. alle übernommen
-hat, und neu gezeichneten Bildern. Es wartet auf die Freigabe zum Bauen. Aufgabe in der [ROADMAP](ROADMAP.md): R56.
-Kanalzahlen stehen hier bewusst nicht, das Repository ist öffentlich.
+**Status:** Das Spiel ist gebaut (Szenario `catsdogs`, in Arbeit), der Lauf ist gewählt, drei Proben liegen vor. **Es wartet
+auf die Freigabe für den ganzen Export.** Aufgabe in der [ROADMAP](ROADMAP.md): R56. Kanalzahlen stehen hier bewusst nicht,
+das Repository ist öffentlich.
 
 ![Vorschau](reference/cats-dogs-vorschau.jpg)
+
+*Das Bild zeigt die gestellte Vorschau vor dem Bau, siehe Abschnitt 11.*
 
 ## 0 · Stand
 
 | Paket | Inhalt | Stand |
 |---|---|---|
-| C0 | Vorschaubilder und dieser Plan, zweite Fassung | **Erledigt** (25.12.2026), wartet auf die Freigabe |
-| C1 | Spiel: Felder, fünf Fächer, Truppen, Leben, Stufen; Messung | offen |
-| C2 | Drei Schauplätze, zwölf Festungen mit Schaden, sechs Attacken; Zeichenzeit | offen |
-| C3 | Ereignisse, Entwicklungs-Momente, die zwei Helden | offen |
-| C4 | Ton, Einstieg, Schluss | offen |
-| C5 | Lauf wählen, drei Proben unter 20 s, **Stopp für die Freigabe** | offen |
+| C0 | Vorschaubilder und dieser Plan, zweite Fassung | **Erledigt** (25.12.2026) |
+| C1 | Spiel: Felder, fünf Fächer, Truppen, Leben, Stufen; Messung | **Erledigt** (25.12.2026) |
+| C2 | Drei Schauplätze, zwölf Festungen mit Schaden, sechs Attacken; Zeichenzeit | **Erledigt** (25.12.2026) |
+| C3 | Ereignisse, Entwicklungs-Momente, die zwei Helden | **Erledigt** (25.12.2026) |
+| C4 | Ton, Einstieg, Schluss | **Erledigt** (25.12.2026), Hörurteil offen |
+| C5 | Lauf wählen, drei Proben unter 20 s, **Stopp für die Freigabe** | **Erledigt** (25.12.2026), wartet auf die Freigabe |
 | C6 | Ganzer Export und zwei YouTube-Vorschaubilder | offen, nur nach Freigabe |
 | C7 | Kurzer Short als Ankündigung, eigenes Hochformat | offen, nur nach Freigabe |
 
@@ -71,30 +73,30 @@ Raumschiff, und wer zuerst kein Leben mehr hat, verliert.
 Rauch. So sieht das Bild nach einem Sprung immer gleich aus. Eine neue Stufe steht wieder heil da, die Lebenspunkte
 bleiben aber gleich; der Schaden wächst ab dort neu.
 
-## 5 · Ablauf (Ziel 8 bis 9 Minuten)
-
-Zeiten sind Zielwerte. Der echte Ablauf kommt aus dem gewählten Lauf.
+## 5 · Ablauf (Seed 252, 8:28 Minuten)
 
 | Zeit | Was | Wozu |
 |---|---|---|
 | 0:00 | Endkampf auf dem Mond, Strahl gegen Strahl, **eine Sekunde ohne Schrift** | stärkstes Bild zuerst |
 | 0:01 | „CATS OR DOGS? PICK YOUR SIDE!“ in der Mitte, Bretter bleiben frei | jeder hat eine Seite |
 | 0:04 | Garten, Stufe 1. BEAN und BISCUIT stehen sich gegenüber, das Spiel läuft sofort | Figuren zum Mitfiebern |
-| 0:20 | Erste Bombe trifft | erste Entscheidung |
-| 0:40 | Erste Burg | neues Bild |
-| 1:20 | **Laserpunkt:** alle Katzen laufen weg | erster Umschwung |
-| 2:00 | Erste Piraten, erste Kanonensalve | neue Attacke |
-| 2:45 | **Schauplatz 2: Wohnzimmer**, Brett mit Drehkreuzen | neue Welt nach einem Drittel |
-| 3:25 | Erster Panzer rollt vor | neue Attacke |
-| 4:05 | **Eichhörnchen:** alle Hunde laufen weg | Ausgleich |
-| 4:45 | **Staubsauger:** der gemeinsame Feind saugt beide Seiten ein | Höhepunkt der Mitte |
-| 5:25 | Erster Roboter | neue Attacke |
-| 6:05 | **Schauplatz 3: Mond**, wenig Schwerkraft, Murmeln springen hoch | neue Welt nach zwei Dritteln |
-| 6:45 | Erstes Raumschiff | letzte Stufe |
-| 7:20 | Strahl gegen Strahl | Einlösen des ersten Bildes |
-| 7:55 | „LAST CHANCE!“: Der Held der schwächeren Seite reitet auf einer Rakete los | offen bis zum Schluss |
-| 8:25 | Sieg mit Konfetti, Verlierer hält „REMATCH?“ hoch | Kommentar-Anlass |
-| 8:35 | 20 Sekunden Feier links, rechts Platz für zwei Videokarten | führt zum nächsten Video |
+| 0:39 / 0:47 | Burg der Hunde, Burg der Katzen | neues Bild, Katapult |
+| 1:32 | **Laserpunkt:** alle Katzen laufen weg | erster Umschwung |
+| 1:52 / 2:23 | Piratenschiff der Hunde, dann der Katzen | Kanonensalve |
+| 2:46 | **Schauplatz 2: Wohnzimmer**, Brett mit Drehkreuzen | neue Welt nach einem Drittel |
+| 3:23 / 3:38 | Panzer der Hunde, dann der Katzen | Panzer rollt vor |
+| 4:04 | **Eichhörnchen:** alle Hunde laufen weg | Ausgleich |
+| 4:37 / 5:00 | Roboter der Hunde, dann der Katzen | Arm fährt aus |
+| 4:47 | **Staubsauger:** der gemeinsame Feind saugt beide Seiten ein | Höhepunkt der Mitte |
+| 5:44 / 5:47 | Raumschiff der Hunde, dann der Katzen | letzte Stufe |
+| 6:02 | **Schauplatz 3: Mond**, wenig Schwerkraft | neue Welt nach zwei Dritteln |
+| 6:37 | **Murmelregen:** zehn Sekunden lang doppelt so viele Murmeln | Endspurt |
+| 7:14 | Strahl gegen Strahl | Einlösen des ersten Bildes |
+| 7:47 | „LAST CHANCE!“: BEAN reitet auf dem Raketenfisch los | offen bis zum Schluss |
+| 8:02 | **Die Katzen gewinnen** mit 47 von 1000 Leben | knapper Ausgang, Revanche geglückt |
+| 8:06 | Rund 20 Sekunden Feier links, rechts Platz für zwei Videokarten, „REMATCH?“ | führt zum nächsten Video |
+
+**Kapitel:** 0:00 The garden: box vs kennel · 2:46 The living room · 6:02 The moon · 7:47 Last chance! · 8:06 The winner
 
 ## 6 · Spielregeln
 
@@ -107,13 +109,28 @@ Zeiten sind Zielwerte. Der echte Ablauf kommt aus dem gewählten Lauf.
   getroffen, fliegen sie weg und kommen nach zehn Sekunden mit Pflaster zurück. Bei „LAST CHANCE!“ reitet der Held der
   schwächeren Seite auf Fisch oder Knochen los. Der Treffer ist stark, entscheidet aber nicht automatisch.
 - Physik aus `toomany/solver.js`, neues Szenario `catsdogs` in eigenem Ordner. Seed-Zufall und Seek-Regel wie überall.
-- **Messung:** rund 50 Läufe. Ziel: keine Seite gewinnt mehr als 60 %, mindestens drei Führungswechsel, Länge 8 bis 9
-  Minuten, nie mehr als 45 Sekunden ohne neue Stufe, neuen Ort oder Ereignis.
+- **Murmeln:** acht je Seite und Welle, eine Welle alle 5,2 Sekunden. Nägel und Fächer sind so gesetzt, dass eine Murmel
+  im Mittel nach 2,9 Sekunden durch ist; wer 0,8 Sekunden nicht vorankommt, bekommt einen Schubs.
+- **Aufholen:** Wer eine Stufe zurückliegt, füllt den Ring anderthalbmal so schnell.
+
+**Messung (300 Läufe, Seeds 1 bis 300):**
+
+| Ziel | Ergebnis | Erreicht |
+|---|---|---|
+| Keine Seite gewinnt mehr als 60 % | Katzen 143, Hunde 157 | ja |
+| Länge 8 bis 9 Minuten | Festung fällt zwischen 7:23 und 8:32, dazu rund 25 Sekunden Schluss | bis auf die kürzesten Läufe |
+| Mindestens drei Führungswechsel | im Mittel 2,9; 138 Läufe darunter | **nur in gut der Hälfte der Läufe** |
+| Höchstens 45 Sekunden ohne Neues | größte Pause im Mittel 53 Sekunden | **selten** |
+
+Deshalb ist der Lauf ausgesucht: **Seed 252** hat vier Führungswechsel und höchstens 45 Sekunden Pause. Die Regeln sind für
+beide Seiten gleich, am Lauf selbst ist nichts nachgeholfen.
 
 ## 7 · Ton
 
 Keine Musik. Weiche Murmel-Klänge aus dem vorhandenen Sound-Kit, dazu Miauen, Bellen, Laser und Eichhörnchen aus dem
-Tauzieh-Short. Neu nötig: Staubsauger, Entwicklung und je Stufe eine Attacke. Nichts Helles oder Klirrendes.
+Tauzieh-Short. **Elf neue, selbst erzeugte Klänge** (`cd1-*`): Staubsauger, Rülpser, Entwicklung, Katapult, Kanone, Panzer,
+Kralle, Strahl und drei kurze Nebenklänge. Im Mittel 8,8 Klänge je Sekunde, höchstens 17. Lautheit der ganzen Folge −20,8 LUFS.
+Ob es angenehm klingt, muss der Nutzer hören.
 
 ## 8 · Verpackung
 
@@ -125,10 +142,9 @@ Tauzieh-Short. Neu nötig: Staubsauger, Entwicklung und je Stufe eine Attacke. N
 
 ## 9 · Zeichenzeit
 
-Gemessen an den Vorschaubildern: mit Grafikkarte rund 0,33 Sekunden je Bild, ohne rund 3 bis 4 Sekunden. Neun Minuten in
-60 Bildern pro Sekunde sind 32.400 Bilder, also rund drei Stunden Export. **Ziel für C2: höchstens 0,08 Sekunden je Bild**,
-dann sind es rund 45 Minuten. Der Weg dorthin: Orte, Bretter und jede Festung je Stufe und Schaden nur einmal zeichnen
-und danach als fertige Lage einsetzen. Ob das Ziel erreicht wird, zeigt erst die Messung in C2.
+Orte, Bretter und Festungen werden je Stufe und Schaden nur einmal gezeichnet und danach als fertige Lage eingesetzt. Mit
+Grafikkarte braucht ein Bild in 1080p so rund 0,03 statt 0,33 Sekunden (Ziel war 0,08). Die Proben liefen mit 19 bis 20
+Bildern pro Sekunde durch den Export; das ganze Video hat rund 30.500 Bilder, also **etwa 26 Minuten Export**.
 
 ## 10 · Risiken
 
@@ -140,12 +156,22 @@ und danach als fertige Lage einsetzen. Ob das Ziel erreicht wird, zeigt erst die
 | Ähnlich wie andere Videos des Formats | eigene Figuren, eigene Stufen, eigene Ereignisse; nichts nachbauen |
 | Vorschaubild verspricht zu viel | nur Momente zeigen, die im gewählten Lauf vorkommen |
 
-## 11 · Was an der Vorschau echt ist
+## 11 · Proben und Prüfung
 
-- **Echt:** Figuren aus der vorhandenen Zeichnung. Die Murmeln auf den Brettern sind gerechnet; das Bild ist so gewählt,
-  dass gerade die leuchtenden Fächer getroffen werden.
-- **Neu gezeichnet:** Garten, Wohnzimmer, Mond, zwölf Festungen, Schaden, Halstücher, Licht und Effekte.
-- **Gestellt:** Truppen, Leben, Treffer, Ereignisse und Sieger. Wer gewinnt, ist offen.
-- **Noch nicht gezeichnet:** Laserpunkt und Eichhörnchen in der neuen Optik, die Attacken der Stufen 1, 2, 4 und 5.
-- Zeichnung in `docs/reference/cats-dogs/`. Neu rendern: `node scripts/cats-dogs-vorschau.mjs` (Ausgabe nach
-  `output/cats-dogs`, bleibt lokal).
+| Probe (je 19 Sekunden, 1080p, 60 Bilder pro Sekunde, mit Ton) | Stelle im Video |
+|---|---|
+| `probe-1-einstieg.mp4` | 0:00 bis 0:19, Vorgriff und erste Kämpfe |
+| `probe-2-laserpunkt.mp4` | 1:30 bis 1:49, Laserpunkt und Katapult |
+| `probe-3-eichhoernchen.mp4` | 3:56 bis 4:15, Eichhörnchen und Panzer |
+
+Sie stammen aus dem gewählten Lauf, nichts ist gestellt. Ablage nur lokal in `output/cats-dogs/`.
+
+- **Gefunden und behoben:** In den ersten Proben klemmten Murmeln sekundenlang zwischen Nagel und Trennwand. Seitdem sind
+  Bretter, Schwerkraft und Balance neu eingestellt und die Proben neu exportiert. Dafür kennt der Löser aus `toomany` einen
+  neuen, freiwilligen Wert `reach`; ohne ihn rechnet er wie vorher.
+- **Geprüft:** `test/catsdogs.test.mjs` (5), `test/catsdogs-browser.test.mjs` (2, mit Sprung-Regel), `test/toomany.test.mjs`
+  (4), `test/core.test.mjs` und `test/config.test.mjs` (13), `test/presets.test.mjs` (4), aus `test/marble.test.mjs` nur die
+  Szenarioauswahl. Referenz-Hashes einmal gerechnet: identisch.
+- **Nicht gelaufen:** der volle `npm test`, der ganze Export.
+- **Werkzeuge:** `scripts/catsdogs-casting.mjs` (Läufe messen), `scripts/catsdogs-frames.mjs` (Einzelbilder). Die Bilder der
+  Vorschau waren gestellt; neu rendern mit `node scripts/cats-dogs-vorschau.mjs`.
