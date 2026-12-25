@@ -103,7 +103,7 @@
       for (const b of this.bodies) if (!b.off) for (const s of b.w) this._capsule(s);
     }
     _capsule(s) {
-      const { x, y, r, on } = this, n = x.length, cx = this._cx, cy = this._cy, cv = this._cv, ex = s.bx - s.ax, ey = s.by - s.ay, ll = ex * ex + ey * ey || 1, g = s.rad + 40, x0 = Math.min(s.ax, s.bx) - g, x1 = Math.max(s.ax, s.bx) + g, y0 = Math.min(s.ay, s.by) - g, y1 = Math.max(s.ay, s.by) + g;
+      const { x, y, r, on } = this, n = x.length, cx = this._cx, cy = this._cy, cv = this._cv, ex = s.bx - s.ax, ey = s.by - s.ay, ll = ex * ex + ey * ey || 1, g = s.rad + (this.reach || 40), x0 = Math.min(s.ax, s.bx) - g, x1 = Math.max(s.ax, s.bx) + g, y0 = Math.min(s.ay, s.by) - g, y1 = Math.max(s.ay, s.by) + g;
       for (let i = 0; i < n; i++) {
         const xi = x[i], yi = y[i]; if (xi < x0 || xi > x1 || yi < y0 || yi > y1 || !on[i]) continue; let t = ((xi - s.ax) * ex + (yi - s.ay) * ey) / ll; t = t < 0 ? 0 : t > 1 ? 1 : t;
         const dx = xi - s.ax - ex * t, dy = yi - s.ay - ey * t, m = r[i] + s.rad, d2 = dx * dx + dy * dy; if (d2 >= m * m) continue; const d = Math.sqrt(d2) || 0.01, ux = dx / d, uy = dy / d; x[i] += ux * (m - d); y[i] += uy * (m - d);

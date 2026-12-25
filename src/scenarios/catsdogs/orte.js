@@ -73,7 +73,7 @@
     let best = null; const xa = slotX(a, false), xb = slotX(b, true), G = LOOK[world].grav;
     for (let seed = seed0 * 20; seed < seed0 * 20 + 7; seed++) {
       const w = new T.World({ sub: 6, grav: G, bounce: 0.42, bounceMin: 60, drag: 0.03, y1: 640 }), who = [];
-      for (const dog of [false, true]) { const x0 = px0(dog); for (const [x, y] of pegs(dog, world)) w.seg(x, y, x + 0.1, y, 14, { bounce: world === 'moon' ? 0.75 : 0.45 }); for (const [x, y, r, l] of crosses(dog, world)) for (const q of [0, Math.PI / 2]) w.seg(x - l * Math.cos(r + q), y - l * Math.sin(r + q), x + l * Math.cos(r + q), y + l * Math.sin(r + q), 8, { bounce: 0.4 }); for (const x of [x0 - 8, x0 + PW + 8]) w.seg(x, -500, x, 620, 8, { bounce: 0.4 }); for (let i = 1; i < N; i++) w.seg(x0 + i * SW, SLOT_Y + 6, x0 + i * SW, 620, 9, { bounce: 0.25 }); }
+      for (const dog of [false, true]) { const x0 = px0(dog); for (const [x, y] of pegs(dog, world)) w.seg(x, y, x + 0.1, y, X.GEO.PEG, { bounce: world === 'moon' ? 0.75 : 0.45 }); for (const [x, y, r, l] of crosses(dog, world)) for (const q of [0, Math.PI / 2]) w.seg(x - l * Math.cos(r + q), y - l * Math.sin(r + q), x + l * Math.cos(r + q), y + l * Math.sin(r + q), 8, { bounce: 0.4 }); for (const x of [x0 - 8, x0 + PW + 8]) w.seg(x, -500, x, 620, 8, { bounce: 0.4 }); for (let i = 1; i < N; i++) w.seg(x0 + i * SW, SLOT_Y + 6, x0 + i * SW, 620, 9, { bounce: 0.25 }); }
       let n = 0; for (let f = 0; f < 11 * 60; f++) {
         if (f >= n * every * 60) { for (const dog of [false, true]) { const k = 2 * n + (dog ? 1 : 0); w.marble(px0(dog) + PW * (0.08 + 0.84 * ((n * 0.382 + H(k, seed) * 0.3 + (dog ? 0.5 : 0)) % 1)), 20 - 60 * H(k, seed + 1), R, 0, 200 * (H(k, seed + 2) - 0.5), 120); who.push({ dog, i: (n + Math.floor(2 * H(k, seed + 3)) * 2) % 4, hero: n % 9 === 4 }); } n++; }
         w.step(1 / 60); if (f < 200 || f % 2) continue; let sc = 0, ha = 0, hb = 0; const bins = new Set();
@@ -99,7 +99,7 @@
       g.save(); g.filter = 'blur(9px)'; g.lineWidth = 26; g.strokeStyle = 'rgba(12,0,34,0.75)'; g.beginPath(); g.roundRect(x0 - 6, TOP - 6, PW + 12, STRIP, 18); g.stroke(); g.restore();
     });
     // Nägel und Trennwände mit Schatten auf dem Feld
-    for (const [x, y] of pegs(dog, world)) { g.fillStyle = rad(g, x + 7, y + 12, 3, 23, 'rgba(12,0,34,0.6)', 'rgba(12,0,34,0)'); g.fillRect(x - 20, y - 14, 54, 54); shape(g, rad(g, x - 5, y - 6, 0, 17, '#ffffff', K.a, K.b, K.c), 2.5, ell(x, y, 13.5, 13.5)); shape(g, 'rgba(255,255,255,0.95)', 0, ell(x - 4.5, y - 5.5, 3.6, 2.6, -0.7)); }
+    for (const [x, y] of pegs(dog, world)) { g.fillStyle = rad(g, x + 7, y + 12, 3, 23, 'rgba(12,0,34,0.6)', 'rgba(12,0,34,0)'); g.fillRect(x - 20, y - 14, 54, 54); shape(g, rad(g, x - 5, y - 6, 0, 17, '#ffffff', K.a, K.b, K.c), 2.5, ell(x, y, 12, 12)); shape(g, 'rgba(255,255,255,0.95)', 0, ell(x - 4.5, y - 5.5, 3.6, 2.6, -0.7)); }
     for (let i = 1; i < N; i++) { const x = x0 + i * SW; shape(g, 'rgba(12,0,34,0.35)', 0, rr(x + 3, SLOT_Y + 6, 16, 74, 8)); shape(g, lin(g, x - 9, 0, x + 9, 0, K.b, '#ffffff', K.a, K.c), 3, rr(x - 9, SLOT_Y - 2, 18, STRIP - SLOT_Y - 6, 9)); }
   }
   /** Drehkreuz, Mitte im Nullpunkt; sh: nur der Schatten. */

@@ -11,7 +11,7 @@
     constructor({ seed, params }) {
       this.seed = seed; this.params = { ...params }; this.t = 0; this.step = 0; this.events = new Array(512); this.eventSeq = 0; this.chapterLog = []; this.at0 = 0; this.phase = 'hook'; this.u = 0; this.chapterLog.push({ t: 0, title: 'The garden: box vs kennel' });
       this.game = new Game({ seed, hear: (...a) => this._hear(...a) }); this.pre = null;
-      const from = this.params.start; if (from === 'all') { this.pre = new Game({ seed, hear: (...a) => this.phase === 'hook' && this.u > 0 && this._hear(...a) }); while (this.pre.phase === 'run' && !this.pre.duel && this.pre.t < 560) this.pre.stepOnce(); for (let i = 0; i < 150; i++) this.pre.stepOnce(); }
+      const from = this.params.start; if (from === 'all') { this.pre = new Game({ seed, hear: (...a) => this.phase === 'hook' && this.u > 0 && this._hear(...a) }); while (this.pre.phase === 'run' && !this.pre.duel && this.pre.t < 560) this.pre.stepOnce(); for (let i = 0; i < 100; i++) this.pre.stepOnce(); }
       else { const g = this.game, hear = g.hear; g.hear = () => {}; if (from === 'win') while (g.phase !== 'done' && g.t < 900) g.stepOnce(); else while (g.t < START[from]) g.stepOnce(); g.hear = hear; this._phase(from === 'win' ? 'win' : 'run'); }
     }
     /** Das Spiel, das gerade zu sehen ist. */

@@ -16,21 +16,22 @@
   const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k, smooth = (k) => { k = clamp(k); return k * k * (3 - 2 * k); };
 
   /** Maße des Bildes, gemeinsam mit der Darstellung. */
-  const N = 5, PW = 926, SW = PW / N, GEO = { W: 1920, H: 1080, GROUND: 1012, SEAM: 960, TOP: 98, SLOT_Y: 408, PLATE: 426, STRIP: 492, R: 44, N, PW, SW, ROWS: [176, 266, 356], FORT: [268, 1652], K: 1.3 };
+  const N = 5, PW = 926, SW = PW / N, GEO = { W: 1920, H: 1080, GROUND: 1012, SEAM: 960, TOP: 98, SLOT_Y: 408, PLATE: 426, STRIP: 492, R: 44, N, PW, SW, ROWS: [160, 244, 328], PEG: 11, FORT: [268, 1652], K: 1.3 };
   const SLOTS = ['bomb', 'evo', 't1', 't3', 't10'], px0 = (s) => (s ? GEO.W - 22 - PW : 22), slotX = (id, s) => { const i = SLOTS.indexOf(id); return px0(s) + ((s ? N - 1 - i : i) + 0.5) * SW; };
-  /** Unten außen fehlt je ein Nagel: Sonst passt keine Murmel an der Wand vorbei, und BOMB und +10 kämen kaum vor. */
-  const pegs = (s, w) => { const out = []; GEO.ROWS.forEach((y, j) => { const off = j % 2 ? 0 : SW / 2; for (let i = j % 2 ? 1 : 0; i < N; i++) if (!(w === 'room' && j === 1 && (i === 1 || i === N - 1)) && !(j === 2 && (i === 0 || i === N - 1))) out.push([px0(s) + off + i * SW, y]); }); return out; };
-  const crosses = (s, w) => (w === 'room' ? [1, N - 1].map((i, k) => ({ x: px0(s) + i * SW, y: GEO.ROWS[1], a: 0.5 + k * 0.9 + (s ? 0.4 : 0), v: (k ? -1 : 1) * (s ? -1 : 1) * 1.5, l: 50 })) : []);
+  /** Außen fehlt in jeder zweiten Reihe je ein Nagel: Sonst passt keine Murmel an der Wand vorbei. Alle Lücken sind mindestens
+   *  15 Pixel breiter als eine Murmel, sonst klemmt sie. */
+  const pegs = (s, w) => { const out = []; GEO.ROWS.forEach((y, j) => { const off = j % 2 ? 0 : SW / 2; for (let i = j % 2 ? 1 : 0; i < N; i++) if (!(w === 'room' && j === 1 && (i === 1 || i === N - 1)) && !(j % 2 === 0 && (i === 0 || i === N - 1))) out.push([px0(s) + off + i * SW, y]); }); return out; };
+  const crosses = (s, w) => (w === 'room' ? [1, N - 1].map((i, k) => ({ x: px0(s) + i * SW, y: GEO.ROWS[1], a: 0.5 + k * 0.9 + (s ? 0.4 : 0), v: (k ? -1 : 1) * 1.5, l: 42 })) : []);
 
   const C = {
     POW: 0.65, EDGE: 0.2, EXIT: 1.1, HP: 1000, FLOOR: 130, MAX: 10, RESERVE: 24,
-    WAVE: 5.2, PER: 5, BEHIND: 12,                                   // Sekunden je Welle, Murmeln je Welle, Rückstand für die Zusatzmurmel
-    NEED: [0, 4, 10, 11, 20, 13], CATCH: 1.5,                        // Sterne bis zur nächsten Stufe; wer eine Stufe zurückliegt, füllt schneller
+    STUCK: 0.8, WAVE: 5.2, PER: 8, BEHIND: 12,                                   // Sekunden je Welle, Murmeln je Welle, Rückstand für die Zusatzmurmel
+    NEED: [0, 10, 27, 24, 27, 20], CATCH: 1.5,                        // Sterne bis zur nächsten Stufe; wer eine Stufe zurückliegt, füllt schneller
     ROOM: 162, MOON: 358, LASER: 88, SQUIRREL: 240, VACUUM: 283, STORM: 393, DUEL: 430,
     CUT: 1.7, STORM_SEC: 10, LURE: 7, LURE_CATS: 7, VAC: 13, DUEL_SEC: 9.5, LAST: 125, RIDE: 4.2, FALL: 3.6,
-    BOMB: 7.5, SIEGE: 0.8, ATK: [0, 4, 13, 5, 19, 17, 26], CD: [0, 9.5, 11, 11, 11.5, 11.5, 11], DUEL_HIT: 110, RIDE_HIT: 85,
+    BOMB: 4.4, SIEGE: 0.8, ATK: [0, 4, 13, 5, 19, 17, 26], CD: [0, 9.5, 11, 11, 11.5, 11.5, 11], DUEL_HIT: 110, RIDE_HIT: 85,
     REACH: [0, 98, 100, 104, 200, 220, 240],
-    GRAV: { yard: 1250, room: 1250, moon: 520 }, FALLG: { yard: 1500, room: 1500, moon: 760 },
+    GRAV: { yard: 680, room: 800, moon: 560 }, FALLG: { yard: 1500, room: 1500, moon: 760 },
   };
   /** Wucht aller Treffer: wächst langsam, im Garten schwach, auf dem Mond stark. */
   const power = (t) => (t < C.ROOM ? C.POW * lerp(0.5, 0.72, t / C.ROOM) : t < C.MOON ? C.POW * lerp(0.72, 0.85, (t - C.ROOM) / (C.MOON - C.ROOM)) : C.POW * (0.85 + 0.0075 * (t - C.MOON)));
@@ -67,7 +68,7 @@
       this.sides = [0, 1].map((s) => ({ s, hp: C.HP, was: C.HP, hp0: C.HP, lv: 1, xp: 0, charge: 0, evo: null, atk: null, cd: s ? 10 : 6, res: [], out: 0, hitAt: -9, hit: 0, drops: [], wave: 0, bonk: -9, hero: null, hits: [0, 0, 0, 0, 0], hurt: { bomb: 0, atk: 0, siege: 0, big: 0 } }));
       this.F = []; this.shots = []; this.fx = []; this.notes = []; this.ms = [];
       this.cut = null; this.lure = null; this.vac = null; this.duel = null; this.last = null; this.over = null; this.said = {};
-      this.lead = -1; this.leads = 0; this.board = new EBS.TooMany.World({ sub: 4, bounce: 0.42, bounceMin: 60, drag: 0.03, y1: 700, y0: -300, x0: -40, x1: 1960 }); this._board();
+      this.lead = -1; this.leads = 0; this.board = new EBS.TooMany.World({ sub: 4, bounce: 0.42, bounceMin: 60, drag: 0.03, y1: 700, y0: -300, x0: -40, x1: 1960, reach: 52 }); this._board();
       for (const s of [0, 1]) this.sides[s].hero = this._fighter(s, { hero: true, x: s ? 1130 : 790, y: 18 });
       for (const s of [0, 1]) for (let i = 0; i < 2; i++) this._fighter(s, { x: s ? 1330 + i * 70 : 590 - i * 70, y: i ? 38 : -20 });
       this.note('start');
@@ -81,13 +82,13 @@
     _board() {
       const w = this.board, room = this.world; w.grav = C.GRAV[room]; w.segs = []; w.bodies = []; this.cross = [];
       for (const s of [0, 1]) {
-        const x0 = px0(s); for (const [x, y] of pegs(s, room)) w.seg(x, y, x + 0.1, y, 14, { bounce: room === 'moon' ? 0.75 : 0.45 });
+        const x0 = px0(s); for (const [x, y] of pegs(s, room)) w.seg(x, y, x + 0.1, y, GEO.PEG, { bounce: room === 'moon' ? 0.75 : 0.45 });
         for (const c of crosses(s, room)) { const b = w.body(c.x, c.y, c.a, [0, TAU / 4].map((q) => ({ ax: -c.l * cos(q), ay: -c.l * sin(q), bx: c.l * cos(q), by: c.l * sin(q), rad: 8, bounce: 0.4 }))); this.cross.push({ ...c, b, s }); }
         for (const x of [x0 - 8, x0 + PW + 8]) w.seg(x, -500, x, 700, 8, { bounce: 0.4 }); for (let i = 1; i < N; i++) w.seg(x0 + i * SW, GEO.SLOT_Y + 6, x0 + i * SW, 700, 9, { bounce: 0.25 });
       }
     }
     _drop(s) {
-      const r = this.rb, w = this.board, u = r.next(), x = px0(s) + PW * (C.EDGE + (1 - 2 * C.EDGE) * u), m = { s, i: r.int(0, 3), id: ++this.no, t: this.t, still: 0 };
+      const r = this.rb, w = this.board, u = r.next(), x = px0(s) + PW * (C.EDGE + (1 - 2 * C.EDGE) * u), m = { s, i: r.int(0, 3), id: ++this.no, t: this.t, low: 0, since: this.t };
       let i = this.ms.findIndex((q, j) => !w.on[j]); if (i < 0) { i = w.marble(x, 30, GEO.R, 0, 0, 0); this.ms.push(m); }
       else { w.x[i] = x; w.y[i] = 30; w.a[i] = 0; w.on[i] = 1; this.ms[i] = m; } w.vx[i] = r.range(-110, 110); w.vy[i] = 110;
     }
@@ -100,13 +101,15 @@
       const w = this.board; for (const c of this.cross) { c.a += c.v * DT; c.b.ga = c.a; } w.step(DT);
       for (let k = 0; k < w.hits.length; k += 2) { const i = w.hits[k]; if (w.hits[k + 1] > 330 && w.y[i] < 400) this.emit('peg', w.x[i], w.y[i], clamp(w.hits[k + 1] / 900)); }
       for (let i = 0; i < this.ms.length; i++) {
-        if (!w.on[i]) continue; const m = this.ms[i], v = w.vx[i] * w.vx[i] + w.vy[i] * w.vy[i]; m.still = v < 500 && w.y[i] < 400 ? m.still + DT : 0; if (m.still > 0.5) { w.vx[i] = (this.rb.next() < 0.5 ? -1 : 1) * 90; w.vy[i] = -40; m.still = 0; }
+        if (!w.on[i]) continue; const m = this.ms[i], y = w.y[i]; if (y < -20) { w.y[i] = -20; if (w.vy[i] < 60) w.vy[i] = 60; }
+        // Wer nicht tiefer kommt, bekommt einen Schubs: Keine Murmel darf hängen bleiben
+        if (y > m.low + 5) { m.low = y; m.since = this.t; } else if (this.t > m.since + C.STUCK) { w.vx[i] = (this.rb.next() < 0.5 ? -1 : 1) * this.rb.range(120, 230); w.vy[i] = 40; m.since = this.t - C.STUCK * 0.4; }
         if (w.y[i] < 440) continue; w.on[i] = 0; const q = clamp(Math.floor((w.x[i] - px0(m.s)) / SW), 0, N - 1); this._slot(m.s, SLOTS[m.s ? N - 1 - q : q]);
       }
     }
     _slot(s, id) {
       const S = this.sides[s], x = slotX(id, s); S.hits[SLOTS.indexOf(id)]++; this.add('slot', x, 456, 0.6, { s, slot: id });
-      if (this.over) return; if (this.duel && !this.duel.done) { const v = { bomb: 3, evo: 2, t1: 1, t3: 2, t10: 4 }[id] * 0.055; this.duel.v += (s ? -1 : 1) * v; this.add('push', x, 470, 0.7, { s }); }
+      if (this.over) return; if (this.duel && !this.duel.done) { const v = { bomb: 3, evo: 2, t1: 1, t3: 2, t10: 4 }[id] * 0.055; this.duel.v = clamp(this.duel.v + (s ? -1 : 1) * v, -1, 1); this.add('push', x, 470, 0.7, { s }); }
       if (id === 'bomb') { this.shots.push({ k: 'bomb', s, t: this.t, pre: 0.3, sec: 1.15, x0: x, y0: 512, xm: GEO.FORT[s] + (s ? -60 : 60), ym: 690, x1: GEO.FORT[1 - s] + (s ? 90 : -90), y1: 800, h: 96, dmg: C.BOMB, id: ++this.no }); this.emit('fuse', x, 500); return; }
       if (id === 'evo') { this.add('star', x, 500, 0.75, { s }); this.emit('star', x, 500, S.lv < 6 ? Math.round(S.xp * 12) : 6); if (S.lv < 6) S.xp += (S.lv < this.foe(s).lv ? C.CATCH : 1) * (this.t > C.DUEL - 40 ? 2 : 1) / C.NEED[S.lv]; else S.charge = Math.min(1, S.charge + 0.17); return; }
       const n = +id.slice(1); for (let i = 0; i < n && S.res.length < C.RESERVE; i++) S.res.push({ x, t: this.t }); this.add('plus', x, 548, 1, { s, n }); this.emit(n === 10 ? 'ten' : 'plus', x, 500, n);
@@ -180,7 +183,7 @@
     // ---------------------------------------------------------------- Leben, Geschosse, Attacken
     damage(s, d, why, x, y, big = false) {
       const S = this.sides[s]; if (this.over || S.hp <= 0) return; d *= power(this.t); if (S.evo) d *= 0.3; const safe = !this.said.last || this._riding(s), low = this.t < C.MOON + 12 ? C.FLOOR : safe ? 60 : 0, was = S.hp; S.hp = Math.max(Math.min(S.hp, low), S.hp - d); const q = was - S.hp;
-      S.hurt[why] += q; if (why !== 'siege') { S.hitAt = this.t; S.hit = big ? 1 : 0.6; } if (q >= 3) this.add('num', x, y, 1, { n: Math.round(q), s }); if (S.hp <= 0) this._fall(s);
+      S.hurt[why] += q; if (why !== 'siege') { S.hitAt = this.t; S.hit = big ? 1 : 0.6; } if (q >= 1.2) this.add('num', x, y, 1, { n: Math.round(q * 10), s }); if (S.hp <= 0) this._fall(s);
     }
     _riding(s) { return this.last && this.last.s === s && this.t < this.last.t + C.RIDE + 1.5; }
     _shots() {
@@ -243,7 +246,7 @@
       }
       // Strahl gegen Strahl: Jede Murmel drückt
       const [a, b] = this.sides; if (!this.duel && t >= C.DUEL && a.lv === 6 && b.lv === 6 && !a.evo && !b.evo && !this._busy()) { a.atk = b.atk = null; this.duel = { t, p: 0, v: 0, done: false }; this.note('duel'); this.emit('duel', 960, 800); }
-      if (this.duel && !this.duel.done) { const D = this.duel, q = t - D.t; if (q > 1) D.p = clamp(D.p + (D.v - D.p) * 0.03, -1, 1); if (q > 1.6 && (Math.abs(D.p) >= 0.97 || q >= C.DUEL_SEC)) { D.done = true; D.end = t; D.win = D.p > 0 || (D.p === 0 && this.rk.next() < 0.5) ? 0 : 1; const s = 1 - D.win, d = D.win ? -1 : 1; this.add('boom', GEO.FORT[s] - d * 60, 800, 1, { r: 150, s: D.win }); this.damage(s, C.DUEL_HIT / Math.max(1, power(t)) * 1.1, 'big', GEO.FORT[s] - d * 60, 680, true); this.emit('bigboom', GEO.FORT[s], 800); for (const S of this.sides) { S.cd = 5 + S.s * 3; S.charge = 0; } } }
+      if (this.duel && !this.duel.done) { const D = this.duel, q = t - D.t; const lim = q < 3.5 ? 0.45 : q < 6 ? 0.7 : 1; if (q > 1) D.p += (clamp(D.v, -lim, lim) - D.p) * 0.03; if (q > 6 && (Math.abs(D.p) >= 0.95 || q >= C.DUEL_SEC)) { D.done = true; D.end = t; D.win = D.p > 0 || (D.p === 0 && this.rk.next() < 0.5) ? 0 : 1; const s = 1 - D.win, d = D.win ? -1 : 1; this.add('boom', GEO.FORT[s] - d * 60, 800, 1, { r: 150, s: D.win }); this.damage(s, C.DUEL_HIT / Math.max(1, power(t)) * 1.1, 'big', GEO.FORT[s] - d * 60, 680, true); this.emit('bigboom', GEO.FORT[s], 800); for (const S of this.sides) { S.cd = 5 + S.s * 3; S.charge = 0; } } }
       // Letzte Chance: Der Held der schwächeren Seite reitet los
       const w = a.hp <= b.hp ? a : b; if (!this.said.last && t > C.MOON + 12 && w.hp <= C.LAST && !this._busy() && !w.evo) { this.said.last = true; this.last = { s: w.s, t, hit: false }; this.note('last', { s: w.s }); this.emit('last', 960, 800); for (const S of this.sides) S.atk = null; const h = w.hero; h.hp = h.max; h.rot = 0; h.z = 0; this._set(h, 'ride'); }
       if (this.last && !this.last.done) { const L = this.last, h = this.sides[L.s].hero, q = t - L.t, R = ride(q, L.s), d = L.s ? -1 : 1; h.x = R.x; h.z = 1012 - R.y; h.y = 0; if (q >= 1.5 && !L.go) { L.go = true; this.emit('rocket', R.x, R.y); } if (R.k > 0) for (const f of this.F) if (f.s !== L.s && Math.abs(f.x - R.x) < 90 && ['walk', 'fight', 'siege'].includes(f.st)) this._knock(f, d, 1.2);
