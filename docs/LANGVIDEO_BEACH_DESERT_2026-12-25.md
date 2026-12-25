@@ -52,6 +52,9 @@ im Ziel trennt sie knapp eine Sekunde. Der Lauf ist ausgesucht, nicht gelenkt: I
 **Gelaufen:** `buildoff.test.mjs` (6 grün, prüft die Bildregie in jedem Schritt, die Rettungen und den Meteorschauer),
 `buildoff-browser.test.mjs` (2 grün, mit Sprungprobe), Referenz-Hashes (36 Fälle, identisch), `core`, `config`, `marble` und `presets` (34 grün), Klangprüfung (101 Dateien).
 **Probe:** zwei Ausschnitte zu je 10 s (0:00 und 4:27), 60 fps, Prüfung OK; Ton der ganzen Folge −23,5 LUFS, Spitze −6 dBFS.
-**Nicht gelaufen:** kompletter `npm test`, ganzer Export.
+**Ganzer Export:** 27.442 Bilder, 7:37 min, 1080p60, Prüfung OK, −23,5 LUFS, Spitze −6 dBFS; Kontrollbogen mit 24 Bildern angesehen.
+**Nicht gelaufen:** kompletter `npm test`.
 
-**Offen:** Urteil des Nutzers zu Bildern und Probe, Hörurteil zum Ton, ganzer Export, Vorschaubild, Termin (Vorschlag 24.01.2027).
+**Veröffentlicht** am 25.12.2026 nach Freigabe des Nutzers, mit Vorschaubild (Sandwurm) und zwei Videokarten im Schlussbild.
+
+**Offen:** Hörurteil zum Ton, Vergleich nach sieben Tagen.

@@ -68,7 +68,8 @@ Pull Request zusammenführen.
 
 **Neu am 25.12.2026:** Langvideo BEACH VS DESERT: WHICH PYRAMID WINS? (R55, neues Szenario `buildoff`,
 [Bericht](LANGVIDEO_BEACH_DESERT_2026-12-25.md)). **Erledigt:** Regeln, 3D-Welt, dreizehn Ereignisse, Rettungen, Bildregie, Finale, 25 Klänge,
-Überarbeitung nach der ersten Rückmeldung (Hebel 2 bis 7), neuer Lauf (rund 7:37 min), Probe. **Offen:** Urteil des Nutzers, ganzer Export, Termin, Pull Request.
+Überarbeitung nach der ersten Rückmeldung (Hebel 2 bis 7), neuer Lauf (rund 7:37 min), Probe, Freigabe,
+ganzer Export und Veröffentlichung am 25.12. **Offen:** Hörurteil, Pull Request zusammenführen.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
