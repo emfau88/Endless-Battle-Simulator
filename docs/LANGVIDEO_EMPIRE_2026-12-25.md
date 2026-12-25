@@ -42,6 +42,8 @@ Zusammensetzung. Elf neue Klänge `em1-*`, nur Synthese; die 65 älteren Dateien
 **Gelaufen:** `empire.test.mjs` (5 grün), `empire-browser.test.mjs` (2 grün, mit Sprungprobe), Referenz-Hashes (36 Fälle,
 identisch), `core`, `config`, `presets` und `marble` (34 grün), Territory-Großkarte und Territory-Short (12 grün).
 **Probe:** zwei Ausschnitte zu je 10 s (0:00 und 5:47), 60 fps, Prüfung OK; Ton der ganzen Folge −24,2 LUFS, Spitze −6 dBFS.
-**Nicht gelaufen:** kompletter `npm test`, ganzer Export.
+**Ganzer Export:** 790,4 s, 60 fps, 926 MB, −24,2 LUFS, Spitze −6 dBFS, Prüfung OK; 34 Zeitpunkte im Bild durchgesehen.
+**Nicht gelaufen:** kompletter `npm test`.
 
-**Offen:** Urteil zu Bildern und Ton, danach ganzer Export und Termin (Vorschlag: So 17.01.2027, 17:00 Uhr).
+**Stand:** Bilder und Probe am 25.12. für gut befunden, ganz exportiert und für den 17.01.2027 geplant.
+**Offen:** Hörurteil zum Ton (bis zum Termin austauschbar), Vergleich sieben Tage nach dem Termin.

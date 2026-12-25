@@ -63,7 +63,8 @@ Pull Requests zusammenführen.
 
 **Neu am 25.12.2026:** Langvideo 4 KINGDOMS, 3 WARS, 1 EMPEROR (R54, neues Szenario `empire`,
 [Bericht](LANGVIDEO_EMPIRE_2026-12-25.md)). **Erledigt:** drei Karten mit Ungeheuern, vier Herrscher, Kronenstand, Krönung,
-elf Klänge, Lauf gewählt (13:10 min), Probe. **Offen:** Urteil des Nutzers, ganzer Export, Termin, Pull Request.
+elf Klänge, Lauf gewählt (13:10 min), Probe, Freigabe, ganzer Export und Planung für den 17.01.2027. **Offen:** Hörurteil,
+Pull Request zusammenführen.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
