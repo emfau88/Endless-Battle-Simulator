@@ -8,8 +8,8 @@
 (function () {
 'use strict';
 const B = EBS.BuildOff, { fmtInt } = EBS.util;
-/** Ausgesuchter Lauf (scripts/buildoff-casting.mjs): zwölf Führungswechsel, beide Anführer steigen fast gleichzeitig auf. */
-const SEED = 25;
+/** Ausgesuchter Lauf (scripts/buildoff-casting.mjs): fünfzehn Führungswechsel, beide Anführer steigen fast gleichzeitig auf. */
+const SEED = 145;
 const defaults = { chapter: 'all', closeups: true };
 function normalizeParams(input) { const p = { ...defaults, ...input }; return { chapter: ['all', ...B.CHAPTERS].includes(p.chapter) ? p.chapter : 'all', closeups: p.closeups !== false }; }
 // ---------------------------------------------------------------- Ton
@@ -26,6 +26,10 @@ const EVENTS = {
   pinch: { label: 'Riesenschere', ...S('bd1-snip', 0.32, { detune: 0.5, minGap: 0.6 }) },
   chomp: { label: 'Wurm beißt zu', ...S('bd1-chomp', 0.32, { detune: 0.5, minGap: 0.5 }) },
   gotcannon: { label: 'Kanone erobert', ...S('em1-horn', 0.26, { detune: 0, minGap: 2 }) },
+  impact: { label: 'Meteor schlägt ein', ...S('bd1-impact', 0.28, { detune: 0.6, minGap: 0.42 }) },
+  snap: { label: 'PINCHY verjagt die Krabbe', ...S('bd1-snap', 0.3, { detune: 0, minGap: 2 }) },
+  yip: { label: 'FENNO ruft den Wurm zurück', ...S('bd1-yip', 0.28, { detune: 0, minGap: 2 }) },
+  shower: { label: 'Meteore ziehen auf', ...S('em1-rumble', 0.3, { semis: 3, detune: 0.2, minGap: 2 }) },
   crab: { label: 'Riesenkrabbe kommt', ...S('mk1-heave', 0.26, { semis: -7, detune: 0, minGap: 2 }) },
   quake: { label: 'Boden bebt', ...S('em1-rumble', 0.3, { detune: 0.2, minGap: 2 }) },
   swell: { label: 'Meer zieht sich zurück', ...S('bd1-swell', 0.3, { detune: 0.2, minGap: 2 }) },
@@ -39,6 +43,7 @@ const EVENTS = {
   news: { label: 'Meldung', ...S('bd1-news', 0.2, { detune: 0, minGap: 2 }) },
   go: { label: 'Los!', ...S('mk1-stomp', 0.26, { semis: 7, detune: 0, minGap: 1 }) },
   tick: { label: 'Countdown', ...S('mk1-stomp', 0.2, { detune: 0, minGap: 0.4 }) },
+  warn: { label: 'Gleich passiert etwas (drei leise Schläge)', ...S('mk1-stomp', 0.13, { semis: 5, detune: 0, minGap: 0.5 }) },
   hero: { label: 'Anführer erscheint', ...S('mk1-stomp', 0.2, { detune: 0, minGap: 0.5, scale: [4, 0] }) },
   pick: { label: 'Wähle dein Team', ...S('bd1-layer', 0.2, { detune: 0, minGap: 1 }) },
   layer: { label: 'Ebene fertig', ...S('bd1-layer', 0.2, { detune: 0, minGap: 0.4, scale: [0, 2, 4, 5, 7, 9, 11, 12, 14, 16] }) },
@@ -48,6 +53,7 @@ const EVENTS = {
   rise: { label: 'Anführer steigt', ...S('mk1-stomp', 0.16, { detune: 0, minGap: 0.12, scale: [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17] }) },
   steal: { label: 'Möwe klaut einen Stein', ...S('mk1-pickup-0', 0.14, { semis: -5, detune: 0.6, minGap: 0.4 }) },
   spout: { label: 'Fontäne', ...S('bd1-spout', 0.2, { detune: 0.6, minGap: 0.4 }) },
+  fall: { label: 'Meteor fällt', ...S('bd1-fall', 0.16, { detune: 1.2, minGap: 0.9 }) },
   toss: { label: 'Kamel wirft Stein ab', ...S('mk1-whoosh', 0.13, { semis: 2, detune: 0.6, minGap: 0.4 }) },
   clack: { label: 'Krabbenbeine', ...S('bd1-clack', 0.18, { detune: 0.8, minGap: 0.3 }) },
   bonk: { label: 'Träger landet auf dem Kopf', ...S('bd1-bonk', 0.17, { detune: 1.5, minGap: 0.35 }) },

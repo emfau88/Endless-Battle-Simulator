@@ -8,16 +8,23 @@
 (function () {
 'use strict';
 const B = EBS.BuildOff, { DT } = EBS, { fnv1a, clamp } = EBS.util, { TEAMS, CX, N, H, TOTAL, smooth, mix } = B;
-const SHOT = 2.3, FACE = 2.5, PICK = 2.6, TICK = 0.75, COUNT = 3 * TICK, INTRO = 3 * SHOT + 2 * FACE + PICK + COUNT, PARTY = 12, END = 21, CHAPTERS = ['intro', 'race', 'finale'];
+const SHOT = 1.8, FACE = 1.65, PICK = 2.1, TICK = 0.7, INTRO = 3 * SHOT + 2 * FACE + PICK, PARTY = 12, END = 21, CHAPTERS = ['intro', 'race', 'finale'];
 /** Blicke im Auftakt: Ereignis, Sekunde darin, Kamera. */
-const TEASE = [['megawave', 1.75, 'wave'], ['worm', 2.35, 'worm'], ['crab', 4.1, 'crab']];
-const DAY = [[0, 0], [90, 0.24], [190, 0.44], [262, 0.62], [312, 0.75], [350, 0.86], [386, 0.95], [408, 1]];
+const TEASE = [['worm', 3.52, 'maw'], ['megawave', 1.45, 'tide'], ['meteors', 3.75, 'sky']];
+const DAY = [[0, 0], [85, 0.24], [178, 0.44], [246, 0.62], [292, 0.75], [328, 0.86], [360, 0.95], [384, 1]];
 const dayAt = (t) => { if (t <= 0) return 0; for (let i = 1; i < DAY.length; i++) if (t <= DAY[i][0]) return mix(DAY[i - 1][1], DAY[i][1], (t - DAY[i - 1][0]) / (DAY[i][0] - DAY[i - 1][0])); return 1; };
 
 // ---------------------------------------------------------------- Kameras: s = Seite, q = Fortschritt der Einstellung (sehr langsames Heranrücken)
 const cam = (eye, at, fov, shift = 0) => ({ eye, at, fov, shift, close: true });
 const CAMS = {
-  main: () => ({ eye: [0, 14.2, 35.5], at: [0, 3.0, 0.4], fov: 34.5, shift: 0.17 }),
+  main: () => ({ eye: [0, 13.4, 34.5], at: [0, 3.0, 0.4], fov: 32.5, shift: 0.17 }),
+  half: (s, q) => cam([s * (CX - 3.2 - q * 0.5), 9.6, 25.5 - q * 0.8], [s * (CX - 0.1), 2.9, 0.6], 33, 0.08),
+  peak: (s, q) => cam([s * (CX - 4.4 + q * 0.4), 8.8, 15.4 - q * 0.6], [s * (CX - 0.1), 5.4, 0.3], 34, 0.04),
+  tide: (s, q) => cam([s * (3.5 - q * 0.4), 2.2, 17.6 - q * 0.5], [s * (CX + 0.8), 5.0, -3], 46),
+  maw: (s, q) => cam([s * (CX - 4.2 + q * 0.4), 2.7, 17.2 - q * 0.8], [s * (CX + 0.4), 4.9, 0], 39),
+  sky: (s, q) => cam([0, 5.2, 27.5 - q * 0.8], [0, 5.5, 0], 41.5, 0.02),
+  brave: (s, q) => cam([s * (CX - 2.2 + q * 0.3), 3.9, 22.4 - q * 0.8], [s * (CX + 3.2), 1.9, 4], 34, 0.02),
+  sorry: (s, q) => cam([s * (CX - 5.4 + q * 0.3), 3.1, 21.6 - q * 0.8], [s * (CX - 2.0), 3.0, 4], 34, 0.10),
   side: (s, q) => cam([s * (CX + 5.5 - q * 1.2), 4.6, 19.5 - q], [s * (CX - 0.2), 3.3, 0], 38, 0.05),
   wave: (s, q) => cam([s * (CX + 4.4 - q * 0.8), 3.6, 18.6 - q * 0.8], [s * (CX - 0.4), 4.0, -2], 40, 0.02),
   worm: (s, q) => cam([s * (CX - 5.2 + q * 0.6), 3.6, 18.6 - q * 0.8], [s * (CX + 0.6), 4.2, 0], 40, 0.02),
@@ -37,11 +44,13 @@ const CAMS = {
 };
 /** Schnitte je Ereignis: [von, bis, Kamera]; Seite = betroffenes Team. */
 const CUTS = {
-  wave: [[1.5, 5.4, 'wave']], megawave: [[1.2, 5.8, 'wave']], tornado: [[2.2, 6.8, 'side']], twins: [[2.0, 7.4, 'worm']], gulls: [[1.4, 5.6, 'top']], beetle: [[0.9, 5.6, 'ball']], whale: [[1.6, 5.6, 'whale']],
-  camels: [[3.0, 7.6, 'camel']], crab: [[1.8, 7.6, 'crab']], worm: [[1.4, 5.8, 'worm']], cannonNews: [[0.5, 4.6, 'prize']], cannon: [[0.5, 3.8, 'gun'], [3.8, 8.6, 'worm']],
+  wave: [[1.5, 5.4, 'wave']], megawave: [[1.0, 5.8, 'tide'], [7.6, 10, 'half']], tornado: [[2.2, 6.8, 'side']], twins: [[2.0, 7.4, 'worm']], gulls: [[1.4, 5.6, 'top']], beetle: [[0.9, 5.6, 'ball']], whale: [[1.6, 5.6, 'whale'], [7.6, 11, 'half']],
+  camels: [[3.0, 7.6, 'camel']], crab: [[1.8, 6.9, 'crab'], [6.9, 11.6, 'brave']], worm: [[1.4, 6.0, 'maw'], [7.0, 13.6, 'sorry']], cannonNews: [[0.5, 4.6, 'prize']], cannon: [[0.5, 3.8, 'gun'], [3.8, 8.6, 'worm']], meteors: [[1.2, 10.4, 'sky']],
 };
 /** Ruhige Nahaufnahmen zwischen den Ereignissen: [von, bis, Kamera, Seite]; ein laufendes Ereignis geht immer vor. */
-const ROLL = [[8.5, 12.5, 'lane', -1], [17, 21, 'lane', 1], [43, 47, 'look', -1], [54, 58, 'side', 1], [80, 84, 'look', 1], [103, 107, 'top', -1], [127, 131, 'lane', -1], [157, 161, 'lane', 1], [189, 193, 'look', -1], [218, 222, 'top', 1], [229, 233, 'side', -1], [261, 265, 'look', 1], [288, 292, 'top', -1], [299, 303, 'top', 1], [338, 342, 'look', -1], [365, 369, 'top', 1], [375, 379, 'top', -1]];
+const ROLL = [[4, 7.6, 'lane', -1], [7.6, 11.2, 'lane', 1], [28.5, 33, 'half', -1], [36, 40, 'side', 1], [57, 61, 'look', 1], [64, 68.5, 'half', 1], [79, 83, 'lane', -1], [86, 90, 'top', 1], [104.5, 109, 'half', 1], [112, 116, 'lane', 1], [134, 138, 'look', 1], [141, 145.5, 'half', -1], [165, 169, 'top', -1], [172, 175.5, 'lane', 1], [193.5, 198, 'half', 1], [201, 205, 'look', -1], [228, 232, 'look', -1], [235, 239.5, 'top', 1], [242, 246.5, 'half', -1], [267, 271, 'look', 1], [274, 278, 'top', -1], [281, 285.5, 'half', 1], [302, 306, 'top', 1], [309, 313.5, 'half', -1], [333, 337, 'look', 1], [340, 344.5, 'half', -1], [348, 352, 'top', 1], [355, 359, 'look', -1], [362, 366, 'top', -1], [369, 373, 'top', 1]];
+/** Dasselbe nach dem Meteorschauer, gezählt ab seinem Ende: die letzten Steine auf beiden Seiten. */
+const LAST = [[1.5, 5.5, 'peak', -1], [5.5, 9.5, 'peak', 1], [13, 17, 'half', -1], [17, 21, 'half', 1], [24, 27.5, 'peak', -1], [27.5, 31, 'peak', 1]];
 
 class BuildOffSimulation {
   constructor({ seed, params, world, timeScale = 1 }) {
@@ -67,10 +76,10 @@ class BuildOffSimulation {
     if (this.phase === 'end') return; this.step++; this.t = this.step * this.dt; this.u += this.dt; const u = this.u, hit = (x) => u >= x - 1e-9 && u - this.dt < x - 1e-9, r = this.race;
     if (this.part === 'intro') {
       const k = Math.min(3, Math.floor(u / SHOT + 1e-9)); if (k !== this.shot) this._shot(k); if (k < 3) this.tease[k].step(this.dt); const v = u - 3 * SHOT;
-      for (const i of [0, 1]) if (hit(3 * SHOT + i * FACE + 0.12)) this.emit('hero', { team: i, x: TEAMS[i].side * 8 }); if (hit(3 * SHOT + 2 * FACE + 0.1)) this.emit('pick'); for (let i = 0; i < 3; i++) if (hit(3 * SHOT + 2 * FACE + PICK + i * TICK)) this.emit('tick', { p: 1 });
+      for (const i of [0, 1]) if (hit(3 * SHOT + i * FACE + 0.12)) this.emit('hero', { team: i, x: TEAMS[i].side * 8 }); if (hit(3 * SHOT + 2 * FACE + 0.1)) this.emit('pick'); for (let i = 0; i < 3; i++) if (hit(3 * SHOT + 2 * FACE + i * TICK)) this.emit('tick', { p: 1 });
       void v; if (u >= INTRO - 1e-9) { if (this.cfg.chapter === 'intro') this.phase = 'end'; else this._race(); } return;
     }
-    const before = r.log.length; r.step(this.dt); if (r.log.length > before) { const e = r.log[r.log.length - 1], title = NEWS[e.kind] && NEWS[e.kind].chapter; if (title) this._chapter(title); }
+    const before = r.log.length, n0 = r.upcoming(); r.step(this.dt); if (n0 && !n0.help && n0.kind !== 'cannonNews') { const n1 = r.upcoming(); for (const x of [3, 2, 1]) if (n1 && n0.in > x && n1.in <= x) this.emit('warn', { p: 1 }); } if (r.log.length > before) { const e = r.log[r.log.length - 1], title = NEWS[e.kind] && NEWS[e.kind].chapter; if (title) this._chapter(title); }
     if (!this.lastSaid && r.teams.some((q) => q.captain.mode === 'climb')) { this.lastSaid = r.t; this._chapter('The Last Stone'); }
     if (r.phase === 'build') r.teams.forEach((q, i) => { const lv = q.captain.mode === 'climb' ? Math.floor(q.captain.y / H + 1e-6) : 0; if (lv > this.high[i]) { this.high[i] = lv; this.emit('rise', { team: i, x: q.s * CX, y: q.captain.y, c: Math.min(10, lv) }); } });
     if (r.phase === 'won') { const a = r.t - r.wonAt; if (!this.wonSaid) { this.wonSaid = true; this._chapter('The Winner'); } for (const x of [0.5, 2.6, 4.7, 7.0, 9.4]) if (a >= x && a - this.dt < x) this.emit('cheer', { x: TEAMS[r.winner].side * CX, y: 8 }); for (let i = 0; i < 12; i++) { const x = 0.7 + i * 0.95; if (a >= x && a - this.dt < x) this.emit('boom', { x: (i % 3 - 1) * 9, y: 9, p: 0.7 }); } if (a >= PARTY + END - 1e-9) this.phase = 'end'; }
@@ -88,17 +97,20 @@ const NEWS = {
   gulls: { title: 'THIEVES!', sub: 'THE SEAGULLS STEAL STONE AFTER STONE', chapter: 'Seagull Thieves' }, beetle: { title: 'GIANT BEETLE!', sub: 'IT PUSHES. IT DOES NOT STEER.', chapter: 'Giant Beetle' }, whale: { title: 'A WHALE HELPS!', sub: 'FREE STONES FOR TEAM BEACH', chapter: 'Whale Delivery' },
   camels: { title: 'CAMEL EXPRESS!', sub: 'FREE STONES FOR TEAM DESERT', chapter: 'Camel Express' }, crab: { title: 'GIANT CRAB!', sub: 'IT REALLY HATES THIS PYRAMID', chapter: 'Giant Crab' }, worm: { title: 'SAND WORM!', sub: 'IT IS VERY, VERY HUNGRY', chapter: 'Sand Worm' },
   cannon: { title: (e) => `TEAM ${TEAMS[e.by].name} GETS THE CANNON!`, sub: (e) => `THREE SHOTS AT TEAM ${TEAMS[e.team].name}`, chapter: 'The Cannon Fires' }, megawave: { title: 'MONSTER WAVE!', sub: 'THE BIGGEST ONE OF THE DAY', chapter: 'Monster Wave' }, twins: { title: 'DOUBLE TORNADO!', sub: 'THIS IS GOING TO HURT', chapter: 'Double Tornado' },
+  meteors: { title: 'METEOR SHOWER!', sub: 'THIS TIME IT HITS BOTH TEAMS', chapter: 'Meteor Shower' },
 };
+/** Meldungen der Rettungen: [von, bis, Titel, Unterzeile]. */
+const RESCUE = { crab: [7.1, 10.2, 'PINCHY TO THE RESCUE!', 'NOBODY TOUCHES HIS PYRAMID'], worm: [7.4, 10.2, 'FENNO WANTS THEM BACK!', 'AND THE WORM ACTUALLY LISTENS'] };
 /**
  * Bildregie: { cams: [Kamera] oder [links, rechts] im Finale, name }. Nur aus Zustand und Zeit, damit Sprünge dasselbe Bild zeigen.
  */
 function direct(sim) {
   const r = sim.view, near = sim.cfg.closeups !== false, one = (name, s, q) => ({ name, side: s, cams: [CAMS[name](s, clamp(q, 0, 1))] }), wide = { name: 'main', side: 0, cams: [CAMS.main()] };
-  if (sim.part === 'intro') { const u = sim.u; if (sim.shot < 3) { const k = sim.shot, e = r.active.find((x) => x.kind === TEASE[k][0]); return one(TEASE[k][2], TEAMS[e ? e.team : 0].side, (u - k * SHOT) / SHOT); } const v = Math.max(0, u - 3 * SHOT); if (v < 2 * FACE) { const i = v < FACE ? 0 : 1; return one('face', TEAMS[i].side, (v - i * FACE) / FACE); } return wide; }
+  if (sim.part === 'intro') { const u = sim.u; if (sim.shot < 3) { const k = sim.shot, e = r.active.find((x) => x.kind === TEASE[k][0]); return one(TEASE[k][2], e && e.team >= 0 ? TEAMS[e.team].side : 1, (u - k * SHOT) / SHOT); } const v = Math.max(0, u - 3 * SHOT); if (v < 2 * FACE) { const i = v < FACE ? 0 : 1; return one('face', TEAMS[i].side, (v - i * FACE) / FACE); } return wide; }
   if (r.phase === 'won') { const a = r.t - r.wonAt, s = TEAMS[r.winner].side; if (a >= PARTY) return one('end', s, 0); if (!near) return wide; return a < 1.3 || (a >= 4.8 && a < 8.6) ? one('champ', s, a < 2 ? a / 5 : (a - 4.8) / 5) : wide; }
   if (!near) return wide; const climb = r.teams.filter((q) => q.captain.mode === 'climb'); if (climb.length && sim.lastSaid && r.t - sim.lastSaid > 2.2) return { name: 'split', side: 0, cams: [CAMS.climb(-1), CAMS.climb(1)] };
-  for (const e of r.active) { const a = r.t - e.t0, c = (CUTS[e.kind] || []).find(([x, y]) => a >= x && a < y); if (c) return one(c[2], e.team < 0 ? 1 : TEAMS[e.team].side, (a - c[0]) / (c[1] - c[0])); } if (r.active.length || climb.length) return wide;
-  const b = ROLL.find(([x, y]) => r.t >= x && r.t < y); return b ? one(b[2], b[3], (r.t - b[0]) / (b[1] - b[0])) : wide;
+  for (const e of r.active) { const a = r.t - e.t0, c = (CUTS[e.kind] || []).find(([x, y]) => a >= x && a < y); if (c) return one(c[2], e.team < 0 ? 1 : TEAMS[e.team].side, (a - c[0]) / (c[1] - c[0])); } if (climb.length || (r.active.length && !(r.active[0].kind === 'meteors' && r.t - r.active[0].t0 > 10.4))) return wide;
+  const m = r.log[r.log.length - 1], end = m && m.kind === 'meteors' ? m.t + B.LENGTH.meteors : 0, now = r.t - end, b = (end ? LAST : ROLL).find(([x, y]) => now >= x && now < y); return b ? one(b[2], b[3], (now - b[0]) / (b[1] - b[0])) : wide;
 }
-Object.assign(B, { VERSION: 'buildoff-1', Simulation: BuildOffSimulation, direct, dayAt, NEWS, CHAPTERS, CAMS, SHOT, FACE, PICK, TICK, INTRO, PARTY, END, TEASE });
+Object.assign(B, { VERSION: 'buildoff-1', Simulation: BuildOffSimulation, direct, dayAt, NEWS, RESCUE, CHAPTERS, CAMS, SHOT, FACE, PICK, TICK, INTRO, PARTY, END, TEASE });
 })();

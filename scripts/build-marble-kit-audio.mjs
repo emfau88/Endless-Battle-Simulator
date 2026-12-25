@@ -409,6 +409,14 @@ const SPECS = [
     syn: () => [[add(add(new Float64Array(N(0.8)), mallet(0.5, A3 * 2, 0.14), 0.8, 0), mallet(0.6, D4 * 2, 0.22), 1, 0.12), 1]] },
   { pre: 'bd1-', name: 'news', label: 'Meldung (dunkler Doppelschlag)', cut: 1200, sec: 0.8, peak: 0.42, rec: [],
     syn: () => [[add(add(new Float64Array(N(0.8)), mallet(0.5, 196, 0.14), 0.9, 0), mallet(0.62, 146.83, 0.24), 1, 0.14), 0.9], [modes(0.8, [[73.4, 1, 0.16]]), 0.1]] },
+  { pre: 'bd1-', name: 'impact', label: 'Meteor schlägt ein', cut: 1000, sec: 1.2, peak: 0.52, rec: [],
+    syn: () => { const r = noiseGen(218); let x = new Float64Array(N(1.2)); for (let i = 0; i < 14; i++) x = add(x, modes(0.1, [[210 + 90 * r(), 1, 0.022], [430 + 120 * r(), 0.35, 0.014]]), 0.5 * (1 - i / 16), 0.06 + i * 0.045 + 0.012 * Math.abs(r())); return [[glide(1.2, (t) => 46 + 105 * Math.exp(-t / 0.05), env.pluck(0.22), [1, 0.4, 0.14]), 0.58], [swish(1.2, 219, (t) => 190 + 460 * Math.exp(-t / 0.13), 0.6, env.pluck(0.2)), 0.27], [x, 0.15]]; } },
+  { pre: 'bd1-', name: 'fall', label: 'Meteor fällt (Rauschen abwärts)', cut: 1300, sec: 1.0, peak: 0.36, rec: [],
+    syn: () => { const e = (t) => Math.min(1, t / 0.75) ** 1.5 * (t < 0.86 ? 1 : Math.max(0, (1 - t) / 0.14)); return [[swish(1.0, 220, (t) => 980 - 620 * t, 1.1, e), 0.72], [glide(1.0, (t) => 520 - 300 * t, e, [1, 0.12]), 0.28]]; } },
+  { pre: 'bd1-', name: 'snap', label: 'PINCHY schnappt dreimal (Holzblock)', cut: 1700, sec: 1.1, peak: 0.42, rec: [],
+    syn: () => { let x = new Float64Array(N(1.1)); [[0, 1, 392], [0.21, 0.9, 440], [0.42, 1, 523]].forEach(([t, k, hz]) => { x = add(x, modes(0.16, [[hz, 1, 0.03], [hz * 2.02, 0.35, 0.018], [hz / 2, 0.6, 0.04]]), k, t); x = add(x, modes(0.12, [[hz * 0.8, 0.7, 0.022]]), k * 0.6, t + 0.055); }); return [[x, 1]]; } },
+  { pre: 'bd1-', name: 'yip', label: 'FENNO ruft (kurzes, weiches Bellen)', cut: 1500, sec: 1.0, peak: 0.42, rec: [],
+    syn: () => { let x = new Float64Array(N(1.0)); for (const [t, k, hz] of [[0, 0.85, 330], [0.24, 0.9, 350], [0.5, 1, 392]]) x = add(x, voice(0.3, (u) => hz * (1 + 0.34 * Math.sin(Math.PI * Math.min(1, u / 0.16)) - 0.4 * u), (u) => [[720 + 380 * Math.sin(Math.PI * Math.min(1, u / 0.18)), 1, 190], [1250, 0.35, 220]], (u) => Math.min(1, u / 0.018) * Math.exp(-Math.max(0, u - 0.07) / 0.055)), k, t); return [[x, 1]]; } },
 ];
 
 const version = ff(['-version']).toString().split(/\r?\n/)[0];

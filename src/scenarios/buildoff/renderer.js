@@ -20,7 +20,7 @@ class Painter {
     if (shot.name === 'split') O.split(g, r, this.faces); O.plates(g, r, this.faces, r.t / 0.6); O.messages(g, sim); O.go(g, sim);
   }
   /** Kurzes Beben bei schweren Treffern. */
-  shake(r) { const at = { wave: [2.75], megawave: [2.75], beetle: [3.6], crab: [4.6, 5.75, 6.9, 8.05, 9.2], worm: [2.5, 3.35] }; let s = 0; for (const e of r.active) { const a = r.t - e.t0; for (const x of at[e.kind] || []) if (a >= x && a < x + 0.5) s = Math.max(s, (e.kind === 'megawave' ? 12 : 7) * (1 - (a - x) / 0.5)); if (e.kind === 'cannon' && e.shots) for (const q of e.shots) if (q) { const b = r.t - q.t - 0.95; if (b >= 0 && b < 0.4) s = Math.max(s, 9 * (1 - b / 0.4)); } } return s; }
+  shake(r) { const at = { wave: [2.75], megawave: [2.75], beetle: [3.6], crab: [4.6, 5.75, 6.9], worm: [2.5, 3.35, 9.1] }; let s = 0; for (const e of r.active) { const a = r.t - e.t0; for (const x of at[e.kind] || []) if (a >= x && a < x + 0.5) s = Math.max(s, (e.kind === 'megawave' ? 12 : 7) * (1 - (a - x) / 0.5)); if (e.kind === 'meteors' && e.hits) for (const q of e.hits) if (q) { const b = r.t - q.t - 1; if (b >= 0 && b < 0.35) s = Math.max(s, 7 * (1 - b / 0.35)); } if (e.kind === 'cannon' && e.shots) for (const q of e.shots) if (q) { const b = r.t - q.t - 0.95; if (b >= 0 && b < 0.4) s = Math.max(s, 9 * (1 - b / 0.4)); } } return s; }
   dispose() { this.stage.dispose(); }
 }
 B.Painter = Painter;

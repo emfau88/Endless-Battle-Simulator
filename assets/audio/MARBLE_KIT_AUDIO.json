@@ -1463,6 +1463,54 @@
       "seconds": 0.7973,
       "decodedPeak": 0.424827,
       "decodedRms": 0.10561
+    },
+    {
+      "name": "bd1-impact",
+      "label": "Meteor schlägt ein",
+      "layers": [],
+      "synthLayers": 3,
+      "lowpassHz": 1000,
+      "preEncodePcmSha256": "e1a6e4f7aa0d64bb896c5d7c911b8607142123e4487c0fd2194edcd0cc58d10f",
+      "oggSha256": "834a5aa4153eed477d1bca1805ef2cd170ba6f06b4aafa91cb1124b53fd734c1",
+      "seconds": 1.2,
+      "decodedPeak": 0.521042,
+      "decodedRms": 0.069251
+    },
+    {
+      "name": "bd1-fall",
+      "label": "Meteor fällt (Rauschen abwärts)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1300,
+      "preEncodePcmSha256": "ec2ddeecf7a33b08621d3aac55087336a6b3cfcd3872894c705da12394deea01",
+      "oggSha256": "7a0f567e2316e4596c8b8d076b189e0227f8748c949724002603959998372988",
+      "seconds": 0.9973,
+      "decodedPeak": 0.356226,
+      "decodedRms": 0.060667
+    },
+    {
+      "name": "bd1-snap",
+      "label": "PINCHY schnappt dreimal (Holzblock)",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 1700,
+      "preEncodePcmSha256": "100432d2939cf2d2744bd84904350776e0257776a131aff1905e758ce1519ac9",
+      "oggSha256": "606eb94cc08d52a05e52a1bdaf1e1d9579c36eeaf70c964aa673c7e42bc3cc50",
+      "seconds": 1.1,
+      "decodedPeak": 0.419665,
+      "decodedRms": 0.054049
+    },
+    {
+      "name": "bd1-yip",
+      "label": "FENNO ruft (kurzes, weiches Bellen)",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "cb56388fa5524e70cdadb683f3c0e0bf1c9a737a9f4f3793aca7ea8ea1fd9321",
+      "oggSha256": "7056b2d62614b73ab7981f219c882e830d8a6883a6798b20241b769a2c1c8de0",
+      "seconds": 0.9973,
+      "decodedPeak": 0.423014,
+      "decodedRms": 0.085918
     }
   ]
 }

@@ -109,6 +109,7 @@ function beetle() {
   for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { g.part([[PART.legL, PART.legR], [PART.legR2, PART.legL2], [PART.legL, PART.legR]][i][s < 0 ? 0 : 1]).mat(MAT.shiny).col(d).tube([[s * 0.6, 0.5, 0.5 - i * 0.55, 0.1], [s * 1.1, 0.62, 0.62 - i * 0.62, 0.085], [s * 1.3, 0.04, 0.72 - i * 0.72, 0.05]], 9); }
   g.part(PART.head).mat(MAT.shiny).col(d).ball(0, 0.7, 1.12, 0.4, 0.32, 0.3, 20, 12); for (const s of [-1, 1]) { g.tube([[s * 0.2, 0.95, 1.2, 0.05], [s * 0.34, 1.25, 1.35, 0.04], [s * 0.52, 1.32, 1.42, 0.06]], 8); } B.eyes(g, 0.92, 1.28, 0.2, 0.15, { out: 0.2 }); B.mouth(g, 0.6, 1.4, 0.12); return { g, piv: { hip: 0.6, shoulder: [-1, 0, 0], neck: 0.6, eye: 0.92, mouth: [0.6, 1.4], load: 0 } };
 }
+const meteor = () => { const g = new Geo(); rock(g, 0, 0, 0, 0.62, 5.1, lin('#4a2f2a'), 1); g.mat(MAT.glow).col([2.6, 0.95, 0.22]); for (let i = 0; i < 18; i++) { const a = hash(i * 2.3) * TAU, e = Math.acos(1 - 2 * hash(i * 3.7)), k = 0.13 + 0.12 * hash(i * 5); g.ball(Math.cos(a) * Math.sin(e) * 0.55, Math.cos(e) * 0.55, Math.sin(a) * Math.sin(e) * 0.55, k, k, k, 8, 6); } return g; };
 const dungBall = () => { const g = new Geo(); rock(g, 0, 0, 0, 1.45, 2.2, lin('#8a5a30'), 1); g.mat(MAT.wood).col('#d9b36a'); for (let i = 0; i < 40; i++) { const a = hash(i) * TAU, e = Math.acos(1 - 2 * hash(i * 3)), n = [Math.cos(a) * Math.sin(e), Math.cos(e), Math.sin(a) * Math.sin(e)], t = B.norm(B.cross(n, [hash(i * 5) - 0.5, hash(i * 7) - 0.5, 0.3])), p = (k) => [n[0] * 1.45 + t[0] * k, n[1] * 1.45 + t[1] * k, n[2] * 1.4 + t[2] * k, 0.03]; g.tube([p(-0.24), p(0.24)], 6); } return g; };
 function camel(i) {
   const g = new Geo(), c = lin(['#e0b074', '#d09a5c', '#ecc48c', '#c98f54', '#dba968', '#e8bd80'][i]), d = shade(c, 0.6), l = blend(c, [1, 0.95, 0.85], 0.55), cloth = ['#c8433a', '#2f62b8', '#2f9f8f', '#8a4fc4', '#e2703a', '#d13f78'][i];
@@ -136,5 +137,5 @@ function daylight(t) {
 }
 function scenery() { const g = new Geo(); beach(g); dunes(g); border(g); horizon(g); for (const [x, z, h] of TORCHES) if (z < 9.5) torch(g, x, z, h); flag(g, -16.0, 4.4, 3.4, '#19b9c9', '#eafcff'); flag(g, 15.0, 3.0, 3.4, '#ff9a2b', '#fff1d6'); return g; }
 const frontTorches = () => { const g = new Geo(); for (const [x, z, h] of TORCHES) if (z > 9.5) torch(g, x, z, h); return g; };
-Object.assign(B, { frontTorches, ground, SEA, shoreZ, desert, groundMesh, seaMesh, scenery, TORCHES, daylight, vn, sstep, models: { cloud, sail, blockMesh, pearl, pyramidion, cannon, carriage, ballShot, gull, wing, whale, beetle, dungBall, camel, kingCrab } });
+Object.assign(B, { frontTorches, ground, SEA, shoreZ, desert, groundMesh, seaMesh, scenery, TORCHES, daylight, vn, sstep, models: { cloud, sail, blockMesh, pearl, pyramidion, cannon, carriage, ballShot, gull, wing, whale, beetle, dungBall, meteor, camel, kingCrab } });
 })();

@@ -117,8 +117,17 @@ void main(){
   col=mix(col,vec3(1.)*(uUp*.9+uSun*.75),clamp(fm,0.,1.)*.92);alpha=clamp(smoothstep(.0,.5,dep)*.55+.38+fm*.5,0.,1.);float hz=smoothstep(60.,240.,length(uEye-vW));col=mix(col,uHaze,hz*.72);o=vec4(col*uFade*alpha,alpha);return;
  }
  if(k==${MAT.wave}){
-  vec2 p=vec2(vO.x,vO.y+vO.z*.55);float foam=clamp(vX,0.,1.);float st=fbm(vec2(p.x*2.1+.3*sin(p.y*2.),p.y*.55-uTime*1.5));vec3 b=mix(vec3(.008,.13,.25),vec3(.07,.60,.62),clamp(vC.g*vC.g,0.,1.));b=b*(uUp*1.0+uSun*(.35+.45*lam*sh))+vec3(.05,.35,.30)*uSun*vC.b;b*=.62+.80*st;float f=.03+.30*fr;vec3 col=mix(b,sky(reflect(-V,n)),f)+uSun*pow(nh,120.)*.18;
-  float ff=smoothstep(.72-.76*foam,.90-.62*foam,fbm(vec2(p.x*2.3,p.y*.8-uTime*1.6))*.72+.28*vn(vec2(p.x*7.,p.y*3.-uTime*3.)));col=mix(col,vec3(1.)*(uUp+uSun*.75*mix(.5,1.,sh)),clamp(ff*(foam*1.25+.05),0.,1.));alpha=clamp(vC.r+foam*.35,0.,1.);o=vec4(col*uFade*alpha,alpha);return;
+  // vC: Deckkraft, Lage auf der Fläche (0 Fuß, 1 Lippe, 2 hinten), Licht unter dem Kamm; vX: Schaum
+  float v=vC.g,foam=clamp(vX,0.,1.);vec2 p=vec2(vO.x+.9*v*v,v*3.2-uTime*.75);vec2 q0=vec2(p.x*.85,p.y*.55);float a0=fbm(q0+vec2(0.,uTime*.1)),a1=fbm(q0*1.02+vec2(.12,0.)+vec2(0.,uTime*.1)),a2=fbm(q0*1.02+vec2(0.,.12)+vec2(0.,uTime*.1));
+  vec3 wn=normalize(n+vec3((a0-a1)*2.6,(a0-a2)*1.6,.0));float thin=smoothstep(.30,1.02,v)*smoothstep(2.0,1.2,v);
+  vec3 b=mix(vec3(.004,.075,.16),vec3(.010,.26,.36),smoothstep(.0,.5,v));b=mix(b,vec3(.055,.62,.60),thin*.9);b*=.80+.45*a0;
+  float wl=clamp((dot(wn,uDir)+.35)/1.35,0.,1.);vec3 col=b*(uUp*.95+uSun*(.30+.75*wl*sh))+vec3(.03,.42,.36)*uSun*thin*thin*.42;
+  float f=.04+.55*pow(1.-max(dot(wn,V),0.),3.5);col=mix(col,sky(reflect(-V,wn)),f)+uSun*pow(max(dot(wn,H),0.),90.)*.5;
+  float lace=1.-abs(2.*fbm(vec2(vO.x*1.25+.5*a0,v*2.6-uTime*.55))-1.);lace=smoothstep(.86,.985,lace)*smoothstep(.12,.4,v)*smoothstep(1.02,.7,v)*.55;
+  col*=vC.b;
+  float fz=fbm(vec2(vO.x*2.1,v*5.-uTime*1.3))*.62+.38*vn(vec2(vO.x*6.5,v*17.-uTime*2.4)),ff=max(smoothstep(.80-.80*foam,.96-.62*foam,fz)*step(.02,foam),lace);
+  float lump=fbm(vec2(vO.x*3.4,v*11.-uTime*1.3)+7.);lump=smoothstep(.28,.62,lump);vec3 fc=(uUp*mix(vec3(.62,.86,1.02),vec3(1.5,1.55,1.6),lump)+uSun*mix(.12,.62,lump)*mix(.5,1.,sh)*(.35+.65*wl))*mix(.5,1.,vC.b);
+  col=mix(col,fc,clamp(ff,0.,1.));alpha=clamp(vC.r+foam*.35,0.,1.);o=vec4(col*uFade*alpha,alpha);return;
  }
  vec3 q=c*(amb+uSun*lam*sh);
  for(int i=0;i<uLN;i++){vec3 L=uLP[i].xyz-vW;float d=length(L);float a=max(0.,1.-d/uLP[i].w);q+=c*uLC[i]*a*a*(.35+.65*max(dot(n,L/d),0.));}

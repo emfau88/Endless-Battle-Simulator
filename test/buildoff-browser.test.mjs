@@ -6,7 +6,7 @@ import { launchBrowser, openExportPage } from '../lib/browser.mjs';
 let browser;
 before(async () => { browser = await launchBrowser({ gpu: false }); });
 after(async () => { await browser?.close(); });
-const config = (chapter) => ({ scenario: 'buildoff', seed: 25, params: { chapter, closeups: true }, video: { aspect: '16:9', resolution: 720, fps: 30, durationSec: 60, tempo: 1 }, view: { hud: true, camera: false } });
+const config = (chapter) => ({ scenario: 'buildoff', seed: 145, params: { chapter, closeups: true }, video: { aspect: '16:9', resolution: 720, fps: 30, durationSec: 60, tempo: 1 }, view: { hud: true, camera: false } });
 
 test('jeder Teil zeichnet, ohne die Simulation zu verändern', async () => {
   for (const [id, at] of [['intro', 3], ['race', 33], ['finale', 18]]) {
