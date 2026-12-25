@@ -43,10 +43,12 @@ Verhältnis zu CHONKs Breite.
 - Sprungprobe an sechs Zeitpunkten: null Abweichung.
 - Schleife: Das letzte Bild liegt genau einen Bildschritt vor dem ersten (Haus, Kamera und Fallweg, im Test festgehalten).
 - Probe (die ersten 20 von 20,5 s): 1080 × 1920, 60 Bilder pro Sekunde, Prüfung OK, −24,2 LUFS, Spitze −9,8 dBFS.
+- Ganzer Export nach Freigabe: 20,5 s (1229 Bilder), 1080 × 1920, 60 Bilder pro Sekunde, Prüfung OK, −24,2 LUFS,
+  Spitze −9,8 dBFS. Für den 30.12. geplant.
 - Dabei gefunden und behoben: Von Sekunde 6 bis 15 waren die Klänge rund 20 dB zu leise, weil sie an ihrem Platz im Haus
   statt in der Bildmitte lagen. Jetzt ist die Lautstärke durchgehend gleichmäßig (Lautheitsspanne 5,4 statt 24,6 LU).
 
 ## Grenzen
 
 - Klänge sind berechnet und gemessen, nicht angehört. Das Hörurteil liegt beim Nutzer.
-- Nur Hochformat. Der ganze Export und der Upload brauchen noch die Freigabe des Nutzers.
+- Nur Hochformat.

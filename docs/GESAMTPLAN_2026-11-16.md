@@ -52,8 +52,8 @@ Pull Request zusammenführen.
 **Erledigt:** Spiel mit eigener kleiner Physik, Zeichnung, fünf Klänge, Lauf gewählt (Seed 93, 17,5 s), Freigabe,
 ganzer Export und Planung für den 29.12. **Offen:** Pull Request zusammenführen.
 **Short CAN CHONK FIT THROUGH?** am 25.12.2026 gebaut ([Bericht](LIGA_SHORT_CHONK_2026-12-25.md)). **Erledigt:** Spiel mit
-weichem Körper, Zeichnung, sieben Klänge, Lauf gewählt (Seed 242, 20,5 s), Probe. **Offen:** Freigabe für ganzen Export
-und Upload (Vorschlag 30.12.), Pull Request zusammenführen.
+weichem Körper, Zeichnung, sieben Klänge, Lauf gewählt (Seed 242, 20,5 s), Probe, Freigabe, ganzer Export und Planung
+für den 30.12. **Offen:** Pull Request zusammenführen.
 
 **Neu am 24.12.2026:** Plan für [drei Langvideos](LANGVIDEOS_PLAN_2026-12-24.md) (R53): Belastungstests mit Murmeln,
 Runden-Timer und Roboter-Pokal. **Erledigt:** Plan, Freigabe, Langvideo HOW MANY MARBLES IS TOO MANY? mit ganzem Export
