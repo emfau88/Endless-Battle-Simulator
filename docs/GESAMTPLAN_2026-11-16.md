@@ -66,6 +66,9 @@ Pull Requests zusammenführen.
 elf Klänge, Lauf gewählt (13:10 min), Probe, Freigabe, ganzer Export und Planung für den 17.01.2027. **Offen:** Hörurteil,
 Pull Request zusammenführen.
 
+**Ebenfalls am 25.12.2026:** Langvideo CATS VS DOGS: WHO WINS THE WAR? (R56, [Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md)). **Erledigt:** acht
+Vorschaubilder und Ablaufplan (Paket C0). **Offen:** Urteil des Nutzers zur Optik, danach Pakete C1 bis C6.
+
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
 keine neue Arbeitsanweisung, kein Kanal-Audit und keine Änderung an Produktionsplänen oder offenen Aufgaben.
