@@ -2,6 +2,35 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 25.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R54: **Langvideo 4 KINGDOMS, 3 WARS, 1 EMPEROR** (neues Szenario `empire`, in Arbeit). Fortsetzung der Territory-Großkarte: drei neue 3D-Karten, Mammutherde, Krake und Drache, vier Herrscher mit Mienen, Kronenstand und Krönung; elf neue Klänge. 840 Kriege gerechnet, nach zwei Kriegen steht es 3 : 3 : 3 : 3; 13:10 min. Ganz exportiert und für den 17.01.2027 geplant | (dieser PR) | [Bericht](LANGVIDEO_EMPIRE_2026-12-25.md) |
+| R48, Murmel-Liga, Shorts: **Short CAN CHONK FIT THROUGH?** (Level `chonk`, in Arbeit). Der dicke Kater als weicher Körper quetscht sich durch sechs Engstellen eines Hauses, im Mauseloch hilft PIP; Schleife ohne Naht. Sieben neue Klänge im Sound-Kit. 270 Läufe, Seed 242 (20,5 s); ganz exportiert und für den 30.12. geplant | (dieser PR) | [Bericht](LIGA_SHORT_CHONK_2026-12-25.md) |
+| R53: Die drei Langvideos sind freigegeben, hochgeladen und für den 03., 06. und 10.01.2027 geplant; nur Dokumentation | (dieser PR) | [Plan](LANGVIDEOS_PLAN_2026-12-24.md) |
+
+## 24.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R53, Murmel-Liga: **Langvideo 10 MINUTE TIMER, MOST LAPS WINS** (Level `laptimer`, in Arbeit). Zwölf Murmeln fahren Runden um eine echte Uhr, jede Minute ändert sich die Strecke, in der letzten zählen Runden doppelt; Länge 5, 10 oder 15 Minuten. Seed 35, 33 zu 32 Runden. Dabei behoben: Gesicherte Zustände kopieren Listen jetzt, statt auf sie zu verweisen | (dieser PR) | [Bericht](LIGA_LANGVIDEO_TIMER_2026-12-24.md) |
+| R53, Scrap Wars: **Langvideo 4 ROBOTS, 4 ARENAS, 1 CHAMPION** (`episodeMode: 'cup'`, in Arbeit). Pokal über drei Arenen mit Werkstatt, Stechen und Finale; vier Roboter mit eigener Form (BLAZE, ZIGGY, NUGGET, PICKLE). Flüssigerer Fahrstil nur im Pokal: Stillstand 21 bis 24 % → 3 bis 4 %. 250 Pokale, Seed 226 (9:41 min) | (dieser PR) | [Bericht](SCRAP_POKAL_2026-12-24.md) |
+| R53, **Langvideo HOW MANY MARBLES IS TOO MANY?** (neues Szenario `toomany`, in Arbeit). Sechs Belastungstests: Murmeln, bis Brücke, Trampolin, Boot, Ballon oder Damm nachgeben, zum Schluss heben sie eine Katze; drei Antworten zum Mitraten, die Zahl kommt aus der Simulation. Eigener kleiner Löser mit Seilen, Tuch und Auftrieb, Ton aus vorhandenen Klängen. 172 Läufe, 7:10 min | (dieser PR) | [Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md) |
+| R53, **Plan für drei Langvideos** (HOW MANY MARBLES IS TOO MANY?, 10 MINUTE TIMER, 4 ROBOTS, 4 ARENAS) mit Drehbuch, Paketen, Zeiten und Risiken; nur Dokumentation | (dieser PR) | [Plan](LANGVIDEOS_PLAN_2026-12-24.md) |
+| R48, Murmel-Liga, Shorts: **Short ×2 OR ×3: WHO BREAKS OUT FIRST?** (Level `multiply`). Zwei Kaugummi-Automaten, jeder Tritt vervielfacht die Baby-Murmeln, ab 500 platzt das Glas; am Ende spult das Bild zurück ins erste Bild. Eigene kleine Physik für 1241 Babys, fünf neue Klänge im Sound-Kit, neuer Haken `loop`. 260 Läufe, Seed 93 (17,5 s) | (dieser PR) | [Bericht](LIGA_SHORT_MULTIPLY_2026-12-24.md) |
+| R48, Murmel-Liga, Shorts: **Short TUG OF WAR: CATS VS DOGS** (Level `tugwar`). Vier Katzen gegen vier Hunde am Seil über dem Schlamm; Laserpunkt, Eichhörnchen, ein Riese und ein Winzling drehen das Spiel. Sieben neue Klänge im Sound-Kit, neue Haken `castPick`, `ownMarbles` und `last`. 280 Läufe, Seed 153 (20,7 s). Zweite Fassung: alles Wichtige über der Shorts-Leiste, zwölf eigene Tiere, neuer Graben | (dieser PR) | [Bericht](LIGA_SHORT_TUG_OF_WAR_2026-12-24.md) |
+| R48, Murmel-Liga, Shorts: **Short RED LIGHT, GREEN LIGHT** (Level `redlight`). Zehn Murmeln schleichen um eine schlafende Katze; wer rollt, wenn sie die Augen aufmacht, landet per Pfotenhieb im Napf. Drei neue Klänge im Sound-Kit (Miau, Quietschen, Schnurren). 260 Läufe, Seed 116 (20,6 s) | (dieser PR) | [Bericht](LIGA_SHORT_RED_LIGHT_2026-12-24.md) |
+
+## 23.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R48, Murmel-Liga: **Langvideo LAST PLACE IS OUT!** (Level `lastplace`, in Arbeit). 24 Murmeln, 20 Runden, die Letzte fliegt raus; volle Bildbreite, feste Kamera je Runde, Live-Rangliste. Neues Level-Feld `bands` (nur nahe Teile rechnen), Laufbänder nach dem Laden mit richtigem Tempo. 56 Läufe, Seed 37 (9:54 min) | (dieser PR) | [Bericht](LIGA_LANGVIDEO_LAST_PLACE_2026-12-23.md) |
+| R48, Murmel-Liga, Shorts: **Short HOT POTATO** (Level `hotpotato`, in Arbeit). Acht Murmeln in einer Bratpfanne von oben, die heiße Kartoffel springt bei Berührung weiter; wer sie beim Knall hat, wird zu Pommes. Neues Level-Feld `noCrown`. 250 Läufe, Seed 168 (24,3 s) | (dieser PR) | [Bericht](LIGA_SHORT_HOT_POTATO_2026-12-23.md) |
+| R48, Murmel-Liga, Shorts: **Weihnachts-Shorts NAUGHTY OR NICE? und WHO LIGHTS THE TREE?** (Level `naughtynice` und `xmastree`, in Arbeit). Santa sortiert acht Murmeln an drei Kontrollen, die Bösen werden zu Kohle, eine besticht ihn mit einem Keks. Zwölf Murmeln rollen durch einen dunklen Riesenbaum, die Erste am Schalter lässt ihn in ihrer Farbe leuchten, die Kamera fährt dabei zurück. Neues Level-Feld `xmas` für eigene Kamera, Zeichnung und Anzeige. Je 250 Läufe, Seeds 216 und 12 | (dieser PR) | [Bericht](LIGA_SHORTS_WEIHNACHTEN_2026-12-23.md) |
+| R48, Murmel-Liga, Shorts: **Weihnachts-Short SANTA IS DROPPING GIFTS** (Level `santa`, in Arbeit). Reines Rennen ohne Ausscheiden: Ein Schlitten wirft Geschenke, grüne helfen, rote stören, ein goldenes tauscht mit der Führenden; Ziel ist der Kamin. Eigene Weihnachtsnacht, eigene Anzeige, vorhandene Kit-Klänge. 270 Läufe ohne Anstöße und Hänger, Seed 100 (21,3 s, 0,06 s Vorsprung). Sprungprobe `knockout-seek.mjs` berichtigt: Sie meldete im ersten Bild einer neuen Zeichenfläche einen Fehler, der vom Browser kam. | (dieser PR) | [Bericht](LIGA_SHORT_SANTA_2026-12-23.md) |
+
 ## 15.12.2026
 
 | Was | Commit | Bericht |
@@ -163,6 +192,13 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 | R43, Marble Knockout, M1: Stil A „Holz & Abendlicht“ vom Nutzer gewählt, Referenzbilder unter `docs/reference/`. Physik-Kern `src/scenarios/knockout/physics.js` mit eigenen Winkelfunktionen (`detmath.js`, gleiche Bits in Node und Chromium): Kreise gegen Kapseln, 240 Hz, spekulative Kontakte, Rollreibung einer Vollkugel, kinematische Teile, Förderband. 7 Tests grün (Rollen nach 5/7 · g · sin θ, Ruhe in der Mulde, kein Durchfallen bei 1500 E/s, Drehkreuz, Förderband, gleiche Bits). Neue Prüfgruppe `knockout`. | Branch `murmelrennen/plan` | [Bericht](MARBLE_KNOCKOUT_2026-11-25.md#m1--physik-kern-25112026) |
 | R43, Marble Knockout, V0: Vorschau-Bilder der Bahn „Crumbling Bridge“ mitten im Rennen in drei Stilen (A Holz & Abendlicht als Empfehlung, B Hell & clean, C Glas & Nacht), je 1920 × 1080 und 1080 × 1920, mit einstürzender Brücke, rotem Ring für die Letzte, Krone für den Führenden, Röhre `OUT` und Kopfzeile. Zeichnung in `docs/reference/knockout-vorschau.js`, Aufruf `scripts/knockout-vorschau.mjs`; Bilder nur lokal. Kein Szenario-Code geändert. | Branch `murmelrennen/plan` | [Bericht](MARBLE_KNOCKOUT_2026-11-25.md) |
 | R43, Marble Knockout: Plan für ein neues Szenario, ein Murmel-Ausscheidungsrennen. Regel „12 marbles, 10 stages, the last one is out“, Finale zu dritt mit Podest; Shorts mit 8 Murmeln auf 3 Bahnen. Baukasten aus 29 Elementen in fünf Familien (Grundbahn, Drehen, Takt, Level verändert sich, Ausscheiden), zehn Bahnen mit Hauptelement und gesuchtem Moment, drei Short-Fassungen, Drehbuch und Casting Bahn für Bahn, eigener Physik-Kern mit gleichem Ergebnis in Node und Chromium, Stilbibel mit drei Varianten für die Vorschau, Ton, Pakete V0 und M1 bis M9. Kein Code geändert. | Branch `murmelrennen/plan` | [Plan](MARBLE_KNOCKOUT_PLAN_2026-11-25.md) |
+
+## 24.11.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| Auf der Territory-Großkarte tritt der Riese hinter einem Randberg hervor und geht hinter dem gegenüberliegenden Berg ab. Betroffene HQs reagieren kurz mit Gesichtern. Die Marschglocke ist aus, Eroberungen haben einen leisen Klick. | PR #50 | [Bergpässe, Reaktionen und Ton](TERRITORY_GROSSKARTE_2026-11-24.md#bergpässe-hq-reaktionen-und-ton) |
+| Territory Wars erhält eine zusätzliche 16:9-Großkarte mit 221 Feldern, angekündigten Meteoren und einem neutralen Steinriesen. Die Langvideo-Vorlage mit Seed 46 endet nach 10:04 Minuten. | `ec2b293` | [Ablauf und Prüfung](TERRITORY_GROSSKARTE_2026-11-24.md) |
 
 ## 22.11.2026
 

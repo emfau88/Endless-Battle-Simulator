@@ -237,6 +237,30 @@ Nachtrag 15.12.2026 (SNAKE PIT, J11): fünf Klänge am Ende angehängt, die 32 D
 Synthese-Schichten. Neu kopiert aus dem lokalen Kenney-Ordner (Impact Sounds, CC0, `KENNEY_IMPACT_LICENSE.txt`):
 `footstep_snow_001.ogg`, `footstep_snow_003.ogg`, `footstep_grass_002.ogg`. Nichts aus dem Netz geladen.
 
+Nachtrag 24.12.2026 (RED LIGHT, GREEN LIGHT): drei Klänge am Ende angehängt, die 37 Dateien davor sind bitgleich
+geblieben: `mk1-meow`, `mk1-squeak`, `mk1-purr`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
+
+Nachtrag 24.12.2026 (TUG OF WAR): sieben Klänge am Ende angehängt, die 40 Dateien davor sind bitgleich geblieben:
+`mk1-heave`, `mk1-whistle`, `mk1-laser`, `mk1-chitter`, `mk1-bark`, `mk1-mud`, `mk1-shake`, alle nur Synthese (eigenes
+Werk, keine Aufnahme, nichts aus dem Netz).
+
+Nachtrag 24.12.2026 (×2 OR ×3): fünf Klänge am Ende angehängt, die 47 Dateien davor sind bitgleich geblieben:
+`mk1-stomp`, `mk1-pops-0`, `mk1-pops-1`, `mk1-flood`, `mk1-rewind`, alle nur Synthese (eigenes Werk, keine Aufnahme,
+nichts aus dem Netz).
+
+Nachtrag 24.12.2026 (10 MINUTE TIMER): sechs Klänge am Ende angehängt, eigene Vorsilbe `lt1-`, die 52 Dateien davor sind
+bitgleich geblieben: `lt1-lap`, `lt1-lead`, `lt1-shift`, `lt1-tick`, `lt1-bell`, `lt1-fire`, alle nur Synthese (eigenes
+Werk, keine Aufnahme, nichts aus dem Netz).
+
+Nachtrag 25.12.2026 (CAN CHONK FIT THROUGH?): sieben Klänge am Ende angehängt, eigene Vorsilbe `ck1-`, die 58 Dateien
+davor sind bitgleich geblieben: `ck1-land`, `ck1-squeeze`, `ck1-pop`, `ck1-slide`, `ck1-crank`, `ck1-squash`, `ck1-rip`,
+alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
+
+Nachtrag 25.12.2026 (4 KINGDOMS, 3 WARS): elf Klänge am Ende angehängt, eigene Vorsilbe `em1-`, die 65 Dateien davor sind
+bitgleich geblieben: `em1-horn`, `em1-clash-0`, `em1-clash-1`, `em1-march`, `em1-rumble`, `em1-trumpet`, `em1-roar`,
+`em1-flame`, `em1-coin`, `em1-drum`, `em1-fanfare`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
+Zuordnung in `src/scenarios/empire.js`.
+
 Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--check` (vergleicht die Prüfsummen in
 `MARBLE_KIT_AUDIO.json`; dort stehen je Datei Quellen samt Prüfsumme, Anteile, Tiefpass, Länge und Spitze). Die
 Zuordnung Ereignis → Klang und das feste Mischprofil stehen in `src/scenarios/knockout/marblekit.js`; ein Level schaltet
