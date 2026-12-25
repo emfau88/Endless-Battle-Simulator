@@ -61,6 +61,10 @@ Runden-Timer und Roboter-Pokal. **Erledigt:** Plan, Freigabe, Langvideo HOW MANY
 alle drei ganz exportiert, am 25.12. freigegeben und für den 03., 06. und 10.01.2027 geplant. **Offen:** Hörurteil,
 Pull Requests zusammenführen.
 
+**Neu am 25.12.2026:** Langvideo 4 KINGDOMS, 3 WARS, 1 EMPEROR (R54, neues Szenario `empire`,
+[Bericht](LANGVIDEO_EMPIRE_2026-12-25.md)). **Erledigt:** drei Karten mit Ungeheuern, vier Herrscher, Kronenstand, Krönung,
+elf Klänge, Lauf gewählt (13:10 min), Probe. **Offen:** Urteil des Nutzers, ganzer Export, Termin, Pull Request.
+
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
 keine neue Arbeitsanweisung, kein Kanal-Audit und keine Änderung an Produktionsplänen oder offenen Aufgaben.

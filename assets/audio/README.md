@@ -256,6 +256,11 @@ Nachtrag 25.12.2026 (CAN CHONK FIT THROUGH?): sieben Klänge am Ende angehängt,
 davor sind bitgleich geblieben: `ck1-land`, `ck1-squeeze`, `ck1-pop`, `ck1-slide`, `ck1-crank`, `ck1-squash`, `ck1-rip`,
 alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
 
+Nachtrag 25.12.2026 (4 KINGDOMS, 3 WARS): elf Klänge am Ende angehängt, eigene Vorsilbe `em1-`, die 65 Dateien davor sind
+bitgleich geblieben: `em1-horn`, `em1-clash-0`, `em1-clash-1`, `em1-march`, `em1-rumble`, `em1-trumpet`, `em1-roar`,
+`em1-flame`, `em1-coin`, `em1-drum`, `em1-fanfare`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
+Zuordnung in `src/scenarios/empire.js`.
+
 Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--check` (vergleicht die Prüfsummen in
 `MARBLE_KIT_AUDIO.json`; dort stehen je Datei Quellen samt Prüfsumme, Anteile, Tiefpass, Länge und Spitze). Die
 Zuordnung Ereignis → Klang und das feste Mischprofil stehen in `src/scenarios/knockout/marblekit.js`; ein Level schaltet

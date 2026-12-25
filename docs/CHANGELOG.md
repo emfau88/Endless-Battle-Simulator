@@ -6,6 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
+| R54: **Langvideo 4 KINGDOMS, 3 WARS, 1 EMPEROR** (neues Szenario `empire`, in Arbeit). Fortsetzung der Territory-Großkarte: drei neue 3D-Karten, Mammutherde, Krake und Drache, vier Herrscher mit Mienen, Kronenstand und Krönung; elf neue Klänge. 840 Kriege gerechnet, nach zwei Kriegen steht es 3 : 3 : 3 : 3; 13:10 min. Noch nicht ganz exportiert | (dieser PR) | [Bericht](LANGVIDEO_EMPIRE_2026-12-25.md) |
 | R48, Murmel-Liga, Shorts: **Short CAN CHONK FIT THROUGH?** (Level `chonk`, in Arbeit). Der dicke Kater als weicher Körper quetscht sich durch sechs Engstellen eines Hauses, im Mauseloch hilft PIP; Schleife ohne Naht. Sieben neue Klänge im Sound-Kit. 270 Läufe, Seed 242 (20,5 s); ganz exportiert und für den 30.12. geplant | (dieser PR) | [Bericht](LIGA_SHORT_CHONK_2026-12-25.md) |
 | R53: Die drei Langvideos sind freigegeben, hochgeladen und für den 03., 06. und 10.01.2027 geplant; nur Dokumentation | (dieser PR) | [Plan](LANGVIDEOS_PLAN_2026-12-24.md) |
 
