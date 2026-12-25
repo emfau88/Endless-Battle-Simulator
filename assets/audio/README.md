@@ -261,6 +261,12 @@ bitgleich geblieben: `em1-horn`, `em1-clash-0`, `em1-clash-1`, `em1-march`, `em1
 `em1-flame`, `em1-coin`, `em1-drum`, `em1-fanfare`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
 Zuordnung in `src/scenarios/empire.js`.
 
+Nachtrag 25.12.2026 (BEACH VS DESERT): 21 Klänge am Ende angehängt, eigene Vorsilbe `bd1-`, die 76 Dateien davor sind
+bitgleich geblieben: `bd1-place-0`, `bd1-place-1`, `bd1-bonk`, `bd1-slip`, `bd1-swell`, `bd1-crash`, `bd1-wind`, `bd1-gull`,
+`bd1-roll`, `bd1-whale`, `bd1-spout`, `bd1-camel`, `bd1-clack`, `bd1-snip`, `bd1-worm`, `bd1-chomp`, `bd1-cannon`,
+`bd1-firework`, `bd1-layer`, `bd1-lead`, `bd1-news`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
+Zuordnung in `src/scenarios/buildoff.js`.
+
 Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--check` (vergleicht die Prüfsummen in
 `MARBLE_KIT_AUDIO.json`; dort stehen je Datei Quellen samt Prüfsumme, Anteile, Tiefpass, Länge und Spitze). Die
 Zuordnung Ereignis → Klang und das feste Mischprofil stehen in `src/scenarios/knockout/marblekit.js`; ein Level schaltet

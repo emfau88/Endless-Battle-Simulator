@@ -66,6 +66,10 @@ Pull Requests zusammenführen.
 elf Klänge, Lauf gewählt (13:10 min), Probe, Freigabe, ganzer Export und Planung für den 17.01.2027. **Offen:** Hörurteil,
 Pull Request zusammenführen.
 
+**Neu am 25.12.2026:** Langvideo BEACH VS DESERT: WHICH PYRAMID WINS? (R55, neues Szenario `buildoff`,
+[Bericht](LANGVIDEO_BEACH_DESERT_2026-12-25.md)). **Erledigt:** Regeln, 3D-Welt, zwölf Ereignisse, Bildregie, Finale, 21 Klänge,
+Lauf gewählt (rund 7:47 min), Probe. **Offen:** Urteil des Nutzers, ganzer Export, Termin, Pull Request.
+
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
 keine neue Arbeitsanweisung, kein Kanal-Audit und keine Änderung an Produktionsplänen oder offenen Aufgaben.
