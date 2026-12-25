@@ -65,6 +65,11 @@ Pull Requests zusammenführen.
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
 keine neue Arbeitsanweisung, kein Kanal-Audit und keine Änderung an Produktionsplänen oder offenen Aufgaben.
 
+**Territory-Langvideo (R17/R36) · Erledigt.** Die zusätzliche Großkarte für 16:9 ist wählbar.
+Seed 46 spielt mit Meteor und neutralem Riesen bis zum Sieg und endet bei 10:04. Der Riese durchquert zwei
+gegenüberliegende Bergpässe. Sechs kurze Sprechblasen kennzeichnen betroffene HQs. Die Marschglocke ist aus.
+Offen ist die Durchsicht der 20-Sekunden-Montage mit dem neuen Ton. [Bericht](TERRITORY_GROSSKARTE_2026-11-24.md)
+
 ### Block 0 · Sichern und aufräumen (R31)
 
 | Schritt | Stand | Ergebnis |
