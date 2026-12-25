@@ -133,7 +133,7 @@
         <div class="row"><button id="btnShortPreset" class="grow">Short · 1 Minute</button><button id="btnLongPreset" class="grow">Langvideo · 10 Minuten</button></div>
         <div class="row" id="rushPresetRow" hidden><button id="btnShortRushPreset" class="grow">Short · Trap Tower</button><button id="btnShortKaminPreset" class="grow">Short · Trap Tower neu</button><button id="btnShortKidsPreset" class="grow">Short · Toy Tower</button></div>
         <div class="row" id="rushLongPresetRow" hidden><button id="btnLongRushPreset" class="grow">Langvideo · The Avalanche</button></div>
-        <div class="hint">1080p, 30 fps, mit Ton. Setzt Szenen- und Videoeinstellungen auf Standardwerte; der Seed bleibt erhalten. Startet noch keinen Export.</div>
+        <div class="hint" id="presetHint">1080p, 30 fps, mit Ton. Setzt Szenen- und Videoeinstellungen auf Standardwerte; der Seed bleibt erhalten. Startet noch keinen Export.</div>
       </div>
       <div class="ctl"><label>Format</label><div class="seg" id="segFormat"></div></div>
       <div class="ctl"><label for="resolution">Auflösung und Bildrate <output id="resolutionOut"></output></label>
@@ -188,7 +188,10 @@
 <script src="src/scenarios/scrap/material-art.js"></script>
 <script src="src/scenarios/scrap/effects-art.js"></script>
 <script src="src/scenarios/scrap/episode.js"></script>
+<script src="src/scenarios/scrap/cup.js"></script>
+<script src="src/scenarios/scrap/cup-art.js"></script>
 <script src="src/scenarios/scrap.js"></script>
+<script src="src/scenarios/scrap/cup-renderer.js"></script>
 <script src="src/scenarios/mycelium/simulation.js"></script>
 <script src="src/scenarios/mycelium.js"></script>
 <script src="src/scenarios/shared/critter-art.js"></script>
@@ -201,6 +204,8 @@
 <script src="src/scenarios/territory/simulation.js"></script>
 <script src="src/scenarios/territory/episode.js"></script>
 <script src="src/scenarios/territory/short.js"></script>
+<script src="src/scenarios/territory/wilds.js"></script>
+<script src="src/scenarios/territory/wilds-art.js"></script>
 <script src="src/scenarios/territory/renderer.js"></script>
 <script src="src/scenarios/territory/units.js"></script>
 <script src="src/scenarios/territory/presentation.js"></script>
@@ -248,6 +253,26 @@
 <script src="src/scenarios/knockout/levels/lava.js"></script>
 <script src="src/scenarios/knockout/levels/arena.js"></script>
 <script src="src/scenarios/knockout/levels/arena-art.js"></script>
+<script src="src/scenarios/knockout/levels/santa.js"></script>
+<script src="src/scenarios/knockout/levels/santa-art.js"></script>
+<script src="src/scenarios/knockout/levels/naughty.js"></script>
+<script src="src/scenarios/knockout/levels/naughty-art.js"></script>
+<script src="src/scenarios/knockout/levels/xmastree.js"></script>
+<script src="src/scenarios/knockout/levels/xmastree-art.js"></script>
+<script src="src/scenarios/knockout/levels/potato.js"></script>
+<script src="src/scenarios/knockout/levels/potato-art.js"></script>
+<script src="src/scenarios/knockout/levels/redlight.js"></script>
+<script src="src/scenarios/knockout/levels/redlight-art.js"></script>
+<script src="src/scenarios/knockout/levels/tugwar.js"></script>
+<script src="src/scenarios/knockout/levels/tugwar-art.js"></script>
+<script src="src/scenarios/knockout/levels/multiply.js"></script>
+<script src="src/scenarios/knockout/levels/multiply-art.js"></script>
+<script src="src/scenarios/knockout/levels/chonk.js"></script>
+<script src="src/scenarios/knockout/levels/chonk-art.js"></script>
+<script src="src/scenarios/knockout/levels/lastplace.js"></script>
+<script src="src/scenarios/knockout/levels/lastplace-art.js"></script>
+<script src="src/scenarios/knockout/levels/laptimer.js"></script>
+<script src="src/scenarios/knockout/levels/laptimer-art.js"></script>
 <script src="src/scenarios/knockout/levelsim.js"></script>
 <script src="src/scenarios/knockout/series.js"></script>
 <script src="src/scenarios/knockout/art.js"></script>
@@ -257,6 +282,34 @@
 <script src="src/scenarios/burrow/art.js"></script>
 <script src="src/scenarios/burrow/renderer.js"></script>
 <script src="src/scenarios/burrow.js"></script>
+<script src="src/scenarios/toomany/solver.js"></script>
+<script src="src/scenarios/toomany/episode.js"></script>
+<script src="src/scenarios/toomany/chapters/bridge.js"></script>
+<script src="src/scenarios/toomany/chapters/trampoline.js"></script>
+<script src="src/scenarios/toomany/chapters/boat.js"></script>
+<script src="src/scenarios/toomany/chapters/balloon.js"></script>
+<script src="src/scenarios/toomany/chapters/dam.js"></script>
+<script src="src/scenarios/toomany/chapters/chonk.js"></script>
+<script src="src/scenarios/toomany/art.js"></script>
+<script src="src/scenarios/toomany/scenes.js"></script>
+<script src="src/scenarios/toomany/renderer.js"></script>
+<script src="src/scenarios/toomany.js"></script>
+<script src="src/scenarios/empire/war.js"></script>
+<script src="src/scenarios/empire/episode.js"></script>
+<script src="src/scenarios/empire/models.js"></script>
+<script src="src/scenarios/empire/view.js"></script>
+<script src="src/scenarios/empire/overlay.js"></script>
+<script src="src/scenarios/empire/renderer.js"></script>
+<script src="src/scenarios/empire.js"></script>
+<script src="src/scenarios/buildoff/race.js"></script>
+<script src="src/scenarios/buildoff/geo.js"></script>
+<script src="src/scenarios/buildoff/view.js"></script>
+<script src="src/scenarios/buildoff/world.js"></script>
+<script src="src/scenarios/buildoff/stage.js"></script>
+<script src="src/scenarios/buildoff/episode.js"></script>
+<script src="src/scenarios/buildoff/overlay.js"></script>
+<script src="src/scenarios/buildoff/renderer.js"></script>
+<script src="src/scenarios/buildoff.js"></script>
 <script src="src/production-presets.js"></script>
 <!-- Anwendung (Live-Bedienfeld + Export-Modus) -->
 <script src="src/app.js"></script>
