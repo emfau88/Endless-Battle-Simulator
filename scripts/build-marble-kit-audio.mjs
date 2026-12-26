@@ -385,10 +385,21 @@ const SPECS = [
     syn: () => [[glide(0.75, (t) => 170 + 250 * Math.min(1, t / 0.45) + 9 * Math.sin(2 * Math.PI * 38 * t), (t) => Math.min(1, t / 0.04) * (t < 0.5 ? 1 : Math.exp(-(t - 0.5) / 0.05)), [1, 0.4, 0.3, 0.1]), 0.7], [add(new Float64Array(N(0.75)), modes(0.2, [[240, 1, 0.05], [410, 0.4, 0.03]]), 1, 0.5), 0.3]] },
   { pre: 'cd1-', name: 'beam', label: 'Strahl', cut: 1300, sec: 1.9, peak: 0.42, rec: [],
     syn: () => { const e = (t) => Math.min(1, t / 0.08) * (t < 1.4 ? 1 : Math.max(0, (1.9 - t) / 0.5)); return [[glide(1.9, (t) => 146.8 + 5 * Math.sin(2 * Math.PI * 9 * t), e, [1, 0.5, 0.35, 0.18, 0.1]), 0.5], [glide(1.9, (t) => 220.4 + 4 * Math.sin(2 * Math.PI * 7 * t), e, [1, 0.3, 0.15]), 0.3], [swish(1.9, 199, (t) => 560 + 120 * Math.sin(2 * Math.PI * 3 * t), 1, e), 0.2]]; } },
-  { pre: 'cd1-', name: 'bonk', label: 'Kämpfer fliegt weg (Bonk)', cut: 1500, sec: 0.34, peak: 0.46, rec: [],
-    syn: () => [[glide(0.34, (t) => 190 + 330 * Math.exp(-t / 0.05), env.pluck(0.07), [1, 0.16, 0.05]), 0.75], [modes(0.2, [[330, 1, 0.03], [610, 0.3, 0.016]]), 0.25]] },
-  { pre: 'cd1-', name: 'pew', label: 'Blaster der Kämpfer (weich)', cut: 1500, sec: 0.24, peak: 0.36, rec: [],
-    syn: () => [[glide(0.24, (t) => 240 + 520 * Math.exp(-t / 0.06), env.pluck(0.055), [1, 0.12]), 1]] },
+  // Häufige Klänge weich und tief, je drei bis vier Fassungen, damit sich nichts gleich wiederholt; Töne in C-Dur wie die Musik
+  ...[0, 1, 2].map((v) => ({ pre: 'cd1-', name: 'pat-' + v, label: 'Treffer im Kampf (Filz)', cut: 650, sec: 0.2, peak: 0.42, rec: [],
+    syn: () => { const p = [1, 0.89, 1.12][v]; return [[modes(0.2, [[128, 1, 0.045], [214, 0.35, 0.03]], p), 0.8], [swish(0.2, 210 + v, () => 380 * p, 0.8, env.swell(0.012, 0.03, 0.2)), 0.2]]; } })),
+  ...[0, 1, 2].map((v) => ({ pre: 'cd1-', name: 'poff-' + v, label: 'Kämpfer fliegt weg (Puff)', cut: 800, sec: 0.36, peak: 0.42, rec: [],
+    syn: () => { const p = [1, 1.13, 0.9][v]; return [[glide(0.36, (t) => (150 + 150 * Math.min(1, t / 0.24)) * p, env.swell(0.03, 0.08, 0.36), [1, 0.08]), 0.55], [swish(0.36, 214 + v, (t) => (300 + 260 * Math.min(1, t / 0.2)) * p, 0.7, env.swell(0.04, 0.08, 0.36)), 0.45]]; } })),
+  ...[C4, D4, E4, G4].map((f, v) => ({ pre: 'cd1-', name: 'tok-' + v, label: 'Murmel am Nagel (Holzton)', cut: 1100, sec: 0.4, peak: 0.36, rec: [],
+    syn: () => [[mallet(0.4, f, 0.1), 0.85], [modes(0.1, [[180, 1, 0.02]]), 0.15]] })),
+  ...[0, 1, 2].map((v) => ({ pre: 'cd1-', name: 'plop-' + v, label: 'Kämpfer kommen (Plopp)', cut: 900, sec: 0.26, peak: 0.4, rec: [],
+    syn: () => { const p = [1, 1.12, 1.26][v]; return [[bubble(0.13, 190 * p, 330 * p), 0.8], [modes(0.26, [[196 * p, 1, 0.05]]), 0.2]]; } })),
+  ...[E4, G4, C5].map((f, v) => ({ pre: 'cd1-', name: 'gem-' + v, label: 'Stern gesammelt (weicher Ton)', cut: 1200, sec: 0.7, peak: 0.36, rec: [],
+    syn: () => { let x = mallet(0.7, f, 0.2); x = add(x, mallet(0.5, f * 1.5, 0.16), 0.35, 0.09); return [[x, 1]]; } })),
+  ...[0, 1, 2].map((v) => ({ pre: 'cd1-', name: 'puh-' + v, label: 'Blaster (weich, tief)', cut: 750, sec: 0.22, peak: 0.36, rec: [],
+    syn: () => { const p = [1, 0.88, 1.1][v]; return [[glide(0.22, (t) => (165 + 190 * Math.exp(-t / 0.07)) * p, env.swell(0.014, 0.05, 0.22), [1, 0.08]), 1]]; } })),
+  ...[0, 1].map((v) => ({ pre: 'cd1-', name: 'thump-' + v, label: 'Bombe schlägt ein (dumpf)', cut: 420, sec: 0.55, peak: 0.5, rec: [],
+    syn: () => { const p = [1, 0.88][v]; return [[glide(0.55, (t) => (46 + 74 * Math.exp(-t / 0.05)) * p, env.swell(0.01, 0.13, 0.55), [1, 0.25, 0.06]), 0.75], [swish(0.5, 224 + v, (t) => 300 * Math.exp(-t / 0.15) + 110, 0.7, env.swell(0.02, 0.1, 0.5)), 0.25]]; } })),
 ];
 
 const version = ff(['-version']).toString().split(/\r?\n/)[0];

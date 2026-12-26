@@ -27,6 +27,15 @@ test('Ablauf: Der Vorgriff zeigt genau das spätere Duell, Kapitel beginnen bei 
   while (s.phase !== 'end' && s.t < 700) s.stepOnce(); assert.equal(s.phase, 'end'); assert.ok(s.t > 450 && s.t < 560, `${s.t} s`); assert.equal(s.chapterLog[0].t, 0); assert.ok(s.chapterLog.length >= 5); for (let i = 1; i < s.chapterLog.length; i++) assert.ok(s.chapterLog[i].t - s.chapterLog[i - 1].t >= 10, 'Kapitel brauchen 10 Sekunden Abstand'); assert.ok(s.checkInvariants().ok);
 });
 test('Einstellungen: Unbekanntes fällt auf das ganze Video zurück; alle Klangdateien sind da und im Kit verzeichnet', () => {
-  assert.deepEqual(X.normalizeParams({ start: 'quatsch' }), { start: 'all' }); assert.deepEqual(X.normalizeParams({ start: 'moon' }), { start: 'moon' });
+  assert.deepEqual(X.normalizeParams({ start: 'quatsch' }), { start: 'all', music: 'on' }); assert.deepEqual(X.normalizeParams({ start: 'moon', music: 'off' }), { start: 'moon', music: 'off' });
   const kit = readFileSync(new URL('assets/audio/MARBLE_KIT_AUDIO.json', root), 'utf8'); for (const [id, e] of Object.entries(X.AUDIO_EVENTS)) for (const s of e.samples) { assert.ok(existsSync(new URL(`assets/audio/${s}.ogg`, root)), `${id}: ${s}`); assert.ok(kit.includes(s), s); }
+});
+test('Zähler: Die Anzeige nennt genau die Kämpfer, die gerade auf dem Feld zu sehen sind', () => {
+  play(4, (g) => { if (g.step % 30) return; for (const S of g.sides) { const there = g.F.filter((f) => f.s === S.s && ['walk', 'fight', 'siege', 'chase', 'flee', 'dizzy', 'cheer', 'ride'].includes(f.st)).length; assert.equal(S.n, there); assert.ok(S.n <= 14, `${S.n} Kämpfer`); } assert.ok(g.mass >= 0 && g.mass <= 1); });
+});
+test('Ton bleibt ruhig: höchstens fünf Klänge je Sekunde, im Mittel höchstens zwei, Geschichte immer hörbar, Musik abschaltbar', () => {
+  const sc = globalThis.EBS.scenarios.catsdogs || globalThis.EBS.getScenario('catsdogs'), s = new X.Simulation({ seed: 2, params: { start: 'all' } }), ev = []; let seen = 0; while (s.phase !== 'end') { s.stepOnce(); for (; seen < s.eventSeq; seen++) ev.push(s.events[seen % s.events.length]); }
+  const plan = sc.createAudioMixPlan(ev, { cfg: { video: {} } }).events, on = ev.filter((e, i) => plan[i].gain > 0); assert.ok(on.length / s.t < 2, `${(on.length / s.t).toFixed(2)} je Sekunde`);
+  for (const e of on) assert.ok(on.filter((q) => q.step >= e.step && q.step < e.step + 60).length <= 5, `zu dicht bei ${e.t} s`); for (const k of ['win', 'fall', 'last', 'duel', 'laser', 'squirrel', 'vacuum']) assert.ok(on.some((e) => e.type === k), `${k} stumm`);
+  assert.equal(sc.audioForParams({ music: 'off' }).background, undefined); const bed = sc.audioForParams({ music: 'on' }).background; assert.ok(existsSync(new URL(`assets/audio/${bed.file}`, root)) && bed.loopEndSec > bed.loopStartSec);
 });

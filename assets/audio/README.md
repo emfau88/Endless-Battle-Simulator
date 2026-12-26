@@ -264,6 +264,13 @@ Zuordnung in `src/scenarios/empire.js`.
 Nachtrag 25.12.2026 (CATS VS DOGS): elf Klänge am Ende angehängt, eigene Vorsilbe `cd1-`, die 76 Dateien davor sind
 bitgleich geblieben: `cd1-vacuum`, `cd1-burp`, `cd1-evolve`, `cd1-grown`, `cd1-sling`, `cd1-cannon`, `cd1-tank`,
 `cd1-claw`, `cd1-beam`, `cd1-bonk`, `cd1-pew`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
+
+Nachtrag 26.12.2026 (CATS VS DOGS, ruhigerer Ton): `cd1-bonk` und `cd1-pew` entfallen. Dafür 21 weiche Klänge in mehreren
+Fassungen: `cd1-pat-0..2`, `cd1-poff-0..2`, `cd1-tok-0..3`, `cd1-plop-0..2`, `cd1-gem-0..2`, `cd1-puh-0..2`,
+`cd1-thump-0..1`, ebenfalls nur Synthese. Die 85 übrigen Dateien des Kits sind bitgleich geblieben.
+Neu ist auch `cd1-music.ogg`, eine leise Musikschleife (32 Takte, 84 Schläge je Minute, C-Dur; Holzstäbe, gezupfter Bass,
+weicher Klangteppich). Selbst komponiert und ganz aus eigener Synthese gebaut mit `node scripts/build-catsdogs-music.mjs`,
+keine Aufnahme, keine fremde Melodie, nichts aus dem Netz.
 Zuordnung in `src/scenarios/catsdogs.js`.
 
 Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--check` (vergleicht die Prüfsummen in
