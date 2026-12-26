@@ -24,7 +24,7 @@ const suite=process.argv[2];
 if(suite==='--list')console.log(JSON.stringify(suites,null,2));
 else {
   if(!Object.hasOwn(suites,suite))throw new Error('CI suite must be one of: '+Object.keys(suites).join(', '));
-  const timeout=['production','marbleworks','scrap-browser','knockout-browser','knockout-level-browser','knockout-level-browser-2','export-marbleworks','export-marbleworks-audio','export-knockout'].includes(suite)?1200000:600000;
+  const timeout=['castles','production','marbleworks','scrap-browser','knockout-browser','knockout-level-browser','knockout-level-browser-2','export-marbleworks','export-marbleworks-audio','export-knockout'].includes(suite)?1200000:600000;
   const result=spawnSync(process.execPath,['--test','--test-concurrency=1','--test-timeout='+timeout,
     '--test-reporter=tap',...suites[suite]],{cwd:root,stdio:'inherit'});
   if(result.error)throw result.error;

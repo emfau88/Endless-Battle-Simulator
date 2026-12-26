@@ -71,6 +71,11 @@ Pull Request zusammenführen.
 Überarbeitung nach der ersten Rückmeldung (Hebel 2 bis 7), neuer Lauf (rund 7:37 min), Probe, Freigabe,
 ganzer Export und Veröffentlichung am 25.12. **Offen:** Hörurteil, Pull Request zusammenführen.
 
+**Neu am 26.12.2026:** Langvideo CATS VS DOGS: WHOSE CASTLE SURVIVES? (R57, neues Szenario `castles`,
+[Bericht](LANGVIDEO_CATS_DOGS_CASTLES_2026-12-26.md)). **Erledigt:** Regeln, einstürzende Mauern, 3D-Tal mit vier Jahreszeiten, elf
+Ereignisse, Bildregie, Finale, 27 Klänge, Lauf gewählt (rund 7:25 min), Bilder und Probe. **Offen:** Urteil des Nutzers zu Bild und
+Ton, ganzer Export, Vorschaubild, Termin, Pull Request zusammenführen.
+
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
 keine neue Arbeitsanweisung, kein Kanal-Audit und keine Änderung an Produktionsplänen oder offenen Aufgaben.
