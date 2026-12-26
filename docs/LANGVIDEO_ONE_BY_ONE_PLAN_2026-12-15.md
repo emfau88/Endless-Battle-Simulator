@@ -9,10 +9,10 @@ Stand 15.12.2026. Auftrag des Nutzers: langes Video (4 bis 9 Minuten) aus vorhan
 | Paket | Stand |
 |---|---|
 | O1 Vorschau des Querformats | **Erledigt am 18.12.2026.** Stopp 1 durch: Nutzer wählt Weg A, im Finale die drei Finalistinnen groß |
-| O2 Level und Räume | Offen |
-| O3 Anzeige | Offen |
-| O4 Messung und Seed-Wahl | Offen |
-| O5 Bilderbogen und Probe | Offen, danach **Stopp 2** |
+| O2 Level und Räume | **Erledigt am 18.12.2026.** GEYSERS, CANNON und ICE BOWL getauscht (MOGULS, HALFPIPE, BLOWER), BLACK HOLE draußen ([Bericht](LANGVIDEO_ONE_BY_ONE_2026-12-18.md)) |
+| O3 Anzeige | **Erledigt am 18.12.2026.** Seitenflächen nach Weg A, Finalistinnen groß, Kamera 1080 breit |
+| O4 Messung und Seed-Wahl | **Erledigt am 18.12.2026.** 200 Läufe, Seed 196 (4:32 min, RUBY, 0,21 s) |
+| O5 Bilderbogen und Probe | **Erledigt am 18.12.2026**, lokal unter `output/langvideo-onebyone/`. **Läuft: Stopp 2** (Urteil des Nutzers) |
 | O6 ganzer Export | Nur auf Auftrag des Nutzers |
 
 ## 1 · Was das Video ist

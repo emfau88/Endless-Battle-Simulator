@@ -53,7 +53,8 @@
       const cast = spec.cast ? EBS.KnockoutCast.get(spec.cast) : null;
       if (spec.cast && !cast) throw new Error(`Marble Knockout: Level ${spec.id} nennt den unbekannten Kader ${spec.cast}`);
       // castN (Galerie der Murmel-Liga): nur die ersten castN Murmeln des Kaders, um ein Teil mit kleinerem Feld zu messen
-      this.roster = (cast ? (spec.castN ? cast.field.slice(0, spec.castN) : cast.field) : spec.field).map((name, i) => {
+      // castPick (TUG OF WAR): bestimmte Murmeln des Kaders in fester Reihenfolge, zum Beispiel für zwei Teams
+      this.roster = (cast ? spec.castPick || EBS.KnockoutCast.lineup(cast, spec) : spec.field).map((name, i) => {
         const m = { id: i, name, color: cast ? cast.byName[name].color : COLORS[name], band: !cast && BANDS.includes(name), alive: true, outStage: -1, how: '', place: 0 };
         if (cast) m.cm = cast.byName[name];
         return m;
@@ -107,7 +108,7 @@
       // Bausteine mit eigenem Schritt (J10: Mini-Ereignisse der Lava), laufen nach der Jagd
       this.ticks = this.stage.elements.filter((el) => typeof el.tick === 'function');
       // Regelzeile im ersten Bild je Jäger, wenn keine Folge eine eigene Frage setzt (nur Darstellung)
-      if (this.hunt && !(typeof params.hook === 'string' && params.hook)) this.hook = HK.KIND[this.hunt.kind].rule;
+      if (this.hunt && !spec.ownHook && !(typeof params.hook === 'string' && params.hook)) this.hook = HK.KIND[this.hunt.kind].rule;
       this.doors = this.stage.elements.filter((el) => el.type === 'doorf');              // Tür und Truhe (F2 LAST DOOR)
       this.ices = this.stage.elements.filter((el) => el.type === 'icef');                // Eisscholle (F7 THIN ICE)
       for (const g of [...this.grabbers, ...this.triggers, ...this.backs, ...this.wheels, ...this.freezers, ...this.chasers, ...this.jumpers, ...this.claws, ...this.cupsF, ...this.doors, ...this.ices]) g.secNo = this.sections.findIndex((s) => g.id >= s.els[0] && g.id < s.els[1]);
@@ -142,7 +143,10 @@
       // „Abschnitte“ zeigt einen ganzen Abschnitt auf einmal und darf dafür weiter herauszoomen (bis 0,62)
       // spec.cam (R44): eigene Kamera-Werte je Level; ohne Angabe die bisherigen
       const co = mode === 'sections' ? { ...CAM.PRESETS.long, zmin: 0.62 } : spec.cam ? { ...CAM.PRESETS[this.format], ...spec.cam } : CAM.PRESETS[this.format];
-      this.cam = CAM.create({ W: this.W, H: this.H, bounds: (spec.cam && spec.cam.bounds) || bo, o: co, x: bo.x0, y: bo.y0, z: 1 });
+      // spec.cam.viewW (R51 ONE BY ONE, Querformat Weg A): Die Kamera rechnet mit einem schmaleren Bildausschnitt in der
+      // Bildmitte (die Seiten sind feste Anzeige); ohne Angabe die volle Bildbreite wie bisher
+      const vw = spec.cam && spec.cam.viewW && !this.portrait ? spec.cam.viewW : this.W;
+      this.cam = CAM.create({ W: vw, H: this.H, bounds: (spec.cam && spec.cam.bounds) || bo, o: co, x: bo.x0, y: bo.y0, z: 1 });
       this.cam.mode = mode;
       const f = this.focus();
       this.cam.z = Math.max(this.cam.o.zmin, Math.min(this.cam.o.zmax, f.z)); this.cam.x = f.x; this.cam.y = f.y;
@@ -152,6 +156,17 @@
     }
 
     // ------------------------------------------------------------ Abschnitte
+    /** spec.bands (LAST PLACE): Höhe eines Abschnitts. Bewegte Teile rechnen nur im laufenden Abschnitt und seinen Nachbarn;
+     *  bei 20 Runden mit eigenen Drehkreuzen, Trommeln und Böden dauerte ein Lauf sonst sechsmal so lange. */
+    physics(h) {
+      const S = this.level.bands, W = this.world;
+      if (S && this.nearNo !== this.secNo) {
+        this.nearNo = this.secNo;
+        for (const b of W.bodies) if (b.band === undefined) b.band = Math.floor(b.pose(0).y / S);
+        W.near = W.bodies.filter((b) => Math.abs(b.band - this.secNo) <= 1);
+      }
+      BASE.physics.call(this, h);
+    }
     enterSection(i) {
       const sec = this.sections[i];
       this.secNo = i; this.stageNo = i; this.sec = sec; this.spec = sec;
@@ -1318,6 +1333,8 @@
     // ------------------------------------------------------------ Kamera
     camX() { return this.cam ? this.cam.x : this.bounds.x1 / 2; }
     camY() { return this.cam ? this.cam.y : this.H / 2; }
+    /** Zoom im Finale: spec.cam.finalZ (R51 ONE BY ONE: näher an die drei Finalistinnen), sonst 1 wie bisher. */
+    finalZ() { return (this.level.cam && this.level.cam.finalZ) || 1; }
     /** Brennpunkt { x, y, z, hold, lag } aus dem Rennstand (Plan Abschnitt 4). */
     focus() {
       const sec = this.sec, sch = sec.sch, path = this.lv.path, cam = this.cam;
@@ -1328,6 +1345,10 @@
         const fr = sec.frame || sch.box, z = zfit(fr.x1 - fr.x0, fr.y1 - fr.y0);
         if (z >= cam.o.zmin) return { x: (fr.x0 + fr.x1) / 2, y: (fr.y0 + fr.y1) / 2, z, hold: true, lag: 0.75 };
       }
+      // SANTA IS DROPPING GIFTS (levels/santa.js): eigene Kamera, das ganze Feld im sicheren Bereich
+      if (this.level.santa) return EBS.KnockoutSanta.focus(this);
+      // Weitere Weihnachts-Shorts (level.xmas: Name des Bausteins, levels/naughty.js und xmastree.js): eigene Kamera
+      if (this.level.xmas) return EBS['Knockout' + this.level.xmas].focus(this);
       const span = this.format === 'long' ? this.W : this.H, look = this.R.look * span;
       // Gewitterwolke (J2, Plan Abschnitt 5): Die Kante steht von Anfang an fest bei 20 % (Hochformat) bzw. 30 %
       // (Querformat) der Bildhöhe, das Startregal darunter; die Kamera folgt ihr ohne Ruhezone (hold), damit die Wolke
@@ -1415,7 +1436,7 @@
       if (sec.fin && this.winnerT >= 0) {
         // Nach dem Sieg: Ziel und Schiene stehen still im Bild
         const f = sec.fin, [qx, qy] = LV.pointAt(path, sec.p1);
-        return { x: (qx + f.ax) / 2, y: qy - 0.1 * this.H, z: 1, hold: true };
+        return { x: (qx + f.ax) / 2, y: qy - 0.1 * this.H, z: this.finalZ(), hold: true };
       }
       const live = this.runners.filter((u) => !u.out && !u.finished && u.pm.active).sort((a, b) => b.prog - a.prog);
       if (!live.length) {
@@ -1438,6 +1459,14 @@
         const hd = sec.hold, q = live[live.length - 1].pm;
         const x0 = Math.min(hd.x0, q.x), x1 = Math.max(hd.x1, q.x), y0 = Math.min(hd.y0, q.y), y1 = Math.max(hd.y1, q.y);
         return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(1, zfit(x1 - x0 + 400, y1 - y0 + 300)), hold: false };
+      }
+      if (sec.fin && cam && this.level.cam && this.level.cam.finalZ) {
+        // Finale mit finalZ (R51 ONE BY ONE): alle im Rennen und ein Stück Strecke vor der Ersten im Bild, so nah wie
+        // möglich, höchstens finalZ
+        const [ax, ay] = LV.pointAt(path, Math.min(live[0].prog + 0.5 * look, sec.p1)), pad = 4 * this.r;
+        let x0 = ax, x1 = ax, y0 = ay, y1 = ay;
+        for (const u of live) { x0 = Math.min(x0, u.pm.x); x1 = Math.max(x1, u.pm.x); y0 = Math.min(y0, u.pm.y); y1 = Math.max(y1, u.pm.y); }
+        return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(this.finalZ(), zfit(x1 - x0 + 2 * pad, y1 - y0 + 2 * pad)), hold: false };
       }
       const top = live.slice(0, 3), lp = top.reduce((s, u) => s + u.prog, 0) / top.length;
       if (!sch || lp < (sec.p0 + sec.p1) / 2) {
@@ -1551,7 +1580,11 @@
         // Drehbühne, die Zahl der Stücke kann dann abweichen. Deren Lage rechnet der nächste Schritt ohnehin neu.
         b.shapes.forEach((sh, k) => { if (q[9][k]) [sh.wax, sh.way, sh.wbx, sh.wby, sh.ux, sh.uy, sh.speed] = q[9][k]; });
       });
-      this.stage.elements.forEach((el, i) => Object.assign(el, s.elements[i]));
+      this.stage.elements.forEach((el, i) => { for (const k of Object.keys(s.elements[i])) el[k] = copyList(s.elements[i][k]); });
+      // Bänder liegen in den festen Bahnteilen: Ohne diese Zeile lief das Band nach dem Laden einen Schritt lang mit dem
+      // Tempo vom Start (gefunden am 23.12. mit LAST PLACE). nearNo: die Auswahl naher Teile gehört zur Simulation, nicht zum Stand.
+      for (const el of this.stage.elements) if (el.type === 'conveyor') for (const sh of el.shapes) sh.speed = el.speed;
+      this.nearNo = -1;
       Object.assign(this.cam, s.cam);
       this.events = s.events.map((e) => (e ? { ...e } : e));
       this.sec = this.spec = this.sections[this.secNo];
@@ -1570,7 +1603,7 @@
     destroy() {}
   }
   // Aus dem bisherigen Ablauf übernommen (rechnen mit this.stage.path, this.world, this.slow, this.roster)
-  for (const k of ['physics', 'sounds', 'slowRate', 'slowAt', 'triggerSlow', 'progress', 'nudge', 'checkInvariants']) KnockoutLevelSimulation.prototype[k] = BASE[k];
+  for (const k of ['sounds', 'slowRate', 'slowAt', 'triggerSlow', 'progress', 'nudge', 'checkInvariants']) KnockoutLevelSimulation.prototype[k] = BASE[k];
 
   const titleCase = (s) => s.toLowerCase().replace(/(^|[\s-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
   /** Alle einfachen Werte eines Objekts (Zahlen, Wahrheitswerte, Texte). */
@@ -1598,10 +1631,12 @@
     freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
     hunter: EBS.KnockoutHunt ? EBS.KnockoutHunt.STATE : [],          // Jagd-Rennen (J1, levels/hunt.js)
   };
+  /** Listen im Zustand kopieren: Als Verweis änderte der laufende Stand den gesicherten mit (gefunden am 24.12. mit laptimer). */
+  const copyList = (v) => (Array.isArray(v) ? v.map(copyList) : v);
   const stateOf = (el) => {
     const keys = STATE_KEYS[el.type] || el.keys;                    // el.keys: Baustein bringt seine Liste mit (J10 lavaev)
     if (!keys) { if (el.state || el.update) throw new Error(`Sichern: Baustein „${el.type}“ hat Zustand, aber keine Liste`); return {}; }
-    const r = {}; for (const k of keys) if (k in el) r[k] = el[k]; return r;   // Drehkreuz: closedAt nur beim Parken
+    const r = {}; for (const k of keys) if (k in el) r[k] = copyList(el[k]); return r;   // Drehkreuz: closedAt nur beim Parken
   };
 
   EBS.KnockoutLevelSim = { KnockoutLevelSimulation };

@@ -220,6 +220,8 @@
       const sim = this.sim, st = sim.stage;
       // SNAKE PIT (J11, Draufsicht): Zeichnung in levels/arena-art.js, meldet die Optik 'sand' an
       if (sim.level.arena && EBS.KnockoutArenaArt) EBS.KnockoutArenaArt.install(A);
+      if (sim.level.santa && EBS.KnockoutSantaArt) EBS.KnockoutSantaArt.install(A);
+      if (sim.level.xmas) EBS[`Knockout${sim.level.xmas}Art`].install(A);                              // weitere Weihnachts-Shorts
       this.px = this.scale * sim.cam.o.zmax;                         // Bildpunkte je Welt-Einheit in den Kacheln
       this.tracks = st.tracks.map((tr) => ({ tr, b: boxOf(tr.pts, tr.w * 2 + 24) }));
       this.pegBox = st.pegs.map((p) => ({ p, b: { x0: p.x - p.rad - 12, y0: p.y - p.rad - 12, x1: p.x + p.rad + 12, y1: p.y + p.rad + 12 } }));
@@ -241,6 +243,9 @@
 
     /** Kachel (ix, iy): einmal gezeichnet, Inhalt hängt nur am Level. */
     tile(ix, iy) {
+      // Kacheln hängen an der Welt: Wechselt sie (looks), entstehen sie neu
+      const look = this.lookId();
+      if (this.tileLook !== look) { for (const c of this.tiles.values()) c.width = c.height = 1; this.tiles.clear(); this.tileLook = look; }
       const key = ix + ',' + iy;
       let c = this.tiles.get(key);
       if (c) return c;
@@ -284,8 +289,10 @@
     /** Optik: die Einstellung „Welt“ (cfg.look, Themenwelten) geht vor die des Levels; hochkant die eigene Fassung
      *  (…Hoch), wenn es eine gibt. Ein Wechsel startet neu (restart), die Kacheln entstehen dann frisch. */
     lookId() {
-      const sim = this.sim, w = sim.cfg.look;
-      if (!w || !A.LOOKS[w]) return sim.level.look;
+      const sim = this.sim, w = sim.cfg.look, lv = sim.level;
+      // looks (R51 ONE BY ONE): Die Welt wechselt alle lookEvery Abschnitte (nur Bild)
+      if ((!w || !A.LOOKS[w]) && lv.looks) return lv.looks[Math.min(lv.looks.length - 1, Math.floor(sim.secNo / (lv.lookEvery || 1)))];
+      if (!w || !A.LOOKS[w]) return lv.look;
       return sim.H > sim.W && A.LOOKS[w + 'Hoch'] ? w + 'Hoch' : w;
     }
     paintLevel(g) {
@@ -310,6 +317,8 @@
       const paper = !!sim.level.paper, bz = sim.hunter && sim.hunter.kind === 'burn' ? sim.hunter : null;
       // Lava steigt (J10): Bahnen als Neonröhren statt der Kacheln, Hitze über der Lava, die Lava vor den Murmeln
       const lava = !!sim.level.lava, lz = sim.hunter && sim.hunter.kind === 'lava' ? sim.hunter : null;
+      const SA = sim.level.santa ? EBS.KnockoutSantaArt : sim.level.xmas ? EBS[`Knockout${sim.level.xmas}Art`] : null;                                            // Weihnachts-Short (levels/santa-art.js)
+      if (SA) SA.back(g, sim, v);
       if (arena) AR.back(g, sim, this);
       else if (lava) { if (lz) A.lavaHeat(g, lz, sim, v); A.neonStage(g, sim, v); }
       else if (paper) { A.paperDesk(g, v); g.drawImage(this.paperC || (this.paperC = A.paperSheet(sim, this.px)), 0, 0, sim.W, sim.H); }
@@ -319,7 +328,7 @@
         }
       }
       if (st.finish && lava) A.neonExit(g, st.finish, sim);
-      else if (st.finish && !paper) A.finishLine(g, st.finish, sim.T);
+      else if (st.finish && !paper && !SA) A.finishLine(g, st.finish, sim.T);
       for (const el of st.elements) if (seen(el, v)) { if (lava) A.neonElement(g, el, sim, rt); else if (paper) A.paperElement(g, el, rt); else A.drawElement(g, el, sim, rt, sim.t); }
       if (lz) A.lavaBombs(g, lz, sim);
       for (const { t, b } of this.tramps) if (hit(b, v)) (paper ? A.paperSpring : A.tramp)(g, t, A.trampSquash(sim, t));
@@ -347,8 +356,8 @@
       const sz = sim.hunter && sim.hunter.kind === 'storm' ? sim.hunter : null, sfx = sz ? cam.x + (A.stormEdge(sim, sz).fx - W / 2) / cam.z : 0;
       for (const u of order) {
         const m = u.pm, M = sim.roster[u.rid];
-        if (!m.active || !near(m, 3 * r)) continue;
-        const lead = racing && sim.leader === u.rid && !u.out;
+        if (!m.active || !near(m, 3 * r) || sim.level.ownMarbles) continue;                                  // ownMarbles: Das Level zeichnet seine Figuren selbst (TUG OF WAR)
+        const lead = racing && sim.leader === u.rid && !u.out && !sim.level.noCrown;                         // noCrown: kein Rennen, keine Führende (HOT POTATO)
         // J1 Gefangene schauen der Führenden nach; J2 PHEW! kneift die Augen zu; J5 Kringel-Augen nach Rohr und Trampolin;
         // „getroffen“ nach einem harten Stoß von Pendel, Rad oder Drehkreuz
         const gm = gag && M.cm, jail = gm && u.jailed, ph = gm && gag.phew[u.rid] !== undefined ? gag.phew[u.rid] : -1;
@@ -363,19 +372,20 @@
         const bf = !!bz && !u.out && !u.finished && racing && m.y - bz.ey < 4 * 2 * r;
         if ((bf || (hm && bz)) && !look) { const dx = (m.x < sim.W / 2 ? -0.25 : 0.25) * r, dy = A.burnTop(sim, bz, m.x) - m.y, dd = Math.hypot(dx, dy) || 1; look = [dx / dd, dy / dd]; }
         // SNAKE PIT (J11): Wer dem Kopf nah ist, schaut ihn an; ganz nah hat sie Angst
-        const am = arena && !u.out && !u.finished && racing ? AR.mood(sim, u) : null;
+        const am = (arena || (SA && SA.mood)) && !u.out && !u.finished && racing ? (arena ? AR : SA).mood(sim, u) : null;
         if (am && !look) look = am.look;
         if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
         A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid,
           // Kader (L2): Augen mit Ausdruck aus dem Zustand des Rennens (Designbuch 6.8)
           cap: !!u.jailed && this.caps,                           // Sträflingsmütze im Uhrgehäuse-Gefängnis (J11)
-          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger || hm || sf || bf || (am && am.fear) ? 'fear' : m.vy > 420 ? 'fall' : '') });
+          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (am && am.mood) || (lead ? 'lead' : danger || hm || sf || bf || (am && am.fear) ? 'fear' : m.vy > 420 ? 'fall' : '') });
         if (ph >= 0 && !u.out) A.phew(g, m.x, m.y, r, ph);
       }
       // Gewitterwolke (J2): nach den Murmeln, im Bild gezeichnet (Kehrwert der Welt-Verschiebung), vor der Marke
       if (sz) { g.save(); g.translate(cam.x, cam.y); g.scale(1 / cam.z, 1 / cam.z); g.translate(-W / 2, -H / 2); A.stormArt(g, sz, sim); g.restore(); }
       if (paper && bz) { A.burnFront(g, bz, sim); A.sparkFlight(g, bz, sim); }                       // Stichflamme und Asche (J9), in der Welt
       if (lz) { A.lavaArt(g, lz, sim, v); A.lavaFront(g, lz, sim); A.lavaFlight(g, lz, sim); }          // Lava, Fontäne, Bomben (J10)
+      if (SA) SA.front(g, sim);
       if (arena) AR.front(g, sim);                                                                       // Kopf, Schlucken, Sand (J11)
       if (lava) for (const el of st.elements) if (el.type === 'lavaev') A.lavaEvFront(g, el, sim);       // Schild, BOOST, HEAVY (J10)
       // Jagd-Rennen (J1): Ziel-Marke auf der Markierten; blendet nach dem Setzen oder Springen in 0,15 s ein
@@ -408,6 +418,8 @@
       this.levelOverlay(g);
       // Konfetti-Regen über das ganze Bild ab dem Sieg, auch über dem Podest (spec.fx)
       if (fx && sim.winnerT >= 0) A.confetti(g, W, H, sim.t - sim.winnerT, 3 + sim.winner);
+      const LA = sim.level.xmas && EBS['Knockout' + sim.level.xmas + 'Art'];
+      if (LA && LA.last) LA.last(g, sim);                                                                // Schlamm auf der Linse, auch über dem Konfetti (TUG OF WAR)
     }
 
     /** Hintergrund-Ebene, die f-fach mit der Kamera läuft (Zoom ebenso abgeschwächt). draw(v) zeichnet in
@@ -578,7 +590,8 @@
       // 2 · Etappen-Karte oben mit Zähler: wie viele noch im Rennen sind; kurz vor Schluss, wie viele Plätze frei sind
       if (!big && !sim.hunt && sim.phase === 'race' && sim.winnerT < 0 && !sec.placeholder && since >= 1.9) {
         const k = Math.min(1, (since - 1.9) / 0.4), y = H * 0.105;
-        this.pill(g, sec.fin ? `${sec.title} · FINAL` : `${sec.title} · ${sim.nIn} → ${sim.keep}`, W / 2, y, 34, k);
+        // show.pill false (R51 ONE BY ONE): keine Etappen-Karte und kein STILL IN, das steht in den Seitenflächen
+        if (show.pill !== false) this.pill(g, sec.fin ? `${sec.title} · FINAL` : `${sec.title} · ${sim.nIn} → ${sim.keep}`, W / 2, y, 34, k);
         const left = sec.sch && sim.closeT < 0 && isFinite(sim.cut) ? sim.cut - sim.placeCount : -1;
         const lastOut = sim.notes.reduce((m, x) => (x.kind === 'out' ? Math.max(m, x.t) : m), -99), flash = Math.max(0, 1 - (now - lastOut) / 0.7);
         if (left >= 1 && left <= 2 && sim.placeCount > 0) {
@@ -586,7 +599,7 @@
           A.text(g, left === 1 ? 'LAST PLACE LEFT!' : '2 PLACES LEFT!', W / 2, y + 74, 40 * p, { align: 'center', weight: 900, spacing: 3, outline: true, color: '#ffe9a8', alpha: k });
         } else if (rule && ruleMode === 'pill' && since < 6.9) {
           this.pill(g, rule, W / 2, y + 72, 28, k * fade(since - 1.9, 0.3, 4.2, 0.5), '#ffe9a8');
-        } else if (!sec.fin) {
+        } else if (!sec.fin && show.pill !== false) {
           A.text(g, `STILL IN ${alive}`, W / 2, y + 64, 26 + 6 * flash, { align: 'center', weight: 800, spacing: 4, color: flash > 0 ? '#ffb9ae' : A.S.sub, alpha: k });
         }
       }
@@ -717,7 +730,7 @@
       // 1 · Regelzeile: in der Wolke; blendet aus, wenn die Wolke aus dem Bild fährt
       if (sim.winnerT < 0) {
         const y = storm ? edge.ys - 300 * edge.k : burn || snake ? Math.max(92, SF.top + 72) : H * 0.07, k = (storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1) * ((storm || burn || snake) && z.t0 >= 0 ? Math.max(0, Math.min(1, (z.t0 + 3.2 - now) / 0.4)) : 1);   // in der Wolke nur die ersten drei Sekunden
-        if (k > 0) { if (lava) { g.save(); g.shadowColor = '#ff5a00'; g.shadowBlur = 30; } A.text(g, rule, mx, Math.max(70, y), burn ? 62 : snake ? 84 : 54, { align: 'center', weight: 900, spacing: snake ? 6 : 3, color: lava || snake ? '#ffe28a' : burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: sw * 0.92 }); if (lava) g.restore(); }
+        if (k > 0) { if (lava) { g.save(); g.shadowColor = '#ff5a00'; g.shadowBlur = 30; } const two = rule.includes('\n'), size = two ? 82 : burn ? 62 : snake ? 84 : 54; rule.split('\n').forEach((line, i) => A.text(g, line, mx, Math.max(70, y) + i * size * 1.08, size, { align: 'center', weight: 900, spacing: snake ? 6 : 3, color: lava || snake ? '#ffe28a' : burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: sw * 0.92 })); if (lava) g.restore(); }
       }
       const scr = (x, y) => [W / 2 + (x - cam.x) * cam.z, H / 2 + (y - cam.y) * cam.z];
       const placed = [], free = (b) => !placed.some((p) => b.x0 < p.x0 + p.w && p.x0 < b.x0 + b.w && b.y0 < p.y0 + p.h + 6 && p.y0 < b.y0 + b.h + 6);
@@ -814,7 +827,12 @@
       const alive = sim.roster.filter((m) => m.alive).length, since = sim.t - Math.max(sim.secT, (sim.introT || 0) + sim.R.ready);
       // Murmel-Liga (Bauplan B2): eigene Anzeige im Short, gewählt vom Level (hud) oder für eine Vorschau per Parameter
       const hud = sim.cfg.hud || lv.hud;
+      // Seitenflächen im Querformat (R51 ONE BY ONE, levels/onebyone-art.js): eigene Anzeige, in der Mitte die der Liga
+      if (!short && lv.sides === 'onebyone' && EBS.KnockoutOneByOne && EBS.KnockoutOneByOne.overlay) { EBS.KnockoutOneByOne.overlay(this, g); return; }
+      if (lv.santa) { EBS.KnockoutSantaArt.overlay(this, g); return; }
+      if (lv.xmas) { EBS[`Knockout${lv.xmas}Art`].overlay(this, g); return; }
       if (short && sim.hunt) { this.huntShort(g); return; }             // Jagd im Short (J2): nur Regelzeile, Marke, Karten
+      if (!short && lv.sides === 'months' && EBS.KnockoutMonths && EBS.KnockoutMonths.overlay) { EBS.KnockoutMonths.overlay(this, g); return; }
       if (short && hud && hud !== 'classic') { this.ligaOverlay(g, since, alive, hud); return; }
       if (!short && sim.hunt) { this.huntOverlay(g, alive, podium); return; }
       if (short) {
