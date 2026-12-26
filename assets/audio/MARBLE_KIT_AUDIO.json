@@ -743,6 +743,42 @@
       "seconds": 0.5973,
       "decodedPeak": 0.468711,
       "decodedRms": 0.063411
+    },
+    {
+      "name": "mk1-meow",
+      "label": "Katze wacht auf (Miau)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 2400,
+      "preEncodePcmSha256": "fc7f2df6faa2593f2abb5f6dd95e53835e1964ea8aba536e41cc1eda4421fa2c",
+      "oggSha256": "dd10e1b5198b44831d6de25c42974704ff0db74a887ea33983cce79986f2d66b",
+      "seconds": 0.5173,
+      "decodedPeak": 0.441158,
+      "decodedRms": 0.155551
+    },
+    {
+      "name": "mk1-squeak",
+      "label": "Quietsche-Ente",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 2200,
+      "preEncodePcmSha256": "1b0b357467ce39ac250230464a7cda6a52077d6e52a11fdb2a0fb0e53718bcb7",
+      "oggSha256": "b837c8bf741132a788e8e540411b27530615ade864ddaf66a6ff0db9dfb3564b",
+      "seconds": 0.4573,
+      "decodedPeak": 0.409691,
+      "decodedRms": 0.13464
+    },
+    {
+      "name": "mk1-purr",
+      "label": "Katze schnurrt",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 900,
+      "preEncodePcmSha256": "48a83615076aa81124e680fd263aaec213dd29038017274a85275cb44d672aa6",
+      "oggSha256": "18cb732e40caeb2f003e21a3e71aa4d75f6abe2c0089dae6aa065e9e7d2483aa",
+      "seconds": 1.6,
+      "decodedPeak": 0.457697,
+      "decodedRms": 0.06982
     }
   ]
 }

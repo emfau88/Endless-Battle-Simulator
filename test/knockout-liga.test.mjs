@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'lastplace']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato', 'redlight', 'lastplace']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
@@ -1187,4 +1187,18 @@ test('Langvideo LAST PLACE IS OUT: 20 Runden, je Runde genau die Letzten raus, n
   // mit allen Teilen gerechnet kommt dasselbe heraus
   const p = make(), q = make(), bands = L.bands; for (let i = 0; i < 480; i++) p.stepOnce();
   try { L.bands = 0; for (let i = 0; i < 480; i++) q.stepOnce(); } finally { L.bands = bands; } assert.equal(at(p), at(q));
+});
+
+test('Short RED LIGHT, GREEN LIGHT: Wer bei Rot rollt, ist raus; Ente, Niesen und Gier kommen vor, Laden gleich', () => {
+  const X = EBS.KnockoutRedlight, a = twice('redlight', 116, 10), el = a.stage.elements.find((e) => e.type === 'redlight'), of = (w) => a.notes.filter((q) => q.what === w);
+  assert.ok(a.t > 20 && a.t < 25, `Länge ${a.t}`); assert.ok(/in Arbeit/.test(LEVELS.redlight.menu));
+  const red = of('red'), green = of('green'), hit = of('caught'), out = a.notes.filter((q) => q.how);
+  assert.ok(out.length === hit.length && out.every((q) => q.how === 'cat')); assert.ok(out[0].t > 5);               // erster Hieb erst nach 5 s
+  // erwischt wird nur bei Rot und nach der Schonfrist; vor dem nächsten Grün ist der Hieb vorbei
+  for (const q of hit) { const r = red.filter((x) => x.t <= q.t).pop(), g = green.find((x) => x.t > q.t); assert.ok(q.t - r.t >= X.C.grace - 0.02 && g.t > out.find((o) => o.rid === q.rid).t); }
+  assert.deepEqual([...new Set(hit.map((q) => q.why))].sort().join(), 'greedy,late,push,sneeze'); assert.equal(of('squeak').length, 1); assert.equal(of('achoo').length, 1);
+  const gr = hit.find((q) => q.why === 'greedy'); assert.ok(gr.left > 0 && gr.left < 12, `knapp vor dem Ziel: ${gr.left}°`);
+  assert.equal(a.roster[a.winner].name, 'LIME'); assert.ok(el['an' + a.runners.findIndex((u) => u.rid === a.winner)] >= 360);
+  // die letzte Freie bleibt immer im Spiel: jeder Lauf hat eine Siegerin
+  for (const seed of [8, 41, 90]) { const s = makeSim(EBS, { seed, aspect: '9:16', params: { mode: 'level', levelId: 'redlight', intro: 'off' } }); while (s.phase !== 'end' && s.t < 40) s.stepOnce(); assert.ok(s.winner >= 0, `Seed ${seed}`); }
 });
