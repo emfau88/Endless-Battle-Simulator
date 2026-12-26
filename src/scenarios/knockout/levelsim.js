@@ -1328,6 +1328,8 @@
         const fr = sec.frame || sch.box, z = zfit(fr.x1 - fr.x0, fr.y1 - fr.y0);
         if (z >= cam.o.zmin) return { x: (fr.x0 + fr.x1) / 2, y: (fr.y0 + fr.y1) / 2, z, hold: true, lag: 0.75 };
       }
+      // SANTA IS DROPPING GIFTS (levels/santa.js): eigene Kamera, das ganze Feld im sicheren Bereich
+      if (this.level.santa) return EBS.KnockoutSanta.focus(this);
       const span = this.format === 'long' ? this.W : this.H, look = this.R.look * span;
       // Gewitterwolke (J2, Plan Abschnitt 5): Die Kante steht von Anfang an fest bei 20 % (Hochformat) bzw. 30 %
       // (Querformat) der Bildhöhe, das Startregal darunter; die Kamera folgt ihr ohne Ruhezone (hold), damit die Wolke

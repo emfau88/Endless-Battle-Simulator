@@ -27,6 +27,10 @@ try {
     const canvas = () => { const c = document.createElement('canvas'); c.width = fw; c.height = fh; return c.getContext('2d', { willReadFrequently: true }); };
     const paint = (P, g) => { g.setTransform(scale, 0, 0, scale, 0, 0); P.paint(g); return g.getImageData(0, 0, fw, fh).data; };
     const a = make(), PA = new EBS.KnockoutRender.LevelPainter(a, scale), ga = canvas(), gb = canvas(), out = [];
+    // Chromium glättet Kanten im allerersten Bild einer neuen Zeichenfläche anders als danach (gleiche Zeichenschritte,
+    // auch nach reset(); gefunden am 23.12. mit dem Level santa). Beide Flächen deshalb einmal benutzen. reset() danach,
+    // damit gb ohne Zeicheneinstellungen startet und durchgereichte Einstellungen in ga weiter auffallen.
+    for (const g of [ga, gb]) { paint(new EBS.KnockoutRender.LevelPainter(make(), scale), g); g.reset(); }
     let saved = null, n = 0;
     for (const t of times) {
       const from = Math.max(0, t - back);
