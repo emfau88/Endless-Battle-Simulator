@@ -69,8 +69,8 @@ Pull Request zusammenführen.
 **Ebenfalls am 25.12.2026:** Langvideo CATS VS DOGS: WHO WINS THE WAR? (R56, neues Szenario `catsdogs`,
 [Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md)). **Erledigt:** Vorschau, Spiel mit sechs Stufen und Attacken, Ereignisse,
 Ton, drei Proben (Pakete C0 bis C5); am 26.12.2026 nach Rückmeldung ruhiger, kleiner und besser lesbar gemacht, Ton begrenzt,
-leise Musik zum Ausprobieren, neuer Lauf (8:46 min), neue Proben (C6, C7). **Offen:** Freigabe der Proben, Entscheidung zur
-Musik, ganzer Export (C8), Short zur Ankündigung (C9), Pull Request.
+leise Musik, neuer Lauf (8:46 min), neue Proben (C6, C7), Freigabe, ganzer Export und Planung für den 30.12.2026 (C8).
+**Offen:** Short zur Ankündigung (C9), Hörurteil, Pull Request.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;

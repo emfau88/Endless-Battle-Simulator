@@ -1,8 +1,9 @@
 # Langvideo CATS VS DOGS: WHO WINS THE WAR? · Vorschau und Ablaufplan (25.12.2026, dritte Fassung vom 26.12.)
 
-**Status:** Das Spiel ist gebaut (Szenario `catsdogs`, in Arbeit) und nach den ersten Proben auf Wunsch des Nutzers ruhiger,
-kleiner und besser lesbar gemacht. Neue Proben liegen vor. **Es wartet auf die Freigabe für den ganzen Export.** Aufgabe in der [ROADMAP](ROADMAP.md): R56. Kanalzahlen stehen hier bewusst nicht,
-das Repository ist öffentlich.
+**Status:** Das Spiel ist gebaut (Szenario `catsdogs`), nach den ersten Proben auf Wunsch des Nutzers ruhiger, kleiner und
+besser lesbar gemacht und seit 26.12.2026 **ganz exportiert, mit leiser Musik, und für den 30.12.2026 geplant.** Offen sind der
+Short zur Ankündigung (C9) und das Hörurteil am ganzen Video. Aufgabe in der [ROADMAP](ROADMAP.md): R56. Kanalzahlen stehen
+hier bewusst nicht, das Repository ist öffentlich.
 
 ![Vorschau](reference/cats-dogs-vorschau.jpg)
 
@@ -19,8 +20,8 @@ das Repository ist öffentlich.
 | C4 | Ton, Einstieg, Schluss | **Erledigt** (25.12.2026), Hörurteil offen |
 | C5 | Lauf wählen, drei Proben unter 20 s | **Erledigt** (25.12.2026), Rückmeldung: zu laut, zu groß, zu viel auf einmal |
 | C6 | Ruhiger und lesbar: halb so viele Murmeln, alles kleiner, Reihen und Zähler, neue Balance | **Erledigt** (26.12.2026) |
-| C7 | Ton begrenzt und weicher, leise Musik zum Ausprobieren, neue Proben, **Stopp für die Freigabe** | **Erledigt** (26.12.2026), wartet auf die Freigabe |
-| C8 | Ganzer Export und zwei YouTube-Vorschaubilder | offen, nur nach Freigabe |
+| C7 | Ton begrenzt und weicher, leise Musik zum Ausprobieren, neue Proben, **Stopp für die Freigabe** | **Erledigt** (26.12.2026), vom Nutzer freigegeben, Musik bleibt |
+| C8 | Ganzer Export und zwei YouTube-Vorschaubilder | **Erledigt** (26.12.2026), geplant für den 30.12.2026 mit Vorschaubild A |
 | C9 | Kurzer Short als Ankündigung, eigenes Hochformat | offen, nur nach Freigabe |
 
 ## 1 · Idee in drei Sätzen
@@ -142,14 +143,15 @@ beide Seiten gleich, am Lauf selbst ist nichts nachgeholfen.
 - **Weicher:** 21 neue dumpfe Klänge in zwei bis vier Fassungen je Ereignis (Filz, Puff, Holzton, Plopp), dazu neun große aus
   der ersten Fassung (Staubsauger, Rülpser, Entwicklung, Katapult, Kanone, Panzer, Kralle, Strahl).
 - **Musik:** eigene leise Schleife `cd1-music.ogg` (Holzstäbe, gezupfter Bass, 84 Schläge je Minute, 91 Sekunden, ohne Naht),
-  abschaltbar mit `--param music=off`. Ob sie bleibt, entscheidet der Nutzer nach dem Vergleich zweier Proben.
+  abschaltbar mit `--param music=off`. Der Nutzer hat sich nach dem Vergleich zweier Proben für die Musik entschieden.
 - Ob es angenehm klingt, muss der Nutzer hören.
 
 ## 8 · Verpackung
 
 - **Vorschaubild A:** riesiger CHONK gegen winzigen, frechen PIP, „WHO WINS?“.
 - **Vorschaubild B:** trauriger CHONK im Karton, Pfeil, Raumschiff, „LV 1“ und „LV 6“.
-- Beide in Studio gegeneinander testen. Sie zeigen nur, was im gewählten Lauf vorkommt.
+- Hochgeladen ist A, weil man es sofort versteht. B bleibt für einen Vergleichstest in Studio, sobald das Video öffentlich ist.
+  Beide zeigen nur, was im gewählten Lauf vorkommt.
 - **Short zur Ankündigung (C9):** 20 bis 25 Sekunden, ein bis zwei Tage vorher, eigenes Layout in 9:16. Er endet kurz vor
   einer Entscheidung und verlinkt direkt auf das Langvideo.
 
@@ -157,7 +159,7 @@ beide Seiten gleich, am Lauf selbst ist nichts nachgeholfen.
 
 Orte, Bretter und Festungen werden je Stufe und Schaden nur einmal gezeichnet und danach als fertige Lage eingesetzt. Mit
 Grafikkarte braucht ein Bild in 1080p so rund 0,03 statt 0,33 Sekunden (Ziel war 0,08). Die Proben liefen mit 19 bis 20
-Bildern pro Sekunde durch den Export; das ganze Video hat rund 31.600 Bilder, also **etwa 26 Minuten Export**.
+Bildern pro Sekunde durch den Export. Das ganze Video hat 31.578 Bilder und brauchte **rund 18 Minuten Export**.
 
 ## 10 · Risiken
 
@@ -188,7 +190,10 @@ Sie stammen aus dem gewählten Lauf, nichts ist gestellt. Ablage nur lokal in `o
 - **Geprüft am 26.12.:** `test/catsdogs.test.mjs` (7, neu: Zähler und Tondichte), `test/catsdogs-browser.test.mjs` (2, mit
   Sprung-Regel), `test/core.test.mjs` und `test/config.test.mjs` (13), `test/presets.test.mjs` (4). Referenz-Hashes einmal
   gerechnet: identisch.
-- **Nicht gelaufen:** der volle `npm test`, der ganze Export.
+- **Ganzer Export am 26.12.:** 8:46 min, 1080p, 60 Bilder pro Sekunde, Seed 56, mit Musik. Bildzahl, Länge und Endstand der
+  Simulation stimmen mit dem gewählten Lauf überein; −21,1 LUFS, Spitze −3,4 dBFS, keine Stille über eine Sekunde, keine
+  schwarzen Bilder, 24 Einzelbilder angesehen. Ablage nur lokal.
+- **Nicht gelaufen:** der volle `npm test`.
 - **Werkzeuge:** `scripts/catsdogs-casting.mjs` (Läufe messen), `scripts/catsdogs-frames.mjs` (Einzelbilder),
   `scripts/build-catsdogs-music.mjs` (Musik). Die Bilder der Vorschau waren gestellt und zeigen noch die alten Größen; neu
   rendern mit `node scripts/cats-dogs-vorschau.mjs`.

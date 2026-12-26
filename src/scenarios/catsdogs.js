@@ -88,7 +88,7 @@ function exportPlan(cfg) {
 /** Musik aus scripts/build-catsdogs-music.mjs; Vorlauf zwei Takte, danach läuft die Schleife ohne Naht. */
 const SOUND = { events: EVENTS, keyCount: KEY, mixProfile: 'marble-kit-v1', fixedGainDb: 11.5, ceilingDb: -5, background: { file: 'cd1-music.ogg', label: 'Musik', volumeKey: 'music', gainDb: -6.5, referenceMaster: 100, loopStartSec: 5.714291666666667, loopEndSec: 97.14285416666667, fadeSec: 0.6 } };
 EBS.registerScenario({
-  id: 'catsdogs', title: 'Cats vs Dogs (in Arbeit)', defaults, normalizeParams,
+  id: 'catsdogs', title: 'Cats vs Dogs', defaults, normalizeParams,
   controls: [{ key: 'music', label: 'Hintergrundmusik', type: 'select', options: [['on', 'Leise Musik'], ['off', 'Keine Musik']] }, { key: 'start', label: 'Beginn', type: 'select', restart: true, affectsDuration: true, options: [['all', 'Ganzes Video'], ['room', 'Ab dem Wohnzimmer'], ['moon', 'Ab dem Mond'], ['win', 'Nur das Siegerbild']] }],
   supportsCamera: false, supportsClips: true,
   audio: SOUND, audioForParams: (p) => (p && p.music === 'off' ? { ...SOUND, background: undefined } : SOUND), createAudioMixPlan,
