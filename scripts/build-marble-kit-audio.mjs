@@ -326,6 +326,23 @@ const SPECS = [
     syn: () => { const b = modes(2.6, [[196, 0.5, 1.2], [392, 1, 0.95], [588, 0.3, 0.5], [784, 0.42, 0.42], [1176, 0.12, 0.2]]); return [[add(add(new Float64Array(N(2.6)), b, 1, 0), b, 0.7, 0.62), 0.94], [glide(0.2, (t) => 90 + 120 * Math.exp(-t / 0.03), env.pluck(0.06), [1, 0.1]), 0.06]]; } },
   { pre: 'lt1-', name: 'fire', label: 'Feuerwerk von weitem (dumpfer Knall, Prasseln)', cut: 1100, sec: 0.9, peak: 0.42, rec: [],
     syn: () => [[glide(0.5, (t) => 58 + 90 * Math.exp(-t / 0.04), env.pluck(0.12), [1, 0.2]), 0.62], [swish(0.9, 143, (t) => 700 - 260 * t, 0.7, env.pluck(0.2)), 0.38]] },
+  // CAN CHONK FIT THROUGH? (levels/chonk.js), Vorsilbe ck1-: weicher Kater plumpst, quetscht sich, ploppt heraus
+  { pre: 'ck1-', name: 'land', label: 'Dicker Kater plumpst auf (weich)', cut: 1100, sec: 0.5, peak: 0.52, rec: [],
+    syn: () => [[glide(0.42, (t) => 66 + 120 * Math.exp(-t / 0.035) + 9 * Math.sin(2 * Math.PI * 9 * t) * Math.exp(-t / 0.2), env.pluck(0.12), [1, 0.25, 0.06]), 0.74], [swish(0.3, 151, (t) => 420 + 260 * Math.exp(-t / 0.05), 0.7, env.pluck(0.06)), 0.26]] },
+  { pre: 'ck1-', name: 'squeeze', label: 'Quetschen (Gummi knarzt nach oben)', cut: 1900, sec: 0.5, peak: 0.4, rec: [],
+    syn: () => { let ph = 0, last = 0; const stick = (t) => { ph += (t - last) * (30 + 34 * t); last = t; const q = ph % 1; return 0.35 + 0.65 * Math.sin(Math.PI * q) ** 2; }, all = (t) => Math.sin(Math.PI * Math.min(1, t / 0.47)) ** 0.8;
+      return [[glide(0.5, (t) => 235 + 210 * t / 0.5 + 34 * Math.sin(2 * Math.PI * 31 * t), (t) => all(t) * stick(t), [1, 0.42, 0.2, 0.08]), 0.8], [swish(0.5, 152, (t) => 620 + 700 * t, 1.6, (t) => all(t) * 0.8), 0.2]]; } },
+  { pre: 'ck1-', name: 'pop', label: 'Plopp wie ein Korken', cut: 2100, sec: 0.42, peak: 0.52, rec: [],
+    syn: () => [[glide(0.12, (t) => 210 + 620 * Math.min(1, t / 0.07), (t) => Math.sin(Math.PI * Math.min(1, t / 0.12)) ** 1.2, [1, 0.2, 0.05]), 0.62], [glide(0.4, (t) => 74 + 90 * Math.exp(-t / 0.03), env.pluck(0.09), [1, 0.2]), 0.3], [swish(0.16, 153, () => 760, 0.8, env.pluck(0.025)), 0.08]] },
+  { pre: 'ck1-', name: 'slide', label: 'Rutscht ins Glasrohr (Quietschen gleitet hinab)', cut: 1800, sec: 1.1, peak: 0.36, rec: [],
+    syn: () => { const all = (t) => Math.min(1, t / 0.07) * Math.min(1, Math.max(0, 1.08 - t) / 0.3); return [[glide(1.1, (t) => 640 - 330 * t / 1.1 + 26 * Math.sin(2 * Math.PI * 19 * t) + 40 * Math.sin(2 * Math.PI * 3.2 * t), (t) => all(t) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 19 * t)), [1, 0.2, 0.08]), 0.78], [swish(1.1, 154, (t) => 900 - 380 * t, 1.1, all), 0.22]]; } },
+  { pre: 'ck1-', name: 'crank', label: 'Nudelwalzen drehen (Knarren und Klicken)', cut: 1300, sec: 2.1, peak: 0.42, rec: [],
+    syn: () => { let x = new Float64Array(N(2.1)); for (let i = 0; i < 17; i++) x = add(x, modes(0.11, [[i % 2 ? 262 : 233, 1, 0.026], [610, 0.22, 0.012], [130, 0.4, 0.03]]), 0.72 + 0.28 * Math.sin(i * 1.7), 0.03 + i * 0.118); const all = (t) => Math.min(1, t / 0.1) * Math.min(1, Math.max(0, 2.05 - t) / 0.25);
+      return [[x, 0.64], [glide(2.1, (t) => 98 + 9 * Math.sin(2 * Math.PI * 4.2 * t), (t) => all(t) * (0.7 + 0.3 * Math.sin(2 * Math.PI * 8.5 * t)), [1, 0.4, 0.15]), 0.24], [swish(2.1, 155, (t) => 420 + 90 * Math.sin(2 * Math.PI * 2.1 * t), 1.2, all), 0.12]]; } },
+  { pre: 'ck1-', name: 'squash', label: 'PIP landet auf CHONK (Plumps mit Quietschspielzeug)', cut: 1900, sec: 0.62, peak: 0.52, rec: [],
+    syn: () => [[glide(0.4, (t) => 60 + 170 * Math.exp(-t / 0.03), env.pluck(0.11), [1, 0.25]), 0.56], [add(new Float64Array(N(0.62)), glide(0.34, (t) => 520 + 380 * Math.sin(Math.PI * Math.min(1, t / 0.2)) - 120 * t, (t) => Math.sin(Math.PI * Math.min(1, t / 0.32)) ** 0.9, [1, 0.3, 0.12]), 1, 0.05), 0.36], [swish(0.2, 156, () => 640, 0.8, env.pluck(0.04)), 0.08]] },
+  { pre: 'ck1-', name: 'rip', label: 'Kartonboden reißt', cut: 2000, sec: 0.55, peak: 0.44, rec: [],
+    syn: () => { const r = noiseGen(157), J = Array.from({ length: 40 }, () => 0.35 + 0.65 * Math.abs(r())); return [[swish(0.55, 158, (t) => 700 + 1100 * Math.min(1, t / 0.3), 0.9, (t) => Math.min(1, t / 0.02) * (t < 0.3 ? 1 : Math.exp(-(t - 0.3) / 0.05)) * J[Math.min(39, Math.floor(t * 74))]), 0.72], [glide(0.5, (t) => 80 + 110 * Math.exp(-t / 0.04), (t) => (t < 0.26 ? 0 : env.pluck(0.07)(t - 0.26)), [1, 0.3]), 0.28]]; } },
 ];
 
 const version = ff(['-version']).toString().split(/\r?\n/)[0];

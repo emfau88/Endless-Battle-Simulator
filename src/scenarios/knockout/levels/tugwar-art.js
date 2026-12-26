@@ -503,5 +503,5 @@
   }
   /** Ganz zuletzt, auch über dem Konfetti: Schlamm auf der Linse. */
   function last(g, sim) { g.save(); try { lens(g, sim, elOf(sim)); } finally { g.restore(); } }
-  EBS.KnockoutTugwarArt = { install, back, front, overlay, last, critter };
+  EBS.KnockoutTugwarArt = { install, back, front, overlay, last, critter, parts: { BREED, eyesOf, muzzle, gear, tailOf } };   // parts: Einzelteile für CHONK (levels/chonk-art.js)
 })(typeof window !== 'undefined' ? window : globalThis);

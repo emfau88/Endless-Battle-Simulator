@@ -995,6 +995,90 @@
       "seconds": 0.8973,
       "decodedPeak": 0.420401,
       "decodedRms": 0.047902
+    },
+    {
+      "name": "ck1-land",
+      "label": "Dicker Kater plumpst auf (weich)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1100,
+      "preEncodePcmSha256": "325cd4f484e84e88332dbaa01fa21ed83b7928f89df3fbdfa8e45c3923f16b6b",
+      "oggSha256": "362ad2124ab2f3d11e71e0daae845645105d6060e0f4b729cb7c4ad88beb4237",
+      "seconds": 0.4973,
+      "decodedPeak": 0.51548,
+      "decodedRms": 0.099427
+    },
+    {
+      "name": "ck1-squeeze",
+      "label": "Quetschen (Gummi knarzt nach oben)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1900,
+      "preEncodePcmSha256": "e2fea16d8ffcf421ca24b7f095bb327ed7280f94ebf599a9c1b2eadaa389953a",
+      "oggSha256": "2d51abf5e8442ca8db0455f1e76a9e615e3a40df6425e5bbe37e75bf03d256c4",
+      "seconds": 0.4973,
+      "decodedPeak": 0.394393,
+      "decodedRms": 0.104659
+    },
+    {
+      "name": "ck1-pop",
+      "label": "Plopp wie ein Korken",
+      "layers": [],
+      "synthLayers": 3,
+      "lowpassHz": 2100,
+      "preEncodePcmSha256": "7aac49d49e68e794709573b07f0a86845fc4a606951fbcfcc1ce9ac466b6dc3e",
+      "oggSha256": "c5d5fa56714040aa1c938b9c749771b7696f9aa2abac62b08f206d625b66181e",
+      "seconds": 0.4173,
+      "decodedPeak": 0.51896,
+      "decodedRms": 0.101587
+    },
+    {
+      "name": "ck1-slide",
+      "label": "Rutscht ins Glasrohr (Quietschen gleitet hinab)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1800,
+      "preEncodePcmSha256": "94e3e2df82f647f1f12209354526688b774672f7a0c856d470d19d93378a62e3",
+      "oggSha256": "78a4cfb0a9e018d134b39d3f2bb298af49026b37a9cfcfa86bdacd2bc4357cde",
+      "seconds": 1.1,
+      "decodedPeak": 0.366097,
+      "decodedRms": 0.111938
+    },
+    {
+      "name": "ck1-crank",
+      "label": "Nudelwalzen drehen (Knarren und Klicken)",
+      "layers": [],
+      "synthLayers": 3,
+      "lowpassHz": 1300,
+      "preEncodePcmSha256": "18bc2ce59ea8c84707a032a5468961d11de3aa6833f4e11ac0aaecf40e1de4cc",
+      "oggSha256": "eda589d40390747ca8a2d45b21d8a71d15fb8d2364ea568f6cb5096a2ab2722b",
+      "seconds": 2.1,
+      "decodedPeak": 0.411396,
+      "decodedRms": 0.065136
+    },
+    {
+      "name": "ck1-squash",
+      "label": "PIP landet auf CHONK (Plumps mit Quietschspielzeug)",
+      "layers": [],
+      "synthLayers": 3,
+      "lowpassHz": 1900,
+      "preEncodePcmSha256": "efed44c0840c8e2b7c3ebf1caeec2e090e28c23e72a780fdf4d1fa6fc395ac70",
+      "oggSha256": "b04ceeee11f22dd8f779dd1144642cb3fdf77243fe2d9a26cace8d0b20e42048",
+      "seconds": 0.6173,
+      "decodedPeak": 0.524149,
+      "decodedRms": 0.112386
+    },
+    {
+      "name": "ck1-rip",
+      "label": "Kartonboden reißt",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 2000,
+      "preEncodePcmSha256": "89bf52494121c9454bc48415f162a51eeebc0d9e2e6d81ad209111326c4cad4a",
+      "oggSha256": "a2fe08615e7d06d334e79f7a106fb191e217303284bb35d8fe8298b8538a43f7",
+      "seconds": 0.5473,
+      "decodedPeak": 0.425033,
+      "decodedRms": 0.064784
     }
   ]
 }
