@@ -5,7 +5,7 @@
 //   B  Sprung: Zustand `back` Sekunden vorher gesichert, in eine neue Simulation geladen, bis t gerechnet, ein neuer
 //      Painter malt genau einmal
 //   node scripts/knockout-seek.mjs --levelId clocktower --seed 3 --times 7.5,16.3,19.6 [--back 3] [--scale 0.25] [--warm 4]
-//   --warm s: der Painter A malt nur die letzten s Sekunden vor jedem Zeitpunkt (Langvideos: sonst viele Minuten je Probe)
+//   --warm s: der Painter A malt nur die letzten s Sekunden vor jedem Zeitpunkt (Langvideos: sonst viele Minuten je Probe); --lead heißt dasselbe
 import { join } from 'node:path';
 import { launchBrowser, ROOT } from '../lib/browser.mjs';
 import { FILES } from './knockout-lab.mjs';
@@ -48,7 +48,7 @@ try {
       out.push({ t, same: a.stateHash() === b.stateHash(), diff, max, at, share: diff / A.length });
     }
     return out;
-  }, { aspect, params, times, scale: Number(arg('scale', 0.25)), seed: Number(arg('seed', 1)), back: Number(arg('back', 3)), warm: Number(arg('warm', 1e9)) });
+  }, { aspect, params, times, scale: Number(arg('scale', 0.25)), seed: Number(arg('seed', 1)), back: Number(arg('back', 3)), warm: Number(arg('warm', arg('lead', 1e9))) });
   if (errors.length) throw errors[0];
   let ok = true;
   for (const r of res) {

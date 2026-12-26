@@ -1268,6 +1268,7 @@
     }
     if (L) for (const k of Object.keys(L.S)) { const o = L.S[k]; if (o && typeof o === 'object') Object.assign(S[k], o); else S[k] = o; }
     LOOK = L;
+    Object.assign(NEON, NEON_BASE, (L && L.neon) || {});
   }
   function pit(g, p, H) {
     const x1 = p.x0, x2 = p.x1, y1 = p.y0, y2 = Math.min(p.y1, H + 40), w = Math.ceil(x2 - x1), h = Math.ceil(y2 - y1);
@@ -3938,8 +3939,9 @@
   // Funkenflug-Zustand (lavaBombs, lavaFlight). Alles nur aus Zustand, Zeit t und hash (Seek-Regel).
   const NEON = {
     cy: '#35e8ff', mg: '#ff4fd8', lm: '#b6ff3c', wall: '#7b6cff', dark: 'rgba(10,14,40,0.92)',
-    hot: '#fff27a', jetT: 0.4, sinkT: 0.75, heat: 620,
+    hot: '#fff27a', jetT: 0.4, sinkT: 0.75, heat: 620, snow: false,
   };
+  const NEON_BASE = { ...NEON };                                          // useLook setzt NEON je Stil (LOOKS[..].neon)
   LOOKS.neon = {
     S: { vignette: 'rgba(2,2,14,0.6)', marbleShadow: 'rgba(0,0,0,0.25)' },
     depth: [[0, '#050a1e'], [0.6, '#10092c'], [1, '#2a0714']], gold: 0,
@@ -3971,6 +3973,32 @@
     },
   };
   LOOKS.neonHoch = LOOKS.neon;
+  // Winterfassung (Sonderfolge Geburtsmonate, 22.12.2026): Lichterketten-Farben Rot, Grün, Gold, Schnee auf den Böden,
+  // ferne Tannen und fallende Flocken. Nur Farben und Hintergrund, die Lava bleibt gleich
+  LOOKS.neonXmas = {
+    S: LOOKS.neon.S, gold: 0,
+    depth: [[0, '#06182a'], [0.6, '#0a2233'], [1, '#2a0f14']],
+    neon: { cy: '#3dff94', mg: '#ff4a5e', lm: '#ffd34d', wall: '#a9cdf5', snow: true },
+    far(g, v, t) {
+      // Flocken: Lage aus Zelle und Zeit, fallen langsam und pendeln
+      const cell = 120, fall = t * 46, c0 = Math.floor(v.x0 / cell) - 1, c1 = Math.floor(v.x1 / cell) + 1;
+      const r0 = Math.floor((v.y0 - fall) / cell) - 1, r1 = Math.floor((v.y1 - fall) / cell) + 1;
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const h = hash(c * 11 + 3, r * 17 + 7), q = 2 + 4.5 * hash(c + 31, r + 5);
+        const x = (c + h) * cell + 14 * Math.sin(t * (0.5 + h) + 20 * h), y = (r + hash(r + 9, c + 41)) * cell + fall;
+        g.fillStyle = `rgba(235,246,255,${(0.16 + 0.34 * h).toFixed(3)})`; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill();
+      }
+    },
+    mid(g, v) {
+      const sy = 520, r0 = Math.floor(v.y0 / sy) - 1, r1 = Math.ceil(v.y1 / sy) + 1;
+      for (let r = r0; r <= r1; r++) {
+        const x = 240 + 300 * (((r % 2) + 2) % 2), y = r * sy;
+        g.fillStyle = 'rgba(70,190,140,0.10)';
+        for (let k = 0; k < 3; k++) { const w = 95 + 55 * k, y0 = y + 105 * k; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + w, y0 + 165); g.lineTo(x - w, y0 + 165); g.closePath(); g.fill(); }
+        g.fillRect(x - 22, y + 375, 44, 60);
+      }
+    },
+  };
   /** Neonröhre entlang pts (Breite w wie die Bahn): Glühen in der Farbe, dunkler Kern, feine weiße Innenlinie. */
   function neonTube(g, pts, w, col, a = 1) {
     g.save(); g.globalAlpha = a; g.lineJoin = 'round'; g.lineCap = 'round';
@@ -3992,7 +4020,21 @@
       if (x1 + 40 < v.x0 || x0 - 40 > v.x1 || y1 + 40 < v.y0 || y0 - 40 > v.y1) continue;
       if (wall) { neonTube(g, t.pts, t.w, NEON.wall, 0.55); continue; }
       neonTube(g, t.pts, t.w, t.pts[0][1] === top ? NEON.lm : i % 2 ? NEON.mg : NEON.cy);
+      if (NEON.snow) neonSnow(g, t.pts, t.w);
     }
+  }
+  /** Schnee auf einem Boden (neonXmas): weiße Kante mit Häufchen auf der Oberseite. */
+  function neonSnow(g, pts, w) {
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#f4faff'; g.fillStyle = '#f4faff'; g.lineWidth = 6;
+    g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y - w / 2 + 1) : g.moveTo(x, y - w / 2 + 1))); g.stroke();
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i], L = Math.hypot(bx - ax, by - ay), a = Math.atan2(by - ay, bx - ax), n = Math.floor(L / 38);
+      for (let k = 0; k < n; k++) {
+        const h = hash(Math.round(ax) + k * 7, Math.round(ay) + 3), f = (k + 0.2 + 0.6 * h) / n;
+        g.beginPath(); g.ellipse(ax + (bx - ax) * f, ay + (by - ay) * f - w / 2 + 3, 9 + 11 * h, 3 + 3.5 * h, a, 0, TAU); g.fill();
+      }
+    }
+    g.restore();
   }
   /** Bewegte Teile und Zonen in Neon: Aufwind-Säulen (steigende Pfeile), Querstrom (Pfeile zur Seite),
    *  Klappen des Startregals, Tor vor dem Ausgang (verblasst beim Öffnen), Drehkreuz. */
@@ -5898,6 +5940,16 @@
     }
     g.restore();
   }
+  /** Namensschild einer Kader-Murmel (cm.tag, Sonderfolge Geburtsmonate): aufrecht über der unteren Hälfte. */
+  function castTag(g, x, y, r, tag) {
+    const w = r * 2.12, h = r * 0.98, cy = y + r * 0.62;
+    g.save(); g.fillStyle = '#ffffff'; g.strokeStyle = '#14122a'; g.lineWidth = Math.max(1.2, r * 0.09);
+    g.beginPath(); g.roundRect(x - w / 2, cy - h / 2, w, h, h * 0.3); g.fill(); g.stroke();
+    g.fillStyle = '#14122a'; g.font = `900 ${(r * 0.92).toFixed(1)}px ${S.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    g.fillText(tag, x, cy + r * 0.05, w * 0.92);
+    g.restore();
+  }
   function marble(g, x, y, r, name, color, spin, o = {}) {
     // Kader der Murmel-Liga (o.cm, Eintrag aus cast.js): Muster, Metallglanz und Augen; ohne o.cm alles wie bisher
     const CM = o.cm || null, PAT = !!(CM && CM.pat);
@@ -5939,8 +5991,10 @@
     g.save(); g.translate(x - r * 0.36, y - r * 0.42); g.rotate(-0.62); g.fillStyle = 'rgba(255,255,255,0.92)';
     g.beginPath(); g.ellipse(0, 0, r * 0.27, r * 0.15, 0, 0, TAU); g.fill(); g.restore();
     g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.ellipse(x + r * 0.38, y + r * 0.4, r * 0.12, r * 0.07, -0.6, 0, TAU); g.fill();
-    if (CM) castEyes(g, x, y, r, o, gold ? '#c48d1f' : silver ? '#8f9aa3' : base);
-    else if (toon) eyes(g, x, y, r, o);
+    if (CM) {
+      castEyes(g, x, CM.tag ? y - r * 0.3 : y, r, o, gold ? '#c48d1f' : silver ? '#8f9aa3' : base);
+      if (CM.tag) castTag(g, x, y, r, CM.tag);
+    } else if (toon) eyes(g, x, y, r, o);
     if (o.danger) {
       const k = o.danger;
       g.save(); g.shadowColor = 'rgba(255,60,45,0.95)'; g.shadowBlur = r * 0.6;

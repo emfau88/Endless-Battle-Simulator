@@ -27,7 +27,7 @@ gezeichnet). Läuft: Stopp 1,
 das Urteil des Nutzers zu Bilderbogen und Probe. Offen in dieser Reihenfolge (Vorgabe des Nutzers vom 12.12.2026,
 zuerst nur Shorts): J3 Wurm, J6 Short WORM TOWER, J5, J7; danach die langen Videos J4, J4b, J8.
 **Neu am 13.12.2026:** Davor kommen drei neue Bühnen, damit sich die Shorts schon im ersten Bild unterscheiden: J9
-THE MAP IS BURNING, J10 THE LAVA IS RISING, J11 SNAKE PIT (Jagd-Plan, Abschnitt 13). **Erledigt:** J9 (Short THE MAP IS
+THE MAP IS BURNING, J10 THE LAVA IS RISING, J11 SNAKE PIT (Jagd-Plan, Abschnitt 13). **Erledigt:** Sonderfolge Geburtsmonate auf der Lava-Leiter (`lavamonths`, 22.12., Probe fertig, ganzer Export offen); J9 (Short THE MAP IS
 BURNING, Papier brennt ab, in Arbeit bis Stopp 5), nachgebessert am 13.12.: Kamera folgt dem Blatt, neue Schutzzone für
 alle Shorts (Jagd-Plan, Abschnitt 13); zweite Nachbesserung am 14.12.: Funkenflug und Duell am Tor, damit das Ende offen
 bleibt. J10 (Short THE LAVA IS RISING, Neon, Lava steigt, Flucht nach oben über Aufwind-Säulen, in Arbeit bis Stopp 6)
@@ -75,6 +75,14 @@ ganzer Export und Veröffentlichung am 25.12. **Offen:** Hörurteil, Pull Reques
 [Bericht](LANGVIDEO_CATS_DOGS_CASTLES_2026-12-26.md)). **Erledigt:** Regeln, einstürzende Mauern, 3D-Tal mit vier Jahreszeiten, elf
 Ereignisse, Bildregie, Finale, 27 Klänge, Lauf gewählt (rund 7:25 min), Bilder und Probe, Freigabe,
 ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil, Pull Request zusammenführen.
+
+**Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
+Pläne; für [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (R51) am 18.12. Vorschau (Weg A gewählt) und Pakete O2
+bis O5 ([Bericht](LANGVIDEO_ONE_BY_ONE_2026-12-18.md), Seed 196, 4:32 min). **Läuft:**
+[THE AVALANCHE im Winter](LANGVIDEO_AVALANCHE_PLAN_2026-12-15.md) (R50) und Stopp 2 von ONE BY ONE (Urteil des
+Nutzers). **Offen:** ganzer Export von ONE BY ONE (O6), nur auf Auftrag.
+**Neu am 23.12.2026:** Langvideo Geburtsmonate (R52, [Bericht](LANGVIDEO_GEBURTSMONATE_2026-12-23.md)) gebaut, Seed 38 mit Los 18.
+**Erledigt:** Freigabe des Nutzers und ganzer Export. **Offen:** Pull Request zusammenführen.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;

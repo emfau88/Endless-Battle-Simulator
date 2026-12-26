@@ -451,7 +451,7 @@ Abschnitt 2:
 
 | Paket | Rennform | Erstes Video |
 |---|---|---|
-| **B28** | **ONE BY ONE** (F2): Ein-Bild-Etappen aus der Galerie von Welle 2, Karte beim Aus. Kleinster Aufwand, deshalb zuerst. | lang, 14 Murmeln, 13 Etappen; Short mit 8 und 5 |
+| **B28** | Seit 15.12.2026 im eigenen [Plan](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (24 Murmeln, 21 Räume). **ONE BY ONE** (F2): Ein-Bild-Etappen aus der Galerie von Welle 2, Karte beim Aus. Kleinster Aufwand, deshalb zuerst. | lang, 14 Murmeln, 13 Etappen; Short mit 8 und 5 |
 | **B29** | **ESCAPE** (F3, Masterplan L9): seit 12.12.2026 im eigenen [Jagd-Plan](LIGA_JAGD_PLAN_2026-12-12.md) ausgeführt (Pakete J0 bis J8). Die drei Vorschaubilder sind da, auf Wunsch des Nutzers mit Wurm, Gewitterwolke und Schleim-Murmeln statt Lava, Walze und Dominos. | Short STORM TOWER, dann WORM VALLEY (lang) |
 | **B30** | **LAST MARBLE STANDING** (F4): Wertung Überleben, drei Arenen. | Short mit einer Arena |
 | **B31** | **THE CLIMB** (F8): Grundriss Aufstieg. | Short |
