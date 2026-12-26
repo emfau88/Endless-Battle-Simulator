@@ -165,5 +165,5 @@ const CAST = [
 HATS.captain = (g, r, c) => { g.mat(MAT.soft).col(c).lathe([[r * 0.98, 0], [r * 1.02, r * 0.28], [r * 1.34, r * 0.72], [r * 1.2, r * 0.92], [0, r * 1.02]], 24); g.col('#16233f').lathe([[r * 1.0, -0.02], [r * 1.04, r * 0.28]], 24, true); g.at(0, 0, r * 0.85, (q) => q.rx(0.3).size(1, 0.14, 1).ball(0, 0, 0.08, r * 0.75, r * 0.5, r * 0.55, 14, 6)); g.mat(MAT.gold).col('#ffcf4a').at(0, r * 0.5, r * 1.12, (q) => { q.ring(0.045, 0.018, 12, 6); q.rx(Math.PI / 2); q.tube([[0, -0.02, 0.05, 0.018], [0, -0.02, -0.12, 0.018]], 6).tube([[-0.08, -0.02, 0.06, 0.016], [0, -0.02, 0.11, 0.016], [0.08, -0.02, 0.06, 0.016]], 6); }); };
 const figure = (team, i) => { const g = new Geo(), [kind, o] = CAST[team][i], piv = SPECIES[kind](g, o); return { g, piv, kind }; };
 
-Object.assign(B, { Geo, MAT, PART, CAST, SPECIES, HATS, figure, eyes, mouth, hash, lin, blend, shade, norm, cross, sub });
+Object.assign(B, { Geo, MAT, PART, CAST, SPECIES, HATS, figure, eyes, mouth, cheeks, shades, scarf, hash, lin, blend, shade, norm, cross, sub });
 })();

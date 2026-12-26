@@ -267,6 +267,12 @@ bitgleich geblieben: `bd1-place-0`, `bd1-place-1`, `bd1-bonk`, `bd1-slip`, `bd1-
 `bd1-firework`, `bd1-layer`, `bd1-lead`, `bd1-news`, `bd1-impact`, `bd1-fall`, `bd1-snap`, `bd1-yip`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
 Zuordnung in `src/scenarios/buildoff.js`.
 
+Nachtrag 26.12.2026 (CATS VS DOGS: WHOSE CASTLE SURVIVES?): 27 Klänge am Ende angehängt, eigene Vorsilbe `cd1-`, die 101 Dateien davor
+sind bitgleich geblieben: `cd1-twang`, `cd1-heave`, `cd1-stone-0`, `cd1-stone-1`, `cd1-topple`, `cd1-crash`, `cd1-goat`, `cd1-gallop`,
+`cd1-ram`, `cd1-mole`, `cd1-thunder`, `cd1-gift`, `cd1-trap`, `cd1-stork`, `cd1-slap`, `cd1-woof`, `cd1-wag`, `cd1-boing`, `cd1-meow`,
+`cd1-paw`, `cd1-bark`, `cd1-eek`, `cd1-snow`, `cd1-gary`, `cd1-garyhappy`, `cd1-flagdrop`, `cd1-flagfall`, alle nur Synthese (eigenes Werk,
+keine Aufnahme, nichts aus dem Netz). Zuordnung in `src/scenarios/castles.js`.
+
 Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--check` (vergleicht die Prüfsummen in
 `MARBLE_KIT_AUDIO.json`; dort stehen je Datei Quellen samt Prüfsumme, Anteile, Tiefpass, Länge und Spitze). Die
 Zuordnung Ereignis → Klang und das feste Mischprofil stehen in `src/scenarios/knockout/marblekit.js`; ein Level schaltet
