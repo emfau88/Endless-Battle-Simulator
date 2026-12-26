@@ -152,6 +152,8 @@ beide Seiten gleich, am Lauf selbst ist nichts nachgeholfen.
 - **Vorschaubild B:** trauriger CHONK im Karton, Pfeil, Raumschiff, „LV 1“ und „LV 6“.
 - Hochgeladen ist A, weil man es sofort versteht. B bleibt für einen Vergleichstest in Studio, sobald das Video öffentlich ist.
   Beide zeigen nur, was im gewählten Lauf vorkommt.
+- **Abspann:** zwei Videokarten von 8:28 bis zum Ende in den freien Rahmen des Siegerbildes. Der untere Rahmen reicht etwa
+  4 % der Bildhöhe tiefer, als YouTube Karten zulässt; bei einem nächsten Schlussbild beide Rahmen etwas höher setzen.
 - **Short zur Ankündigung (C9):** 20 bis 25 Sekunden, ein bis zwei Tage vorher, eigenes Layout in 9:16. Er endet kurz vor
   einer Entscheidung und verlinkt direkt auf das Langvideo.
 
