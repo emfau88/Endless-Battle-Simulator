@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 26.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R57: **Langvideo CATS VS DOGS: WHOSE CASTLE SURVIVES?** (neues Szenario `castles`, in Arbeit). Belagerung zweier Tierburgen in 3D: elf Ereignisse von der Riesenziege bis zum Drachen, einstürzende Türme mit liegenbleibenden Trümmern, vier Jahreszeiten, 24 verschiedene Baumeister, Maus GARY; 27 neue Klänge. 260 Kriege gerechnet, Seed 202 mit neunzehn Führungswechseln, rund 7:25 min. Ganz exportiert und für den 24.01.2027 geplant | (dieser PR) | [Bericht](LANGVIDEO_CATS_DOGS_CASTLES_2026-12-26.md) |
+
 ## 25.12.2026
 
 | Was | Commit | Bericht |
