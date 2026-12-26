@@ -204,6 +204,7 @@
       // SNAKE PIT (J11, Draufsicht): Zeichnung in levels/arena-art.js, meldet die Optik 'sand' an
       if (sim.level.arena && EBS.KnockoutArenaArt) EBS.KnockoutArenaArt.install(A);
       if (sim.level.santa && EBS.KnockoutSantaArt) EBS.KnockoutSantaArt.install(A);
+      if (sim.level.xmas) EBS[`Knockout${sim.level.xmas}Art`].install(A);                              // weitere Weihnachts-Shorts
       this.px = this.scale * sim.cam.o.zmax;                         // Bildpunkte je Welt-Einheit in den Kacheln
       this.tracks = st.tracks.map((tr) => ({ tr, b: boxOf(tr.pts, tr.w * 2 + 24) }));
       this.pegBox = st.pegs.map((p) => ({ p, b: { x0: p.x - p.rad - 12, y0: p.y - p.rad - 12, x1: p.x + p.rad + 12, y1: p.y + p.rad + 12 } }));
@@ -280,7 +281,7 @@
       const paper = !!sim.level.paper, bz = sim.hunter && sim.hunter.kind === 'burn' ? sim.hunter : null;
       // Lava steigt (J10): Bahnen als Neonröhren statt der Kacheln, Hitze über der Lava, die Lava vor den Murmeln
       const lava = !!sim.level.lava, lz = sim.hunter && sim.hunter.kind === 'lava' ? sim.hunter : null;
-      const SA = sim.level.santa ? EBS.KnockoutSantaArt : null;                                            // Weihnachts-Short (levels/santa-art.js)
+      const SA = sim.level.santa ? EBS.KnockoutSantaArt : sim.level.xmas ? EBS[`Knockout${sim.level.xmas}Art`] : null;                                            // Weihnachts-Short (levels/santa-art.js)
       if (SA) SA.back(g, sim, v);
       if (arena) AR.back(g, sim, this);
       else if (lava) { if (lz) A.lavaHeat(g, lz, sim, v); A.neonStage(g, sim, v); }
@@ -779,6 +780,7 @@
       // Murmel-Liga (Bauplan B2): eigene Anzeige im Short, gewählt vom Level (hud) oder für eine Vorschau per Parameter
       const hud = sim.cfg.hud || lv.hud;
       if (lv.santa) { EBS.KnockoutSantaArt.overlay(this, g); return; }
+      if (lv.xmas) { EBS[`Knockout${lv.xmas}Art`].overlay(this, g); return; }
       if (short && sim.hunt) { this.huntShort(g); return; }             // Jagd im Short (J2): nur Regelzeile, Marke, Karten
       if (short && hud && hud !== 'classic') { this.ligaOverlay(g, since, alive, hud); return; }
       if (!short && sim.hunt) { this.huntOverlay(g, alive, podium); return; }

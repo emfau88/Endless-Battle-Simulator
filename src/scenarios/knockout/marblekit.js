@@ -83,6 +83,9 @@
       if (w === 'ROCKET') return ['kit_pickup', 'kit_rocket'];
       if (w === 'BOING') return ['kit_spring'];
       if (w === 'SWAP') return ['kit_pickup', 'kit_whoosh'];                                             // Geschenke (levels/santa.js)
+      if (w === 'NICE') return ['kit_pickup'];                                                           // Urteil (levels/naughty.js)
+      if (w === 'ZAPPED') return ['cue_zap'];                                                            // kaputte Lampe (levels/xmastree.js)
+      if (w === 'COOKIE') return ['kit_gulp', 'kit_boost'];
       if (w === 'BOUNCE' || w === 'SPEED STRIP') return [];                                              // Trampolin klingt schon selbst
     }
     if (note.kind === 'bad' && note.what === 'CRUMBLE') return ['kit_crumble'];

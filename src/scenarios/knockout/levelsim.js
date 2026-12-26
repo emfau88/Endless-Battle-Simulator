@@ -1330,6 +1330,8 @@
       }
       // SANTA IS DROPPING GIFTS (levels/santa.js): eigene Kamera, das ganze Feld im sicheren Bereich
       if (this.level.santa) return EBS.KnockoutSanta.focus(this);
+      // Weitere Weihnachts-Shorts (level.xmas: Name des Bausteins, levels/naughty.js und xmastree.js): eigene Kamera
+      if (this.level.xmas) return EBS['Knockout' + this.level.xmas].focus(this);
       const span = this.format === 'long' ? this.W : this.H, look = this.R.look * span;
       // Gewitterwolke (J2, Plan Abschnitt 5): Die Kante steht von Anfang an fest bei 20 % (Hochformat) bzw. 30 %
       // (Querformat) der Bildhöhe, das Startregal darunter; die Kamera folgt ihr ohne Ruhezone (hold), damit die Wolke
