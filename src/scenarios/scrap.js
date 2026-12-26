@@ -1,7 +1,7 @@
 /* Scrap Wars: source Canvas renderer + native episode/config/audio integration. */
 (function () {
   'use strict';
-  const { Episode, normalizeParams, layout } = EBS.Scrap;
+  const { createEpisode, normalizeParams, layout } = EBS.Scrap;
   const FONT = '"Segoe UI", Arial, sans-serif';
   const text = (g, value, x, y, size, color = '#e0e9e9', align = 'left', weight = 700) => {
     g.font = `${weight} ${size}px ${FONT}`; g.fillStyle = color;
@@ -1146,6 +1146,8 @@
     }
     destroy() { this.materialFloor=null;this.arena.destroy(); this.arenaCanvas.width = this.arenaCanvas.height = 1; super.destroy(); }
   }
+  EBS.ScrapRender = { ArenaRenderer, ScrapRenderer };
+  const isCup = p => !!p && p.episodeMode === 'cup';
   /* Ton „soft-v1“ (R40, T2): die gewählte Hörprobe B2 „sauber“ mit leisem Wind. Fester Pegel ohne Lautheits-
    * Einmessung; der Mischplan lässt nur die wichtigen Klänge durch. Die Dateien baut scripts/build-scrap-audio.mjs,
    * Pegel als Dezibel-Stufen auf lautheitsgleichen Klängen. Fehlt der Schalter, bleibt der bisherige Ton. */
@@ -1172,19 +1174,27 @@
       crate_land: { label: 'Kiste landet', samples: b2('crate-land'), gain: softDb(-11) },
       crate_break: { label: 'Kiste bricht auf', samples: b2('crate-break'), gain: softDb(-11) },
     } };
+  // Pokal: dieselben Klänge, dazu Auftritt, Ausbauteil und Punkt aus vorhandenen Dateien (tief gestimmt, nichts Helles)
+  const CUP_AUDIO = { ...SOFT_AUDIO, events: { ...SOFT_AUDIO.events,
+    cup_step: { label: 'Auftritt', samples: b2('crate-land'), gain: softDb(-7), semis: -3 },
+    cup_part: { label: 'Ausbauteil', samples: b2('drop'), gain: softDb(-6), semis: -2 },
+    cup_note: { label: 'Punkt und Siegertöne', samples: b2('pickup'), gain: softDb(-9),
+      variant: 'note', variants: { 0: { semis: -7 }, 1: { semis: -3 }, 2: { semis: 0 }, 3: { semis: 5 } } },
+  } };
   // Rangfolge bei gleichem Zeitpunkt; ko und blast sind immer hörbar. Schritte = 1/60 s.
-  const SOFT_RANK = { ko: 0, blast: 2, break: 3, hit: 4, rocket: 5, blaster: 6, cover_hit: 7, pickup: 8, upgrade: 8, drop: 9, crate_land: 9, crate_break: 9 };
+  const SOFT_RANK = { ko: 0, blast: 2, break: 3, hit: 4, rocket: 5, blaster: 6, cover_hit: 7, pickup: 8, upgrade: 8, drop: 9, crate_land: 9, crate_break: 9, cup_step: 1, cup_part: 1, cup_note: 1 };
   const SOFT_MIX = { minorWindow: 30, minorMax: 2, blasterWindow: 60, blasterMax: 3, blasterGap: 14, duckSteps: 18, duck: .5, pan: .35 };
   // Vollständige Entscheidungen in Zeitfolge: Nichts Späteres ändert eine frühere Entscheidung.
   function softMixPlan(events, { cfg, world }) {
     if (cfg.params.soundMix !== 'soft-v1') return null;
+    const table = (isCup(cfg.params) ? CUP_AUDIO : SOFT_AUDIO).events;
     const clamp = EBS.util.clamp, volume = cfg.video.volume || {}, decisions = new Map(), candidates = [], M = SOFT_MIX;
     const stats = { total: events.length, audible: 0, unmapped: 0, muted: 0, densitySuppressed: 0, blasterSuppressed: 0, ducked: 0 };
     for (const e of events) {
       if (!Number.isInteger(e.seq) || !Number.isFinite(e.step) || decisions.has(e.seq)) throw new Error('Scrap: ungültiges Tonereignis.');
       const x = Number.isFinite(e.x) ? e.x : world.w / 2, decision = { seq: e.seq, gain: 0, pan: clamp((x / world.w - .5) * 2 * M.pan, -M.pan, M.pan) };
       decisions.set(e.seq, decision);
-      if (!Object.hasOwn(SOFT_AUDIO.events, e.type)) { stats.unmapped++; continue; }
+      if (!Object.hasOwn(table, e.type)) { stats.unmapped++; continue; }
       if (volume[e.type] === 0 || volume.master === 0) { stats.muted++; continue; }
       candidates.push(e);
     }
@@ -1213,17 +1223,18 @@
     supportsCamera: false,
     defaults: { rulesVersion: 'v3', episodeMode: 'endless', arena: 'yard', workshop: false, repeatRounds: true, endPauseSec: 3, soundMix: 'classic', layout: 'standard', items: 'classic' },
     controls: [
-      { key: 'episodeMode', label: 'Format', type: 'select', options: [['endless', 'Freie Videolänge'], ['tournament', 'Turnier · 8 Runden + Finale']], restart: true },
-      { key: 'rulesVersion', label: 'Arena / Kampfregeln', type: 'select', enabled: p => p.arena !== 'sunshine' || p.rulesVersion === 'v4', options: [['v4', 'Taktik-Arena · Startkisten, Zielwahl, Wegfindung'], ['v3', 'Große Arena · Holz, Stein, Beton'], ['v2', 'Bisherige Arena · flüssiger Kampf'], ['classic', 'Originalprototyp']], restart: true },
-      { key: 'arena', label: 'Arena', type: 'select', options: [['yard', 'Scrapyard · ausgewogen'], ['foundry', 'Foundry · Deckungsgassen'], ['crossroads', 'Crossroads · offenes Zentrum'], ['sunshine', 'Sunny Yard · Tageslicht / Deckungsgassen']], restart: true },
+      { key: 'episodeMode', label: 'Format', type: 'select', options: [['endless', 'Freie Videolänge'], ['tournament', 'Turnier · 8 Runden + Finale'], ['cup', 'Pokal · 4 Arenen, Werkstatt, Finale']], restart: true },
+      { key: 'rulesVersion', label: 'Arena / Kampfregeln', type: 'select', enabled: p => !isCup(p) && (p.arena !== 'sunshine' || p.rulesVersion === 'v4'), options: [['v4', 'Taktik-Arena · Startkisten, Zielwahl, Wegfindung'], ['v3', 'Große Arena · Holz, Stein, Beton'], ['v2', 'Bisherige Arena · flüssiger Kampf'], ['classic', 'Originalprototyp']], restart: true },
+      // Im Pokal wechselt die Arena von selbst
+      { key: 'arena', label: 'Arena', type: 'select', enabled: p => !isCup(p), options: [['yard', 'Scrapyard · ausgewogen'], ['foundry', 'Foundry · Deckungsgassen'], ['crossroads', 'Crossroads · offenes Zentrum'], ['sunshine', 'Sunny Yard · Tageslicht / Deckungsgassen']], restart: true },
       // Short: nur Taktik-Arena auf Sunny Yard und nur im Hochformat; sonst bleibt das normale Bild.
-      { key: 'layout', label: 'Bildaufbau', type: 'select', enabled: p => p.rulesVersion === 'v4' && p.arena === 'sunshine',
+      { key: 'layout', label: 'Bildaufbau', type: 'select', enabled: p => !isCup(p) && p.rulesVersion === 'v4' && p.arena === 'sunshine',
         options: [['standard', 'Normal · Kopfleiste, ganze Arena'], ['short', 'Short · kleine Karte, ohne Kopfleiste, eine Runde (nur Hochformat)']], restart: true },
       // Raketen-Regeln: nur Taktik-Arena. Im Short gelten sie immer.
-      { key: 'items', label: 'Waffen', type: 'select', enabled: p => p.rulesVersion === 'v4' && p.layout !== 'short',
+      { key: 'items', label: 'Waffen', type: 'select', enabled: p => !isCup(p) && p.rulesVersion === 'v4' && p.layout !== 'short',
         options: [['classic', 'Klassisch · Startwaffen und zwei Stationen'], ['rockets', 'Nur Raketen · Blaster lädt nach, Raketen von den zwei Stationen']], restart: true },
       { key: 'workshop', label: 'Werkstatt (experimentell, ein Modul je Roboter)', type: 'check', enabled: p => p.episodeMode === 'tournament', restart: true },
-      { key: 'repeatRounds', label: 'Weitere Runden spielen', type: 'check', enabled: p => p.episodeMode !== 'tournament', restart: true },
+      { key: 'repeatRounds', label: 'Weitere Runden spielen', type: 'check', enabled: p => p.episodeMode === 'endless' || p.episodeMode === undefined, restart: true },
       { key: 'endPauseSec', label: 'Ergebnis zeigen', type: 'range', min: 2, max: 8, step: 1, restart: true, format: v => `${v} s` },
       // Nur Ton im Export; der Neustart baut die Lautstärkeregler für die gewählte Klangtabelle neu auf.
       { key: 'soundMix', label: 'Ton', type: 'select', options: [['soft-v1', 'Weich · klare Klänge, leiser Wind, feste Mischung'], ['classic', 'Bisheriger Ton · auf −14 LUFS eingemessen']], restart: true, resetMix: true },
@@ -1233,15 +1244,16 @@
     normalizeParams: p => { const n = normalizeParams(p); return { ...n, layout: n.layout || 'standard', items: n.items || 'classic', soundMix: soundMixOf(p) }; },
     durationLabel: cfg => normalizeParams(cfg.params).layout === 'short'
       ? { pending: 'Ablauf des Shorts wird berechnet …', complete: 'Automatisch: eine Runde bis zum Sieg und 2,5 Sekunden Abspann.' } : null,
-    audioForParams(p) { return soundMixOf(p) === 'soft-v1' ? SOFT_AUDIO : this.audio; },
+    audioForParams(p) { return soundMixOf(p) === 'soft-v1' ? isCup(p) ? CUP_AUDIO : SOFT_AUDIO : this.audio; },
     createAudioMixPlan: softMixPlan,
     hasNaturalDuration: cfg => EBS.Scrap.hasNaturalEnd(cfg),
     createExportPlan: EBS.Scrap.createExportPlan,
-    create: ctx => new Episode(ctx),
-    createRenderer: ctx => new ScrapRenderer(ctx),
+    create: ctx => createEpisode(ctx),
+    createRenderer: ctx => isCup(ctx.sim.cfg) ? new EBS.ScrapCupRenderer(ctx) : new ScrapRenderer(ctx),
     // L1 · Kapitel für die Videobeschreibung: je Runde der Startzeitpunkt im Video. Ein einzelner Start (Short,
     // eine Runde) ergibt keine Kapitel. Der Export schreibt die Liste in die JSON-Begleitdatei.
     chapters(sim) {
+      if (isCup(sim.cfg)) return sim.chapters();
       const tournament = sim.cfg.episodeMode === 'tournament';
       const list = sim.roundStarts.map(r => ({ timeSec: Number((r.step / 60).toFixed(3)), title: tournament && r.round === 8 ? 'Round 8 – Final' : `Round ${r.round}` }));
       return list.length > 1 ? list : null;
