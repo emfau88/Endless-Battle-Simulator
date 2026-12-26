@@ -54,7 +54,8 @@ ganzer Export und Planung für den 29.12. **Offen:** Pull Request zusammenführe
 
 **Neu am 24.12.2026:** Plan für [drei Langvideos](LANGVIDEOS_PLAN_2026-12-24.md) (R53): Belastungstests mit Murmeln,
 Runden-Timer und Roboter-Pokal. **Erledigt:** Plan, Freigabe, Langvideo HOW MANY MARBLES IS TOO MANY? mit ganzem Export
-([Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md)). **Läuft:** Timer und Pokal, Stand im Plan, Abschnitt 0. **Offen:** Freigabe zur
+([Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md)) und Roboter-Pokal mit ganzem Export ([Bericht](SCRAP_POKAL_2026-12-24.md)).
+**Läuft:** Timer, Stand im Plan, Abschnitt 0. **Offen:** Freigabe zur
 Veröffentlichung, Pull Requests zusammenführen.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
