@@ -29,6 +29,12 @@ class Rubble {
   wake(p, r) { for (const b of this.list) if (b.rest && b.gone < 0 && b.p[1] > p[1] - 0.1 && Math.hypot(b.p[0] - p[0], b.p[1] - p[1], b.p[2] - p[2]) < r) { b.rest = false; b.still = 0; } }
   /** An Stelle p steht jetzt wieder ein Burgstein: Trümmer darin weichen. */
   clear(p, big) { for (const b of this.list) if (b.gone < 0 && Math.hypot(b.p[0] - p[0], b.p[1] - p[1], b.p[2] - p[2]) < (big ? 1.7 : 0.8)) { if (b.rest || big) b.gone = 0; } }
+  /** Liegt unter dem ruhenden Stein noch etwas: Boden, Burgstein oder ein anderes Trümmerteil? */
+  _held(b, near) {
+    if (b.p[1] < b.r + 0.35) return true; const q = this.war.teams[b.p[0] < 0 ? 0 : 1], u = CX - q.s * b.p[0], y = b.p[1] / BH - 0.5, ok = (x, py, z) => Math.abs(x - b.p[0]) < 0.96 && Math.abs(z - b.p[2]) < 0.96 && b.p[1] - py > 0.2 && b.p[1] - py < 1.45;
+    for (let i = -1; i <= 1; i++) for (let j = -2; j <= 0; j++) for (let k = -1; k <= 1; k++) { const id = at(Math.round(u) + i, Math.round(y) + j, Math.round(b.p[2]) + k); if (id < 0 || q.placed[id] < 0) continue; const c = CELLS[id]; if (ok(q.s * (CX - c.u), (c.y + 0.5) * BH, c.z)) return true; }
+    return near(b, (o) => o !== b && o.gone < 0 && ok(o.p[0], o.p[1], o.p[2]));
+  }
   _cell(q, b) {
     // Stehende Steine der Burg: nächster Punkt des Quaders zur Kugel
     const s = q.s, u = CX - s * b.p[0], y = b.p[1] / BH - 0.5, z = b.p[2], R = b.r; if (Math.abs(u) > 6.4 || z < -6 || z > 3.4 || y > 13) return; const u0 = Math.round(u), y0 = Math.round(y), z0 = Math.round(z), span = b.m === 3 ? 2 : 1;
@@ -44,7 +50,9 @@ class Rubble {
   }
   step(dt) {
     const L = this.list, war = this.war, grid = new Map(), key = (x, y, z) => ((Math.floor(x) + 60) * 4096 + (Math.floor(z) + 60)) * 32 + clamp(Math.floor(y), 0, 30); for (const b of L) if (b.gone < 0) { const k = key(b.p[0], b.p[1], b.p[2]), g = grid.get(k); if (g) g.push(b); else grid.set(k, [b]); }
+    const near = (b, f) => { const x = Math.floor(b.p[0]), y = Math.floor(b.p[1]), z = Math.floor(b.p[2]); for (let i = -1; i <= 1; i++) for (let j = -2; j <= 0; j++) for (let k = -1; k <= 1; k++) { const g = grid.get(key(x + i, y + j, z + k)); if (g && g.some(f)) return true; } return false; }; this.tick = (this.tick || 0) + 1;
     for (const b of L) {
+      if (b.rest && b.gone < 0 && (b.n + this.tick) % 9 === 0 && !this._held(b, near)) { b.rest = false; b.still = 0; b.go = war.t; }
       if (b.gone >= 0 || b.rest) continue; b.v[1] -= G * dt; for (let i = 0; i < 3; i++) b.p[i] += b.v[i] * dt; const wl = Math.hypot(b.w[0], b.w[1], b.w[2]); if (wl > 1e-4) b.q = qnorm(qmul(qaxis(b.w[0], b.w[1], b.w[2], wl * dt), b.q));
       this._cell(war.teams[b.p[0] < 0 ? 0 : 1], b); const bx = Math.floor(b.p[0]), by = Math.floor(b.p[1]), bz = Math.floor(b.p[2]); let touch = false;
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const g = grid.get(key(bx + i, by + j, bz + k)); if (!g) continue; for (const o of g) { if (o === b || o.gone >= 0) continue; const dx = b.p[0] - o.p[0], dy = b.p[1] - o.p[1], dz = b.p[2] - o.p[2], R = (b.r + o.r) * 0.94, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= R * R || d2 < 1e-9) continue; const d = Math.sqrt(d2), n = [dx / d, dy / d, dz / d], hit = this._bounce(b, n, (R - d) * (o.rest ? 0.9 : 0.5), 0.18, 0.8); touch = touch || n[1] > 0.45; if (hit > 3.2 && o.rest) { o.rest = false; o.still = 0; o.v = [-n[0] * hit * 0.4, 0.6, -n[2] * hit * 0.4]; } } }
@@ -52,7 +60,7 @@ class Rubble {
       let up = 1, low = -1; for (let i = 0; i < 3; i++) { const a = Math.abs(axisOf(b.q, i)[1]); if (a > low) { low = a; up = i; } } const lie = HALF[b.m][up], floor = Math.min(b.r, lie) + (b.r - Math.min(b.r, lie)) * clamp((1 - low) * 4, 0, 1); if (b.p[1] < floor) { const h = this._bounce(b, [0, 1, 0], floor - b.p[1], 0.3, 0.78); touch = true; if (h > 5 && war.t - this.quietAt > 0.09) { this.quietAt = war.t; war.emit('thud', { team: b.team, x: b.p[0], y: 0, z: b.p[2], p: clamp(h / 12, 0.2, 1) }); } }
       if (Math.abs(b.p[0]) < 2.1 && b.p[2] > -14) b.v[0] += (b.p[0] < 0 ? -1 : 1) * 9 * dt; const sp = Math.hypot(b.v[0], b.v[1], b.v[2]); if (touch && sp < 1.6) {
         const a = axisOf(b.q, up), sg = a[1] < 0 ? -1 : 1, ax = [a[2] * -sg, 0, a[0] * sg], l = Math.hypot(ax[0], ax[2]), ang = Math.asin(clamp(l, 0, 1)); if (l > 1e-4) b.q = qnorm(qmul(qaxis(ax[0], 0, ax[2], ang * Math.min(1, dt * 9)), b.q)); for (let i = 0; i < 3; i++) b.w[i] *= Math.max(0, 1 - 7 * dt); b.v[0] *= Math.max(0, 1 - 3 * dt); b.v[2] *= Math.max(0, 1 - 3 * dt); b.still += dt; if (sp < 0.45 && ang < 0.03 && b.still > 0.35) { b.rest = true; b.at = war.t; b.v = [0, 0, 0]; b.w = [0, 0, 0]; }
-      } else b.still = 0; if (war.t - b.t > 9 && !b.rest) { b.rest = true; b.at = war.t; }
+      } else b.still = 0; if (touch && war.t - Math.max(b.t, b.go || 0) > 9 && !b.rest) { b.rest = true; b.at = war.t; }
     }
     // Aufräumen: hinter der Burg bald, davor erst, wenn es zu viele werden; Liegendes ohne Halt weckt wake().
     const n = [0, 0]; for (let i = L.length - 1; i >= 0; i--) { const b = L[i]; if (b.gone >= 0) { b.gone += dt; continue; } n[b.team]++; const age = war.t - b.t, back = b.p[2] < -4.8 || Math.abs(b.p[0]) > 19; if (b.rest && (n[b.team] > KEEP || (back && age > 7) || (b.m && b.m !== 1 && age > 12) || age > 70)) b.gone = 0; }
