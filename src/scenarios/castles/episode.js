@@ -81,7 +81,7 @@ class CastlesSimulation {
     }
     const before = r.log.length, n0 = r.upcoming(), was = r.phase; r.step(this.dt); if (n0 && !n0.help) { const n1 = r.upcoming(); for (const x of [3, 2, 1]) if (n1 && n0.in > x && n1.in <= x) this.emit('warn', { p: 1 }); } if (r.log.length > before) { const e = r.log[r.log.length - 1], n = NEWS[e.kind]; if (n) this._chapter(n.chapter); }
     if (was === 'war' && r.phase === 'siege') this._chapter('No More Repairs'); if (r.phase === 'siege' && !this.narrowAt && Math.min(...r.teams.map((q) => q.flag.level)) <= NARROW) { this.narrowAt = r.t; this.emit('narrow'); }
-    if (r.phase === 'won') { const a = r.t - r.wonAt; if (was !== 'won') this._chapter('The Winner'); for (const x of [2.0, 4.4, 7.0, 9.6]) if (a >= x && a - this.dt < x) this.emit('cheer', { x: TEAMS[r.winner].side * CX, y: 8 }); for (let i = 0; i < 12; i++) { const x = 0.55 + i * 0.95; if (a >= x && a - this.dt < x) this.emit('boom', { x: TEAMS[r.winner].side * 9 + (i % 3 - 1) * 8, y: 9, p: 0.7 }); } if (a >= PARTY + END - 1e-9) this.phase = 'end'; }
+    if (r.phase === 'won') { const a = r.t - r.wonAt; if (was !== 'won') this._chapter('The Winner'); if (a >= 1.7 && a - this.dt < 1.7) this.emit('victory', { x: TEAMS[r.winner].side * CX, y: 8 }); for (const x of [2.0, 4.4, 7.0, 9.6]) if (a >= x && a - this.dt < x) this.emit('cheer', { x: TEAMS[r.winner].side * CX, y: 8 }); for (let i = 0; i < 12; i++) { const x = 0.55 + i * 0.95; if (a >= x && a - this.dt < x) this.emit('boom', { x: TEAMS[r.winner].side * 9 + (i % 3 - 1) * 8, y: 9, p: 0.7 }); } if (a >= PARTY + END - 1e-9) this.phase = 'end'; }
   }
   /** Krieg, der gerade zu sehen ist. */
   get view() { return this.part === 'intro' && this.shot >= 0 && this.shot < 3 ? this.tease[this.shot] : this.war; }

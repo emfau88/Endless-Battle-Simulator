@@ -64,7 +64,7 @@ class CastleView extends B.View {
     let FS = S.rigid[1]; FS = swap(FS, 'void main(){\n', UNI + '\nvoid main(){\n'); FS = swap(FS, G, G + SURF); FS = swap(FS, ` if(k==${B.MAT.sea}){\n`, WATER + ` if(k==${B.MAT.sea}){\n`);
     const sky = swap(swap(S.sky[1], 'uniform vec3 uMoon;', 'uniform vec3 uMoon;uniform float uAurora;'), ' o=vec4(c*uFade,1.);}', AURORA + ' o=vec4(c*uFade,1.);}');
     // Steine: Ort und Kennzahl, Drehung, Größe und Kennung, Farbe und Ruß
-    const block = (sh) => { let v = S[sh ? 'blockS' : 'block'][0]; const i = v.indexOf('void main(){'); v = v.slice(0, i).replace('layout(location=6)in vec4 iC;', 'layout(location=6)in vec4 iC;layout(location=7)in vec4 iD;'); return v + QUAT + `void main(){vec3 w=qr(iB,aP*iC.xyz)+iA.xyz;${sh ? 'gl_Position=uLight*vec4(w,1.);' : 'vN=qr(iB,aN);vC=aC*iD.rgb;vO=aP;vX=iC.w;vK=int(floor(aM.x+.5));vR=iA.w;vW=w;vS=uLight*vec4(w,1.);gl_Position=uVP*vec4(w,1.);'}}`; };
+    const block = (sh) => { let v = S[sh ? 'blockS' : 'block'][0]; const i = v.indexOf('void main(){'); v = v.slice(0, i).replace('layout(location=6)in vec4 iC;', 'layout(location=6)in vec4 iC;layout(location=7)in vec4 iD;'); return v + QUAT + `void main(){vec3 w=qr(iB,aP*iC.xyz)+iA.xyz;${sh ? 'gl_Position=uLight*vec4(w,1.);' : 'vN=qr(iB,aN);vK=int(floor(aM.x+.5));vC=(vK==' + MAT.wood + '||vK==' + MAT.gold + ')?aC:aC*iD.rgb;vO=aP;vX=iC.w;vR=iA.w;vW=w;vS=uLight*vec4(w,1.);gl_Position=uVP*vec4(w,1.);'}}`; };
     const rs = swap(S.rigidS[0], `if(k==${B.MAT.sea}||`, `if(k==${MAT.grass}||k==${B.MAT.sea}||`);
     return { ...S, rigid: [S.rigid[0], FS], char: [S.char[0], FS], block: [block(false), FS], blockS: [block(true), S.blockS[1]], rigidS: [rs, S.rigidS[1]], sky: [S.sky[0], sky] };
   }
