@@ -1,7 +1,7 @@
 # Murmel-Liga · Short HOT POTATO (23.12.2026)
 
-Auftrag des Nutzers vom 23.12.2026: Hot Potato für den 26.12. bauen, zuerst nur als Probe. Stand: gebaut, Probe mit Ton
-gezeigt. Ganzer Export und Veröffentlichung sind noch nicht freigegeben.
+Auftrag des Nutzers vom 23.12.2026: Hot Potato für den 26.12. bauen, zuerst nur als Probe. Stand: Probe mit Ton
+gezeigt, am 23.12. freigegeben, ganz exportiert (Seed 168, 24,8 s, 60 fps, Prüfung OK) und für den 26.12. geplant.
 
 ## Umfang
 
