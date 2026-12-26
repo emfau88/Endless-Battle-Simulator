@@ -29,8 +29,16 @@ Die folgenden Szenarien und Varianten sind im aktuellen Code vorhanden. Weitere 
 | **Cloud Wars** (in Arbeit)<br>`cloudwars` | Vier Team-Wolken (Nimbus, Cirrus, Cumulus, Stratus) über einer Landschaft von oben: Sie fressen kleinere Wolken, wachsen, werden zu Gewittern, schießen Blitze und setzen Wälder in Brand; die Feuerwehr rückt aus.<br>**Short** „Which cloud rules the sky?“ mit verdeckter Regie (meist 30–40 s, hochkant). **Langvideo** in Runden mit Punktestand, Tageslauf bis in die Nacht und Wetter (Morgennebel, Hitzewelle, Sturmfront).<br>Beim Fressen zieht ein Sog in Teamfarbe das Opfer zum Stärkeren, Gesichter zeigen Hunger und Schreck. Dörfer mit Dorfplatz und Gärten, strömender Fluss mit Booten, Traktor auf dem Feld, Schafe und Kühe, Autos, Vögel und Lichter bei Nacht; Anzeige voll, schlank, nur Einblendungen (hochkant) oder aus; Texte im Video englisch. [Plan](docs/CLOUD_WARS_PLAN_2026-11-18.md) · [Bericht](docs/CLOUD_WARS_2026-11-18.md) | Short bis zum Sieg (24–60 s) oder freie Dauer; **Clip-Export** |
 | **Endless Burrow** (in Arbeit)<br>`burrow` | Würmer graben sich durch die Erde, von oben gesehen: Sie fressen Gartenfutter (Samen, Beeren, Blätter, Pilze, Larven) und kleinere Würmer und wachsen. Groß frisst Klein; die Beute bleibt als Bröckchen in ihrer Farbe liegen und schlüpft bald klein wieder. Acht Wurmarten mit eigenem Muster, Augen und Extras (Tigerstreifen mit Hörnern, Panzerplatten mit Zangen, Borstenbeine mit Stielaugen …), frische Tunnel verblassen langsam, der Größte trägt eine Krone.<br>**Regler:** Würmer (8–20), Futtermenge, Wachstum. Querformat mit Rangliste „BIGGEST WORMS“, Hochformat ohne Rahmen. Noch ohne Ton und Vorlagen. [Bericht](docs/BURROW_2026-11-25.md) | Freie Dauer; **Clip-Export** |
 | **How Many Is Too Many** (in Arbeit)<br>`toomany` | Sechs Belastungstests: Es kommen immer mehr Murmeln, bis Brücke, Trampolin, Boot, Ballon oder Damm nachgeben; zum Schluss heben sie eine dicke Katze. Drei Antworten zum Mitraten je Test, die Zahl kommt aus der Simulation.<br>**Regler:** ganzes Video oder ein einzelner Test, Seed. Querformat; im Hochformat eingepasst. [Bericht](docs/LANGVIDEO_TOO_MANY_2026-12-24.md) | Automatisch bis zum Ende der Schlusstafel |
+| **4 Kingdoms, 3 Wars, 1 Emperor** (in Arbeit)<br>`empire` | Vier Herrscher führen drei Kriege auf drei 3D-Hexkarten: Flusstal mit Mammutherde, Eismeer mit Krake, Vulkan mit Drache. Je Krieg gibt es Kronen nach Überlebensdauer, am Ende wird gekrönt.<br>**Regler:** ganzes Video oder ein einzelner Teil. Querformat; im Hochformat eingepasst. [Bericht](docs/LANGVIDEO_EMPIRE_2026-12-25.md) | Automatisch bis zum Ende der Krönung |
 
 [![Cloud Wars im Querformat (Runden mit Morgennebel) und im Hochformat (Short)](docs/images/cloudwars.jpg)](docs/images/cloudwars.jpg)
+
+Für ein Langvideo in **Territory Wars** unter „Kartenform“ die **Großkarte · Meteor und Riese (Langvideo 16:9)**
+auswählen und „Karte anwenden“ drücken. Die zugehörige Langvideo-Vorlage lädt Seed 46. Auf 221 Hexfeldern
+tritt ein neutraler Steinriese hinter den Randbergen hervor, verdrängt Truppen und verschwindet am gegenüberliegenden Pass.
+Ein Schatten kündigt den Meteor an, sein Krater sperrt vorübergehend einen Weg zur Zitadelle. Sechsmal reagiert
+ein betroffenes Hauptquartier mit einer kleinen Gesichtsblase. Truppenmärsche laufen lautlos. Mit Ergebnisanzeige dauert die Vorlage **10:04 Minuten**.
+Andere Seeds ergeben andere Verläufe. [Bericht und Zeitpunkte](docs/TERRITORY_GROSSKARTE_2026-11-24.md)
 
 **In Arbeit:** **Marble Factory XL** (`marblexl`) ist eine Produktionslinie mit neun Stationen im Stil der klassischen Kugelfabrik (Waschen, Polieren, Ofen, Farbe, Trocknen, Prüfen, Sortieren). Bewegter Entwurf im Querformat mit fester Übersicht, läuft in Chargen zu 48 Kugeln beliebig lange durch, noch ohne Warteschlangen, Kapitel und Vorlagen; Schalter „Schilder zeigen“ (Standard aus). Stand und Grenzen: [docs/MARBLE_XL_STUFE_1_2026-11-16.md](docs/MARBLE_XL_STUFE_1_2026-11-16.md).
 
@@ -67,7 +75,7 @@ Für jedes Szenario gibt es **Short- und Langvideo-Vorlagen**: normalerweise **1
 | Scrap Wars | [Short](presets/production/scrap-short.json) | [Langvideo](presets/production/scrap-long.json) · [Pokal](presets/production/scrap-cup.json) |
 | Mycelium | [Short](presets/production/mycelium-short.json) | [Langvideo](presets/production/mycelium-long.json) |
 | Pyramid | [Short](presets/production/pyramid-short.json) | [Langvideo](presets/production/pyramid-long.json) |
-| Territory Wars | [Short „Die letzte Krone“](presets/production/territory-short.json) | [Langvideo](presets/production/territory-long.json) |
+| Territory Wars | [Short „Die letzte Krone“](presets/production/territory-short.json) | [Langvideo](presets/production/territory-long.json) · [Großkarte mit Meteor und Riese, 10:04](presets/territory-meteor-riese-lang.json) |
 | Waterpark | [30-s-Short](presets/production/waterpark-short.json) | [10-Minuten-Parktag](presets/production/waterpark-long.json) |
 | Cloud Wars | [Short „Which cloud rules the sky?“](presets/production/cloudwars-short.json) | [10 Minuten Runden](presets/production/cloudwars-long.json) |
 

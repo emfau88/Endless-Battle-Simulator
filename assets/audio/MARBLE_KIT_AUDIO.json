@@ -1079,6 +1079,138 @@
       "seconds": 0.5473,
       "decodedPeak": 0.425033,
       "decodedRms": 0.064784
+    },
+    {
+      "name": "em1-horn",
+      "label": "Kriegshorn (zwei tiefe Töne)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1300,
+      "preEncodePcmSha256": "48ca25aed471d23667950530a85c9c156f2c381f9d50512999321eb9f699f7b7",
+      "oggSha256": "4ba6480fae015fc081e989510084c979f67b001c4829f30869f9009d92b4c7a4",
+      "seconds": 1.9,
+      "decodedPeak": 0.459931,
+      "decodedRms": 0.159691
+    },
+    {
+      "name": "em1-clash-0",
+      "label": "Schilde und Klingen (hell gedämpft)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1700,
+      "preEncodePcmSha256": "faebf1a06af644d1f5ad931a4b9b4c8545e254ab08f9e389a9115709caec804e",
+      "oggSha256": "8869065eb5ef2f9bffbf23966b82eaf0dddcaa236a476519226f227f424117ce",
+      "seconds": 0.2973,
+      "decodedPeak": 0.438104,
+      "decodedRms": 0.05842
+    },
+    {
+      "name": "em1-clash-1",
+      "label": "Schilde und Klingen (tiefer)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "b5cebb2acafbf0559317881a2c9c5439b2991d400d061f42babbcaaeed4ed7cc",
+      "oggSha256": "a523955462bc1d603ea1530142f3e242c1a41c0da84eb697324aa7aea00cdc85",
+      "seconds": 0.3173,
+      "decodedPeak": 0.438344,
+      "decodedRms": 0.057588
+    },
+    {
+      "name": "em1-march",
+      "label": "Marschtritte (leise)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 900,
+      "preEncodePcmSha256": "9438e393899034792f613176011574d45eff90290c844ed9bd8a555a4d86e542",
+      "oggSha256": "1081a944dc81c027b283ef6648877a2e9e0b474473b0a5cebf2977de8c4f89ae",
+      "seconds": 0.6173,
+      "decodedPeak": 0.363639,
+      "decodedRms": 0.064915
+    },
+    {
+      "name": "em1-rumble",
+      "label": "Mammutherde rollt an",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 520,
+      "preEncodePcmSha256": "d841f888c3cb3dbd09cf27bbaad728d2630f34866b62b02bbc9804a6746a34cf",
+      "oggSha256": "10cb837e9091be60a069322811a4bc8c8c02946139ba64b82e63b2b899708a37",
+      "seconds": 2.6,
+      "decodedPeak": 0.500304,
+      "decodedRms": 0.110967
+    },
+    {
+      "name": "em1-trumpet",
+      "label": "Mammut trompetet",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1700,
+      "preEncodePcmSha256": "61836ba048475b201b1b1567c943a5de4e1fe39c52826c4e752999e8178a2235",
+      "oggSha256": "ef1d129decf2340c36e5af3d7c9627d7e99172f9f194bfac78cc3f2c9805b542",
+      "seconds": 0.9473,
+      "decodedPeak": 0.428066,
+      "decodedRms": 0.13594
+    },
+    {
+      "name": "em1-roar",
+      "label": "Drache brüllt",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1100,
+      "preEncodePcmSha256": "c456bed11bd5eb4979790b82b1d8c9e69b38078ba17b20b17cac9735171351f7",
+      "oggSha256": "a3e02820acc692a783df46e3c11db860e7cdf3106af6ff8df2b926eebe7cef7b",
+      "seconds": 1.8,
+      "decodedPeak": 0.519618,
+      "decodedRms": 0.08236
+    },
+    {
+      "name": "em1-flame",
+      "label": "Feuerstrahl",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1300,
+      "preEncodePcmSha256": "68f9b05914de913d2331ea451a873df2ecbfe5e2d96808bd398fd0bd407ea9c5",
+      "oggSha256": "46c7f5aee25b47bf58aee5de4b59869ed1f289ae6b26f767bcd8acc15bdfb902",
+      "seconds": 1.5,
+      "decodedPeak": 0.435575,
+      "decodedRms": 0.086617
+    },
+    {
+      "name": "em1-coin",
+      "label": "Krone fliegt ein",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 2200,
+      "preEncodePcmSha256": "6481a1bfd37de4c40bb730d2fda50d7508bb3d262fe30da37a862542c94fcfb4",
+      "oggSha256": "699f4ec765bdd5a5224ab34b3b4eb0e7b0c990f40c8e2abc70fabc6137afec2b",
+      "seconds": 0.6973,
+      "decodedPeak": 0.403099,
+      "decodedRms": 0.086264
+    },
+    {
+      "name": "em1-drum",
+      "label": "Trommelwirbel vor der Krönung",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 800,
+      "preEncodePcmSha256": "94c156dbafcacf308e30a1209557782544a19692d1510c48f793cd29c2cde867",
+      "oggSha256": "0be22fd2c0a1388d4496a4e5fa4a7364ac9d9b9afa37a4530c526f564081e7ed",
+      "seconds": 2.6,
+      "decodedPeak": 0.443522,
+      "decodedRms": 0.102156
+    },
+    {
+      "name": "em1-fanfare",
+      "label": "Fanfare (Sieg)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "9f43e798f94684e50b440af67ddec5eff5118d93d554271391df1775db3e1951",
+      "oggSha256": "39b4556561cc41c8b1d36a8ac27df9c0d81b5968816a83ac5c2bedc375b01088",
+      "seconds": 2.5,
+      "decodedPeak": 0.484931,
+      "decodedRms": 0.11035
     }
   ]
 }

@@ -61,9 +61,19 @@ Runden-Timer und Roboter-Pokal. **Erledigt:** Plan, Freigabe, Langvideo HOW MANY
 alle drei ganz exportiert, am 25.12. freigegeben und für den 03., 06. und 10.01.2027 geplant. **Offen:** Hörurteil,
 Pull Requests zusammenführen.
 
+**Neu am 25.12.2026:** Langvideo 4 KINGDOMS, 3 WARS, 1 EMPEROR (R54, neues Szenario `empire`,
+[Bericht](LANGVIDEO_EMPIRE_2026-12-25.md)). **Erledigt:** drei Karten mit Ungeheuern, vier Herrscher, Kronenstand, Krönung,
+elf Klänge, Lauf gewählt (13:10 min), Probe, Freigabe, ganzer Export und Planung für den 17.01.2027. **Offen:** Hörurteil,
+Pull Request zusammenführen.
+
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
 keine neue Arbeitsanweisung, kein Kanal-Audit und keine Änderung an Produktionsplänen oder offenen Aufgaben.
+
+**Territory-Langvideo (R17/R36) · Erledigt.** Die zusätzliche Großkarte für 16:9 ist wählbar.
+Seed 46 spielt mit Meteor und neutralem Riesen bis zum Sieg und endet bei 10:04. Der Riese durchquert zwei
+gegenüberliegende Bergpässe. Sechs kurze Sprechblasen kennzeichnen betroffene HQs. Die Marschglocke ist aus.
+Offen ist die Durchsicht der 20-Sekunden-Montage mit dem neuen Ton. [Bericht](TERRITORY_GROSSKARTE_2026-11-24.md)
 
 ### Block 0 · Sichern und aufräumen (R31)
 

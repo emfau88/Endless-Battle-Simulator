@@ -6,6 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
+| R54: **Langvideo 4 KINGDOMS, 3 WARS, 1 EMPEROR** (neues Szenario `empire`, in Arbeit). Fortsetzung der Territory-Großkarte: drei neue 3D-Karten, Mammutherde, Krake und Drache, vier Herrscher mit Mienen, Kronenstand und Krönung; elf neue Klänge. 840 Kriege gerechnet, nach zwei Kriegen steht es 3 : 3 : 3 : 3; 13:10 min. Ganz exportiert und für den 17.01.2027 geplant | (dieser PR) | [Bericht](LANGVIDEO_EMPIRE_2026-12-25.md) |
 | R48, Murmel-Liga, Shorts: **Short CAN CHONK FIT THROUGH?** (Level `chonk`, in Arbeit). Der dicke Kater als weicher Körper quetscht sich durch sechs Engstellen eines Hauses, im Mauseloch hilft PIP; Schleife ohne Naht. Sieben neue Klänge im Sound-Kit. 270 Läufe, Seed 242 (20,5 s); ganz exportiert und für den 30.12. geplant | (dieser PR) | [Bericht](LIGA_SHORT_CHONK_2026-12-25.md) |
 | R53: Die drei Langvideos sind freigegeben, hochgeladen und für den 03., 06. und 10.01.2027 geplant; nur Dokumentation | (dieser PR) | [Plan](LANGVIDEOS_PLAN_2026-12-24.md) |
 
@@ -191,6 +192,13 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 | R43, Marble Knockout, M1: Stil A „Holz & Abendlicht“ vom Nutzer gewählt, Referenzbilder unter `docs/reference/`. Physik-Kern `src/scenarios/knockout/physics.js` mit eigenen Winkelfunktionen (`detmath.js`, gleiche Bits in Node und Chromium): Kreise gegen Kapseln, 240 Hz, spekulative Kontakte, Rollreibung einer Vollkugel, kinematische Teile, Förderband. 7 Tests grün (Rollen nach 5/7 · g · sin θ, Ruhe in der Mulde, kein Durchfallen bei 1500 E/s, Drehkreuz, Förderband, gleiche Bits). Neue Prüfgruppe `knockout`. | Branch `murmelrennen/plan` | [Bericht](MARBLE_KNOCKOUT_2026-11-25.md#m1--physik-kern-25112026) |
 | R43, Marble Knockout, V0: Vorschau-Bilder der Bahn „Crumbling Bridge“ mitten im Rennen in drei Stilen (A Holz & Abendlicht als Empfehlung, B Hell & clean, C Glas & Nacht), je 1920 × 1080 und 1080 × 1920, mit einstürzender Brücke, rotem Ring für die Letzte, Krone für den Führenden, Röhre `OUT` und Kopfzeile. Zeichnung in `docs/reference/knockout-vorschau.js`, Aufruf `scripts/knockout-vorschau.mjs`; Bilder nur lokal. Kein Szenario-Code geändert. | Branch `murmelrennen/plan` | [Bericht](MARBLE_KNOCKOUT_2026-11-25.md) |
 | R43, Marble Knockout: Plan für ein neues Szenario, ein Murmel-Ausscheidungsrennen. Regel „12 marbles, 10 stages, the last one is out“, Finale zu dritt mit Podest; Shorts mit 8 Murmeln auf 3 Bahnen. Baukasten aus 29 Elementen in fünf Familien (Grundbahn, Drehen, Takt, Level verändert sich, Ausscheiden), zehn Bahnen mit Hauptelement und gesuchtem Moment, drei Short-Fassungen, Drehbuch und Casting Bahn für Bahn, eigener Physik-Kern mit gleichem Ergebnis in Node und Chromium, Stilbibel mit drei Varianten für die Vorschau, Ton, Pakete V0 und M1 bis M9. Kein Code geändert. | Branch `murmelrennen/plan` | [Plan](MARBLE_KNOCKOUT_PLAN_2026-11-25.md) |
+
+## 24.11.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| Auf der Territory-Großkarte tritt der Riese hinter einem Randberg hervor und geht hinter dem gegenüberliegenden Berg ab. Betroffene HQs reagieren kurz mit Gesichtern. Die Marschglocke ist aus, Eroberungen haben einen leisen Klick. | PR #50 | [Bergpässe, Reaktionen und Ton](TERRITORY_GROSSKARTE_2026-11-24.md#bergpässe-hq-reaktionen-und-ton) |
+| Territory Wars erhält eine zusätzliche 16:9-Großkarte mit 221 Feldern, angekündigten Meteoren und einem neutralen Steinriesen. Die Langvideo-Vorlage mit Seed 46 endet nach 10:04 Minuten. | `ec2b293` | [Ablauf und Prüfung](TERRITORY_GROSSKARTE_2026-11-24.md) |
 
 ## 22.11.2026
 
