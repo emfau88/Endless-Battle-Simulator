@@ -923,6 +923,78 @@
       "seconds": 1.35,
       "decodedPeak": 0.355453,
       "decodedRms": 0.091304
+    },
+    {
+      "name": "lt1-lap",
+      "label": "Runde voll (kleiner Marimba-Ton)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1900,
+      "preEncodePcmSha256": "d1e8ae6cf25895e883fc4dff71308ebc264bde1db324d1a5441628c395da28aa",
+      "oggSha256": "1b652f7e9919d6d31a7690054ad4f75b53154ef091087152c43101f279da044e",
+      "seconds": 0.3373,
+      "decodedPeak": 0.358521,
+      "decodedRms": 0.093653
+    },
+    {
+      "name": "lt1-lead",
+      "label": "Neue Führende (zwei Marimba-Töne)",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 2000,
+      "preEncodePcmSha256": "44390aa28700889033e09261ac6c9c86429917eaf79f5284894428cb4fe28eca",
+      "oggSha256": "d9a3d347bb6737a372bf1ab25dc581e74844e12e3e2df5768466f50f04f7c3b5",
+      "seconds": 0.6973,
+      "decodedPeak": 0.402366,
+      "decodedRms": 0.094016
+    },
+    {
+      "name": "lt1-shift",
+      "label": "Umbau der Strecke (Holz klappt um)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "71b54ce7f468c9d7181776e89f8abb3c434c5377f919a77def1d76dc1fc6b9e0",
+      "oggSha256": "beec07791dadedcd5117d32b36f4e0ea28f770ca2f194f16bb1c850f711ea224",
+      "seconds": 0.9473,
+      "decodedPeak": 0.462323,
+      "decodedRms": 0.093601
+    },
+    {
+      "name": "lt1-tick",
+      "label": "Weiches Ticken der letzten zehn Sekunden",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "b46fabcd2d0e2db7896e4a078ff52123f20c3968d5e1a4bca0330bd04c25d8c3",
+      "oggSha256": "74f3299c0ed6fe574ba6a0bbd6970b06094fec095e95337c895a0f6a09308841",
+      "seconds": 0.1973,
+      "decodedPeak": 0.400202,
+      "decodedRms": 0.078579
+    },
+    {
+      "name": "lt1-bell",
+      "label": "Glocke bei 0:00",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1700,
+      "preEncodePcmSha256": "57264064d43d273e0cd15053a435f086efd154e01aa28c382238cda3aee0d1fc",
+      "oggSha256": "9845cb6bbd800c49ece425eab63f8f29c5b1e160880682d969d69893226c8283",
+      "seconds": 2.6,
+      "decodedPeak": 0.498717,
+      "decodedRms": 0.119707
+    },
+    {
+      "name": "lt1-fire",
+      "label": "Feuerwerk von weitem (dumpfer Knall, Prasseln)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1100,
+      "preEncodePcmSha256": "3a7b6a651f640767cdc19ed20002f05cf7717875c648f4ada8922b8cee0f4826",
+      "oggSha256": "060a1de696bebbf947a4d694265c7f1d4274939a445b31c2f504444daa3201e6",
+      "seconds": 0.8973,
+      "decodedPeak": 0.420401,
+      "decodedRms": 0.047902
     }
   ]
 }

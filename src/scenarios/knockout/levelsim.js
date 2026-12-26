@@ -1567,7 +1567,7 @@
         // Drehbühne, die Zahl der Stücke kann dann abweichen. Deren Lage rechnet der nächste Schritt ohnehin neu.
         b.shapes.forEach((sh, k) => { if (q[9][k]) [sh.wax, sh.way, sh.wbx, sh.wby, sh.ux, sh.uy, sh.speed] = q[9][k]; });
       });
-      this.stage.elements.forEach((el, i) => Object.assign(el, s.elements[i]));
+      this.stage.elements.forEach((el, i) => { for (const k of Object.keys(s.elements[i])) el[k] = copyList(s.elements[i][k]); });
       // Bänder liegen in den festen Bahnteilen: Ohne diese Zeile lief das Band nach dem Laden einen Schritt lang mit dem
       // Tempo vom Start (gefunden am 23.12. mit LAST PLACE). nearNo: die Auswahl naher Teile gehört zur Simulation, nicht zum Stand.
       for (const el of this.stage.elements) if (el.type === 'conveyor') for (const sh of el.shapes) sh.speed = el.speed;
@@ -1618,10 +1618,12 @@
     freezer: ['count', 'lastK', 'meltAt', 'closedAt', 'fx0', 'fy0', 'rid0', 'ft0', 'fx1', 'fy1', 'rid1', 'ft1', 'fx2', 'fy2', 'rid2', 'ft2'],
     hunter: EBS.KnockoutHunt ? EBS.KnockoutHunt.STATE : [],          // Jagd-Rennen (J1, levels/hunt.js)
   };
+  /** Listen im Zustand kopieren: Als Verweis änderte der laufende Stand den gesicherten mit (gefunden am 24.12. mit laptimer). */
+  const copyList = (v) => (Array.isArray(v) ? v.map(copyList) : v);
   const stateOf = (el) => {
     const keys = STATE_KEYS[el.type] || el.keys;                    // el.keys: Baustein bringt seine Liste mit (J10 lavaev)
     if (!keys) { if (el.state || el.update) throw new Error(`Sichern: Baustein „${el.type}“ hat Zustand, aber keine Liste`); return {}; }
-    const r = {}; for (const k of keys) if (k in el) r[k] = el[k]; return r;   // Drehkreuz: closedAt nur beim Parken
+    const r = {}; for (const k of keys) if (k in el) r[k] = copyList(el[k]); return r;   // Drehkreuz: closedAt nur beim Parken
   };
 
   EBS.KnockoutLevelSim = { KnockoutLevelSimulation };
