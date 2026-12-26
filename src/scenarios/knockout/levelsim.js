@@ -53,7 +53,8 @@
       const cast = spec.cast ? EBS.KnockoutCast.get(spec.cast) : null;
       if (spec.cast && !cast) throw new Error(`Marble Knockout: Level ${spec.id} nennt den unbekannten Kader ${spec.cast}`);
       // castN (Galerie der Murmel-Liga): nur die ersten castN Murmeln des Kaders, um ein Teil mit kleinerem Feld zu messen
-      this.roster = (cast ? (spec.castN ? cast.field.slice(0, spec.castN) : cast.field) : spec.field).map((name, i) => {
+      // castPick (TUG OF WAR): bestimmte Murmeln des Kaders in fester Reihenfolge, zum Beispiel für zwei Teams
+      this.roster = (cast ? spec.castPick || (spec.castN ? cast.field.slice(0, spec.castN) : cast.field) : spec.field).map((name, i) => {
         const m = { id: i, name, color: cast ? cast.byName[name].color : COLORS[name], band: !cast && BANDS.includes(name), alive: true, outStage: -1, how: '', place: 0 };
         if (cast) m.cm = cast.byName[name];
         return m;

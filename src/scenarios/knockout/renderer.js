@@ -320,7 +320,7 @@
       const sz = sim.hunter && sim.hunter.kind === 'storm' ? sim.hunter : null, sfx = sz ? cam.x + (A.stormEdge(sim, sz).fx - W / 2) / cam.z : 0;
       for (const u of order) {
         const m = u.pm, M = sim.roster[u.rid];
-        if (!m.active || !near(m, 3 * r)) continue;
+        if (!m.active || !near(m, 3 * r) || sim.level.ownMarbles) continue;                                  // ownMarbles: Das Level zeichnet seine Figuren selbst (TUG OF WAR)
         const lead = racing && sim.leader === u.rid && !u.out && !sim.level.noCrown;                         // noCrown: kein Rennen, keine Führende (HOT POTATO)
         // J1 Gefangene schauen der Führenden nach; J2 PHEW! kneift die Augen zu; J5 Kringel-Augen nach Rohr und Trampolin;
         // „getroffen“ nach einem harten Stoß von Pendel, Rad oder Drehkreuz
@@ -382,6 +382,8 @@
       this.levelOverlay(g);
       // Konfetti-Regen über das ganze Bild ab dem Sieg, auch über dem Podest (spec.fx)
       if (fx && sim.winnerT >= 0) A.confetti(g, W, H, sim.t - sim.winnerT, 3 + sim.winner);
+      const LA = sim.level.xmas && EBS['Knockout' + sim.level.xmas + 'Art'];
+      if (LA && LA.last) LA.last(g, sim);                                                                // Schlamm auf der Linse, auch über dem Konfetti (TUG OF WAR)
     }
 
     /** Hintergrund-Ebene, die f-fach mit der Kamera läuft (Zoom ebenso abgeschwächt). draw(v) zeichnet in

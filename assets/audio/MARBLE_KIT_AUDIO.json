@@ -779,6 +779,90 @@
       "seconds": 1.6,
       "decodedPeak": 0.457697,
       "decodedRms": 0.06982
+    },
+    {
+      "name": "mk1-heave",
+      "label": "Zug am Seil (Hup)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1100,
+      "preEncodePcmSha256": "00c0ab05e8524d8a92a128bb7b4c2ea1efd79f07c03e3ab9f891699b5ce2fcba",
+      "oggSha256": "238eb6300794ef4bb54942d3ae8edee346b9a8cf311e4fc6f36228de62ad5139",
+      "seconds": 0.2573,
+      "decodedPeak": 0.420432,
+      "decodedRms": 0.084205
+    },
+    {
+      "name": "mk1-whistle",
+      "label": "Schiedsrichter pfeift",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1900,
+      "preEncodePcmSha256": "7f3d274d96128fcbf853ef166c3acb4384309623f66da30832322d0a6c2de2be",
+      "oggSha256": "1800c96f08dcd5b062ef67087af9fa7f07107deef2fb089e38581859f06f793c",
+      "seconds": 0.4973,
+      "decodedPeak": 0.354084,
+      "decodedRms": 0.122839
+    },
+    {
+      "name": "mk1-laser",
+      "label": "Laserpunkt taucht auf",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 1700,
+      "preEncodePcmSha256": "b6502700c7f7c70d9f5d218ec5f8ec0c6d5c1117ab16b20b425df0d1346a0924",
+      "oggSha256": "7b0f3b6ea1439fb56dcd7a3bae6e2bd4bb71127a0187c488872e6125c5d3dec9",
+      "seconds": 0.5473,
+      "decodedPeak": 0.365445,
+      "decodedRms": 0.161347
+    },
+    {
+      "name": "mk1-chitter",
+      "label": "Eichhörnchen schnattert",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 2100,
+      "preEncodePcmSha256": "c7f964765a35c825af574a8f0ade8bc767d782caaaae680d6408c2e8bbbdff86",
+      "oggSha256": "ba8d468ea0c453f41f74973e5f8df2ef0e9c779428385e5b5dd9875af83536ec",
+      "seconds": 0.6173,
+      "decodedPeak": 0.3628,
+      "decodedRms": 0.115451
+    },
+    {
+      "name": "mk1-bark",
+      "label": "Hund bellt (Wuff)",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1800,
+      "preEncodePcmSha256": "a6c99b05209af5689b2ef6a1794b6e58a490251074e1cec23db6e5f35e68f02f",
+      "oggSha256": "05cf1282dc695593d614090208afb4c0c9882e9d9d398c7ba1de73c6ff94b2e5",
+      "seconds": 0.4973,
+      "decodedPeak": 0.443148,
+      "decodedRms": 0.08376
+    },
+    {
+      "name": "mk1-mud",
+      "label": "Platsch in den Schlamm",
+      "layers": [],
+      "synthLayers": 3,
+      "lowpassHz": 1300,
+      "preEncodePcmSha256": "fb46167972397931e3c80b2a398a704c02f603ab9dde74a92fc04d0258c4b6ea",
+      "oggSha256": "18ae78713df2d49df84c3046fe9e9687cfd0976b0f5d0e308ac790f7f7c5198e",
+      "seconds": 0.5693,
+      "decodedPeak": 0.527358,
+      "decodedRms": 0.083032
+    },
+    {
+      "name": "mk1-shake",
+      "label": "Nasses Fell schüttelt sich",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1500,
+      "preEncodePcmSha256": "474688ab9f8eac6dc1b5e09e330a73174036dde2c7ba49dcd87968f973ca4429",
+      "oggSha256": "a71e4edb80e47fd983f93645f215d5763bb6758185b2b61da164bbf617c7d96f",
+      "seconds": 0.9473,
+      "decodedPeak": 0.424424,
+      "decodedRms": 0.071445
     }
   ]
 }
