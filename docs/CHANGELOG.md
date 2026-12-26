@@ -45,6 +45,12 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 |---|---|---|
 | R49, Murmel-Liga, **Sonderfolge Geburtsmonate: Short WHICH BIRTH MONTH SURVIVES?** Neues Level `lavamonths` auf der Leiter von THE LAVA IS RISING (gleiche Regeln, eigene Rennen), neuer Kader `months12` (zwölf Murmeln mit Namensschild JAN bis DEC), Winterfassung `neonXmas` (Rot, Grün, Gold, Schnee auf den Böden, Tannen, Flocken), eigene Frage im ersten Bild (`ownHook`, zweizeilig). Seed 254: 21,1 s, JANUARY überlebt. `lavarise` unverändert, Referenz-Hashes identisch | (dieser PR) | [Jagd-Plan, Abschnitt 13](LIGA_JAGD_PLAN_2026-12-12.md) |
 
+## 19.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R50, **Langvideo THE AVALANCHE im Winter, A1 bis A4:** neues Level `avalanche-winter` (Kader `league24`, Winterwelt, Sound-Kit, Fallgruben als Eisspalten), Querformat-Anzeige der Liga (Muster und Gesichter in der Röhre OUT, lesbare Schrift auf Schnee, Karten als schmales Band, Start sofort sichtbar), Messung von 50 Läufen und Paarungswahl mit `knockout-casting.mjs --series --levelId`. Gewählt: Seed 6 + 21, 343 s, GHOST gewinnt Rennen 1, MINT Rennen 2 mit 0,097 s und den Titel mit 27:26 Punkten. Ganzer Film auf Auftrag exportiert (5:44, 1440p60) und hochgeladen. | (dieser PR) | [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md) |
+
 ## 18.12.2026
 
 | Was | Commit | Bericht |
@@ -52,6 +58,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 | R51, **Langvideo ONE BY ONE, Pakete O2 bis O5:** neues Level `onebyone` (`levels/onebyone.js`): 24 Murmeln, 21 Galerie-Räume, je Raum genau eine raus, Finale zu dritt; GEYSERS, CANNON und ICE BOWL wegen Anstößen gegen MOGULS, HALFPIPE und BLOWER getauscht, Räume selbst unverändert. Anzeige nach Weg A (`levels/onebyone-art.js`): Raum 1080 breit in der Mitte, links Raum, Regel und Zähler, rechts die Wand mit 24 Gesichtern und Karte des Aus, im Finale die drei Finalistinnen groß; Kamera rechnet mit dem Ausschnitt in der Mitte (`cam.viewW`), im Finale näher (`cam.finalZ`). 200 Läufe (`scripts/onebyone-measure.mjs`): Median 4:20, 168 ohne Anstoß; Seed 196 (4:32 min, RUBY gewinnt mit 0,21 s vor der Favoritin COBALT). Liga-Test 36/36 mit neuem Test, Referenz-Hashes identisch, Seek-Probe; Bilderbogen und 20-s-Probe lokal | (dieser PR) | [Bericht](LANGVIDEO_ONE_BY_ONE_2026-12-18.md) |
 
 ## 15.12.2026
+
 
 | Was | Commit | Bericht |
 |---|---|---|

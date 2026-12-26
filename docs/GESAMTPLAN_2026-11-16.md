@@ -33,56 +33,57 @@ alle Shorts (Jagd-Plan, Abschnitt 13); zweite Nachbesserung am 14.12.: Funkenflu
 bleibt. J10 (Short THE LAVA IS RISING, Neon, Lava steigt, Flucht nach oben über Aufwind-Säulen, in Arbeit bis Stopp 6)
 am 14.12., am selben Tag nachgebessert: ruhige Lava, liegende Tempo-Kapseln BOOST/TURBO/ROCKET, Bröckelboden, Sprungpolster, PHEW!; Fassung 4 abgenommen, neues Sound-Kit „Murmel“ (`marble-kit-v1`, per Schalter, zuerst nur Lava) und ganzer Export mit Ton; Ton abgenommen; Kapseln für Zuschauer verständlich gemacht (gesperrt, Scharfwerden, Einsammeln, Wirkung; nur Darstellung); Regel 5 (eine Kapsel auf einmal, BOOST und TURBO als Stoß), neuer Seed 96; am 15.12. abgenommen, exportiert und für Sonntag, 20.12., 17:00 geplant. J11 (Short SNAKE PIT, Draufsicht in eine Sandgrube, eine Schlange jagt, eigener Baustein, in Arbeit bis Stopp 7) am 15.12. gebaut und am selben Tag nachgebessert: neue Schlange (Variante A), 15 % kleiner, Seed 93. **Läuft:** Stopp 5 und Stopp 7 (Urteil zu Bilderbogen und Probe von SNAKE PIT).
 **Offen:** Schutzzone in STORM TOWER und den übrigen Liga-Shorts.
+
+**Zusammengeführt am 26.12.2026:** Alle Pakete vom 15. bis 26.12. (Pull Requests 97 bis 114 und 116) sind auf `main`.
+Noch in einem eigenen Pull Request: R56.
+
 **Neu am 23.12.2026:** Weihnachts-Short SANTA IS DROPPING GIFTS gebaut ([Bericht](LIGA_SHORT_SANTA_2026-12-23.md)). **Erledigt:**
-Freigabe, ganzer Export (Seed 100, 21,8 s) und Veröffentlichung am 23.12. **Offen:** Pull Request zusammenführen.
+Freigabe, ganzer Export (Seed 100, 21,8 s) und Veröffentlichung am 23.12.
 **Ebenfalls am 23.12.2026:** NAUGHTY OR NICE? und WHO LIGHTS THE TREE? gebaut ([Bericht](LIGA_SHORTS_WEIHNACHTEN_2026-12-23.md)).
-**Erledigt:** Freigabe, ganzer Export und Planung für den 24. und 25.12. **Offen:** Pull Request zusammenführen.
+**Erledigt:** Freigabe, ganzer Export und Planung für den 24. und 25.12.
 **Short HOT POTATO** am 23.12.2026 gebaut ([Bericht](LIGA_SHORT_HOT_POTATO_2026-12-23.md)). **Erledigt:** Freigabe,
-ganzer Export (Seed 168, 24,8 s) und Planung für den 26.12. **Offen:** Pull Request zusammenführen.
+ganzer Export (Seed 168, 24,8 s) und Planung für den 26.12.
 **Langvideo LAST PLACE IS OUT!** am 23.12.2026 gebaut ([Bericht](LIGA_LANGVIDEO_LAST_PLACE_2026-12-23.md)). **Erledigt:**
-Freigabe, ganzer Export (Seed 37, 9:54 min) und Planung für den 27.12. **Offen:** Pull Request zusammenführen.
+Freigabe, ganzer Export (Seed 37, 9:54 min) und Planung für den 27.12.
 **Short RED LIGHT, GREEN LIGHT** am 24.12.2026 gebaut ([Bericht](LIGA_SHORT_RED_LIGHT_2026-12-24.md)). **Erledigt:**
-Freigabe, ganzer Export (Seed 116, 21,2 s) und Planung für den 27.12. **Offen:** Pull Request zusammenführen.
+Freigabe, ganzer Export (Seed 116, 21,2 s) und Planung für den 27.12.
 
 **Short TUG OF WAR: CATS VS DOGS** am 24.12.2026 gebaut ([Bericht](LIGA_SHORT_TUG_OF_WAR_2026-12-24.md)). **Erledigt:**
 Spiel, Zeichnung, sieben Klänge, Lauf gewählt (Seed 153, 20,7 s), Probe, zweite Fassung nach dem Urteil des Nutzers
-(Aufbau über der Shorts-Leiste, zwölf eigene Tiere, neuer Graben), ganzer Export und Planung für den 28.12. **Offen:**
-Pull Request zusammenführen.
+(Aufbau über der Shorts-Leiste, zwölf eigene Tiere, neuer Graben), ganzer Export und Planung für den 28.12.
 **Short ×2 OR ×3: WHO BREAKS OUT FIRST?** am 24.12.2026 gebaut ([Bericht](LIGA_SHORT_MULTIPLY_2026-12-24.md)).
 **Erledigt:** Spiel mit eigener kleiner Physik, Zeichnung, fünf Klänge, Lauf gewählt (Seed 93, 17,5 s), Freigabe,
-ganzer Export und Planung für den 29.12. **Offen:** Pull Request zusammenführen.
+ganzer Export und Planung für den 29.12.
 **Short CAN CHONK FIT THROUGH?** am 25.12.2026 gebaut ([Bericht](LIGA_SHORT_CHONK_2026-12-25.md)). **Erledigt:** Spiel mit
 weichem Körper, Zeichnung, sieben Klänge, Lauf gewählt (Seed 242, 20,5 s), Probe, Freigabe, ganzer Export und Planung
-für den 30.12. **Offen:** Pull Request zusammenführen.
+für den 30.12.
 
 **Neu am 24.12.2026:** Plan für [drei Langvideos](LANGVIDEOS_PLAN_2026-12-24.md) (R53): Belastungstests mit Murmeln,
 Runden-Timer und Roboter-Pokal. **Erledigt:** Plan, Freigabe, Langvideo HOW MANY MARBLES IS TOO MANY? mit ganzem Export
 ([Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md)) , Roboter-Pokal ([Bericht](SCRAP_POKAL_2026-12-24.md)) und Runden-Timer ([Bericht](LIGA_LANGVIDEO_TIMER_2026-12-24.md)),
-alle drei ganz exportiert, am 25.12. freigegeben und für den 03., 06. und 10.01.2027 geplant. **Offen:** Hörurteil,
-Pull Requests zusammenführen.
+alle drei ganz exportiert, am 25.12. freigegeben und für den 03., 06. und 10.01.2027 geplant. **Offen:** Hörurteil.
 
 **Neu am 25.12.2026:** Langvideo 4 KINGDOMS, 3 WARS, 1 EMPEROR (R54, neues Szenario `empire`,
 [Bericht](LANGVIDEO_EMPIRE_2026-12-25.md)). **Erledigt:** drei Karten mit Ungeheuern, vier Herrscher, Kronenstand, Krönung,
-elf Klänge, Lauf gewählt (13:10 min), Probe, Freigabe, ganzer Export und Planung für den 17.01.2027. **Offen:** Hörurteil,
-Pull Request zusammenführen.
+elf Klänge, Lauf gewählt (13:10 min), Probe, Freigabe, ganzer Export und Planung für den 17.01.2027. **Offen:** Hörurteil.
 
 **Neu am 25.12.2026:** Langvideo BEACH VS DESERT: WHICH PYRAMID WINS? (R55, neues Szenario `buildoff`,
 [Bericht](LANGVIDEO_BEACH_DESERT_2026-12-25.md)). **Erledigt:** Regeln, 3D-Welt, dreizehn Ereignisse, Rettungen, Bildregie, Finale, 25 Klänge,
 Überarbeitung nach der ersten Rückmeldung (Hebel 2 bis 7), neuer Lauf (rund 7:37 min), Probe, Freigabe,
-ganzer Export und Veröffentlichung am 25.12. **Offen:** Hörurteil, Pull Request zusammenführen.
+ganzer Export und Veröffentlichung am 25.12. **Offen:** Hörurteil.
 
 **Neu am 26.12.2026:** Langvideo CATS VS DOGS: WHOSE CASTLE SURVIVES? (R57, neues Szenario `castles`,
 [Bericht](LANGVIDEO_CATS_DOGS_CASTLES_2026-12-26.md)). **Erledigt:** Regeln, einstürzende Mauern, 3D-Tal mit vier Jahreszeiten, elf
 Ereignisse, Bildregie, Finale, 27 Klänge, Lauf gewählt (rund 7:25 min), Bilder und Probe, Freigabe,
-ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil, Pull Request zusammenführen.
+ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil.
 
 **Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
-Pläne; für [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (R51) am 18.12. Vorschau (Weg A gewählt) und Pakete O2
-bis O5 ([Bericht](LANGVIDEO_ONE_BY_ONE_2026-12-18.md), Seed 196, 4:32 min). **Läuft:**
-[THE AVALANCHE im Winter](LANGVIDEO_AVALANCHE_PLAN_2026-12-15.md) (R50) und Stopp 2 von ONE BY ONE (Urteil des
-Nutzers). **Offen:** ganzer Export von ONE BY ONE (O6), nur auf Auftrag.
+Pläne; THE AVALANCHE im Winter A1 bis A4 (R50, 19.12., [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md)), ganzer Film
+exportiert und am 19.12. hochgeladen; für [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (R51) am 18.12. Vorschau
+(Weg A gewählt) und Pakete O2 bis O5 ([Bericht](LANGVIDEO_ONE_BY_ONE_2026-12-18.md), Seed 196, 4:32 min). **Offen:** die
+Geschmacksfragen aus dem Bericht zu THE AVALANCHE, Urteil zu ONE BY ONE (Stopp 2) und dessen ganzer Export (O6), nur auf Auftrag.
 **Neu am 23.12.2026:** Langvideo Geburtsmonate (R52, [Bericht](LANGVIDEO_GEBURTSMONATE_2026-12-23.md)) gebaut, Seed 38 mit Los 18.
-**Erledigt:** Freigabe des Nutzers und ganzer Export. **Offen:** Pull Request zusammenführen.
+**Erledigt:** Freigabe des Nutzers und ganzer Export.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
