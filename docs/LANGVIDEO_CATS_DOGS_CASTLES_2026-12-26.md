@@ -52,6 +52,12 @@ Ereignis hat einen Klang), `castles-browser.test.mjs` (2 grün, mit Sprungprobe)
 (8 grün), `core`, `config`, `marble` und `presets` grün, Referenz-Hashes (36 Fälle, identisch), Klangprüfung (128 Dateien).
 Sechs Bilder von BEACH VS DESERT mit altem und neuem Bildprogramm sind bitgleich.
 **Probe:** zwei Ausschnitte zu je 10 s (0:00 und 1:57), 1080p60, Prüfung OK; Ton der ganzen Folge −23,6 LUFS, Spitze −6 dBFS.
-**Nicht gelaufen:** kompletter `npm test`, ganzer Export.
+**Ganzer Export (26.12.2026):** 7:25 min, 1080p60, 26 710 Bilder, 779 MB, 15 Kapitel, Prüfung OK (Codec, Auflösung, Bildrate, Bildzahl,
+Dauer, Simulationszustand); Lautheit −23,56 LUFS, Spitze −6 dBFS, Begrenzer höchstens −3,8 dB. Kontrollbogen aus 28 Bildern angesehen.
+Vorher wurden die beiden Kartenrahmen im Schlussbild auf 13 bis 85 % der Bildhöhe gerückt, weil YouTube Videokarten nur dort erlaubt.
+**Nicht gelaufen:** kompletter `npm test`; Ton nur gemessen, nicht gehört.
 
-**Offen:** Urteil des Nutzers zu Bild und Ton, ganzer Export, Vorschaubild, Termin.
+**Termin:** vom Nutzer freigegeben, geplant für Sonntag, 24.01.2027, 17:00 Uhr (R56 mit Murmeln läuft gut drei Wochen vorher).
+Vorschaubild: Riesenkätzchen mit erhobener Pfote über der Hundeburg, ohne Hinweis auf den Sieger.
+
+**Offen:** Hörurteil des Nutzers, Vergleich nach sieben Tagen (ab 31.01.2027).

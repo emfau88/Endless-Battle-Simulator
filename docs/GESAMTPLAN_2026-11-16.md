@@ -73,8 +73,8 @@ ganzer Export und Veröffentlichung am 25.12. **Offen:** Hörurteil, Pull Reques
 
 **Neu am 26.12.2026:** Langvideo CATS VS DOGS: WHOSE CASTLE SURVIVES? (R57, neues Szenario `castles`,
 [Bericht](LANGVIDEO_CATS_DOGS_CASTLES_2026-12-26.md)). **Erledigt:** Regeln, einstürzende Mauern, 3D-Tal mit vier Jahreszeiten, elf
-Ereignisse, Bildregie, Finale, 27 Klänge, Lauf gewählt (rund 7:25 min), Bilder und Probe. **Offen:** Urteil des Nutzers zu Bild und
-Ton, ganzer Export, Vorschaubild, Termin, Pull Request zusammenführen.
+Ereignisse, Bildregie, Finale, 27 Klänge, Lauf gewählt (rund 7:25 min), Bilder und Probe, Freigabe,
+ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil, Pull Request zusammenführen.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
