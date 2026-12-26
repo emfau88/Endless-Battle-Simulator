@@ -2,14 +2,21 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 26.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R57: **Langvideo CATS VS DOGS: WHOSE CASTLE SURVIVES?** (neues Szenario `castles`, in Arbeit). Belagerung zweier Tierburgen in 3D: elf Ereignisse von der Riesenziege bis zum Drachen, einstürzende Türme mit liegenbleibenden Trümmern, vier Jahreszeiten, 24 verschiedene Baumeister, Maus GARY; 27 neue Klänge. 260 Kriege gerechnet, Seed 202 mit neunzehn Führungswechseln, rund 7:25 min. Ganz exportiert und für den 24.01.2027 geplant | (dieser PR) | [Bericht](LANGVIDEO_CATS_DOGS_CASTLES_2026-12-26.md) |
+| R56: **Langvideo CATS VS DOGS ganz exportiert** (8:46 min, 1080p, 60 Bilder pro Sekunde, mit leiser Musik) und für den 30.12.2026 geplant; Szenario `catsdogs` nicht mehr „in Arbeit“ | (dieser PR) | [Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md) |
+| R56: **CATS VS DOGS ruhiger und besser lesbar** nach Rückmeldung zu den Proben. Halb so viele Murmeln, Bretter, Festungen und Kämpfer kleiner, Schlachtreihen mit Zähler je Seite, immer nur eine große Attacke zugleich. Ton im Mittel 1,7 statt 8,8 Klänge je Sekunde, 21 weiche neue Klänge, eigene leise Musikschleife (abschaltbar). 270 Läufe gerechnet, Seed 56 (8:46 min); neue Proben | (dieser PR) | [Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md) |
+
 ## 25.12.2026
 
 | Was | Commit | Bericht |
 |---|---|---|
-| R56: **Langvideo CATS VS DOGS ganz exportiert** (8:46 min, 1080p, 60 Bilder pro Sekunde, mit leiser Musik) und für den 30.12.2026 geplant; Szenario `catsdogs` nicht mehr „in Arbeit“ | (dieser PR) | [Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md) |
-| R56: **CATS VS DOGS ruhiger und besser lesbar** nach Rückmeldung zu den Proben. Halb so viele Murmeln, Bretter, Festungen und Kämpfer kleiner, Schlachtreihen mit Zähler je Seite, immer nur eine große Attacke zugleich. Ton im Mittel 1,7 statt 8,8 Klänge je Sekunde, 21 weiche neue Klänge, eigene leise Musikschleife (abschaltbar). 270 Läufe gerechnet, Seed 56 (8:46 min); neue Proben | (dieser PR) | [Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md) |
 | R56: **Langvideo CATS VS DOGS gebaut** (neues Szenario `catsdogs`, in Arbeit). Zwei Nagelbretter lösen die Schlacht darunter aus; drei Schauplätze, sechs Stufen mit eigener Attacke und sichtbarem Schaden, Laserpunkt, Eichhörnchen, Staubsauger, Strahlen-Duell, elf neue Klänge. 300 Läufe gerechnet, Seed 252 (8:28 min); drei Proben, ganzer Export wartet auf die Freigabe | (dieser PR) | [Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md) |
 | R56: **Vorschau und Ablaufplan für das Langvideo CATS VS DOGS** (zweite Fassung: zehn gestellte Bilder mit gerechneten Murmeln, drei Schauplätze, sechs Stufen je Seite mit sichtbarem Schaden, zwei Entwürfe für das Vorschaubild); kein Szenario, nichts am Programm geändert | (dieser PR) | [Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md) |
+| R55: **Langvideo BEACH VS DESERT: WHICH PYRAMID WINS?** (neues Szenario `buildoff`, in Arbeit). Bauwettlauf in 3D, Strand gegen Wüste: dreizehn Ereignisse, 24 verschiedene Träger, Rettungen durch die Anführer, Vorwarnung, Tageslauf, geteiltes Finale; 25 neue Klänge. Seed 145 mit fünfzehn Führungswechseln, rund 7:37 min. Ganz exportiert und am 25.12.2026 veröffentlicht | (dieser PR) | [Bericht](LANGVIDEO_BEACH_DESERT_2026-12-25.md) |
 | R54: **Langvideo 4 KINGDOMS, 3 WARS, 1 EMPEROR** (neues Szenario `empire`, in Arbeit). Fortsetzung der Territory-Großkarte: drei neue 3D-Karten, Mammutherde, Krake und Drache, vier Herrscher mit Mienen, Kronenstand und Krönung; elf neue Klänge. 840 Kriege gerechnet, nach zwei Kriegen steht es 3 : 3 : 3 : 3; 13:10 min. Ganz exportiert und für den 17.01.2027 geplant | (dieser PR) | [Bericht](LANGVIDEO_EMPIRE_2026-12-25.md) |
 | R48, Murmel-Liga, Shorts: **Short CAN CHONK FIT THROUGH?** (Level `chonk`, in Arbeit). Der dicke Kater als weicher Körper quetscht sich durch sechs Engstellen eines Hauses, im Mauseloch hilft PIP; Schleife ohne Naht. Sieben neue Klänge im Sound-Kit. 270 Läufe, Seed 242 (20,5 s); ganz exportiert und für den 30.12. geplant | (dieser PR) | [Bericht](LIGA_SHORT_CHONK_2026-12-25.md) |
 | R53: Die drei Langvideos sind freigegeben, hochgeladen und für den 03., 06. und 10.01.2027 geplant; nur Dokumentation | (dieser PR) | [Plan](LANGVIDEOS_PLAN_2026-12-24.md) |

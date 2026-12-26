@@ -66,7 +66,17 @@ Pull Requests zusammenführen.
 elf Klänge, Lauf gewählt (13:10 min), Probe, Freigabe, ganzer Export und Planung für den 17.01.2027. **Offen:** Hörurteil,
 Pull Request zusammenführen.
 
-**Ebenfalls am 25.12.2026:** Langvideo CATS VS DOGS: WHO WINS THE WAR? (R56, neues Szenario `catsdogs`,
+**Neu am 25.12.2026:** Langvideo BEACH VS DESERT: WHICH PYRAMID WINS? (R55, neues Szenario `buildoff`,
+[Bericht](LANGVIDEO_BEACH_DESERT_2026-12-25.md)). **Erledigt:** Regeln, 3D-Welt, dreizehn Ereignisse, Rettungen, Bildregie, Finale, 25 Klänge,
+Überarbeitung nach der ersten Rückmeldung (Hebel 2 bis 7), neuer Lauf (rund 7:37 min), Probe, Freigabe,
+ganzer Export und Veröffentlichung am 25.12. **Offen:** Hörurteil, Pull Request zusammenführen.
+
+**Neu am 26.12.2026:** Langvideo CATS VS DOGS: WHOSE CASTLE SURVIVES? (R57, neues Szenario `castles`,
+[Bericht](LANGVIDEO_CATS_DOGS_CASTLES_2026-12-26.md)). **Erledigt:** Regeln, einstürzende Mauern, 3D-Tal mit vier Jahreszeiten, elf
+Ereignisse, Bildregie, Finale, 27 Klänge, Lauf gewählt (rund 7:25 min), Bilder und Probe, Freigabe,
+ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil, Pull Request zusammenführen.
+
+**Ebenfalls neu am 25.12.2026:** Langvideo CATS VS DOGS: WHO WINS THE WAR? (R56, neues Szenario `catsdogs`,
 [Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md)). **Erledigt:** Vorschau, Spiel mit sechs Stufen und Attacken, Ereignisse,
 Ton, drei Proben (Pakete C0 bis C5); am 26.12.2026 nach Rückmeldung ruhiger, kleiner und besser lesbar gemacht, Ton begrenzt,
 leise Musik, neuer Lauf (8:46 min), neue Proben (C6, C7), Freigabe, ganzer Export und Planung für den 30.12.2026 (C8).
