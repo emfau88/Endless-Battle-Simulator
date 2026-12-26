@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "name": "Marble Knockout – Langvideo (The Avalanche im Winter, zwei Rennen, R50)",
+  "scenario": "knockout",
+  "seed": 6,
+  "params": {
+    "mode": "level",
+    "levelId": "avalanche-winter",
+    "cam": "ride",
+    "intro": "on",
+    "series": "two",
+    "slowmo": "on",
+    "marks": "on",
+    "display": "on",
+    "videoEnd": "finish",
+    "seed2": 21
+  },
+  "video": {
+    "aspect": "16:9",
+    "resolution": 1440,
+    "fps": 60,
+    "durationSec": 360,
+    "tempo": 1,
+    "audio": true,
+    "volume": {
+      "master": 100
+    },
+    "quality": {
+      "crf": 16,
+      "preset": "medium",
+      "bitrate": null
+    }
+  },
+  "view": {
+    "hud": true,
+    "camera": false
+  }
+}

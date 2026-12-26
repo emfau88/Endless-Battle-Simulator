@@ -9,6 +9,8 @@
   const EBS = global.EBS;
   const A = EBS.KnockoutArt;
   const TAU = Math.PI * 2;
+  /** Querformat-Anzeige der Liga (R50): nur für Level mit hudLand 'liga', sonst bleibt alles wie bisher. */
+  const landLiga = (sim) => !!(sim.level && sim.level.hudLand === 'liga') && sim.W > sim.H;
   const fade = (age, inn, hold, out) => (age < 0 ? 0 : age < inn ? age / inn : age < inn + hold ? 1 : age < inn + hold + out ? 1 - (age - inn - hold) / out : 0);
 
   class Painter {
@@ -124,9 +126,24 @@
     card(g, lines, k, small) {
       if (k <= 0) return;
       const sim = this.sim, W = sim.W, H = sim.H;
+      if (landLiga(sim)) { this.band(g, lines, k); return; }
       g.save(); g.globalAlpha = Math.min(1, k) * 0.55; g.fillStyle = '#000'; g.fillRect(0, H * 0.36, W, H * 0.24); g.restore();
       A.text(g, lines[0], W / 2, H * 0.47, small ? 84 : 76, { align: 'center', weight: 900, spacing: 3, alpha: Math.min(1, k) });
       if (lines[1]) A.text(g, lines[1], W / 2, H * 0.47 + 62, small ? 40 : 44, { align: 'center', weight: 800, spacing: 5, color: A.S.sub, alpha: Math.min(1, k) });
+    }
+
+    /** Querformat der Liga (R50, hudLand): Karte als schmales Band über der Streckenleiste statt quer über das Feld.
+     *  Oben stehen beim Start die Murmeln im Regal und bei der Fahrt das Feld; unten ist die Strecke meist leer. */
+    band(g, lines, k) {
+      const sim = this.sim, W = sim.W, H = sim.H, a = Math.min(1, k), cy = H - 150, h = lines[1] ? 104 : 74;
+      g.save(); g.globalAlpha = a;
+      const gr = g.createLinearGradient(0, 0, W, 0);
+      gr.addColorStop(0, 'rgba(12,28,52,0)'); gr.addColorStop(0.22, 'rgba(12,28,52,0.72)'); gr.addColorStop(0.78, 'rgba(12,28,52,0.72)'); gr.addColorStop(1, 'rgba(12,28,52,0)');
+      g.fillStyle = gr; g.fillRect(0, cy - h / 2, W, h);
+      g.restore();
+      const y1 = lines[1] ? cy - 4 : cy + 18;
+      A.text(g, lines[0], W / 2, y1, 52, { align: 'center', weight: 900, spacing: 3, alpha: a, outline: true, max: W * 0.8 });
+      if (lines[1]) A.text(g, lines[1], W / 2, cy + 38, 26, { align: 'center', weight: 800, spacing: 5, color: '#d6ecff', alpha: a, outline: true, max: W * 0.8 });
     }
 
     /** Podest; age: Sekunden seit dem Erscheinen (alter Ablauf: Phasenzeit, Gesamtlevel: seit podiumT). Zwei Rennen
@@ -211,6 +228,8 @@
       this.signBox = st.signs.map((s) => ({ s, b: { x0: s.x - 260, y0: s.y - s.h - s.size * 2.4, x1: s.x + 260, y1: s.y + 12 } }));
       this.pitBox = st.pits.map((p) => ({ p, b: { x0: p.x0 - 80, y0: p.y0 - 30, x1: p.x1 + 80, y1: p.y1 + 30 } }));
       this.holes = holesOf(st.pits);
+      // Fallgruben als Eisspalte (R50, spec.pitStyle 'ice'): nur Level mit dieser Zeile, die übrigen zeichnen wie bisher
+      if (sim.level.pitStyle) for (const h of this.holes) if (h.type === 'shaft' || h.type === 'chasm') h.style = sim.level.pitStyle;
       // Gefängnisse (R44): Rückwand in den Kacheln, Gitter vor den Murmeln; cache nimmt das feste Gitterbild auf
       // Trampoline (R7): jedes Bild neu (die Matte federt nach Stößen)
       this.tramps = (st.decor || []).filter((t) => t.kind === 'tramp').map((t) => ({ t, b: { x0: t.x - t.w / 2 - 30, y0: t.y - t.w / 2 - 30, x1: t.x + t.w / 2 + 30, y1: t.y + t.w / 2 + 40 } }));
@@ -224,6 +243,9 @@
 
     /** Kachel (ix, iy): einmal gezeichnet, Inhalt hängt nur am Level. */
     tile(ix, iy) {
+      // Kacheln hängen an der Welt: Wechselt sie (looks), entstehen sie neu
+      const look = this.lookId();
+      if (this.tileLook !== look) { for (const c of this.tiles.values()) c.width = c.height = 1; this.tiles.clear(); this.tileLook = look; }
       const key = ix + ',' + iy;
       let c = this.tiles.get(key);
       if (c) return c;
@@ -250,13 +272,27 @@
     /** Eigene Optik des Levels (spec.look, R44 R4) nur für dieses Bild, danach wieder der Grundstil. */
     paint(g) {
       A.useLook(this.lookId());
-      try { this.paintLevel(g); } finally { A.useLook(null); }
+      const sim = this.sim, cam = sim.cam, still = this.startCam();
+      if (still) sim.cam = still;                                       // nur für dieses Bild, danach wieder die echte
+      try { this.paintLevel(g); } finally { sim.cam = cam; A.useLook(null); }
+    }
+    /** Querformat der Liga (R50): Im Einstieg zeigt das Bild statt des Flugs gleich den Start mit den Murmeln im Regal
+     *  (Einstellung am Ende des Flugs, die Welt steht im Flug still). Die Simulation fliegt weiter wie bisher, darum
+     *  bleibt das Rennen bitgleich. Nur im ersten Rennen (Rennen 2 fliegt hinter der Tabelle). */
+    startCam() {
+      const sim = this.sim;
+      if (sim.phase !== 'intro' || !sim.fly || !landLiga(sim) || (sim.labels && !sim.labels.intro)) return null;
+      const P = sim.fly.P[sim.fly.P.length - 1], c = { ...sim.cam, x: P[0], y: P[1], z: sim.level.cam && sim.level.cam.lockX ? sim.fly.ez : sim.cam.z };
+      EBS.KnockoutCamera.fit(c);
+      return c;
     }
     /** Optik: die Einstellung „Welt“ (cfg.look, Themenwelten) geht vor die des Levels; hochkant die eigene Fassung
      *  (…Hoch), wenn es eine gibt. Ein Wechsel startet neu (restart), die Kacheln entstehen dann frisch. */
     lookId() {
-      const sim = this.sim, w = sim.cfg.look;
-      if (!w || !A.LOOKS[w]) return sim.level.look;
+      const sim = this.sim, w = sim.cfg.look, lv = sim.level;
+      // looks (R51 ONE BY ONE): Die Welt wechselt alle lookEvery Abschnitte (nur Bild)
+      if ((!w || !A.LOOKS[w]) && lv.looks) return lv.looks[Math.min(lv.looks.length - 1, Math.floor(sim.secNo / (lv.lookEvery || 1)))];
+      if (!w || !A.LOOKS[w]) return lv.look;
       return sim.H > sim.W && A.LOOKS[w + 'Hoch'] ? w + 'Hoch' : w;
     }
     paintLevel(g) {
@@ -554,7 +590,8 @@
       // 2 · Etappen-Karte oben mit Zähler: wie viele noch im Rennen sind; kurz vor Schluss, wie viele Plätze frei sind
       if (!big && !sim.hunt && sim.phase === 'race' && sim.winnerT < 0 && !sec.placeholder && since >= 1.9) {
         const k = Math.min(1, (since - 1.9) / 0.4), y = H * 0.105;
-        this.pill(g, sec.fin ? `${sec.title} · FINAL` : `${sec.title} · ${sim.nIn} → ${sim.keep}`, W / 2, y, 34, k);
+        // show.pill false (R51 ONE BY ONE): keine Etappen-Karte und kein STILL IN, das steht in den Seitenflächen
+        if (show.pill !== false) this.pill(g, sec.fin ? `${sec.title} · FINAL` : `${sec.title} · ${sim.nIn} → ${sim.keep}`, W / 2, y, 34, k);
         const left = sec.sch && sim.closeT < 0 && isFinite(sim.cut) ? sim.cut - sim.placeCount : -1;
         const lastOut = sim.notes.reduce((m, x) => (x.kind === 'out' ? Math.max(m, x.t) : m), -99), flash = Math.max(0, 1 - (now - lastOut) / 0.7);
         if (left >= 1 && left <= 2 && sim.placeCount > 0) {
@@ -562,7 +599,7 @@
           A.text(g, left === 1 ? 'LAST PLACE LEFT!' : '2 PLACES LEFT!', W / 2, y + 74, 40 * p, { align: 'center', weight: 900, spacing: 3, outline: true, color: '#ffe9a8', alpha: k });
         } else if (rule && ruleMode === 'pill' && since < 6.9) {
           this.pill(g, rule, W / 2, y + 72, 28, k * fade(since - 1.9, 0.3, 4.2, 0.5), '#ffe9a8');
-        } else if (!sec.fin) {
+        } else if (!sec.fin && show.pill !== false) {
           A.text(g, `STILL IN ${alive}`, W / 2, y + 64, 26 + 6 * flash, { align: 'center', weight: 800, spacing: 4, color: flash > 0 ? '#ffb9ae' : A.S.sub, alpha: k });
         }
       }
@@ -693,7 +730,7 @@
       // 1 · Regelzeile: in der Wolke; blendet aus, wenn die Wolke aus dem Bild fährt
       if (sim.winnerT < 0) {
         const y = storm ? edge.ys - 300 * edge.k : burn || snake ? Math.max(92, SF.top + 72) : H * 0.07, k = (storm ? Math.max(0, Math.min(1, (edge.ys - 160 * edge.k) / (60 * edge.k))) : 1) * ((storm || burn || snake) && z.t0 >= 0 ? Math.max(0, Math.min(1, (z.t0 + 3.2 - now) / 0.4)) : 1);   // in der Wolke nur die ersten drei Sekunden
-        if (k > 0) { if (lava) { g.save(); g.shadowColor = '#ff5a00'; g.shadowBlur = 30; } A.text(g, rule, mx, Math.max(70, y), burn ? 62 : snake ? 84 : 54, { align: 'center', weight: 900, spacing: snake ? 6 : 3, color: lava || snake ? '#ffe28a' : burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: sw * 0.92 }); if (lava) g.restore(); }
+        if (k > 0) { if (lava) { g.save(); g.shadowColor = '#ff5a00'; g.shadowBlur = 30; } const two = rule.includes('\n'), size = two ? 82 : burn ? 62 : snake ? 84 : 54; rule.split('\n').forEach((line, i) => A.text(g, line, mx, Math.max(70, y) + i * size * 1.08, size, { align: 'center', weight: 900, spacing: snake ? 6 : 3, color: lava || snake ? '#ffe28a' : burn ? '#ffd98a' : '#fff3c4', outline: true, alpha: k, max: sw * 0.92 })); if (lava) g.restore(); }
       }
       const scr = (x, y) => [W / 2 + (x - cam.x) * cam.z, H / 2 + (y - cam.y) * cam.z];
       const placed = [], free = (b) => !placed.some((p) => b.x0 < p.x0 + p.w && p.x0 < b.x0 + b.w && b.y0 < p.y0 + p.h + 6 && p.y0 < b.y0 + b.h + 6);
@@ -761,6 +798,13 @@
       return { x0, y0, w, h };
     }
 
+    /** Liga quer (R50): weicher dunkler Saum hinter der Anzeige oben (Stufe links, Zahl rechts). */
+    topShade(g) {
+      const W = this.sim.W, gr = g.createLinearGradient(0, 0, 0, 170);
+      gr.addColorStop(0, 'rgba(10,24,44,0.42)'); gr.addColorStop(1, 'rgba(10,24,44,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, 170);
+    }
+
     levelOverlay(g) {
       const sim = this.sim, W = sim.W, H = sim.H, short = sim.format === 'short', sec = sim.sec, lv = sim.level;
       if (!this.hud || sim.cfg.display === 'off') return;
@@ -768,12 +812,14 @@
       const L = sim.labels || {};
       // Einstiegsflug: nur die Karte, keine Anzeige
       // titleInIntro (R44): erste Karte in der ersten Hälfte des Flugs, die zweite (Titel, Stufen) ab der Mitte bis zum Start
-      const both = lv.titleInIntro || sim.R.titleInIntro, half = sim.introT / 2;
+      const both = lv.titleInIntro || sim.R.titleInIntro, half = sim.introT / 2, ll = landLiga(sim);
       const readyCard = () => L.ready || [lv.title, sim.introT ? `${lv.stages || sim.sections.length} STAGES. ONE CHAMPION.` : `${sim.roster.length} MARBLES. ONLY THE FASTEST GO ON.`];
       if (sim.phase === 'intro') {
-        const first = L.intro || (both ? [`${sim.roster.length} MARBLES. ONE COURSE.`] : [`${sim.roster.length} MARBLES. ONE COURSE.`, 'ONLY THE FASTEST GO ON.']);
+        // Liga quer (R50): erste Zeile lädt zum Mitfiebern ein und steht schon im ersten Bild
+        const first = ll ? (L.intro ? [`${sim.roster.length} MARBLES. PICK YOURS.`, `${L.intro[0].replace(/^\d+ MARBLES\. /, '')} ${L.intro.slice(1).join(' ')}`.trim()] : [`${sim.roster.length} MARBLES. PICK YOURS.`])
+          : L.intro || (both ? [`${sim.roster.length} MARBLES. ONE COURSE.`] : [`${sim.roster.length} MARBLES. ONE COURSE.`, 'ONLY THE FASTEST GO ON.']);
         if (!both) this.card(g, first, fade(sim.phaseT, 0.6, sim.introT - 1.8, 0.8));
-        else if (sim.phaseT < half) this.card(g, first, fade(sim.phaseT, 0.4, half - 0.8, 0.35));
+        else if (sim.phaseT < half) this.card(g, first, ll ? fade(sim.phaseT + 0.01, 0.01, half - 0.4, 0.35) : fade(sim.phaseT, 0.4, half - 0.8, 0.35));
         else this.card(g, readyCard(), fade(sim.phaseT - half, 0.35, 99, 0));
         return;
       }
@@ -781,9 +827,12 @@
       const alive = sim.roster.filter((m) => m.alive).length, since = sim.t - Math.max(sim.secT, (sim.introT || 0) + sim.R.ready);
       // Murmel-Liga (Bauplan B2): eigene Anzeige im Short, gewählt vom Level (hud) oder für eine Vorschau per Parameter
       const hud = sim.cfg.hud || lv.hud;
+      // Seitenflächen im Querformat (R51 ONE BY ONE, levels/onebyone-art.js): eigene Anzeige, in der Mitte die der Liga
+      if (!short && lv.sides === 'onebyone' && EBS.KnockoutOneByOne && EBS.KnockoutOneByOne.overlay) { EBS.KnockoutOneByOne.overlay(this, g); return; }
       if (lv.santa) { EBS.KnockoutSantaArt.overlay(this, g); return; }
       if (lv.xmas) { EBS[`Knockout${lv.xmas}Art`].overlay(this, g); return; }
       if (short && sim.hunt) { this.huntShort(g); return; }             // Jagd im Short (J2): nur Regelzeile, Marke, Karten
+      if (!short && lv.sides === 'months' && EBS.KnockoutMonths && EBS.KnockoutMonths.overlay) { EBS.KnockoutMonths.overlay(this, g); return; }
       if (short && hud && hud !== 'classic') { this.ligaOverlay(g, since, alive, hud); return; }
       if (!short && sim.hunt) { this.huntOverlay(g, alive, podium); return; }
       if (short) {
@@ -799,15 +848,21 @@
       } else {
         const no = sim.secNo + 1, n = lv.stages || sim.sections.length;
         if (sim.phase !== 'end' && !sec.placeholder && sim.winnerT < 0) {
-          A.text(g, `${L.tag || ''}STAGE ${no}/${n}`, 56, 80, 46, { weight: 900, spacing: 1 });
-          A.text(g, sec.title, 58, 122, 28, { weight: 800, spacing: 3, color: A.S.sub });
-          A.text(g, sec.fin ? `${alive} LEFT · ONE WINS` : `${alive} LEFT · TOP ${sim.keep}`, 1790, 80, 46, { weight: 900, align: 'right', spacing: 1 });
+          // Liga quer (R50): dunkler Saum oben und Schrift mit Rand, damit sie auf dem hellen Schnee lesbar bleibt
+          if (ll) this.topShade(g);
+          A.text(g, `${L.tag || ''}STAGE ${no}/${n}`, 56, 80, 46, { weight: 900, spacing: 1, outline: ll });
+          A.text(g, sec.title, 58, 122, 28, { weight: 800, spacing: 3, color: ll ? '#d6ecff' : A.S.sub, outline: ll });
+          A.text(g, sec.fin ? `${alive} LEFT · ONE WINS` : `${alive} LEFT · TOP ${sim.keep}`, 1790, 80, 46, { weight: 900, align: 'right', spacing: 1, outline: ll });
         }
         if (!podium) A.outTube(g, sim, 1856, 178, 1012, 56);
         if (sim.phase !== 'end' && !podium && sim.cfg.bar !== 'off') this.courseBar(g);
         // Nach dem Einstiegsflug steht dessen Satz schon im Bild; die Karte nennt dann Stufen und Ziel
         if (sim.phase === 'ready') this.card(g, readyCard(), both ? fade(sim.phaseT, 0, sim.R.ready - 0.5, 0.4) : fade(sim.phaseT + 0.3, 0.3, sim.R.ready - 0.9, 0.5));
         else if (!sec.placeholder && since >= 0 && since < 1.4) this.card(g, [`STAGE ${no}`, sec.title], fade(since, 0.1, 0.9, 0.4), true);
+        // Liga quer (R50): zur Hälfte des Rennens einmal die Einladung, eine neue Murmel zu wählen
+        else if (ll && sim.secNo === Math.floor(n / 2) && !sec.placeholder && sim.winnerT < 0 && since >= 1.6 && since < 5.2) {
+          this.card(g, ['YOUR MARBLE IS OUT?', 'PICK A NEW ONE'], fade(since - 1.6, 0.3, 2.8, 0.5));
+        }
       }
       const now = sim.t, outs = sim.notes.filter((x) => x.kind === 'out' && now - x.t < 2.0);
       if (outs.length) {
