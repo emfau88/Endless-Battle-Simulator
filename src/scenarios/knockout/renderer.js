@@ -321,7 +321,7 @@
       for (const u of order) {
         const m = u.pm, M = sim.roster[u.rid];
         if (!m.active || !near(m, 3 * r)) continue;
-        const lead = racing && sim.leader === u.rid && !u.out;
+        const lead = racing && sim.leader === u.rid && !u.out && !sim.level.noCrown;                         // noCrown: kein Rennen, keine Führende (HOT POTATO)
         // J1 Gefangene schauen der Führenden nach; J2 PHEW! kneift die Augen zu; J5 Kringel-Augen nach Rohr und Trampolin;
         // „getroffen“ nach einem harten Stoß von Pendel, Rad oder Drehkreuz
         const gm = gag && M.cm, jail = gm && u.jailed, ph = gm && gag.phew[u.rid] !== undefined ? gag.phew[u.rid] : -1;
@@ -336,13 +336,13 @@
         const bf = !!bz && !u.out && !u.finished && racing && m.y - bz.ey < 4 * 2 * r;
         if ((bf || (hm && bz)) && !look) { const dx = (m.x < sim.W / 2 ? -0.25 : 0.25) * r, dy = A.burnTop(sim, bz, m.x) - m.y, dd = Math.hypot(dx, dy) || 1; look = [dx / dd, dy / dd]; }
         // SNAKE PIT (J11): Wer dem Kopf nah ist, schaut ihn an; ganz nah hat sie Angst
-        const am = arena && !u.out && !u.finished && racing ? AR.mood(sim, u) : null;
+        const am = (arena || (SA && SA.mood)) && !u.out && !u.finished && racing ? (arena ? AR : SA).mood(sim, u) : null;
         if (am && !look) look = am.look;
         if (fx && lead && marks) A.leaderGlow(g, m.x, m.y, r, glowK, sim.t);
         A.marble(g, m.x, m.y, r, M.name, M.color, m.a, { crown: lead && marks, crownK: lead ? crownK : 1, danger: marks ? danger : 0, noShadow: !m.collide, band: M.band, vx: m.vx, vy: m.vy, t: sim.t, id: u.rid,
           // Kader (L2): Augen mit Ausdruck aus dem Zustand des Rennens (Designbuch 6.8)
           cap: !!u.jailed && this.caps,                           // Sträflingsmütze im Uhrgehäuse-Gefängnis (J11)
-          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (lead ? 'lead' : danger || hm || sf || bf || (am && am.fear) ? 'fear' : m.vy > 420 ? 'fall' : '') });
+          look, cm: M.cm, mood: !M.cm ? '' : jail ? 'sad' : u.out ? 'out' : sim.winner === u.rid ? 'win' : gagMood || (am && am.mood) || (lead ? 'lead' : danger || hm || sf || bf || (am && am.fear) ? 'fear' : m.vy > 420 ? 'fall' : '') });
         if (ph >= 0 && !u.out) A.phew(g, m.x, m.y, r, ph);
       }
       // Gewitterwolke (J2): nach den Murmeln, im Bild gezeichnet (Kehrwert der Welt-Verschiebung), vor der Marke

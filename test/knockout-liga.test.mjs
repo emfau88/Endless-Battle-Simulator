@@ -1093,7 +1093,7 @@ test('Sound-Kit marble-kit-v1: nur per kit-Zeile, alle Dateien da, Lava bekommt 
   }
   // nur Level mit kit-Zeile; alle anderen behalten ihre Tabelle und ihr Mischprofil
   const kitLevels = Object.values(LEVELS).filter((l) => l.kit).map((l) => l.id);
-  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
+  assert.deepEqual(kitLevels, ['lavarise', 'snakepit', 'santa', 'naughtynice', 'xmastree', 'hotpotato']);   // J11: SNAKE PIT mit eigenen Schlangen-Klängen
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'lavarise' }).mixProfile, 'marble-kit-v1');
   assert.equal(sc.audioForParams({ mode: 'level', levelId: 'stormtower' }).mixProfile, 'marbleworks-soft-v1');
   // Lava Seed 96: Kapseln, Polster, Bröckeln, Bomben und Sieg klingen; gleiche Simulation mit und ohne Kit
@@ -1158,4 +1158,18 @@ test('Weihnachts-Short WHO LIGHTS THE TREE: niemand scheidet aus, kaputte Lampen
   assert.equal(zaps.length, X.ZAP.on.filter((i) => el['zr' + i] >= 0).length);
   assert.ok(new Set(X.LAMPS.map((_, k) => el['br' + k]).filter((r) => r >= 0)).size >= 5);            // Lampen in vielen Farben
   assert.ok(a.cam.z < 0.4, `Zoom ${a.cam.z}`);                                                       // am Ende ist der ganze Baum im Bild
+});
+
+test('Short HOT POTATO: Berührung gibt weiter, wer sie beim Knall hat, ist raus, zwei Kartoffeln in Runde 3, Laden gleich', () => {
+  const X = EBS.KnockoutPotato, a = twice('hotpotato', 168, 10), el = a.stage.elements.find((e) => e.type === 'potato');
+  assert.ok(a.t > 20 && a.t < 25, `Länge ${a.t}`); assert.ok(/in Arbeit/.test(LEVELS.hotpotato.menu));
+  const pass = a.notes.filter((q) => q.what === 'pass'), out = a.notes.filter((q) => q.how);
+  assert.equal(a.outList.length, X.N - 1); assert.ok(out.every((q) => q.how === 'fries')); assert.ok(out[0].t > 4);  // erster Knall erst nach 4 s
+  assert.equal(X.ROUNDS.map((q) => q.n).join(), '1,1,2,1,1,1'); assert.equal(new Set(out.map((q) => q.t)).size, X.ROUNDS.length);
+  for (const q of pass) assert.ok(q.rid !== q.to && q.left > -0.02);
+  for (const q of out) { const last = pass.filter((p) => p.t <= q.t && (p.to === q.rid || p.rid === q.rid)).pop(); assert.ok(!last || last.to === q.rid, 'raus ist, wer sie zuletzt bekam'); }
+  assert.equal(a.roster[a.winner].name, 'EMBER'); assert.equal(pass[pass.length - 1].rid, a.winner);                  // im letzten Moment losgeworden
+  // kein Startplatz liegt auf einem Eigelb
+  const s = makeSim(EBS, { seed: 168, aspect: '9:16', params: { mode: 'level', levelId: 'hotpotato', intro: 'off' } });
+  for (const u of s.runners) for (const [x, y, r] of X.PAN.eggs) assert.ok(Math.hypot(u.pm.x - x, u.pm.y - y) > r + X.R);
 });
