@@ -117,7 +117,7 @@
     splat(g, e, a) { const k = a / e.sec; star(g, e.x, e.y, 44 * pop(k, 0.5) * (1 - 0.5 * k), '#ffffff', 5, e.id, 10, 0.62); star(g, e.x, e.y, 29 * pop(k, 0.5) * (1 - 0.5 * k), e.s ? '#8fd0ff' : '#ffc46b', 0, e.id, 10, 0.62); },
     muzzle(g, e, a) { const k = a / e.sec, d = e.s ? -1 : 1, b = (e.big ? 1.6 : 1) * U; if (k < 0.4) { glow(g, e.x, e.y, 170 * b, '#ffd98a', 1 - k / 0.4); star(g, e.x + d * 24, e.y, 44 * b * (1 - k), '#fff6c0', 0, e.id, 7, 0.45); } for (let i = 0; i < 5; i++) spot(g, puffOf('#fff2e2'), e.x + d * (20 + 90 * k * (0.4 + i * 0.2)) * b, e.y - 24 * k * H(i, e.id), (0.3 + 0.35 * k) * b, 0, 0.85 * (1 - k)); },
     boom, ouch(g, e, a) { const k = a / e.sec; text(g, 'OUCH!', e.x, e.y - 72 - 46 * smooth(k), 36, { col: '#ffe14a', sc: pop(a, 0.2), a: fade(a, e.sec) }); },
-    back(g, e, a) { text(g, "I'M BACK!", clamp(e.x, 130, 1790), e.y - 22 * smooth(a), 32, { sc: pop(a, 0.2), a: fade(a, e.sec) }); },
+    back(g, e, a) { text(g, "I'M BACK!", clamp(e.x, 130, 1790), e.y - 40 - 16 * smooth(a), 32, { sc: pop(a, 0.2), a: fade(a, e.sec) }); },
     num(g, e, a) { text(g, '-' + e.n, e.x + 26 * (H(e.id, 3) - 0.5), Math.max(560, e.y - 60 * smooth(a / 0.8)), 38 + Math.min(40, e.n / 6), { col: '#ffffff', line: e.s ? '#1a3f96' : '#a8361f', sc: pop(a, 0.18), a: fade(a, e.sec), lw: 13 }); },
     plus(g, e, a) { const n = e.n, z = n > 4 ? 72 : n > 1 ? 54 : 46; text(g, '+' + n, clamp(e.x, 80, 1840), e.y - 10 * smooth(a), z, { col: n > 4 ? '#fff27a' : '#ffffff', sc: pop(a, 0.2), a: fade(a, e.sec), lw: z * 0.24 }); },
   };

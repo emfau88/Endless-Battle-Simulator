@@ -86,7 +86,7 @@ function exportPlan(cfg) {
   return { advance() { for (let i = 0; i < 1800 && sim.phase !== 'end'; i++) sim.stepOnce(); if (sim.phase !== 'end') { if (sim.t > 1200) throw new Error('Cats vs Dogs: Ablauf endet nicht in 20 Minuten.'); return { done: false }; } return { done: true, durationSec: Math.floor(sim.t * cfg.video.fps) / cfg.video.fps }; } };
 }
 /** Musik aus scripts/build-catsdogs-music.mjs; Vorlauf zwei Takte, danach läuft die Schleife ohne Naht. */
-const SOUND = { events: EVENTS, keyCount: KEY, mixProfile: 'marble-kit-v1', fixedGainDb: 9, ceilingDb: -6, background: { file: 'cd1-music.ogg', label: 'Musik', volumeKey: 'music', gainDb: -9, referenceMaster: 100, loopStartSec: 5.714291666666667, loopEndSec: 97.14285416666667, fadeSec: 0.6 } };
+const SOUND = { events: EVENTS, keyCount: KEY, mixProfile: 'marble-kit-v1', fixedGainDb: 11.5, ceilingDb: -5, background: { file: 'cd1-music.ogg', label: 'Musik', volumeKey: 'music', gainDb: -6.5, referenceMaster: 100, loopStartSec: 5.714291666666667, loopEndSec: 97.14285416666667, fadeSec: 0.6 } };
 EBS.registerScenario({
   id: 'catsdogs', title: 'Cats vs Dogs (in Arbeit)', defaults, normalizeParams,
   controls: [{ key: 'music', label: 'Hintergrundmusik', type: 'select', options: [['on', 'Leise Musik'], ['off', 'Keine Musik']] }, { key: 'start', label: 'Beginn', type: 'select', restart: true, affectsDuration: true, options: [['all', 'Ganzes Video'], ['room', 'Ab dem Wohnzimmer'], ['moon', 'Ab dem Mond'], ['win', 'Nur das Siegerbild']] }],
