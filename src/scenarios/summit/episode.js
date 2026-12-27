@@ -20,10 +20,12 @@ const FOCUS = {
   gorilla: (e, a) => (a > 0.6 && a < 12.5 ? LEDGES[2].y0 - 0.6 : null), toad: (e, a) => (a < 11.5 ? e.y + 1.5 : null), wake: (e, a) => (a > 0.4 && a < 12.5 ? LEDGES[31].y0 + 4.2 : null), flood: (e, a, r) => (a > 1.6 && a < 7 ? 0.5 * (point(r.floodFront(e, a)).y + 1.5) + 0.5 * r.pose(r.leaderAt(e.t0), e.t0 + a).y : null),
   yeti: (e, a) => (a < 12.6 ? e.p[1] + 5 : null), skunk: (e, a) => (a > 1 && a < 9 ? e.c[1] + 2 : null),
 };
+/** Rückt die Bildmitte eines Ereignisses so weit wie nötig zu den Tieren, bis mindestens vier davon sicher im Bild sind. */
+function keep(y, L) { for (let d = 0; d < 40; d += 0.5) for (const g of [-1, 1]) if (L.filter((q) => q.y - y - g * d > -5.6 && q.y - y - g * d < 6.4).length >= 4) return y + g * d; return y; }
 /** Bildmitte und Abstand: rahmt die Spitzengruppe (der Erste ist immer gut im Bild, die nächsten drei, soweit sie nah genug sind). */
 function trackOf(r) {
   if (r.camTrack) return r.camTrack; const n = Math.ceil(r.len * HZ) + 1, ys = new Float32Array(n), xs = new Float32Array(n), ds = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const t = i / HZ, L = r.all(t).sort((a, b) => a.rank - b.rank), e = r.active(t), f = e && FOCUS[e.kind] ? FOCUS[e.kind](e, t - e.t0, r) : null, near = L.slice(1).filter((q) => L[0].y - q.y < 15).slice(0, 4), low = near.length ? Math.min(...near.map((q) => q.y)) : L[0].y - 4, span = Math.max(3, L[0].y - low); ys[i] = f === null ? clamp(L[0].y - span / 2, L[0].y - 5.4, L[0].y - 0.5) : f; ds[i] = f === null ? clamp(20.5 + 1.25 * span, 25, 33) : 32; let x = 0.45 * L[0].x, q = 0.45; near.forEach((v, j) => { const w = 0.3 / (j + 1); x += w * v.x; q += w; }); xs[i] = clamp(x / q, -13, 13); }
+  for (let i = 0; i < n; i++) { const t = i / HZ, L = r.all(t).sort((a, b) => a.rank - b.rank), e = r.active(t), f = e && FOCUS[e.kind] ? FOCUS[e.kind](e, t - e.t0, r) : null, near = L.slice(1).filter((q) => L[0].y - q.y < 15).slice(0, 4), low = near.length ? Math.min(...near.map((q) => q.y)) : L[0].y - 4, span = Math.max(3, L[0].y - low); ys[i] = f === null ? clamp(L[0].y - span / 2, L[0].y - 5.4, L[0].y - 0.5) : keep(f, L); ds[i] = f === null ? clamp(20.5 + 1.25 * span, 25, 33) : 32; let x = 0.45 * L[0].x, q = 0.45; near.forEach((v, j) => { const w = 0.3 / (j + 1); x += w * v.x; q += w; }); xs[i] = clamp(x / q, -13, 13); }
   return (r.camTrack = { y: gauss(ys, 1.5 * HZ), x: gauss(xs, 2.2 * HZ), d: gauss(ds, 2.2 * HZ) });
 }
 const track = (r, t) => { const T = trackOf(r), i = clamp(t * HZ, 0, T.y.length - 1.001), k = Math.floor(i), u = i - k; return [mix(T.x[k], T.x[k + 1], u), mix(T.y[k], T.y[k + 1], u), mix(T.d[k], T.d[k + 1], u)]; };

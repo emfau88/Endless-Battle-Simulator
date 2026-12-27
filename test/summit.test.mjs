@@ -39,3 +39,9 @@ test('Einstellungen: Unbekanntes fällt auf den ganzen Ablauf zurück; alle Klan
   assert.deepEqual(plain(M.normalizeParams({ chapter: 'quatsch' })), { chapter: 'all', closeups: true }); assert.deepEqual(plain(M.normalizeParams({ chapter: 'finale', closeups: false })), { chapter: 'finale', closeups: false });
   const kit = readFileSync(new URL('assets/audio/MARBLE_KIT_AUDIO.json', root), 'utf8'); for (const [id, e] of Object.entries(M.AUDIO_EVENTS)) for (const s of e.samples) { assert.ok(existsSync(new URL(`assets/audio/${s}.ogg`, root)), `${id}: ${s}`); assert.ok(kit.includes(`"${s}"`), s); }
 });
+test('Übersicht: die Kamera bleibt bei den Tieren, auch wenn ein Riese oder die Flut im Bild ist', () => {
+  // Lage im Bild: -1 bis 1 in beiden Richtungen
+  const lage = (c, p) => { const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); }, f = unit(sub(c.at, c.eye)), rt = unit([-f[2], 0, f[0]]), u = [rt[1] * f[2] - rt[2] * f[1], rt[2] * f[0] - rt[0] * f[2], rt[0] * f[1] - rt[1] * f[0]], q = sub([p.x, p.y + 0.9, p.z], c.eye), z = dot(q, f) * Math.tan(c.fov * Math.PI / 360); return [dot(q, rt) / z / (16 / 9), dot(q, u) / z]; };
+  const sim = make(); let n = 0, sum = 0, leer = 0; while (sim.phase !== 'end' && sim.t < 700) { sim.stepOnce(); if (sim.part !== 'race' || sim.step % 30 || sim.rt < 1 || sim.rt > sim.race.wonAt) continue; const d = M.direct(sim); if (d.name !== 'main') continue; const v = sim.race.all(sim.rt).filter((a) => { const [x, y] = lage(d.cam, a); return Math.abs(x) < 0.92 && y > -0.86 && y < 0.92; }).length; n++; sum += v; if (v < 2) leer++; }
+  assert.ok(n > 300, `${n} Proben`); assert.ok(sum / n > 5.5, `im Mittel ${sum / n} Tiere im Bild`); assert.ok(leer <= 4, `${leer} von ${n} Proben fast ohne Tiere`);
+});
