@@ -1,7 +1,7 @@
 # Langvideo 15,000 MARBLES TURN AN EGG INTO A DRAGON · Plan und Bericht (27.12.2026)
 
-**Status:** als Szenario `eggdragon` gebaut (in Arbeit), drei kurze Proben sind exportiert. **Nächster Schritt: Urteil des Nutzers zu
-den Proben, danach der ganze Export.** Aufgabe in der [ROADMAP](ROADMAP.md): R59. Kanalzahlen stehen hier bewusst nicht, das
+**Status:** als Szenario `eggdragon` gebaut (in Arbeit), ganz exportiert und für den 01.01.2027 geplant. **Offen: Hörurteil des
+Nutzers zum ganzen Video.** Aufgabe in der [ROADMAP](ROADMAP.md): R59. Kanalzahlen stehen hier bewusst nicht, das
 Repository ist öffentlich.
 
 ![Acht Bilder aus dem gerechneten Lauf](reference/egg-dragon-lauf.jpg)
@@ -15,8 +15,8 @@ Repository ist öffentlich.
 | E2 | Ei, Drache, Maschine und Hintergrund in Videoqualität, Zeichenzeit | **Erledigt** (27.12.2026) |
 | E3 | Ablauf: Einstieg, Kamera, Pannen, letzte Murmel, Aufwachen | **Erledigt** (27.12.2026) |
 | E4 | Ton: weiches Rieseln, Glas, Drache; leise Musik, abschaltbar | **Erledigt** (27.12.2026), Hörurteil offen |
-| E5 | Drei Proben unter 20 s, **Stopp für die Freigabe** | **Erledigt** (27.12.2026), Urteil offen |
-| E6 | Ganzer Export und zwei YouTube-Vorschaubilder | offen, nur nach Freigabe |
+| E5 | Drei Proben unter 20 s, **Stopp für die Freigabe** | **Erledigt** (27.12.2026), freigegeben mit näherer Kamera bei der Verstopfung |
+| E6 | Ganzer Export und zwei YouTube-Vorschaubilder | **Erledigt** (27.12.2026), geplant für den 01.01.2027 |
 
 ## 1 · Idee in drei Sätzen
 
@@ -83,8 +83,12 @@ Jede Folge bekommt eine eigene Maschine und eine eigene Pointe, sonst wirkt die 
 
 ## 7 · Noch offen
 
-- **Urteil des Nutzers** zu Tempo, Bild, Ton und Musik.
-- **E6:** ganzer Export (8:31 Minuten, 1440p, 60 Bilder je Sekunde, geschätzt 45 Minuten) und zwei YouTube-Vorschaubilder.
+- **Hörurteil des Nutzers** zu Ton und Musik im ganzen Video. Gemessen sind −24,9 LUFS, das ist etwas leiser als die anderen
+  Langvideos; der Regler `fixedGainDb` steht schon auf dem erlaubten Höchstwert 12.
+
+**Zum Export (E6):** 8:31 Minuten, 1440p, 60 Bilder je Sekunde, 41 Minuten Rechenzeit; die Prüfung von Codec, Bildzahl, Dauer und
+Endstand war in Ordnung. Davor kamen zwei Änderungen: Die Kamera fährt bei der Verstopfung mit PIP nach oben (nur Darstellung),
+und die Rahmen für die zwei Videokarten im Schlussbild sind größer.
 
 ## 8 · Werkzeuge
 
