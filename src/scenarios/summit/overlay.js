@@ -6,7 +6,7 @@
 'use strict';
 const B = EBS.BuildOff, M = EBS.Summit, { clamp } = EBS.util, { ANIMALS, A, COLORS, ZONES, TOPY, mix, smooth } = M, text = B.overlay.text, TAU = Math.PI * 2, FONT = '"Arial Black", "Segoe UI Black", Impact, system-ui, sans-serif', INK = '#141a2e', DARK = 'rgba(16,22,42,.80)';
 const pop = (a, d = 0.35) => { const t = clamp(a / d, 0, 1); return t <= 0 ? 0 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; }, seen = (a, len, i = 0.22, o = 0.3) => Math.min(smooth(a / i), smooth((len - a) / o)), box = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), tone = (h, k) => { const c = rgb(h).map((v) => Math.round(clamp(k > 1 ? v + (255 - v) * (k - 1) : v * k, 0, 255))); return `rgb(${c.join(',')})`; }, metres = (y) => M.meters(y).toLocaleString('en-US') + ' m';
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), tone = (h, k) => { const c = rgb(h).map((v) => Math.round(clamp(k > 1 ? v + (255 - v) * (k - 1) : v * k, 0, 255))); return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''); }, metres = (y) => M.meters(y).toLocaleString('en-US') + ' m';
 const ZCOL = ['#3fa23a', '#3c9bc4', '#8ec63f', '#f08a24', '#d9572a', '#6d7690', '#7fcdf5', '#f4f7ff'], FIRE = '#ff5a36';
 /** Rundes Tierbild mit farbigem Ring. */
 function face(g, img, x, y, r, col, w = 5) { g.save(); g.beginPath(); g.arc(x, y, r + w, 0, TAU); g.fillStyle = col; g.shadowColor = 'rgba(8,10,28,.45)'; g.shadowBlur = 10; g.shadowOffsetY = 3; g.fill(); g.shadowColor = 'transparent'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.drawImage(img, x - r, y - r, 2 * r, 2 * r); g.restore(); }

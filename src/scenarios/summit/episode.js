@@ -20,18 +20,19 @@ const FOCUS = {
   gorilla: (e, a) => (a > 0.6 && a < 12.5 ? LEDGES[2].y0 - 0.6 : null), toad: (e, a) => (a < 11.5 ? e.y + 1.5 : null), wake: (e, a) => (a > 0.4 && a < 12.5 ? LEDGES[31].y0 + 4.2 : null), flood: (e, a, r) => (a > 1.6 && a < 7 ? 0.5 * (point(r.floodFront(e, a)).y + 1.5) + 0.5 * r.pose(r.leaderAt(e.t0), e.t0 + a).y : null),
   yeti: (e, a) => (a < 12.6 ? e.p[1] + 5 : null), skunk: (e, a) => (a > 1 && a < 9 ? e.c[1] + 2 : null),
 };
+/** Bildmitte und Abstand: rahmt die Spitzengruppe (der Erste ist immer gut im Bild, die nächsten drei, soweit sie nah genug sind). */
 function trackOf(r) {
-  if (r.camTrack) return r.camTrack; const n = Math.ceil(r.len * HZ) + 1, ys = new Float32Array(n), xs = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const t = i / HZ, L = r.all(t).sort((a, b) => a.rank - b.rank), e = r.active(t), f = e && FOCUS[e.kind] ? FOCUS[e.kind](e, t - e.t0, r) : null; let y = 0.45 * L[0].y + 0.3 * L[1].y + 0.25 * L[2].y; y = clamp(y, L[0].y - 6.5, L[0].y + 3); ys[i] = f === null ? y : f; xs[i] = clamp(0.5 * L[0].x + 0.3 * L[1].x + 0.2 * L[2].x, -14, 14); }
-  return (r.camTrack = { y: gauss(ys, 1.5 * HZ), x: gauss(xs, 2.2 * HZ) });
+  if (r.camTrack) return r.camTrack; const n = Math.ceil(r.len * HZ) + 1, ys = new Float32Array(n), xs = new Float32Array(n), ds = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const t = i / HZ, L = r.all(t).sort((a, b) => a.rank - b.rank), e = r.active(t), f = e && FOCUS[e.kind] ? FOCUS[e.kind](e, t - e.t0, r) : null, near = L.slice(1).filter((q) => L[0].y - q.y < 15).slice(0, 4), low = near.length ? Math.min(...near.map((q) => q.y)) : L[0].y - 4, span = Math.max(3, L[0].y - low); ys[i] = f === null ? clamp(L[0].y - span / 2, L[0].y - 5.4, L[0].y - 0.5) : f; ds[i] = f === null ? clamp(20.5 + 1.25 * span, 25, 33) : 32; let x = 0.45 * L[0].x, q = 0.45; near.forEach((v, j) => { const w = 0.3 / (j + 1); x += w * v.x; q += w; }); xs[i] = clamp(x / q, -13, 13); }
+  return (r.camTrack = { y: gauss(ys, 1.5 * HZ), x: gauss(xs, 2.2 * HZ), d: gauss(ds, 2.2 * HZ) });
 }
-const track = (r, t) => { const T = trackOf(r), i = clamp(t * HZ, 0, T.y.length - 1.001), k = Math.floor(i), u = i - k; return [mix(T.x[k], T.x[k + 1], u), mix(T.y[k], T.y[k + 1], u)]; };
+const track = (r, t) => { const T = trackOf(r), i = clamp(t * HZ, 0, T.y.length - 1.001), k = Math.floor(i), u = i - k; return [mix(T.x[k], T.x[k + 1], u), mix(T.y[k], T.y[k + 1], u), mix(T.d[k], T.d[k + 1], u)]; };
 /** Geglätteter Ort eines Tieres, damit Nahaufnahmen ruhig mitgehen. */
 const calm = (r, id, t, w = 0.55) => { const o = [0, 0, 0]; let q = 0; for (let i = -8; i <= 8; i++) { const p = r.pose(id, clamp(t + i / 8 * w * 1.6, 0, r.len)), g = Math.exp(-((i / 8 * 1.6) ** 2) * 1.4); o[0] += p.x * g; o[1] += p.y * g; o[2] += p.z * g; q += g; } return o.map((v) => v / q); };
 // ---------------------------------------------------------------- Kameras: (r, t, q, c) mit q = Anteil der Einstellung, c = Eintrag der Schnittliste
 const cam = (eye, at, fov, shift = 0) => ({ eye, at, fov, shift }), sway = (q, k = 1) => (q - 0.5) * k;
 const CAMS = {
-  main: (r, t) => { const [x, y] = track(r, t), up = clamp(y / TOPY, 0, 1), d = 32 - 3 * up, z = zAt(y); return cam([x * 0.30, y + 4.9, z + d], [x * 0.24, y + 0.8, z], 33); },
+  main: (r, t) => { const [x, y, d] = track(r, t), z = zAt(y), k = clamp((33 - d) / 8, 0, 1), f = mix(0.26, 0.52, k); return cam([x * (f + 0.06) - 1.3, y + 1.2 + d * 0.13, z + d], [x * f - 1.3, y + 0.9, z], 33); },
   chase: (r, t, q, c) => { const p = calm(r, c.id, t); return cam([p[0] + sway(q, 1.2), p[1] + 2.7, p[2] + 11.4], [p[0] + 0.2, p[1] + 1.05, p[2]], 36); },
   tight: (r, t, q, c) => { const p = calm(r, c.id, t, 0.7); return cam([p[0] + sway(q, 0.8), p[1] + 2.0, p[2] + 8.6], [p[0], p[1] + 0.95, p[2]], 32); },
   duel: (r, t, q, c) => { const a = calm(r, c.id, t, 0.8), b = calm(r, c.id2, t, 0.8), m = a.map((v, i) => (v + b[i]) / 2), d = Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.7); return cam([m[0] + sway(q, 1.4), m[1] + 3.0, m[2] + 12 + d * 0.8], [m[0], m[1] + 1.1, m[2]], 36); },
@@ -70,7 +71,7 @@ function editOf(r) {
   if (r.edit) return r.edit; const L = [], add = (a, b, name, o = {}) => { if (b - a > 1.2) L.push({ a, b, name, ...o }); };
   for (const e of r.log) for (const [a, b, name, who] of CUTS[e.kind] || []) add(e.t0 + num(a, e, r), e.t0 + num(b, e, r), name, { e, id: who ? who(e, r) : -1 });
   // Ruhige Strecken: abwechselnd Zweikampf, Heimtier der Zone, Letzter, Blick nach oben
-  const end = r.wonAt - 9.5; let k = 0, free = 4.0; for (const e of [...r.log, { t0: end + 1.4, len: 0 }]) { let t = free; while (t + 3.6 < e.t0 - 1.3 && t + 3.6 < end) { const m = t + 1.8, z = M.zoneAt(r.pose(lead(r, m), m).s), ty = k % 4, p = { a: t, b: t + 3.6 }; if (ty === 0) add(p.a, p.b, 'duel', { id: byRank(r, m, 0), id2: byRank(r, m, 1) }); else if (ty === 1) add(p.a, p.b, 'chase', { id: z < 7 ? z : lead(r, m) }); else if (ty === 2) add(p.a, p.b, 'low', { id: lead(r, m) }); else add(p.a, p.b, 'chase', { id: byRank(r, m, 7) }); k++; t += 7.6; } free = e.t0 + e.len + 1.6; }
+  const end = r.wonAt - 9.5; let k = 0, free = 4.0; for (const e of [...r.log, { t0: end + 1.4, len: 0 }]) { let t = free; while (t + 3.6 < e.t0 - 1.3 && t + 3.6 < end) { const m = t + 1.8, z = M.zoneAt(r.pose(lead(r, m), m).s), ty = k % 4, p = { a: t, b: t + 3.6 }; const u = r.pose(byRank(r, m, 0), m), v = r.pose(byRank(r, m, 1), m), tight = Math.abs(u.y - v.y) < 3 && Math.abs(u.x - v.x) < 7; if (ty === 0 && tight) add(p.a, p.b, 'duel', { id: u.id, id2: v.id }); else if (ty === 0) add(p.a, p.b, 'chase', { id: u.id }); else if (ty === 1) add(p.a, p.b, 'chase', { id: z < 7 ? z : lead(r, m) }); else if (ty === 2) add(p.a, p.b, 'low', { id: lead(r, m) }); else add(p.a, p.b, 'chase', { id: byRank(r, m, 7) }); k++; t += 7.6; } free = e.t0 + e.len + 1.6; }
   add(Math.max(end, r.log[r.log.length - 1].t0 + 3), r.wonAt + 0.7, 'last', { id: r.winner }); add(r.wonAt + 0.7, r.wonAt + 5.4, 'champ'); add(r.wonAt + 5.4, r.wonAt + 8.4, 'gary'); add(r.wonAt + 8.4, r.wonAt + M.PARTY, 'crew'); L.sort((x, y) => x.a - y.a); return (r.edit = L);
 }
 /** Zeiten, zu denen der Erste eine neue Zone betritt. */

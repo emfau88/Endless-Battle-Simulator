@@ -191,7 +191,7 @@ test('Export mit unbekanntem Szenario bricht mit klarer Meldung ab und erzeugt k
   // nachgeladenes Szenario mit falscher ID: ebenfalls klare Meldung
   await assert.rejects(
     exportVideo({ scenario: 'dumy', durationSec: 1 }, { out, scripts: [join(ROOT, 'test', 'fixtures', 'dummy-scenario.js')] }),
-    (e) => e.code === 'UNKNOWN_SCENARIO' && /Verfügbar: naval, marble, scrap, mycelium, pyramid, territory, marbleworks, waterpark, marblexl, cloudwars, knockout, burrow, toomany, empire, buildoff, castles, dummy/.test(e.message),
+    (e) => e.code === 'UNKNOWN_SCENARIO' && /Verfügbar: naval, marble, scrap, mycelium, pyramid, territory, marbleworks, waterpark, marblexl, cloudwars, knockout, burrow, toomany, empire, buildoff, castles, summit, dummy/.test(e.message),
   );
 });
 

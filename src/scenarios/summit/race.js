@@ -16,10 +16,10 @@ const ANIMALS = [
   { name: 'GUS', kind: 'GOAT', trait: 'WALLS ARE FLOORS' }, { name: 'PEANUT', kind: 'ELEPHANT', trait: 'WIND? WHAT WIND?' }, { name: 'WADDLES', kind: 'PENGUIN', trait: 'SLIDES UPHILL' }, { name: 'SPEEDY', kind: 'SLOTH', trait: 'VERY SLOW. VERY LUCKY.' },
 ];
 const A = ANIMALS.length, SPEEDY = 7, PEANUT = 5, BAO = 2, HOPS = 1, MOJO = 0, BANDIT = 3, GUS = 4, WADDLES = 6;
-/** Stellgrößen: pace Grundtempo, home Heimvorteil, rubber Aufholhilfe, noise Tagesform, thin dünne Luft am Gipfel, sloth Tempo des Faultiers. */
-const TUNE = (M.TUNE = { pace: 3.2, home: 0.24, rubber: 0.34, noise: 0.2, thin: 0.72, sloth: 0.86, fall: 1 });
+/** Stellgrößen: pace Grundtempo, home Heimvorteil, rubber Aufholhilfe, ahead wie stark ein großer Vorsprung bremst, noise Tagesform, thin dünne Luft am Gipfel, sloth Tempo des Faultiers. */
+const TUNE = (M.TUNE = { pace: 3.2, home: 0.24, rubber: 0.58, ahead: 1.3, noise: 0.2, thin: 0.72, sloth: 0.86, fall: 1 });
 /** Grundtempo je Tier, damit am Ende alle ähnlich oft gewinnen (gemessen mit scripts/summit-casting.mjs). */
-const BASE = (M.BASE = [0.94, 0.937, 1.014, 1.01, 0.904, 0.937, 1.052, 1.206]), LAST = (M.LAST = [1.027, 1.036, 1.03, 1.043, 0.978, 1.043, 0.992, 0.852]);
+const BASE = (M.BASE = [0.94, 0.937, 1.014, 1.01, 0.904, 0.937, 1.052, 1.206]), LAST = (M.LAST = [1.021, 1.056, 1.032, 1.043, 0.98, 1.041, 0.996, 0.849]);
 /** Neigung zu Zonen außerhalb der Heimat: Tier → Zone → Aufschlag. */
 const TASTE = [[0, 0, 0.05, 0.04, 0, -0.06, -0.1, 0], [0.03, 0, 0, 0, -0.04, 0, -0.08, 0], [0.04, -0.05, 0, 0.05, -0.05, 0, 0, 0], [0, 0, 0.04, 0, 0.02, -0.04, -0.03, 0], [-0.05, -0.07, 0, 0.03, 0, 0.03, 0, 0.02], [-0.03, 0.04, -0.04, 0, -0.06, 0, -0.03, 0], [-0.08, 0.05, -0.04, -0.03, -0.05, 0, 0, 0.03], [0, 0, 0, 0, 0, 0, 0, 0]];
 const WAIT = 5.2, WARN = 9, PARTY = 12, END = 21, TAIL = PARTY + END + 1;
@@ -61,7 +61,7 @@ class Race {
   form(a) { const t = this.t; return 1 + TUNE.noise * (0.6 * Math.sin(t * 0.21 + a.seedA) + 0.4 * Math.sin(t * 0.47 + a.seedB)); }
   pace(a, ref) {
     const z = zoneAt(a.s), id = a.id; let v = TUNE.pace * (this.final ? LAST : BASE)[id] * (1 + (z === id && z < 7 ? TUNE.home * (this.final ? 0.1 : 1) : 0) + TASTE[id][z]) * this.form(a); if (id === SPEEDY) v *= z === 7 ? 0.98 : TUNE.sloth; if (z === 7 && id !== SPEEDY) v *= TUNE.thin;
-    const lag = clamp((ref - a.s) / 70, -0.7, 1); v *= 1 + TUNE.rubber * lag * (this.final ? 0.45 : 1); if (M.segAt(a.s).kind === 'climb') v *= id === GUS || id === MOJO ? 0.8 : 0.66; if (this.t < a.boostEnd) v *= a.boost; return v;
+    const lag = clamp((ref - a.s) / 70, -TUNE.ahead, 1); v *= 1 + TUNE.rubber * lag * (this.final ? 0.45 : 1); if (M.segAt(a.s).kind === 'climb') v *= id === GUS || id === MOJO ? 0.8 : 0.66; if (this.t < a.boostEnd) v *= a.boost; return v;
   }
   tick() {
     const dt = DT, live = this.a.filter((a) => a.done < 0), ref = live.length ? live.reduce((q, a) => q + a.s, 0) / live.length : TOP;
@@ -205,4 +205,6 @@ Object.assign(M, {
   /** Vom Nieser verweht: weit nach vorn zur Kamera und zurück auf den Bart. */
   blownAt: (p, q, id, u) => { const k = Math.sin(Math.PI * u), side = ((id * 5) % 8 - 3.5) * 1.5; return [mix(p[0], q[0], smooth(u)) + side * k, mix(p[1], q[1], u ** 1.7) + (3.5 + (id % 3) * 1.6) * k, mix(p[2], q[2], smooth(u)) + (9 + (id % 4) * 2.4) * k, 0.5 * Math.sin(u * 8 + id)]; },
 });
+/** Höhe der Gewitterwolke: Mitte der vorderen vier. */
+M.Race.prototype.stormY = function (e) { if (e.cy === undefined) { const L = this.all(e.t0 + 5).map((p) => p.y).sort((a, b) => b - a); e.cy = (L[0] + L[1] + L[2] + L[3]) / 4 + 2.5; } return e.cy; };
 })();

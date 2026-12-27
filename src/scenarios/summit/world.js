@@ -4,8 +4,7 @@
  */
 (function () {
 'use strict';
-const B = EBS.BuildOff, M = EBS.Summit, { Geo, hash, lin, blend, shade, norm, vn, sstep } = B, { MAT, LEDGES, ZONES, N, DEPTH, ledgeY, edgeZ, midZ, wallZ, smooth, mix } = M, { clamp } = EBS.util, TAU = Math.PI * 2;
-const GROUND = -2.4;
+const B = EBS.BuildOff, M = EBS.Summit, { Geo, hash, lin, blend, shade, norm, vn, sstep } = B, { MAT, LEDGES, ZONES, N, DEPTH, ledgeY, edgeZ, midZ, wallZ, smooth, mix, FACE, GROUND } = M, { clamp } = EBS.util, TAU = Math.PI * 2;
 /** Halbe Breite des Berges auf Höhe des Absatzes k, seitliche Rundung dahinter. */
 const halfW = (k) => { const L = LEDGES[clamp(k, 0, N - 1)]; return ZONES[L.zone].X + 2.0; }, side = (k, x) => { const e = Math.max(0, Math.abs(x) - halfW(k)); return 1.0 * e * e; };
 const LAST = N - 1, topBack = (x) => midZ(LAST, 0) - 3.2;
@@ -112,7 +111,6 @@ function scenery() {
   for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.3 + 0.5 * hash(i), x = POND[0] + Math.cos(a) * POND[2] * r, z = POND[1] + Math.sin(a) * POND[3] * r; g.at(x, GROUND - 0.4, z, (q) => { q.mat(MAT.shiny).col('#3f9a3c').ry(a).size(0.6 + 0.4 * hash(i * 3)).lathe([[0, 0.02], [0.9, 0.04], [0.98, 0.1]], 18); if (i % 3 === 0) for (let j = 0; j < 8; j++) q.save().ry(j * TAU / 8).rx(-0.6).mat(MAT.soft).col('#ff9ac0').ball(0, 0.05, 0.2, 0.08, 0.03, 0.2, 8, 6).back(); }); } return g;
 }
 // ---------------------------------------------------------------- Der Gipfel: Glocke, Fahne und das Gesicht des Berges
-const FACE = (() => { const k = 31, z = midZ(k, 0) - 1.4, y = LEDGES[k].y0; return { eyeX: 4.3, eyeY: LEDGES[32].y0 + 2.55, eyeZ: wallZ(32, 4.3) + 0.35, noseY: y + 3.9, noseZ: z, mouthY: y + 1.2, browY: LEDGES[33].y0 + 0.35, browZ: edgeZ(33, 4) + 0.2 }; })();
 const BELL = [0, LEDGES[N - 1].y1, midZ(N - 1, 0) - 0.5];
 /** Nase mit zwei Löchern, Ursprung zwischen den Nasenlöchern: Rücken, Knolle, Flügel. */
 const SKIN = lin('#8f8aa6'), BLUSH = lin('#c98596');
@@ -166,5 +164,5 @@ function daylight(t) {
 /** Lage im Rennen: ganze Zahlen sind die Anfänge der Ereignisse. */
 const MARKS = [['go', 0], ['flood', 1.2], ['bees', 2.6], ['skunk', 4.2], ['eagle', 5.1], ['rocks', 6.0], ['storm', 6.75], ['snore', 8.0], ['yeti', 9.0], ['wake', 10.1]];
 function phase(r, t) { const P = MARKS.map(([k, v]) => [k === 'go' ? 0 : (r.log.find((e) => e.kind === k) || { t0: 1e9 }).t0, v]); P.push([P[P.length - 1][0] + 9, 10.6], [r.wonAt, 12.2], [r.wonAt + 14, 13]); if (t <= 0) return 0; for (let i = 0; i + 1 < P.length; i++) if (t < P[i + 1][0]) return mix(P[i][1], P[i + 1][1], (t - P[i][0]) / (P[i + 1][0] - P[i][0])); return 13; }
-Object.assign(M, { GROUND, POND, halfW, side, mountain, plain, pond, peaks, falls, scenery, P, onLedge, LANTERNS, FIRES, FACE, BELL, cloudSea, softClouds, nose, eyeball, lid, brow, gob, beard, bellFrame, bell, flag, vineRope, daylight, phase }); void DEPTH;
+Object.assign(M, { POND, halfW, side, mountain, plain, pond, peaks, falls, scenery, P, onLedge, LANTERNS, FIRES, BELL, cloudSea, softClouds, nose, eyeball, lid, brow, gob, beard, bellFrame, summitBell: bell, flag, vineRope, daylight, phase }); void DEPTH;
 })();

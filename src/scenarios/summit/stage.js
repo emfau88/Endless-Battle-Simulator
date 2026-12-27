@@ -4,11 +4,9 @@
  */
 (function () {
 'use strict';
-const B = EBS.BuildOff, C = EBS.Castles, M = EBS.Summit, { Geo, hash, lin, shade, pose, sstep } = B, { MAT, LEDGES, N, TOPY, FACE, BELL, ZONES, mix, smooth, ledgeY, midZ, edgeZ, wallZ, point, ledgeAt } = M, { clamp } = EBS.util, TAU = Math.PI * 2, PI = Math.PI;
+const B = EBS.BuildOff, C = EBS.Castles, M = EBS.Summit, { Geo, hash, lin, shade, pose, sstep } = B, { MAT, LEDGES, N, TOPY, FACE, BELL, ZONES, mix, smooth, ledgeY, midZ, edgeZ, wallZ, point, ledgeAt, zAt } = M, { clamp } = EBS.util, TAU = Math.PI * 2, PI = Math.PI;
 const SIZE = [1.44, 1.42, 1.44, 1.42, 1.44, 1.62, 1.36, 1.44], PARTY = [[1.0, 0.35, 0.3], [0.3, 0.75, 1.0], [1.0, 0.8, 0.25], [0.6, 1.0, 0.45], [1.0, 0.5, 0.9], [1.0, 1.0, 0.95]];
 const pop = (a, d = 0.35) => { const t = clamp(a / d, 0, 1); return t <= 0 ? 0 : 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2); }, mod = (a, n) => ((a % n) + n) % n, turn = (a, b, u) => { let d = b - a; while (d > PI) d -= TAU; while (d < -PI) d += TAU; return a + d * u; };
-/** Wegtiefe an der Höhe y, für Kamera und Wetter. */
-const zAt = (y) => { let k = 0; while (k < N - 1 && LEDGES[k + 1].y0 < y) k++; const a = midZ(k, 0), b = midZ(Math.min(N - 1, k + 1), 0), L = LEDGES[k], h = (LEDGES[Math.min(N - 1, k + 1)].y0 - L.y0) || 1; return mix(a, b, clamp((y - L.y0) / h, 0, 1)); };
 /** Anteil der Zone z in der Höhe y (weiche Ränder). */
 const inZone = (z, y) => { const a = LEDGES[ZONES[z].first].y0, b = z < 7 ? LEDGES[ZONES[z + 1].first].y0 : 999; return sstep(a - 4, a + 3, y) * (1 - sstep(b - 3, b + 4, y)); };
 /** Netz in Höhenstreifen teilen, damit nur gezeichnet wird, was im Bild sein kann. */
@@ -17,7 +15,7 @@ function bands(geo, h = 16) { const a = geo.a || geo, m = new Map(); for (let i 
 class Stage {
   constructor(w = 1920, h = 1080, k = 1) {
     const v = (this.view = new M.SummitView(w, h, k)), mk = (g) => v.mesh(g), cast = (o) => ({ m: mk(o.g), piv: o.piv });
-    this.plain = mk(M.plain()); this.rock = bands(M.mountain()).map((b) => ({ ...b, m: v.mesh(b.a) })); this.set = bands(M.scenery()).map((b) => ({ ...b, m: v.mesh(b.a) })); for (const b of [...this.rock, ...this.set]) b.a = null; for (const n of ['peaks', 'pond', 'falls', 'beard', 'nose', 'eyeball', 'lid', 'gob', 'bellFrame', 'bell', 'flag']) this[n] = mk(M[n]()); this.brow = mk(M.brow(1));
+    this.plain = mk(M.plain()); this.rock = bands(M.mountain()).map((b) => ({ ...b, m: v.mesh(b.a) })); this.set = bands(M.scenery()).map((b) => ({ ...b, m: v.mesh(b.a) })); for (const b of [...this.rock, ...this.set]) b.a = null; for (const n of ['peaks', 'pond', 'falls', 'beard', 'nose', 'eyeball', 'lid', 'gob', 'bellFrame', 'summitBell', 'flag']) this[n] = mk(M[n]()); this.brow = mk(M.brow(1));
     this.cast = M.ANIMALS.map((_, i) => cast(M.animal(i))); for (const n of ['gorilla', 'toad', 'skunk', 'yeti', 'thunder']) this[n] = cast(M.cast[n]()); for (const n of ['eagle', 'wingL', 'wingR', 'bee', 'hive', 'coconut', 'stone', 'snowball', 'snowcoat', 'gasmask']) this[n] = mk(M.cast[n]()); this.gary = cast(C.cast.mouse()); this.cheese = mk(C.cheese()); this.board = mk(board()); this.crag = mk((() => { const g = new Geo(); M.P.crag(g, 1, 3.3); return g; })());
   }
   puff(x, y, z, s, c, a, kind = 4, add = false, rot = 0, flat = 1) { if (a > 0.004 && s > 0.001) this.p.push(x, y, z, s, c[0] * a, c[1] * a, c[2] * a, add ? 0 : a, kind, rot, flat); }
@@ -96,7 +94,7 @@ class Stage {
     for (const e of [-1, 1]) { this.put(this.eyeball, e * F.eyeX, F.eyeY, F.eyeZ, m.yaw - e * (m.cross || 0), m.pitch, 0, 1.22); this.put(this.lid, e * F.eyeX, F.eyeY, F.eyeZ, 0, m.lid, 0, 1.24); this.put(this.brow, e * F.eyeX, F.browY + 0.55 * m.brow, F.browZ, 0, 0, e * (-0.06 - 0.30 * m.sad + 0.12 * Math.min(0, m.brow)), 1.25); }
   }
   _summit(r, t) {
-    const S = this.S, won = r.wonAt >= 0 ? t - r.wonAt : -1, w = won > 0 ? 0.85 * Math.sin(won * 6.2) * Math.exp(-Math.max(0, won - 9) * 0.35) : 0.05 * Math.sin(this.now * 1.3); S.statics.push([this.bellFrame, pose(...BELL)]); this.put(this.bell, BELL[0], BELL[1] + 2.75, BELL[2], 0, 0, w); this.put(this.flag, -2.4, BELL[1], BELL[2], 0.16 * Math.sin(this.now * 1.7));
+    const S = this.S, won = r.wonAt >= 0 ? t - r.wonAt : -1, w = won > 0 ? 0.85 * Math.sin(won * 6.2) * Math.exp(-Math.max(0, won - 9) * 0.35) : 0.05 * Math.sin(this.now * 1.3); S.statics.push([this.bellFrame, pose(...BELL)]); this.put(this.summitBell, BELL[0], BELL[1] + 2.75, BELL[2], 0, 0, w); this.put(this.flag, -2.4, BELL[1], BELL[2], 0.16 * Math.sin(this.now * 1.7));
     // GARY sitzt die ganze Zeit schon oben und isst Käse.
     const g = M.GARY, y = g[1], n = this.now, bite = 0.5 + 0.5 * Math.sin(n * 7), wave = won > 1.5; this.char(this.gary, [g[0], y, g[2], 0.35], 1.25, { cheer: wave ? 0.8 : 0, carry: wave ? 0 : 0.18, step: n * 5, open: wave ? 0.8 : bite, blink: this.blink(71, n), look: 0.3 * Math.sin(n * 0.7), squash: 0.02 * Math.sin(n * 3) }); this.put(this.cheese, g[0] + 1.25, ledgeY(N - 1, g[0] + 1.25) + 0.42, g[2] + 0.7, 0.6, 0, 0, 1.5);
   }
@@ -197,6 +195,5 @@ const bump = (x, a, b, c) => (x < a || x > c ? 0 : x < b ? smooth((x - a) / (b -
 /** Seerosenblatt als Surfbrett des Froschs. */
 function board() { const g = new Geo(); g.mat(MAT.leaf).col((p) => shade(lin('#56b04a'), 0.85 + 0.3 * Math.abs(Math.sin(Math.atan2(p[2], p[0]) * 7)))).lathe([[0, 0.02], [0.78, 0.0], [0.88, 0.09]], 26); g.lathe([[0.88, 0.09], [0.78, -0.03], [0, -0.05]], 26); return g; }
 /** Mitte des Pulks zur Zeit des Sturms: dort steht die Wolke. */
-M.Race.prototype.stormY = function (e) { if (e.cy === undefined) { const L = this.all(e.t0 + 5).map((p) => p.y).sort((a, b) => b - a); e.cy = (L[0] + L[1] + L[2] + L[3]) / 4 + 2.5; } return e.cy; };
-Object.assign(M, { Stage, zAt, SIZE, GARY: [-5.2, ledgeY(N - 1, -5.2) + 0.02, midZ(N - 1, -5.2) - 0.95] }); void wallZ;
+Object.assign(M, { Stage, SIZE }); void wallZ;
 })();
