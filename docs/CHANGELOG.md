@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 27.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R58: **Langvideo 8 ANIMALS, 1 MOUNTAIN: WHO REACHES THE TOP?** (neues Szenario `summit`, in Arbeit). Wettklettern von acht Tieren in 3D durch acht Landschaften vom Dschungel bis zum Gipfel: dreizehn Ereignisse vom Kokos-Gorilla bis zur Lawine, der Berg hat ein Gesicht, wacht auf und niest; 27 neue Klänge. 270 Rennen gerechnet, Seed 219 mit achtzehn Führungswechseln, rund 7:36 min. Probe gerendert, ganzer Export noch nicht | (dieser PR) | [Bericht](LANGVIDEO_EIGHT_ANIMALS_2026-12-27.md) |
+
 ## 26.12.2026
 
 | Was | Commit | Bericht |

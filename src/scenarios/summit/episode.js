@@ -110,6 +110,9 @@ const NEWS = {
   skunk: { title: 'NERVOUS SKUNK!', sub: 'NOBODY MOVE. NOBODY SCARE HER.', chapter: 'Nervous Skunk' }, eagle: { title: 'GIANT EAGLE!', sub: 'LAST PLACE GETS A FREE RIDE', chapter: 'Giant Eagle' }, rocks: { title: 'FALLING ROCKS!', sub: 'GUS HAS WAITED ALL DAY FOR THIS', chapter: 'Falling Rocks' }, storm: { title: 'THUNDERSTORM!', sub: 'HIDE BEHIND THE ELEPHANT', chapter: 'Thunderstorm' },
   snore: { title: 'STRANGE WIND…', sub: 'IN… AND OUT… AND IN… AND OUT…', chapter: 'Strange Wind' }, yeti: { title: 'YETI!', sub: 'SNOWBALL FIGHT! HE STARTED IT.', chapter: 'The Yeti' }, wake: { title: 'THE MOUNTAIN WAKES UP!', sub: 'SOMETHING IS TICKLING ITS NOSE', chapter: 'The Mountain Wakes Up' }, hiccup: { title: 'HIC!', sub: 'NOW THE MOUNTAIN HAS HICCUPS', chapter: 'Hiccups' },
 };
+/** Schübe, an denen die zweite Meldung hängt: Sie erscheint erst, wenn es wirklich passiert, und sonst gar nicht. */
+const MOMENT = { flood: 'surf', bees: 'honey', skunk: 'mask' };
+function twistOf(r, e) { const h = TWIST[e.kind], k = MOMENT[e.kind]; if (!h || !k) return h; const b = r.boosts.find((q) => q.kind === k && q.t >= e.t0 && q.t < e.t0 + e.len); if (!b) return null; const a = Math.max(3.95, b.t - e.t0 + 0.15); return [a, a + 2.8, ...h.slice(2)]; }
 /** Zweite Meldung im Ereignis: [von, bis, Titel, Unterzeile, Tier (Farbe) oder -1]. */
 const TWIST = {
   flood: [5.2, 8.0, 'HOPS IS SURFING!', 'BEST DAY OF HIS LIFE', 1], toad: [8.5, 11.2, 'BUUUURP!', 'TASTES LIKE FUR', -1], bees: [5.0, 7.8, 'BAO FOUND THE HONEY!', 'SPEED BOOST!', 2], skunk: [7.0, 9.8, 'BANDIT BROUGHT A GAS MASK!', 'WHO CARRIES THAT AROUND?', 3], eagle: [8.6, 11.6, 'NOW IT TAKES THE LEADER!', 'WRONG DIRECTION, THOUGH', -1],
@@ -123,5 +126,5 @@ function direct(sim) {
   if (sim.part === 'intro') { const u = sim.u; if (sim.shot < 3) { const k = sim.shot, e = r.log.find((q) => q.kind === TEASE[k][0]), a = sim.tease[k]; return { ...one({ name: ['sneeze', 'toad', 'slide'][k], a, b: a + SHOT, e }), tease: k }; } const v = u - 3 * SHOT; if (v < ROW) return { name: 'row', cam: CAMS.row(r, 0, clamp(v / ROW, 0, 1)), t: 0, lineup: v }; return { name: 'rise', cam: CAMS.rise(r, 0, clamp((v - ROW) / PICK, 0, 1)), t: 0 }; }
   const w = r.wonAt; if (t >= w + M.PARTY) return { name: 'end', cam: CAMS.end(r, t, clamp((t - w - M.PARTY) / 4, 0, 1), {}), t }; if (!near) { if (t < w) return wide(); return { name: 'crew', cam: CAMS.crew(r, t, clamp((t - w) / M.PARTY, 0, 1)), t }; } const c = r.edit.find((q) => t >= q.a && t < q.b); return c ? one(c) : wide();
 }
-Object.assign(M, { VERSION: 'summit-1', Simulation: SummitSimulation, direct, NEWS, TWIST, SAYS, CHAPTERS, CAMS, CUTS, editOf, zonesOf, trackOf, SHOT, CARD, ROW, PICK, TICK, INTRO, TEASE }); void ZONES;
+Object.assign(M, { VERSION: 'summit-1', Simulation: SummitSimulation, direct, NEWS, TWIST, twistOf, SAYS, CHAPTERS, CAMS, CUTS, editOf, zonesOf, trackOf, SHOT, CARD, ROW, PICK, TICK, INTRO, TEASE }); void ZONES;
 })();

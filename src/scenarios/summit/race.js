@@ -69,7 +69,7 @@ class Race {
     for (const a of this.a) { if (a.mode !== 'go') continue; let push = (a.base - a.lane) * 0.6; for (const b of this.a) if (b !== a) { const d = Math.abs(a.s - b.s); if (d < 2.0) { const e = a.lane - b.lane; if (Math.abs(e) < 0.8) push += (e === 0 ? (a.id < b.id ? -1 : 1) : Math.sign(e)) * (0.8 - Math.abs(e)) * (1 - d / 2.0) * 3.2; } } a.lane = clamp(a.lane + clamp(push, -1.4, 1.4) * dt, -1.0, 1.0); }
     this.events(dt);
     for (const a of this.a) {
-      if (a.mode === 'go') { if (a.done < 0) { const v = this.t < 0.05 ? 0 : this.pace(a, ref); a.s = Math.min(TOP, a.s + v * dt); a.phase += v * dt * 2.35; a.v = v; this.spots(a); if (a.s >= TOP - 1e-6) this.finish(a); } }
+      if (a.mode === 'go') { if (a.done < 0) { const v = this.t < 0.05 ? 0 : this.pace(a, ref); a.s = Math.min(TOP, a.s + v * dt); a.phase += v * dt * 2.35; a.v = v; if (M.segAt(a.s).kind !== 'climb') a.gripped = false; else if (!a.gripped) { a.gripped = true; if (this.a.filter((b) => b.s > a.s).length < 4) this.say('grip', a); } this.spots(a); if (a.s >= TOP - 1e-6) this.finish(a); } }
       else if (a.until !== Infinity && this.t >= a.until - 1e-9) { const e = a.cur; if (e.s1 !== undefined) { a.s = e.s1; while (a.spot > 0 && SPOTS[a.spot - 1].s > a.s) a.spot--; while (a.spot < SPOTS.length && SPOTS[a.spot].s <= a.s) a.spot++; if (e.then) { this.say('land', a); this.act(a, e.then, e.thenDur, { why: e.why }); } else this.free(a); } else this.free(a); }
       this.place(a);
     }

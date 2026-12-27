@@ -80,6 +80,7 @@ const EVENTS = {
   slip: { label: 'Ausrutscher', ...S('bd1-slip', 0.109, { detune: 1.2, minGap: 0.6 }) },
   fall: { label: 'Fällt eine Ebene tiefer', ...S('bd1-slip', 0.117, { semis: -4, detune: 1.2, minGap: 0.6 }) },
   jump: { label: 'Sprung', ...S(['mk1-spring-0', 'mk1-spring-1'], 0.078, { detune: 1, minGap: 0.5 }) },
+  grip: { label: 'Griff an der Kletterstelle (vordere vier)', ...S('am1-hoof', 0.07, { semis: -7, detune: 0, minGap: 2.6, scale: [0, 2, 4, 5, 7, -5, 9, -3] }) },
   land: { label: 'Landung', ...S('cd1-slap', 0.086, { semis: -4, detune: 1.2, minGap: 0.4 }) },
 };
 const ORDER = Object.keys(EVENTS), KEY = ORDER.indexOf('rock'), MIX = { win: 0.3, max: 3, hitWin: 0.16, hitMax: 1 };
