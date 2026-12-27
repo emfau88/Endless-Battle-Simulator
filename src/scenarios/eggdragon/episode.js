@@ -13,7 +13,7 @@
   const T = { TEASE: 7.4, LEAN: 2.4, VALVE: 3.2, WALK: 6.6, SIT: 10.2, KICK: 196, FLY: 2.8, NOTICE: 2.6, CLIMB: 6.4, KNOCK: [9.4, 11.2, 13.4], DOWN: 16.4, REST: 3.2,
     MISSING: 17.2, LOOK: 4.4, RUN: 5.6, BARK: [7.4, 8.1], RISE: 9.2, KICKOFF: 12.6, CLICK: 15.0, WAKE: 15.5, BEAT: [0.7, 1.9], EYES: 3.0, GLASS: 4.6, ROAR: 6.6, FIRE: 7.3, OUTRO: 21, ROLL: 0.6, HALT: 4.4 };
   /** Kameraeinstellungen: Mitte und Vergrößerung. */
-  const CAM = { all: [960, 540, 1], box: [400, 790, 1.62], spiral: [820, 330, 1.62], drum: [830, 700, 1.62], feet: [1430, 720, 1.5], jam: [470, 720, 1.5], egg: [420, 560, 1.4], dragon: [1330, 560, 1.18], face: [1420, 450, 1.5], crew: [1220, 648, 1.25], hero: [1380, 640, 1.25], end: [960, 540, 1] };
+  const CAM = { all: [960, 540, 1], box: [400, 790, 1.62], spiral: [820, 330, 1.62], drum: [830, 700, 1.62], feet: [1430, 720, 1.5], jam: [470, 720, 1.5], plug: [640, 612, 2.3], egg: [420, 560, 1.4], dragon: [1330, 560, 1.18], face: [1420, 450, 1.5], crew: [1220, 648, 1.25], hero: [1380, 640, 1.25], end: [960, 540, 1] };
   /** Körperteile, die mit einem Klang fertig werden: Nummern aus PARTS + 1. */
   const GROUPS = [['FEET', [10, 11]], ['TAIL', [3]], ['BELLY', [9]], ['HEAD', [12, 6, 7]], ['LEFT WING', [1]], ['RIGHT WING', [2]], ['HORNS', [4, 5, 8]]];
   const PATH = PLUG.inBox.concat(PIPES.belt1.L), STEP_BOX = 58 * DT / 2, STEP_BELT = PIPES.belt1.v * DT / 2;
@@ -55,10 +55,10 @@
         const q = Math.floor(this.pq), f = this.pq - q, a = PATH[q], b = PATH[Math.min(q + 1, PATH.length - 1)]; this.plug.x = a[0] + (b[0] - a[0]) * f; this.plug.y = a[1] + (b[1] - a[1]) * f;
       }
       if (this.jam) {
-        const j = this.t - k.stuck, jp = j - this.dt, at = (x) => jp < x && j >= x; if (at(T.NOTICE)) this.emit('huh', 660, 960); if (at(T.CLIMB - 1.6)) this.emit('climb', 620, 900); T.KNOCK.forEach((x, i) => { if (at(x)) this.emit('knock', 575, 560, 0.8 + 0.1 * i, i); });
+        const j = this.t - k.stuck, jp = j - this.dt, at = (x) => jp < x && j >= x; if (at(T.NOTICE)) this.emit('huh', 660, 960); if (at(T.CLIMB - 2)) this.go('plug', 4.5); if (at(T.CLIMB - 1.6)) this.emit('climb', 620, 900); T.KNOCK.forEach((x, i) => { if (at(x)) this.emit('knock', 575, 560, 0.8 + 0.1 * i, i); });
         if (j >= T.KNOCK[2] + 0.12) { this.jam = false; this.plug = null; k.pop = this.t; this.emit('pop', 575, 560); this.chapter('Back to work'); }
       }
-      if (k.pop && this.after('pop', 1.7)) this.emit('catch', 1240, 960); if (k.pop && this.after('pop', 5)) this.go('all', 6);
+      if (k.pop && this.after('pop', 1.7)) this.emit('catch', 1240, 960); if (k.pop && this.after('pop', 3)) this.go('all', 6);
       const flow = this.phase === 'run' && u > 0.02; if (flow) m.step({ valve: !!k.valve, run: 1, jam: this.jam, plug: this.plug });
       if (m.first >= 0 && !k.first) { k.first = this.t; this.emit('first', 1512, 880); this.go('feet', 5); this.chapter('The dragon fills up'); } if (k.first && this.after('first', 17)) this.go('all', 5);
       if (!k.low && m.left < 460) { k.low = this.t; this.go('egg', 5); } if (!k.empty && m.left === 0) { k.empty = this.t; this.emit('empty', 285, 400); this.chapter('The egg is empty'); } if (k.empty && this.after('empty', 4)) this.go('dragon', 9);

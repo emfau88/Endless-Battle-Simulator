@@ -147,7 +147,7 @@
     outro(g, s) {
       const d = smooth(seg(s, 1, 2.4)); g.fillStyle = `rgba(13,7,34,${0.72 * d})`; g.fillRect(0, 0, 1085, 1080); const e = g.createLinearGradient(1085, 0, 1260, 0); e.addColorStop(0, `rgba(13,7,34,${0.72 * d})`); e.addColorStop(1, 'rgba(13,7,34,0)'); g.fillStyle = e; g.fillRect(1085, 0, 175, 1080);
       const roll = seg(s, T.ROLL, T.HALT), q = 1 - (1 - roll) * (1 - roll), x = lerp(-190, 905, q), w = s > T.HALT ? 0.16 * sin((s - T.HALT) * 7) * Math.exp(-(s - T.HALT) * 1.1) + [T.HALT + 1.6, T.HALT + 7].reduce((a, b) => a + (s > b && s < b + 1 ? 0.13 * sin((s - b) * 26) * (1 - (s - b)) : 0), 0) : 0; R0.nextEgg(g, x, 872, 150, (q - 1) * 1095 / 132 + w, s);
-      A.text(g, 'WHAT HATCHES NEXT?', 470, 96, 76, { sc: pop(s - 2.2, 0.35), col: '#ffe27a', max: 820 }); const a = smooth(seg(s, 2.6, 3.4)); for (const y of [170, 566]) { g.save(); g.globalAlpha = 0.9 * a; A.shape(g, 'rgba(255,255,255,0.06)', 4, A.rr(110, y, 624, 351, 22), 'rgba(255,255,255,0.4)'); g.restore(); }
+      A.text(g, 'WHAT HATCHES NEXT?', 470, 80, 74, { sc: pop(s - 2.2, 0.35), col: '#ffe27a', max: 820 }); const a = smooth(seg(s, 2.6, 3.4)); for (const y of [143, 549]) { g.save(); g.globalAlpha = 0.9 * a; A.shape(g, 'rgba(255,255,255,0.06)', 4, A.rr(104, y, 652, 367, 22), 'rgba(255,255,255,0.4)'); g.restore(); }
     }
     dispose() { for (const q of Object.values(this.c)) { if (q instanceof E.Blit) q.free(); for (const c of [q, q && q.rim, q && q.back, ...(Array.isArray(q) ? q.flat() : [])]) if (c && c.getContext) c.width = c.height = 1; } this.c = {}; }
   }

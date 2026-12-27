@@ -27,8 +27,8 @@ test('Finale: eine Murmel fehlt, das Herz kommt an, der Zähler endet bei 15.000
   assert.equal(sim.phase, 'end'); assert.equal(sim.count, E.N); assert.ok(sim.checkInvariants().ok); const want = ['missing', 'bark', 'yawn', 'found', 'kick', 'click', 'beat', 'eyes', 'glass', 'roar', 'fire', 'win', 'roll', 'halt']; let at = -1; for (const w of want) { const i = seen.indexOf(w, at + 1); assert.ok(i > at, `${w} fehlt oder kommt zu früh`); at = i; }
 });
 test('Kamera: langsam und ohne Sprung', () => {
-  const sim = make('finale'); sim.t = 0; sim.cam = [[-99, 1, 960, 540, 1]]; for (const [t, name, d] of [[1, 'box', 5], [4, 'spiral', 5], [12, 'dragon', 9]]) { sim.t = t; sim.go(name, d); }
-  let p = sim.cameraAt(0); for (let t = 0; t < 24; t += 1 / 60) { const c = sim.cameraAt(t); assert.ok(Math.hypot(c.x - p.x, c.y - p.y) < 6 && Math.abs(c.z - p.z) < 0.02); p = c; }
+  const sim = make('finale'); sim.t = 0; sim.cam = [[-99, 1, 960, 540, 1]]; for (const [t, name, d] of [[1, 'box', 5], [4, 'spiral', 5], [12, 'dragon', 9], [24, 'jam', 5], [30, 'plug', 4.5]]) { sim.t = t; sim.go(name, d); }
+  let p = sim.cameraAt(0); for (let t = 0; t < 36; t += 1 / 60) { const c = sim.cameraAt(t); assert.ok(Math.hypot(c.x - p.x, c.y - p.y) < 6 && Math.abs(c.z - p.z) < 0.02); p = c; }
 });
 test('Musik folgt dem Verlauf des Mischplans: vor dem Aufwachen wird es still', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'egg-dragon-')), raw = join(dir, 'still.wav'), out = join(dir, 'mix.wav'), total = 6 * 48000;
