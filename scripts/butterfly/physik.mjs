@@ -1,0 +1,70 @@
+// Vorschau-Physik: 10.000 Murmeln laufen aus der Raupe durch Schneckenhaus und Puppe in den Schmetterling.
+// Lage-Korrektur mit Raster, Wände aus einem Abstandsfeld (wie im Drachenvideo). Schreibt alle STEP Sekunden alle Lagen.
+//   node scripts/butterfly/physik.mjs [--sec 420] [--n 10000] [--name lauf]
+import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+await import('./bauplan.js');
+const BF = globalThis.BF, out = join(dirname(fileURLToPath(import.meta.url)), '../../output/butterfly'); mkdirSync(out, { recursive: true });
+const opt = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, arg = (k, d) => Number(opt(k, d));
+const NAME = opt('name', 'lauf'), N = arg('n', 10000), R = arg('r', 2.35), SEC = arg('sec', 420), STEP = 2, SUB = 4, { K, GW, GH, P, NAMES, SHELL, MILL, PUP, TOP, spX, spY, OUT, outY, FLY } = BF;
+const D1 = 2 * R, D2 = D1 * D1, DT = 1 / 60 / SUB, FALL = 430, LIE = 95, VMAX = 360, DRAG = 0.99896, KB = 0.0567, OPEN1 = 4, FULL = arg('full', 3350);
+/** Abstand zur nächsten Wand in Bildpunkten (Felzenszwalb, exakt). */
+function field(m) {
+  const f = new Float32Array(GW * GH), INF = 1e9; for (let i = 0; i < f.length; i++) f[i] = m[i] ? INF : 0; const v = new Int32Array(GW), z = new Float64Array(GW + 1), a = new Float64Array(GW);
+  const pass = (n, at, st) => { for (let q = 0; q < n; q++) a[q] = f[at + q * st]; let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF; for (let q = 1; q < n; q++) { let s; do { const p = v[k]; s = ((a[q] + q * q) - (a[p] + p * p)) / (2 * q - 2 * p); } while (s <= z[k] && --k >= 0); k++; v[k] = q; z[k] = s; z[k + 1] = INF; } k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; f[at + q * st] = (q - v[k]) * (q - v[k]) + a[v[k]]; } };
+  for (let x = 0; x < GW; x++) pass(GH, x, GW); for (let y = 0; y < GH; y++) pass(GW, y * GW, 1); for (let i = 0; i < f.length; i++) f[i] = Math.sqrt(f[i]) / K - 0.25; return f;
+}
+const F = [field(BF.mask(0)), field(BF.mask(1))];
+// Rohrkarte je Ebene: nächster Punkt der Mittellinie; Hälse und Einfüllrohre haben Vorrang
+const tx = [0], ty = [0], pid = [-1], zone = [0, 1].map((layer) => { const zone = new Uint16Array(1920 * 1080), near = new Float32Array(1920 * 1080).fill(1e9); NAMES.forEach((n, id) => { const p = P[n], own = !n.startsWith('belt'), r = p.w / 2 + 1; if ((p.layer || 0) !== layer) return; for (const [x, y, ax, ay] of p.L) { tx.push(ax); ty.push(ay); pid.push(id); const q = tx.length - 1; for (let j = Math.ceil(y - r); j <= y + r; j++) for (let i = Math.ceil(x - r); i <= x + r; i++) { const d = (i - x) ** 2 + (j - y) ** 2, o = j * 1920 + i; if (d > r * r || (own ? near[o] < 0 && d >= near[o] + 1e6 : d >= near[o])) continue; near[o] = own ? d - 1e6 : d; zone[o] = q; } } }); return zone; });
+const vel = pid.map((p) => (p < 0 ? 0 : P[NAMES[p]].v)), belt = pid.map((p) => p >= 0 && !NAMES[p].startsWith('sp'));
+// Fassungsvermögen je Einfüllstelle: Fläche des Schmetterlings in ihrem Streifen
+const cut = [-1e9, 0, 1, 2, 3].map((k, i) => (i ? (spX[i - 1] + spX[i]) / 2 : -1e9)).concat(1e9), cap = new Float64Array(5); { const m = new Uint8Array(GW * GH); BF.flyInto(m); for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (m[j * GW + i]) for (let k = 0; k < 5; k++) if (i / K >= cut[k] && i / K < cut[k + 1]) cap[k]++; }
+// Ist der Flügel unter einem Rohr voll, schließt es für immer; der Rest läuft in die Spitzen. Ohne das steigt der Pegel überall gleich und staut sich in den mittleren Rohren.
+cap[0] *= 1.25; const shut = [0, 0, 0, 0, 0], pick = () => { let b = -1; for (let k = 0; k < 5; k++) if (!shut[k] && (b < 0 || got[k] / cap[k] < got[b] / cap[b])) b = k; return b < 0 ? 4 : b; };
+const x = new Float64Array(N), y = new Float64Array(N), vx = new Float64Array(N), vy = new Float64Array(N), px = new Float64Array(N), py = new Float64Array(N), la = new Uint8Array(N), hit = new Uint8Array(N), id = new Int32Array(N), tgt = new Int8Array(N).fill(-1), sl = new Uint8Array(N), still = new Uint8Array(N), qx = new Float64Array(N), qy = new Float64Array(N), COLS = 40, top = new Float64Array(COLS), got = new Float64Array(5);
+{ let n = 0; const s = D1 * 1.002; for (let row = 0; n < N && row < 300; row++) { const yy = outY - R - 1 - row * s * 0.8661; for (let i = 0; i < 190 && n < N; i++) { const xx = 4 + (i + (row % 2) / 2) * s; if (yy > 20 && xx < 770 && yy < outY && F[0][Math.floor(yy * K) * GW + Math.floor(xx * K)] > R) { x[n] = xx; y[n] = yy; id[n] = n; n++; } } } if (n < N) { console.log('Raupe zu klein:', n); process.exit(1); } }
+const CS = D1 * 1.002, CW = Math.ceil(1920 / CS) + 2, CH = Math.ceil(1080 / CS) + 2, start = new Int32Array(CW * CH + 2), cell = new Int32Array(N), list = new Int32Array(N);
+function resort() { const key = new Float64Array(N), ord = Array.from({ length: N }, (_, i) => i); for (let i = 0; i < N; i++) key[i] = ((y[i] / CS) | 0) * CW + ((x[i] / CS) | 0); ord.sort((a, b) => key[a] - key[b] || id[a] - id[b]); for (const A of [x, y, vx, vy, la, hit, id, tgt, sl, still, qx, qy]) { const c = A.slice(); for (let i = 0; i < N; i++) A[i] = c[ord[i]]; } }
+const free = (i, X, Y, layer) => { const c = ((Y / CS) | 0) * CW + ((X / CS) | 0); for (let r = -1; r < 2; r++) for (let k = start[c + r * CW]; k < start[c + r * CW + 3]; k++) { const j = list[k]; if (j !== i && la[j] === layer) { const dx = x[j] - X, dy = y[j] - Y; if (dx * dx + dy * dy < D2 * 0.94) return false; } } return true; };
+const wall = (i) => { const f = F[la[i]]; if (f[((y[i] * K) | 0) * GW + ((x[i] * K) | 0)] > R + 1) return; for (let q = 0; q < 2; q++) { let gx = x[i] * K - 0.5, gy = y[i] * K - 0.5; gx = gx < 2 ? 2 : gx > GW - 4 ? GW - 4 : gx; gy = gy < 2 ? 2 : gy > GH - 4 ? GH - 4 : gy; const ix = gx | 0, iy = gy | 0, o = iy * GW + ix, u = gx - ix, w = gy - iy, d = (f[o] * (1 - u) + f[o + 1] * u) * (1 - w) + (f[o + GW] * (1 - u) + f[o + GW + 1] * u) * w; if (d >= R) return; const nx = f[o + 3] - f[o - 2] + f[o + GW + 3] - f[o + GW - 2], ny = f[o + 2 * GW] - f[o - GW] + f[o + 2 * GW + 1] - f[o - GW + 1], l = Math.sqrt(nx * nx + ny * ny); if (l < 1e-6) return; x[i] += nx / l * (R - d); y[i] += ny / l * (R - d); hit[i] = 24; } if (f[((y[i] * K) | 0) * GW + ((x[i] * K) | 0)] < 0.6) { x[i] = px[i]; y[i] = py[i]; } };
+const file = openSync(join(out, NAME + '.bin'), 'w'), T0 = performance.now(), marks = {}; let count = 0, t = 0, turn = 0, pup = 0, open2 = false, home = 0, done = 0;
+const lid = TOP + BF.W / 2 - R, y1 = outY + 8 - R, y2 = PUP.y1 + 20 - R, hub = MILL.hub + R;
+// --ab lauf:360 setzt einen gespeicherten Lauf ab dieser Sekunde fort (schnelles Nachbessern am Ende des Laufs)
+let fr0 = 0; if (opt('ab', '')) {
+  const [von, sek] = opt('ab').split(':'), k = Math.round(+sek / STEP), raw = readFileSync(join(out, von + '.bin')), o = k * N * 9; writeSync(file, raw.subarray(0, o)); count = k; fr0 = k * STEP * 60; open2 = true; turn = MILL.om * fr0 / 60; const m = JSON.parse(readFileSync(join(out, von + '.json'))).marks; for (const q of ['open', 'first', 'empty']) if (m[q] < +sek) marks[q] = m[q];
+  for (let i = 0; i < N; i++) { const a = o + id[i] * 9; x[i] = px[i] = qx[i] = raw.readFloatLE(a); y[i] = py[i] = qy[i] = raw.readFloatLE(a + 4); la[i] = raw[a + 8]; vx[i] = vy[i] = 0; if (x[i] > 1150 && y[i] > TOP + 14) { let b = 0; for (let q = 1; q < 5; q++) if (x[i] > cut[q]) b = q; tgt[i] = b; got[b]++; still[i] = y[i] > TOP + 90 ? 200 : 0; hit[i] = 24; } }
+}
+for (let fr = fr0; fr <= SEC * 60; fr++) {
+  t = fr / 60; pup = 0; home = 0; let cat = 0; for (let i = 0; i < N; i++) { const X = x[i], Y = y[i]; if (X > PUP.x - 112 && X < PUP.x + 112 && Y > PUP.y0 && Y < y2 + 4) pup++; else if (X > 1150 && Y > TOP + 14) home++; else if (X < 780 && Y < outY && !la[i]) cat++; }
+  if (!open2 && pup >= FULL) { open2 = true; marks.open = t; } if (cat < 6 && !marks.empty) marks.empty = t; if (home >= N && !marks.full) marks.full = t; if (home > 0 && !marks.first) marks.first = t;
+  if (fr % (STEP * 60) === 0) { const b = Buffer.alloc(N * 9); for (let i = 0; i < N; i++) { const o = id[i] * 9; b.writeFloatLE(x[i], o); b.writeFloatLE(y[i], o + 4); b[o + 8] = la[i]; } writeSync(file, b); count++; writeFileSync(join(out, NAME + '.json'), JSON.stringify({ n: N, r: R, step: STEP, frames: count, marks })); if (fr % 1200 === 0) console.log(`t ${t}s Raupe ${cat} Puppe ${pup} Schmetterling ${home} Rechenzeit ${((performance.now() - T0) / 1000).toFixed(0)}s`); if (marks.full && t > marks.full + 14) break; }
+  // Oberfläche je Streifen (20 px): oberste gut gefüllte Zeile. Was tief darunter eine Sekunde still liegt, rastet ein, damit das Muster stehen bleibt.
+  if (fr % 30 === 0) { const h = new Int32Array(COLS * 136); for (let i = 0; i < N; i++) if (x[i] > 1150 && x[i] < 1950 && y[i] > TOP + 90) h[Math.min(COLS - 1, ((x[i] - 1150) / 20) | 0) * 136 + ((y[i] / 8) | 0)]++; for (let c = 0; c < COLS; c++) { let j = 0; while (j < 134 && h[c * 136 + j] + h[c * 136 + j + 1] < 9) j++; top[c] = j * 8; } }
+  for (let i = 0; i < N; i++) if (!sl[i] && x[i] > 1150 && y[i] > TOP + 90) { const dx = x[i] - qx[i], dy = y[i] - qy[i]; if (dx * dx + dy * dy < 0.09) { if (still[i] < 250) still[i]++; } else { still[i] = 0; qx[i] = x[i]; qy[i] = y[i]; } if (still[i] >= 60 && y[i] > top[Math.min(COLS - 1, ((x[i] - 1150) / 20) | 0)] + 60) { sl[i] = 1; vx[i] = vy[i] = 0; px[i] = x[i]; py[i] = y[i]; } }
+  if (fr % 30 === 0 && fr > fr0 + 60) { const c = [0, 0, 0, 0, 0]; for (let i = 0; i < N; i++) for (let k = 0; k < 5; k++) if (Math.abs(x[i] - spX[k]) < 10 && y[i] > spY[k] - 60 && y[i] < spY[k] - 14 && Math.abs(vy[i]) < 25) c[k]++; for (let k = 0; k < 4; k++) if (!shut[k] && c[k] > 7) { shut[k] = 1; (marks.shut ||= []).push([k, t]); for (let i = 0; i < N; i++) if (tgt[i] === k && y[i] < TOP + 14 && x[i] < spX[k] - 12) { got[k]--; let b = 4; for (let q = 0; q < 4; q++) if (!shut[q] && x[i] < spX[q] - 12 && got[q] / cap[q] < got[b] / cap[b]) b = q; tgt[i] = b; got[b]++; } } }
+  if (fr % 20 === 0) resort();
+  for (let s = 0; s < SUB; s++) {
+    for (let i = 0; i < N; i++) {
+      if (sl[i]) continue; const z = zone[la[i]][(y[i] | 0) * 1920 + (x[i] | 0)]; if (z && belt[z]) { const v = vel[z]; vx[i] += (tx[z] * v - vx[i]) * KB; vy[i] += (ty[z] * v - vy[i]) * KB; if (x[i] > 1140 && x[i] < spX[4] - 30 && y[i] < TOP + 16) vy[i] += 160 * DT; } else vy[i] += (hit[i] && y[i] > TOP + 30 ? (x[i] > 1150 || x[i] < 780 && y[i] < outY ? LIE : 200) : FALL) * DT;
+      if (hit[i]) hit[i]--; let a = vx[i] * DRAG, b = vy[i] * DRAG; const w = a * a + b * b; if (w > VMAX * VMAX) { const q = VMAX / Math.sqrt(w); a *= q; b *= q; } px[i] = x[i]; py[i] = y[i]; x[i] += a * DT; y[i] += b * DT;
+    }
+    start.fill(0); for (let i = 0; i < N; i++) { const q = ((y[i] / CS) | 0) * CW + ((x[i] / CS) | 0); cell[i] = q; start[q + 1]++; } for (let q = 1; q < start.length; q++) start[q] += start[q - 1]; for (let i = N - 1; i >= 0; i--) list[--start[cell[i] + 1]] = i;
+    // danach zeigt start[q + 1] auf den Anfang der Zelle q
+    for (let i = 0; i < N; i++) { const c0 = cell[i]; for (let r = -1; r < 2; r++) { const q = c0 + r * CW, e = q + 3 < start.length ? start[q + 3] : N; for (let k = start[q]; k < e; k++) { const j = list[k]; if (j <= i || la[i] !== la[j] || sl[i] && sl[j]) continue; const dx = x[j] - x[i], dy = y[j] - y[i], d2 = dx * dx + dy * dy; if (d2 >= D2) continue; if (d2 < 1e-6) { x[i] -= 0.3; x[j] += 0.3; continue; } const d = Math.sqrt(d2), o = (D1 - d) / d, p = o * 0.5; hit[i] = hit[j] = 24; if (D1 - d > 0.6) still[i] = still[j] = 0; if (sl[i]) { x[j] += dx * o; y[j] += dy * o; continue; } if (sl[j]) { x[i] -= dx * o; y[i] -= dy * o; continue; } x[i] -= dx * p; y[i] -= dy * p; x[j] += dx * p; y[j] += dy * p; } } }
+    turn += MILL.om * DT; const arm = []; for (let k = 0; k < MILL.arms; k++) arm.push(Math.cos(turn + k * BF.TAU / MILL.arms), Math.sin(turn + k * BF.TAU / MILL.arms));
+    for (let i = 0; i < N; i++) {
+      if (sl[i]) continue; let X = x[i], Y = y[i]; const ex = X - MILL.x, ey = Y - MILL.y, dd = ex * ex + ey * ey;
+      if (!la[i] && dd < MILL.r * MILL.r) { for (let k = 0; k < arm.length; k += 2) { let u = ex * arm[k] + ey * arm[k + 1]; u = u < 0 ? 0 : u > MILL.len ? MILL.len : u; const ax = ex - arm[k] * u, ay = ey - arm[k + 1] * u, q = ax * ax + ay * ay, rr = R + 4.5; if (q < rr * rr && q > 1e-9) { const p = (rr - Math.sqrt(q)) / Math.sqrt(q); X += ax * p; Y += ay * p; hit[i] = 24; } } if (dd < hub * hub && dd > 1e-9) { const p = (hub - Math.sqrt(dd)) / Math.sqrt(dd); X += ex * p; Y += ey * p; } }
+      if (t < OPEN1 && X < 780 && Y > y1 && Y < y1 + 20) Y = y1; if (!open2 && X > PUP.x - 20 && X < PUP.x + 20 && Y > y2 && Y < y2 + 20) Y = y2;
+      if (X > 1100 && Y < TOP + 14) { if (tgt[i] < 0) { const b = pick(); tgt[i] = b; got[b]++; } if (Y > lid && X > 1150) for (let k = 0; k < 4; k++) if (X > spX[k] - 11 && X < spX[k] + 12) { if (k !== tgt[i]) { Y = lid; const go = px[i] + 80 * DT; if (X < go) X = go; } break; } if (tgt[i] < 4 && X > spX[tgt[i]] + 5 && px[i] <= spX[tgt[i]] + 5.01) X = spX[tgt[i]] + 5; }
+      x[i] = X; y[i] = Y; wall(i); X = x[i]; Y = y[i];
+      const z = zone[la[i]][(Y | 0) * 1920 + (X | 0)]; if (z && belt[z]) { const q = (X - px[i]) * tx[z] + (Y - py[i]) * ty[z], m = vel[z] * 1.15 * DT; if (q > m) { X -= tx[z] * (q - m); Y -= ty[z] * (q - m); } }
+      if (la[i]) { const ax = X - SHELL.x, ay = Y - SHELL.y; if (ax * ax + ay * ay < 300 && free(i, X, Y, 0)) la[i] = 0; } else if (X < 780 && Y > outY + 28 && Y < outY + 44 && Math.abs(X - OUT) < 12 && free(i, X, Y, 1)) la[i] = 1;
+      let a = (X - px[i]) / DT, b = (Y - py[i]) / DT; if (hit[i]) { a *= 0.996; b *= 0.996; } vx[i] = a; vy[i] = b; x[i] = X; y[i] = Y;
+    }
+  }
+}
+closeSync(file); const miss = []; for (let i = 0; i < N; i++) if (!(x[i] > 1150 && y[i] > TOP + 14)) miss.push([x[i] | 0, y[i] | 0, la[i]]);
+console.log('Bilder', count, 'Marken', JSON.stringify(marks), 'nicht angekommen', miss.length, JSON.stringify(miss.slice(0, 12)), 'je Stelle', [...got].join(' '));
