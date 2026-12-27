@@ -37,8 +37,8 @@ const SURF = `
 /** Wasserfall: Schlieren laufen nach unten, Schaum an den Kanten. vX = Randabstand, vC.r = Laufweg. */
 const FALLS = `
  if(k==${MAT.falls}){
-  float s=vC.r,u=vO.x;float a=fbm(vec2(u*2.2,s*.55+uTime*2.1)),b=fbm(vec2(u*5.5+3.,s*1.1+uTime*3.4)),w=a*.6+b*.4;float flat_=smoothstep(.4,.8,n.y);vec3 deep=mix(vec3(.05,.30,.38),vec3(.10,.46,.52),w);float foam=smoothstep(.50,.70,w+.18*vC.g);
-  vec3 col=deep*(uUp*.9+uSun*.5*lam*mix(.5,1.,sh))+sky(reflect(-V,n))*.16;vec3 wh=(uUp*1.05+uSun*.72*mix(.45,1.,sh)*(.5+.5*lam))*mix(.72,1.,b);col=mix(col,wh,clamp(foam*mix(1.,.55,flat_)+vC.g*.5,0.,1.));
+  float s=vC.r,u=vO.x;float a=fbm(vec2(u*3.6,s*.20-uTime*.0+uTime*1.15)),b=fbm(vec2(u*11.+3.,s*.42+uTime*2.6)),w=a*.55+b*.45;float flat_=smoothstep(.4,.8,n.y);vec3 deep=mix(vec3(.05,.27,.36),vec3(.14,.50,.58),w);float foam=.72*smoothstep(.40,.78,w+.10*vC.g);
+  vec3 col=deep*(uUp*.9+uSun*.5*lam*mix(.5,1.,sh))+sky(reflect(-V,n))*.16;vec3 wh=(uUp*1.05+uSun*.72*mix(.45,1.,sh)*(.5+.5*lam))*mix(.72,1.,b);col=mix(col,wh,clamp(foam*mix(1.,.55,flat_)+vC.g*.32,0.,.92));
   float e=smoothstep(.0,.16,vX+.12*(b-.5));alpha=e*mix(.93,.62,flat_)*vC.b;o=vec4(mix(col,uHaze,smoothstep(50.,230.,length(uEye-vW))*.72)*uFade*alpha,alpha);return;
  }
 `;
@@ -46,9 +46,9 @@ const FALLS = `
 class SummitView extends C.CastleView {
   _sources() {
     const S = super._sources(), swap = (s, a, b) => { if (!s.includes(a)) throw new Error('8 Animals, 1 Mountain: Stelle im Bildprogramm fehlt: ' + a.slice(0, 60)); return s.replace(a, () => b); };
-    let F = S.rigid[1]; F = swap(F, 'uniform float uSnow;uniform float uFall;uniform float uSpring;', 'uniform float uSnow0;' + HEIGHT + '\n#define uSnow gSnow\n#define uFall gFall\n#define uSpring gSpring\n');
+    let F = S.rigid[1]; F = swap(F, 'uniform float uSnow;uniform float uFall;uniform float uSpring;', 'uniform float uSnow0;uniform float uHz;' + HEIGHT + '\n#define uSnow gSnow\n#define uFall gFall\n#define uSpring gSpring\n');
     F = swap(F, 'int k=vK;', 'heights(vW);int k=vK;'); F = swap(F, ` if(k!=${C.MAT.grass}&&k!=${C.MAT.water}&&`, SURF + ` if(k!=${MAT.far}&&k!=${MAT.falls}&&k!=${MAT.ice}&&k!=${C.MAT.grass}&&k!=${C.MAT.water}&&`); F = swap(F, ` if(k==${C.MAT.water}){\n`, FALLS + ` if(k==${C.MAT.water}){\n`);
-    F = swap(F, 'q=mix(q,uHaze,far*.72);o=vec4((q+em)*uFade,1.);', `q=mix(q,uHaze,k==${MAT.far}?.10+.40*far:far*.72);float fg=uFog.y*smoothstep(uFog.x,uFog.x-uFog.z,vW.y+9.*(fbm(vW.xz*.045+uTime*.03)-.5))*smoothstep(20.,55.,length(uEye-vW));q=mix(q,mix(uHaze,uCloudCol,.45),fg);o=vec4((q+em)*uFade,1.);`);
+    F = swap(F, 'q=mix(q,uHaze,far*.72);o=vec4((q+em)*uFade,1.);', `q=mix(q,uHaze,(k==${MAT.far}?.10+.40*far:far*.72)*uHz);float fg=uFog.y*smoothstep(uFog.x,uFog.x-uFog.z,vW.y+9.*(fbm(vW.xz*.045+uTime*.03)-.5))*smoothstep(20.,55.,length(uEye-vW));q=mix(q,mix(uHaze,uCloudCol,.45),fg);o=vec4((q+em)*uFade,1.);`);
     // Der gerade erzeugte Leuchtpunkt der Figuren und die Schattenkarte brauchen keine Änderung; Wasserfall wirft keinen Schatten.
     const rs = swap(S.rigidS[0], `if(k==${C.MAT.grass}||`, `if(k==${MAT.falls}||k==${MAT.far}||k==${C.MAT.grass}||`), out = {}; for (const [n, [v, f]] of Object.entries(S)) out[n] = [n === 'rigidS' ? rs : v, f === S.rigid[1] ? F : f]; return out;
   }
@@ -59,7 +59,7 @@ class SummitView extends C.CastleView {
     // Auf ganze Schattenpunkte einrasten, damit die Kanten bei bewegter Kamera nicht flimmern
     const w = Math.max(r - l, t - b), px = w / 4096, cx = Math.round((l + r) / 2 / px) * px, cy = Math.round((b + t) / 2 / px) * px, N = 10, F = 190, k = 2 / w, ez = -d(z, e); return new Float32Array([k * x[0], k * y[0], -2 / (F - N) * z[0], 0, k * x[1], k * y[1], -2 / (F - N) * z[1], 0, k * x[2], k * y[2], -2 / (F - N) * z[2], 0, -k * cx, -k * cy, -2 / (F - N) * ez - (F + N) / (F - N), 1]);
   }
-  _look(P, S) { super._look(P, S); const u = P.u, gl = this.gl, L = S.look; if (u.uSnow0) gl.uniform1f(u.uSnow0, P === this.P.char ? -1 : L.snow || 0); if (u.uFog) gl.uniform3f(u.uFog, L.fogY === undefined ? -50 : L.fogY, L.fogK || 0, L.fogH || 24); }
+  _look(P, S) { super._look(P, S); const u = P.u, gl = this.gl, L = S.look; if (u.uSnow0) gl.uniform1f(u.uSnow0, P === this.P.char ? -1 : L.snow || 0); if (u.uHz) gl.uniform1f(u.uHz, L.hz === undefined ? 1 : L.hz); if (u.uFog) gl.uniform3f(u.uFog, L.fogY === undefined ? -50 : L.fogY, L.fogK || 0, L.fogH || 24); }
 }
 Object.assign(M, { MAT, SummitView });
 })();
