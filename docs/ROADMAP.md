@@ -137,13 +137,13 @@ Bedarf), dann Welle 3 (Anzeige und Fließband), Welle 4 (Strecken, zuerst CLOCKW
 | R24 | Pyramid-Melodie aus Lichtimpulsen; die Idee lebt in der Klangtreppe von Marble XL weiter |
 | R41 | Scrap-Idee des Nutzers (19.11.): Ein zerstörter Roboter zerfällt in zwei etwas kleinere; wird einer davon zerstört, springen zwei witzige Puscheltiere heraus, die mit Keulen kämpfen. Soll das Ganze witziger und chaotischer machen. Passt als eigener Modus nach dem Scrap-Ausbau (R40), nicht in `v4`. |
 | R29 | [Tierchen-Videoideen](TIERCHEN_VIDEOIDEEN_2026-11-15.md): Rennen, Plinko, Waschstraße, Dorfaufbau, Olympiade |
+| R02 | **Wieder offen seit 27.12.2026.** Sunny-Yard-Replay im Linux-Prüflauf: zwei gleiche Exporte in 16:9 waren nicht bytegleich, Spielzustand und Klänge stimmten überein (Lauf 52165573947, `scrap-browser`; die neun Läufe davor grün, Scrap war nicht geändert). Zuvor zuletzt am 13.11.; drei Diagnosen ohne Ergebnis ([Bericht](SUNNY_YARD_EXPORTDIAGNOSE_2026-11-13.md), Skripte unter der Marke `archive/sunny-replay-cause`). Als Nächstes die gesicherten Belege aus dem Lauf Bild für Bild vergleichen. |
 | – | [Abriss-Karten und Burrow](OPTIONALER_PLAN_ABRISS_BURROW_2026-11-14.md): Abriss-Karten nicht beauftragt; Burrow als Draufsicht-Szenario in R42 |
 
 ## 5 · Mit dieser Überarbeitung geschlossen
 
 | Nr. | Ergebnis |
 |---|---|
-| R02 | Sunny-Yard-Replay: seit dem 13.11. nicht wieder aufgetreten, drei Diagnosen ohne Ergebnis ([Bericht](SUNNY_YARD_EXPORTDIAGNOSE_2026-11-13.md), Skripte unter der Marke `archive/sunny-replay-cause`). Bei erneutem Auftreten neu öffnen. |
 | R28 | Zeitüberschreitungen im Linux-Prüflauf: letzter abgeschlossener Lauf auf `main` grün. Am 27.12.2026 brach `knockout` einmal bei 600 s ab; die Liga-Tests liegen seitdem in zwei Dateien mit eigenem Job. Bei erneutem Abbruch neu öffnen. |
 | R03, E1 | Kugelfabrik „Entwicklung statt Schleife“: mit Marble Works umgesetzt; der weitere Ausbau ist R35. |
 | R12 | Quadrat 1:1 eigens gestalten: gestrichen, für YouTube ohne Nutzen. |
