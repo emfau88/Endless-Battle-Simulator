@@ -273,12 +273,37 @@ sind bitgleich geblieben: `cd1-twang`, `cd1-heave`, `cd1-stone-0`, `cd1-stone-1`
 `cd1-paw`, `cd1-bark`, `cd1-eek`, `cd1-snow`, `cd1-gary`, `cd1-garyhappy`, `cd1-flagdrop`, `cd1-flagfall`, alle nur Synthese (eigenes Werk,
 keine Aufnahme, nichts aus dem Netz). Zuordnung in `src/scenarios/castles.js`.
 
+Nachtrag 27.12.2026 (15,000 MARBLES TURN AN EGG INTO A DRAGON): 18 Klänge am Ende angehängt, eigene Vorsilbe `ed1-`, die 128 Dateien
+davor sind bitgleich geblieben: `ed1-pour-0`, `ed1-pour-1`, `ed1-pour-2`, `ed1-lever`, `ed1-valve`, `ed1-first`, `ed1-part`, `ed1-knock`,
+`ed1-empty`, `ed1-missing`, `ed1-found`, `ed1-fly`, `ed1-click`, `ed1-beat`, `ed1-eyes`, `ed1-glass`, `ed1-roar`, `ed1-wobble`, alle nur
+Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz). Zuordnung in `src/scenarios/eggdragon.js`.
+
+`ed1-music.ogg` ist die leise Hintergrundmusik desselben Videos (48 Takte, F-Dur, 72 Schläge je Minute), ebenfalls reine Synthese und
+eigenes Werk. Bauen: `node scripts/build-eggdragon-music.mjs`.
+
+Nachtrag 25.12.2026 (CATS VS DOGS): elf Klänge am Ende angehängt, eigene Vorsilbe `cd1-`, die 76 Dateien davor sind
+bitgleich geblieben: `cd1-vacuum`, `cd1-burp`, `cd1-evolve`, `cd1-grown`, `cd1-sling`, `cd1-cannon`, `cd1-tank`,
+`cd1-claw`, `cd1-beam`, `cd1-bonk`, `cd1-pew`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz).
+
+Nachtrag 26.12.2026 (CATS VS DOGS, ruhigerer Ton): `cd1-bonk` und `cd1-pew` entfallen. Dafür 21 weiche Klänge in mehreren
+Fassungen: `cd1-pat-0..2`, `cd1-poff-0..2`, `cd1-tok-0..3`, `cd1-plop-0..2`, `cd1-gem-0..2`, `cd1-puh-0..2`,
+`cd1-thump-0..1`, ebenfalls nur Synthese. Die 85 übrigen Dateien des Kits sind bitgleich geblieben.
+Neu ist auch `cd1-music.ogg`, eine leise Musikschleife (32 Takte, 84 Schläge je Minute, C-Dur; Holzstäbe, gezupfter Bass,
+weicher Klangteppich). Selbst komponiert und ganz aus eigener Synthese gebaut mit `node scripts/build-catsdogs-music.mjs`,
+keine Aufnahme, keine fremde Melodie, nichts aus dem Netz.
+Zuordnung in `src/scenarios/catsdogs.js`.
+Beim Zusammenführen am 26.12.2026 stehen diese 30 Klänge in der Bauliste hinter `bd1-` und den `cd1-`-Klängen von
+`castles`: neu sind nur die Ogg-Seriennummern, der Ton ist bitgleich. Beide Szenarien teilen sich die Vorsilbe `cd1-`,
+kein Name kommt doppelt vor.
+Seit dem 27.12.2026 stehen sie auch hinter den `ed1-`-Klängen: wieder sind nur die Ogg-Seriennummern neu, der Ton ist bitgleich.
+
 Nachtrag 27.12.2026 (8 ANIMALS, 1 MOUNTAIN): 32 Klänge am Ende angehängt, eigene Vorsilbe `am1-`, alle Dateien davor sind bitgleich
 geblieben: `am1-bell`, `am1-climb`, `am1-gorilla`, `am1-coco`, `am1-vine`, `am1-splash`, `am1-ribbit`, `am1-toad`, 
 `am1-tongue`, `am1-burp`, `am1-buzz`, `am1-yum`, `am1-stomach`, `am1-psst`, `am1-cough`, `am1-eagle`, 
 `am1-hoof`, `am1-gust`, `am1-whee`, `am1-snore`, `am1-yeti`, `am1-slide`, `am1-eyes`, `am1-inhale`, `am1-sneeze`, 
 `am1-sorry`, `am1-hic`, `am1-step-leaf`, `am1-step-stone`, `am1-step-snow`, `am1-bird`, `am1-hoot`,
 alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz). Zuordnung in `src/scenarios/summit.js`.
+Beim Zusammenführen am 27.12.2026 stehen sie in der Bauliste hinter `ed1-` und `cd1-`: neu sind nur die Ogg-Seriennummern, der Ton ist bitgleich.
 
 Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--check` (vergleicht die Prüfsummen in
 `MARBLE_KIT_AUDIO.json`; dort stehen je Datei Quellen samt Prüfsumme, Anteile, Tiefpass, Länge und Spitze). Die

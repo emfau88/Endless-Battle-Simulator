@@ -82,6 +82,10 @@ ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil.
 dreizehn Ereignisse, Bildregie, Finale, 32 Klänge, nach der ersten Probe überarbeitet (offenes Finale, Fell und Mimik, GARY), neuer Lauf gewählt (rund 7:44 min), ganzer Export, leise Schritte und Naturlaute gegen stille Strecken, Freigabe,
 geplant für den 31.01.2027. **Offen:** Vergleich sieben Tage nach der Veröffentlichung.
 
+**Neu am 27.12.2026:** Langvideo 15,000 MARBLES TURN AN EGG INTO A DRAGON (R59, neues Szenario `eggdragon`,
+[Plan und Bericht](LANGVIDEO_EGG_DRAGON_PLAN_2026-12-27.md)), erste Folge des Formats „Murmel-Maschine“. **Erledigt:** Vorschau,
+Physik, Bild, Ablauf, Ton, drei Proben, Freigabe, ganzer Export, Vorschaubild, geplant für den 01.01.2027. **Offen:** Hörurteil.
+
 **Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
 Pläne; THE AVALANCHE im Winter A1 bis A4 (R50, 19.12., [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md)), ganzer Film
 exportiert und am 19.12. hochgeladen; für [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (R51) am 18.12. Vorschau
@@ -89,6 +93,12 @@ exportiert und am 19.12. hochgeladen; für [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLA
 Geschmacksfragen aus dem Bericht zu THE AVALANCHE, Urteil zu ONE BY ONE (Stopp 2) und dessen ganzer Export (O6), nur auf Auftrag.
 **Neu am 23.12.2026:** Langvideo Geburtsmonate (R52, [Bericht](LANGVIDEO_GEBURTSMONATE_2026-12-23.md)) gebaut, Seed 38 mit Los 18.
 **Erledigt:** Freigabe des Nutzers und ganzer Export.
+
+**Ebenfalls neu am 25.12.2026:** Langvideo CATS VS DOGS: WHO WINS THE WAR? (R56, neues Szenario `catsdogs`,
+[Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md)). **Erledigt:** Vorschau, Spiel mit sechs Stufen und Attacken, Ereignisse,
+Ton, drei Proben (Pakete C0 bis C5); am 26.12.2026 nach Rückmeldung ruhiger, kleiner und besser lesbar gemacht, Ton begrenzt,
+leise Musik, neuer Lauf (8:46 min), neue Proben (C6, C7), Freigabe, ganzer Export und Planung für den 30.12.2026 (C8).
+**Offen:** Short zur Ankündigung (C9), Hörurteil, Pull Request zusammenführen.
 
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
