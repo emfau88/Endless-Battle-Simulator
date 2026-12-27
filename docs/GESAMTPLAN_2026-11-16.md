@@ -77,6 +77,10 @@ ganzer Export und Veröffentlichung am 25.12. **Offen:** Hörurteil.
 Ereignisse, Bildregie, Finale, 27 Klänge, Lauf gewählt (rund 7:25 min), Bilder und Probe, Freigabe,
 ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil.
 
+**Neu am 27.12.2026:** Vorschau und Ablaufplan für das Langvideo 15,000 MARBLES TURN AN EGG INTO A DRAGON (R59,
+[Plan](LANGVIDEO_EGG_DRAGON_PLAN_2026-12-27.md)). **Erledigt:** Vorschaubilder aus einem gerechneten Lauf. **Offen:** Freigabe,
+danach Bau als neues Format „Murmel-Maschine“.
+
 **Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
 Pläne; THE AVALANCHE im Winter A1 bis A4 (R50, 19.12., [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md)), ganzer Film
 exportiert und am 19.12. hochgeladen; für [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (R51) am 18.12. Vorschau

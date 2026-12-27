@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 27.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R59: **Vorschau für 15,000 MARBLES TURN AN EGG INTO A DRAGON.** Entwurf einer Murmel-Maschine aus Glas, echter Lauf mit 15.000 Murmeln, Farben aus dem Endstand, Ablaufplan. Noch kein Szenario | Branch `machine/egg-dragon` | [Plan](LANGVIDEO_EGG_DRAGON_PLAN_2026-12-27.md) |
+
 ## 26.12.2026
 
 | Was | Commit | Bericht |
