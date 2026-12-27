@@ -1,6 +1,6 @@
 # Langvideo 15,000 MARBLES TURN AN EGG INTO A DRAGON · Plan und Bericht (27.12.2026)
 
-**Status:** als Szenario `eggdragon` gebaut (in Arbeit), ganz exportiert und für den 01.01.2027 geplant. **Offen: Hörurteil des
+**Status:** als Szenario `eggdragon` gebaut (in Arbeit), ganz exportiert und für den 03.01.2027 geplant. **Offen: Hörurteil des
 Nutzers zum ganzen Video.** Aufgabe in der [ROADMAP](ROADMAP.md): R59. Kanalzahlen stehen hier bewusst nicht, das
 Repository ist öffentlich.
 
@@ -16,7 +16,7 @@ Repository ist öffentlich.
 | E3 | Ablauf: Einstieg, Kamera, Pannen, letzte Murmel, Aufwachen | **Erledigt** (27.12.2026) |
 | E4 | Ton: weiches Rieseln, Glas, Drache; leise Musik, abschaltbar | **Erledigt** (27.12.2026), Hörurteil offen |
 | E5 | Drei Proben unter 20 s, **Stopp für die Freigabe** | **Erledigt** (27.12.2026), freigegeben mit näherer Kamera bei der Verstopfung |
-| E6 | Ganzer Export und zwei YouTube-Vorschaubilder | **Erledigt** (27.12.2026), geplant für den 01.01.2027 |
+| E6 | Ganzer Export und zwei YouTube-Vorschaubilder | **Erledigt** (27.12.2026), geplant für den 03.01.2027 |
 
 ## 1 · Idee in drei Sätzen
 
