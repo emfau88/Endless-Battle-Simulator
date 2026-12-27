@@ -89,6 +89,12 @@ Geschmacksfragen aus dem Bericht zu THE AVALANCHE, Urteil zu ONE BY ONE (Stopp 2
 **Neu am 23.12.2026:** Langvideo Geburtsmonate (R52, [Bericht](LANGVIDEO_GEBURTSMONATE_2026-12-23.md)) gebaut, Seed 38 mit Los 18.
 **Erledigt:** Freigabe des Nutzers und ganzer Export.
 
+**Ebenfalls neu am 25.12.2026:** Langvideo CATS VS DOGS: WHO WINS THE WAR? (R56, neues Szenario `catsdogs`,
+[Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md)). **Erledigt:** Vorschau, Spiel mit sechs Stufen und Attacken, Ereignisse,
+Ton, drei Proben (Pakete C0 bis C5); am 26.12.2026 nach Rückmeldung ruhiger, kleiner und besser lesbar gemacht, Ton begrenzt,
+leise Musik, neuer Lauf (8:46 min), neue Proben (C6, C7), Freigabe, ganzer Export und Planung für den 30.12.2026 (C8).
+**Offen:** Short zur Ankündigung (C9), Hörurteil, Pull Request zusammenführen.
+
 **Erledigt am 18.11.2026:** Die Recherche zum professionellen Betrieb von SimCascade ist als
 [kompaktes Kanalwissen](YOUTUBE_KANALWISSEN_2026-11-18.md) dokumentiert. Reine Informationsgrundlage mit Quellen;
 keine neue Arbeitsanweisung, kein Kanal-Audit und keine Änderung an Produktionsplänen oder offenen Aufgaben.

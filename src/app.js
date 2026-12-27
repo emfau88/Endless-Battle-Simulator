@@ -467,7 +467,7 @@ async function bootLive() {
     if (s.state === 'running') {
       const phases = { starting: 'Starte Renderer …', planning: 'Prüfe den Episodenablauf …', simulating: 'Berechne den Episodenverlauf …', encoding: 'Schließe die Bildspur ab …',
         'audio-loading': 'Lade die Klänge …', 'audio-mixing': 'Mische und prüfe die Tonspur …',
-        'audio-background': 'Mische den Wasser-Hintergrund …',
+        'audio-background': 'Mische den Hintergrund …',
         muxing: 'Verbinde Bild und Ton …', 'audio-verifying': 'Prüfe die kodierte Tonspur …',
         verifying: 'Prüfe die fertige Videodatei …', saving: 'Speichere Video und Einstellungen …' };
       msg.textContent = s.cancelRequested ? 'Abbruch angefordert – räume auf …'
