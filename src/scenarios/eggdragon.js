@@ -64,7 +64,7 @@ function createAudioMixPlan(events, { cfg }) {
   return { version: 1, profile: 'marble-kit-v1', events: events.map((e) => plan.get(e.seq)), bed: bed.filter((p, i) => i === 0 || p[0] >= bed[i - 1][0]) };
 }
 /** Musik aus scripts/build-eggdragon-music.mjs; Vorlauf zwei Takte, danach läuft die Schleife ohne Naht. */
-const SOUND = { events: EVENTS, keyCount: ORDER.length - 1, mixProfile: 'marble-kit-v1', fixedGainDb: 10.5, ceilingDb: -5, background: { file: 'ed1-music.ogg', label: 'Musik', volumeKey: 'music', gainDb: -7, referenceMaster: 100, loopStartSec: 6.666666666666667, loopEndSec: 166.66666666666666, fadeSec: 0.6 } };
+const SOUND = { events: EVENTS, keyCount: ORDER.length - 1, mixProfile: 'marble-kit-v1', fixedGainDb: 12, ceilingDb: -3.5, background: { file: 'ed1-music.ogg', label: 'Musik', volumeKey: 'music', gainDb: -5.5, referenceMaster: 100, loopStartSec: 6.666666666666667, loopEndSec: 166.66666666666666, fadeSec: 0.6 } };
 /** Länge: steht mit der Endlage in home.js, sonst wird der Ablauf einmal gerechnet. */
 function exportPlan(cfg, world) {
   const fps = cfg.video.fps, cut = (t) => Math.floor(t * fps + 1e-6) / fps, { T } = E; let sim = null;
