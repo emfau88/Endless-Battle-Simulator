@@ -38,3 +38,12 @@ Gesicht, Bewuchs, Licht · `stage.js` Bühne, zeichnet nur sichtbare Höhenstrei
 `overlay.js` Rangliste, Höhenleiste, Wegweiser, Sprechblasen · `renderer.js` Zusammensetzung. 3D-Formen und Grundlage des
 Bildprogramms kommen aus `buildoff` und `castles`, beide unverändert. 27 neue Klänge `am1-*`, nur Synthese; alle älteren Dateien
 sind bitgleich.
+
+## Geprüft
+
+**Gelaufen:** `summit-browser.test.mjs` (2 grün, mit Sprungprobe), `summit.test.mjs` (8 grün: Wiederholbarkeit, Weg, Regeln, ausgesuchter Lauf, Bildregie in jedem Schritt, Ton,
+Übersicht bleibt bei den Tieren), `castles.test.mjs` und `buildoff.test.mjs` (12 grün), `core`, `config`, `presets` und `marble`
+grün, Referenz-Hashes (36 Fälle, identisch), Klangprüfung (155 Dateien).
+**Probe:** zwei Ausschnitte zu je 10 s (0:00 Auftakt, 1:28 Riesenkröte), 1080p60, Prüfung OK; Ton der ganzen Folge −22,5 LUFS,
+Spitze −6 dBFS. Acht Einzelbilder und Bilderbögen des ganzen Laufs angesehen.
+**Nicht gelaufen:** kompletter `npm test`, ganzer Export; Ton nur gemessen, nicht gehört.
