@@ -124,7 +124,7 @@ Vorschlag Shorts, Abschnitt 6, kein Wunsch des Nutzers. Paket P5 entfällt.
 | 4 | **Casting**, 200 Seeds, beste drei notieren | `node scripts/knockout-casting.mjs --level <id> --from 1 --to 200 --list` |
 | 5 | **Bilderbogen:** Bilder bei 0,0 s, 0,5 s, 2,0 s und je Etappe eines | `node scripts/knockout-frames.mjs --mode level --levelId <id> --aspect 9:16 --seed <n> --times … --out output/liga/<id>-bogen.jpg` |
 | 6 | **Probe von 20 s** mit Ton | `node export.mjs --config output/liga/<id>.json --clip-start 0 --clip-duration 20 --out output/liga/<id>-probe.mp4` |
-| 7 | **Test:** Seed mit Siegerin und Aus-Folge in `test/knockout-liga.test.mjs`; dazu `npm run golden` und die Seek-Probe | Testdatei grün |
+| 7 | **Test:** Seed mit Siegerin und Aus-Folge in `test/knockout-liga-2.test.mjs`; dazu `npm run golden` und die Seek-Probe | Testdatei grün |
 | 8 | **Ganzer Export** (über 20 s: nur mit Auftrag des Nutzers), Prüfsumme und Lautheit notieren | Datei unter `output/`, lokal |
 | 9 | **Upload** (nur mit Freigabe des Nutzers), Upload-Notiz lokal, Eintrag im Messblatt nach 48 Stunden und 7 Tagen | lokal |
 
