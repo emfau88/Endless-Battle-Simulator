@@ -52,11 +52,11 @@ das Video zu 53 % stumm (76 Lücken, längste 12,8 s; bei `buildoff` und `castle
 
 - **Schritte** der vorderen drei Tiere im Takt ihrer Beine, je nach Zone auf Waldboden, Fels oder Schnee.
 - **Naturlaute** alle vier bis acht Sekunden: Vogel, Eule oder Böe. Einzelne Klänge, kein Grundgeräusch und keine Musik.
-- Beides füllt nur Lücken (`SOFT` im Mischplan): Alle 353 bisherigen Klänge bleiben, die Schritte liegen rund 9 dB unter dem Mittel.
-- Ergebnis: 1 % stumm, längste Pause 2 s (gewollt, wenn der Berg die Augen aufmacht); ganze Folge −24,4 LUFS, Spitze −6 dBFS.
+- Beides füllt nur Lücken (`SOFT` im Mischplan): Alle 353 bisherigen Klänge bleiben, die Schritte liegen rund 15 dB unter dem Mittel (auf Wunsch des Nutzers nach der Hörprobe halbiert, rund 6 dB leiser).
+- Ergebnis: 1 % stumm, längste Pause 2 s (gewollt, wenn der Berg die Augen aufmacht); ganze Folge −23,5 LUFS, Spitze −6 dBFS.
 
 Das Rennen ist dabei gleich geblieben (926 Vergleiche über die ganze Länge, gleicher Schnittplan). Deshalb wurde nur die Tonspur neu
-gerechnet und unter das fertige Bild gesetzt; die Bildspur ist bitgleich.
+gerechnet und unter das fertige Bild gesetzt; die Bildspur ist bitgleich. Freigegeben und für den 31.01.2027 geplant.
 
 ## Gewählter Lauf
 
@@ -80,7 +80,7 @@ sind bitgleich.
 **Gelaufen:** `summit.test.mjs` (9 grün: Wiederholbarkeit, Weg, Regeln, ausgesuchter Lauf, GARY, MOJO, SPEEDY und Käse, Bildregie in
 jedem Schritt, Ton, Übersicht bleibt bei den Tieren), `summit-browser.test.mjs` (2 grün, mit Sprungprobe), `castles.test.mjs` und
 `buildoff.test.mjs` (12 grün), `core`, `config`, `presets` und `marble` grün, Referenz-Hashes (36 Fälle, identisch). Nach der
-Nachbesserung am Ton `summit`, `core`, `config`, `presets` und `marble` wiederholt, alle grün.
+Nachbesserung am Ton `summit`, `core`, `config`, `presets` und `marble` wiederholt, alle grün; nach dem Leisermachen der Schritte noch einmal `summit`.
 **Probe:** zwei Ausschnitte zu je 10 s (0:00 Auftakt, 0:20 Gorilla mit Ritt auf der Kokosnuss), 1080p60, Prüfung OK; Ton der
 ganzen Folge −22,6 LUFS, Spitze −6 dBFS. Acht Einzelbilder und Bilderbögen des ganzen Laufs angesehen.
 **Nicht gelaufen:** kompletter `npm test`; Ton nur gemessen, nicht gehört.
