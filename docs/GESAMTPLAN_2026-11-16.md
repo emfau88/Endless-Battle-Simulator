@@ -61,7 +61,7 @@ für den 30.12.
 **Neu am 24.12.2026:** Plan für [drei Langvideos](LANGVIDEOS_PLAN_2026-12-24.md) (R53): Belastungstests mit Murmeln,
 Runden-Timer und Roboter-Pokal. **Erledigt:** Plan, Freigabe, Langvideo HOW MANY MARBLES IS TOO MANY? mit ganzem Export
 ([Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md)) , Roboter-Pokal ([Bericht](SCRAP_POKAL_2026-12-24.md)) und Runden-Timer ([Bericht](LIGA_LANGVIDEO_TIMER_2026-12-24.md)),
-alle drei ganz exportiert, am 25.12. freigegeben und für den 03., 06. und 10.01.2027 geplant. **Offen:** Hörurteil.
+alle drei ganz exportiert, am 25.12. freigegeben und für den 06., 10. und 13.01.2027 geplant. **Offen:** Hörurteil.
 
 **Neu am 25.12.2026:** Langvideo 4 KINGDOMS, 3 WARS, 1 EMPEROR (R54, neues Szenario `empire`,
 [Bericht](LANGVIDEO_EMPIRE_2026-12-25.md)). **Erledigt:** drei Karten mit Ungeheuern, vier Herrscher, Kronenstand, Krönung,
@@ -84,7 +84,7 @@ geplant für den 31.01.2027. **Offen:** Vergleich sieben Tage nach der Veröffen
 
 **Neu am 27.12.2026:** Langvideo 15,000 MARBLES TURN AN EGG INTO A DRAGON (R59, neues Szenario `eggdragon`,
 [Plan und Bericht](LANGVIDEO_EGG_DRAGON_PLAN_2026-12-27.md)), erste Folge des Formats „Murmel-Maschine“. **Erledigt:** Vorschau,
-Physik, Bild, Ablauf, Ton, drei Proben, Freigabe, ganzer Export, Vorschaubild, geplant für den 01.01.2027. **Offen:** Hörurteil.
+Physik, Bild, Ablauf, Ton, drei Proben, Freigabe, ganzer Export, Vorschaubild, geplant für den 03.01.2027. **Offen:** Hörurteil.
 
 **Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
 Pläne; THE AVALANCHE im Winter A1 bis A4 (R50, 19.12., [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md)), ganzer Film

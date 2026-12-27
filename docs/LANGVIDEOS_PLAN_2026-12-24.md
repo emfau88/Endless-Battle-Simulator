@@ -8,17 +8,17 @@ Repository ist öffentlich.
 
 | Paket | Video | Stand |
 |---|---|---|
-| H1 bis H5 | HOW MANY MARBLES IS TOO MANY? | **Erledigt**, ganz exportiert, 7:10 min ([Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md)); freigegeben und für den 03.01.2027 geplant |
-| T1 bis T4 | 10 MINUTE TIMER: MOST LAPS WINS | **Erledigt**, ganz exportiert, 10:20 min ([Bericht](LIGA_LANGVIDEO_TIMER_2026-12-24.md)); freigegeben und für den 06.01.2027 geplant |
-| R0 bis R4 | 4 ROBOTS, 4 ARENAS, 1 CHAMPION | **Erledigt**, ganz exportiert, 9:41 min ([Bericht](SCRAP_POKAL_2026-12-24.md)); freigegeben und für den 10.01.2027 geplant |
+| H1 bis H5 | HOW MANY MARBLES IS TOO MANY? | **Erledigt**, ganz exportiert, 7:10 min ([Bericht](LANGVIDEO_TOO_MANY_2026-12-24.md)); freigegeben und für den 06.01.2027 geplant |
+| T1 bis T4 | 10 MINUTE TIMER: MOST LAPS WINS | **Erledigt**, ganz exportiert, 10:20 min ([Bericht](LIGA_LANGVIDEO_TIMER_2026-12-24.md)); freigegeben und für den 10.01.2027 geplant |
+| R0 bis R4 | 4 ROBOTS, 4 ARENAS, 1 CHAMPION | **Erledigt**, ganz exportiert, 9:41 min ([Bericht](SCRAP_POKAL_2026-12-24.md)); freigegeben und für den 13.01.2027 geplant |
 
 ## 1 · Reihenfolge und Termine
 
 | | Video | Länge | Arbeitszeit | Vorschlag Termin |
 |---|---|---|---|---|
-| 1 | HOW MANY MARBLES IS TOO MANY? | rund 10 min | 3 bis 4 Std. | So 03.01.2027, 17:00 |
-| 2 | 10 MINUTE TIMER | 10:20 min | 1,5 bis 2 Std. | Mi 06.01.2027, 17:00 |
-| 3 | 4 ROBOTS, 4 ARENAS | 9 bis 10,5 min | 2 bis 3 Std. | So 10.01.2027, 17:00 |
+| 1 | HOW MANY MARBLES IS TOO MANY? | rund 10 min | 3 bis 4 Std. | Mi 06.01.2027, 17:00 |
+| 2 | 10 MINUTE TIMER | 10:20 min | 1,5 bis 2 Std. | So 10.01.2027, 17:00 |
+| 3 | 4 ROBOTS, 4 ARENAS | 9 bis 10,5 min | 2 bis 3 Std. | Mi 13.01.2027, 17:00 |
 
 Zeiten sind Arbeitszeit des Assistenten samt Export, grob geschätzt. Der letzte Export von 9:54 min in 60 fps brauchte
 28 min. Exporte laufen nacheinander, nie zwei zugleich.
