@@ -6,7 +6,7 @@ import { launchBrowser, openExportPage } from '../lib/browser.mjs';
 let browser;
 before(async () => { browser = await launchBrowser({ gpu: false }); });
 after(async () => { await browser?.close(); });
-const config = (chapter) => ({ scenario: 'summit', seed: 219, params: { chapter, closeups: true }, video: { aspect: '16:9', resolution: 720, fps: 30, durationSec: 60, tempo: 1 }, view: { hud: true, camera: false } });
+const config = (chapter) => ({ scenario: 'summit', seed: 101, params: { chapter, closeups: true }, video: { aspect: '16:9', resolution: 720, fps: 30, durationSec: 60, tempo: 1 }, view: { hud: true, camera: false } });
 
 // Der mittlere Teil läuft in der Sprungprobe mit: Ohne Grafikkarte kostet jede neue Seite rund 40 s.
 test('Auftakt und Schluss zeichnen, ohne die Simulation zu verändern', async () => {

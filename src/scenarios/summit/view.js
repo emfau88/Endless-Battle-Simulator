@@ -43,6 +43,14 @@ const FALLS = `
  }
 `;
 
+/** Fell: die behaarten Flächen werden in Schichten nach außen noch einmal gezeichnet; jede Schicht lässt nur die Haare stehen. vX = Haarlänge. */
+const SHELLS = 13, FURLEN = 0.062;
+/** Bewegung der Figuren: Nachschwingen von Schwanz, Ohren und Kopf (uE.x vor/zurück, uE.y seitlich), Augenbrauen (uE.z heben, uE.w zornig bis bange). */
+const TAIL = 'if(q==9){rx(p,n,vec3(0.,.34,-.18),sin(st*1.+.6)*.16*w+.08*sin(st*.5));}', HEAD = 'if(q>=5&&q<=8){vec3 o=vec3(0.,uP2.w,0.);p-=o;ry(p,n,uD.x);p+=o;rx(p,n,o,.07*sin(st*2.)*w+uD.y-carry*.16);}';
+const TAIL2 = 'if(q==9){vec3 o9=vec3(0.,.34,-.18);float r9=clamp(length(p-o9)*1.5,0.,1.5);rx(p,n,o9,sin(st*1.+.6)*.16*w+.08*sin(st*.5)+uE.x*.8*r9);rz(p,n,o9,(uE.y*.9+.13*sin(st)*w)*r9);}\n if(q==7){float r7=clamp((p.y-ex)*2.2+abs(p.x)*1.3,0.,1.2);rx(p,n,vec3(0.,ex,0.),uE.x*.42*r7);rz(p,n,vec3(0.,ex,0.),uE.y*.30*r7);}\n if(q==12){float sg=sign(p.x);p.y+=uE.z*.055;rz(p,n,vec3(sg*.13,ex+.13+uE.z*.055,0.),sg*uE.w*.42);}';
+const HEAD2 = 'if((q>=5&&q<=8)||q==12){vec3 o=vec3(0.,uP2.w,0.);p-=o;ry(p,n,uD.x);p+=o;rx(p,n,o,.07*sin(st*2.)*w+uD.y-carry*.16+uE.x*.13);rz(p,n,o,uE.y*.12-.05*sin(st)*w);}';
+const STRAND = `vec3 g3=vO*36.,ce=floor(g3),fr3=fract(g3)-.5,hn=normalize(vH);float h1=h21(ce.xy+ce.z*17.3),h2=h21(ce.yz+ce.x*11.7);vec3 of=(vec3(h1,h2,fract(h1*7.7+h2*3.1))-.5)*.7,dv=fr3-of;float ds=length(dv-dot(dv,hn)*hn),ht=.50+.50*h2,rr=.62*(1.-pow(uShell/ht,1.6)),fw=max(fwidth(ds),.02);float cov=uShell>ht?0.:smoothstep(rr+fw,rr-fw,ds);cov*=smoothstep(.02,.10,vX);if(cov<.02)discard;`;
+
 class SummitView extends C.CastleView {
   _sources() {
     const S = super._sources(), swap = (s, a, b) => { if (!s.includes(a)) throw new Error('8 Animals, 1 Mountain: Stelle im Bildprogramm fehlt: ' + a.slice(0, 60)); return s.replace(a, () => b); };
@@ -50,7 +58,17 @@ class SummitView extends C.CastleView {
     F = swap(F, 'int k=vK;', 'heights(vW);int k=vK;'); F = swap(F, ` if(k!=${C.MAT.grass}&&k!=${C.MAT.water}&&`, SURF + ` if(k!=${MAT.far}&&k!=${MAT.falls}&&k!=${MAT.ice}&&k!=${C.MAT.grass}&&k!=${C.MAT.water}&&`); F = swap(F, ` if(k==${C.MAT.water}){\n`, FALLS + ` if(k==${C.MAT.water}){\n`);
     F = swap(F, 'q=mix(q,uHaze,far*.72);o=vec4((q+em)*uFade,1.);', `q=mix(q,uHaze,(k==${MAT.far}?.10+.40*far:far*.72)*uHz);float fg=uFog.y*smoothstep(uFog.x,uFog.x-uFog.z,vW.y+9.*(fbm(vW.xz*.045+uTime*.03)-.5))*smoothstep(20.,55.,length(uEye-vW));q=mix(q,mix(uHaze,uCloudCol,.45),fg);o=vec4((q+em)*uFade,1.);`);
     // Der gerade erzeugte Leuchtpunkt der Figuren und die Schattenkarte brauchen keine Änderung; Wasserfall wirft keinen Schatten.
-    const rs = swap(S.rigidS[0], `if(k==${C.MAT.grass}||`, `if(k==${MAT.falls}||k==${MAT.far}||k==${C.MAT.grass}||`), out = {}; for (const [n, [v, f]] of Object.entries(S)) out[n] = [n === 'rigidS' ? rs : v, f === S.rigid[1] ? F : f]; return out;
+    const move = (s) => swap(swap(swap(s, 'uniform vec4 uP2;', 'uniform vec4 uP2;uniform vec4 uE;'), TAIL, TAIL2), HEAD, HEAD2); S.char = [move(S.char[0]), S.char[1]]; S.charS = [move(S.charS[0]), S.charS[1]];
+    let V = swap(S.char[0], 'uniform vec4 uE;', 'uniform vec4 uE;uniform float uShell;uniform vec3 uBend;out vec3 vH;'); V = swap(V, 'void main(){vec3 p=aP,n=aN;', `void main(){vec3 p=aP+aN*uShell*${FURLEN}*aM.z,n=aN;vH=aN;`); V = swap(V, 'vec3 wpos=p+uA.xyz;', 'vec3 wpos=p+uA.xyz+(uBend+vec3(0.,-.045,0.))*uShell*uShell*aM.z;');
+    let W = swap(F, 'heights(vW);int k=vK;', STRAND + 'heights(vW);int k=vK;'); W = swap(W, 'uniform vec3 uFog;', 'uniform vec3 uFog;uniform float uShell;in vec3 vH;'); W = swap(W, 'o=vec4((q+em)*uFade,1.);', 'q*=mix(.60,1.16,uShell);float al=cov*mix(1.,.72,uShell);o=vec4((q+em)*uFade*al,al);'); const shell = [V, W];
+    const rs = swap(S.rigidS[0], `if(k==${C.MAT.grass}||`, `if(k==${MAT.falls}||k==${MAT.far}||k==${C.MAT.grass}||`), out = {}; for (const [n, [v, f]] of Object.entries(S)) out[n] = [n === 'rigidS' ? rs : v, f === S.rigid[1] ? F : f]; out.shell = shell; return out;
+  }
+  /** Figur: ganzes Netz, dazu die behaarten Dreiecke allein. */
+  figure(g) { const a = g.a, m = this.mesh(g), L = []; for (let i = 0; i < a.length; i += 36) if (a[i + 9] === C.MAT.fur && a[i + 11] + a[i + 23] + a[i + 35] > 0.05) for (let j = 0; j < 36; j++) L.push(a[i + j]); if (L.length) m.hair = this.mesh(new Float32Array(L)); return m; }
+  /** Fellschichten, nach Himmel und Wasser. Nur was groß genug im Bild ist; Porträts sind winzig und brauchen weniger Schichten (S.shells). */
+  fur(S) {
+    const gl = this.gl, P = this.P.shell, u = P.u, shells = S.shells || SHELLS, L = S.chars.filter(([m, v, A]) => m.hair && Math.hypot(A[0] - S.cam.eye[0], A[1] - S.cam.eye[1], A[2] - S.cam.eye[2]) < 62); if (!L.length) return; gl.useProgram(P.p); this._look(P, S); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.activeTexture(gl.TEXTURE0); gl.depthMask(false); if (u.uSnow0) gl.uniform1f(u.uSnow0, -1);
+    L.sort((a, b) => a[2][2] - b[2][2]); for (const [m, v, A, Q, K, D, E, W] of L) { gl.uniform4f(u.uP1, v.hip, ...v.shoulder); gl.uniform4f(u.uP2, v.eye, v.mouth[0], v.mouth[1], v.neck); gl.uniform4f(u.uA, ...A); gl.uniform4f(u.uB, ...Q); gl.uniform4f(u.uCh, ...K); gl.uniform4f(u.uD, ...D); gl.uniform4f(u.uE, ...(E || [0, 0, 0, 0])); gl.uniform3f(u.uBend, ...(W || [0, 0, 0])); gl.bindVertexArray(m.hair.vao); for (let i = 1; i <= shells; i++) { gl.uniform1f(u.uShell, i / shells); gl.drawArrays(gl.TRIANGLES, 0, m.hair.n); } } gl.depthMask(true);
   }
   /** Schattenlicht um S.mid herum. */
   render(S) { this.mid = S.mid || [0, 2, 0]; return super.render(S); }

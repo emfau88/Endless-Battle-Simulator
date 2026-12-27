@@ -49,7 +49,7 @@ const meters = (y) => Math.round(clamp(y / TOPY, 0, 1) * METERS / 10) * 10;
 /** Wegtiefe an der Höhe y, für Kamera und Wetter. */
 const zAt = (y) => { let k = 0; while (k < N - 1 && LEDGES[k + 1].y0 < y) k++; const a = midZ(k, 0), b = midZ(Math.min(N - 1, k + 1), 0), L = LEDGES[k], h = (LEDGES[Math.min(N - 1, k + 1)].y0 - L.y0) || 1; return mix(a, b, clamp((y - L.y0) / h, 0, 1)); };
 /** Hier sitzt GARY die Maus mit dem Käse, vom ersten bis zum letzten Bild. */
-const GARY = [-5.2, ledgeY(N - 1, -5.2) + 0.02, midZ(N - 1, -5.2) - 0.95];
+const GARY = [-6.2, ledgeY(N - 1, -6.2) + 0.02, midZ(N - 1, -6.2) - 0.95];
 const FACE = (() => { const k = 31, z = midZ(k, 0) - 1.4, y = LEDGES[k].y0; return { eyeX: 4.3, eyeY: LEDGES[32].y0 + 2.55, eyeZ: wallZ(32, 4.3) + 0.35, noseY: y + 3.9, noseZ: z, mouthY: y + 1.2, browY: LEDGES[33].y0 + 0.35, browZ: edgeZ(33, 4) + 0.2 }; })();
 /** Höhe der Ebene am Fuß des Berges. */
 const GROUND = -2.4;

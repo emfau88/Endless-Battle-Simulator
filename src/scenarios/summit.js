@@ -9,7 +9,7 @@
 'use strict';
 const M = EBS.Summit, { fmtInt } = EBS.util;
 /** Ausgesuchter Lauf (scripts/summit-casting.mjs): achtzehn Führungswechsel, alle acht einmal vorn, letzter Wechsel elf Sekunden vor dem Ziel. */
-const SEED = 219;
+const SEED = 101;
 const defaults = { chapter: 'all', closeups: true };
 function normalizeParams(input) { const p = { ...defaults, ...input }; return { chapter: ['all', ...M.CHAPTERS].includes(p.chapter) ? p.chapter : 'all', closeups: p.closeups !== false }; }
 // ---------------------------------------------------------------- Ton
@@ -53,6 +53,9 @@ const EVENTS = {
   whee: { label: 'Huiii!', ...S('am1-whee', 0.164, { detune: 1.5, minGap: 1.2 }) },
   hive: { label: 'Bienennest fällt', ...S('mk1-thud', 0.187, { detune: 0, minGap: 1 }) },
   snowhit: { label: 'Schneeball trifft', ...S('cd1-snow', 0.187, { semis: 5, detune: 0.8, minGap: 0.6 }) },
+  cheese: { label: 'Ausgerutscht auf GARYs Käse', ...S('cd1-eek', 0.187, { detune: 0, minGap: 2 }) },
+  garygo: { label: 'GARY schwebt vorbei', ...S('cd1-gary', 0.156, { detune: 0, minGap: 2 }) },
+  nap: { label: 'SPEEDY schläft ein', ...S('mk1-purr', 0.156, { semis: -3, detune: 0, minGap: 2 }) },
   boom: { label: 'Feuerwerk', ...S('bd1-firework', 0.156, { detune: 1.5, minGap: 0.4 }) },
   cheer: { label: 'Konfetti', ...S('mk1-confetti', 0.172, { detune: 0.3, minGap: 1 }) },
   news: { label: 'Meldung', ...S('bd1-news', 0.133, { detune: 0, minGap: 2 }) },

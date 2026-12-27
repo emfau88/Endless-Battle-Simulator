@@ -7,7 +7,7 @@ const root = new URL('../', import.meta.url); globalThis.window = globalThis;
 for (const f of ['core', 'canvas-scene', 'scenarios/summit/route', 'scenarios/summit/race', 'scenarios/summit/episode', 'scenarios/summit']) (0, eval)(readFileSync(new URL(`src/${f}.js`, root), 'utf8'));
 const M = globalThis.EBS.Summit, plain = (v) => JSON.parse(JSON.stringify(v));
 const make = (chapter = 'all', seed = M.SEED, closeups = true) => new M.Simulation({ seed, params: { chapter, closeups }, world: { w: 1920, h: 1080 } });
-const KINDS = ['gorilla', 'flood', 'toad', 'bees', 'quake', 'skunk', 'eagle', 'rocks', 'storm', 'snore', 'yeti', 'wake', 'hiccup'];
+const KINDS = ['gorilla', 'flood', 'toad', 'bees', 'quake', 'skunk', 'eagle', 'rocks', 'storm', 'snore', 'yeti', 'wake', 'hiccup', 'gary'];
 
 test('gleicher Seed ergibt dasselbe Rennen, anderer Seed ein anderes', () => {
   const run = (seed) => { const r = new M.Race(seed); return [r.digest(60), r.digest(200), r.digest(r.wonAt), r.order.join('')].join('|'); };
@@ -22,9 +22,17 @@ test('Regeln: jedes Rennen endet am Gipfel, alle Ereignisse kommen vor, niemand 
 });
 test('Ausgesuchter Lauf: alle acht einmal vorn, letzter Führungswechsel kurz vor dem Ziel, 7 bis 8 Minuten, Kapitel ab 0', () => {
   const sim = make(), bad = [], cams = new Set(); while (sim.phase !== 'end' && sim.t < 700) { sim.stepOnce(); const s = M.direct(sim); cams.add(s.name); if (![...s.cam.eye, ...s.cam.at, s.cam.fov, s.t].every(Number.isFinite)) bad.push(`Kamera ${s.name} bei ${sim.t}`); if (sim.step % 900 === 0) { const c = sim.checkInvariants(); if (!c.ok) bad.push(...c.errors); } }
-  const r = sim.race; assert.equal(sim.phase, 'end'); assert.deepEqual(plain(bad), []); assert.ok(sim.t > 420 && sim.t < 480, `${sim.t} s`); assert.ok(r.leads >= 15, `${r.leads} Führungswechsel`); assert.equal(new Set(r.leadLog.map((q) => q.id)).size, 8); assert.equal(r.order.length, 8); assert.ok(r.wonAt - r.leadLog.at(-1).t < 15, 'letzter Führungswechsel'); assert.ok(r.a[r.order[1]].done - r.wonAt < 1.5, 'Zieleinlauf'); assert.equal(sim.chapterLog[0].t, 0); assert.equal(sim.chapterLog.length, 16);
-  for (const k of ['main', 'row', 'rise', 'sneeze', 'toad', 'slide', 'gor', 'chase', 'tight', 'duel', 'gas', 'ride', 'cloud', 'sleeper', 'yeti', 'face', 'last', 'champ', 'gary', 'crew', 'end']) assert.ok(cams.has(k), `${k} fehlt in ${[...cams].join(' ')}`);
+  const r = sim.race; assert.equal(sim.phase, 'end'); assert.deepEqual(plain(bad), []); assert.ok(sim.t > 420 && sim.t < 480, `${sim.t} s`); assert.ok(r.leads >= 20, `${r.leads} Führungswechsel`); assert.equal(new Set(r.leadLog.map((q) => q.id)).size, 8); assert.equal(r.order.length, 8); assert.ok(r.wonAt - r.leadLog.at(-1).t < 4, 'letzter Führungswechsel'); assert.ok(r.a[r.order[1]].done - r.wonAt < 1.5, 'Zieleinlauf'); assert.equal(sim.chapterLog[0].t, 0); assert.equal(sim.chapterLog.length, 16);
+  for (const k of ['main', 'row', 'rise', 'sneeze', 'toad', 'slide', 'gor', 'chase', 'tight', 'duel', 'gas', 'ride', 'cloud', 'sleeper', 'yeti', 'face', 'last', 'champ', 'gary', 'crew', 'end', 'blast', 'lift', 'nap']) assert.ok(cams.has(k), `${k} fehlt in ${[...cams].join(' ')}`);
   assert.deepEqual(plain(M.direct(sim)), plain(M.direct(sim)));
+});
+test('GARY, MOJO und SPEEDY: drei Korbfahrten, ein Ritt auf der Kokosnuss, ein Nickerchen, der Käse trifft den Führenden', () => {
+  for (const seed of [M.SEED, 3, 7]) {
+    const r = new M.Race(seed), act = (k) => r.acts.filter((q) => q.kind === k); assert.equal(r.log.filter((e) => e.kind === 'gary').length, 3, `Seed ${seed}: Korbfahrten`);
+    assert.ok(r.cheese && r.cheese.t < r.wonAt && r.wonAt - r.cheese.t < 6, `Seed ${seed}: Käse ${r.cheese && r.wonAt - r.cheese.t} s vor dem Ziel`); assert.equal(r.all(r.cheese.t - 0.05).find((p) => p.rank === 0).id, r.cheese.id, `Seed ${seed}: Der Führende rutscht aus`);
+    assert.ok(act('nap').every((q) => q.a === 7 && q.s1 > q.s0), `Seed ${seed}: Nickerchen`); assert.ok(r.moments.filter((m) => m.kind === 'coco').length <= 1);
+  }
+  const r = new M.Race(M.SEED); assert.ok(r.moments.some((m) => m.kind === 'coco') && r.moments.some((m) => m.kind === 'nap'));
 });
 test('Teile: Auftakt endet vor dem Rennen, der Schlussteil beginnt kurz vor dem Aufwachen; ohne Nahaufnahmen bleibt die Übersicht', () => {
   const a = make('intro'); while (a.phase !== 'end') a.stepOnce(); assert.ok(a.t > 9 && a.t < 12.5, `Auftakt ${a.t} s`); const f = make('finale'), wake = f.race.log.find((e) => e.kind === 'wake'); assert.ok(wake.t0 - f.rt > 4 && wake.t0 - f.rt < 8); while (f.phase !== 'end' && f.t < 200) f.stepOnce(); assert.equal(f.phase, 'end');
@@ -32,7 +40,7 @@ test('Teile: Auftakt endet vor dem Rennen, der Schlussteil beginnt kurz vor dem 
 });
 test('Ton: jedes gehörte Ereignis hat einen Klang, der Berg und die Riesen gehen vor', () => {
   const sim = make(), heard = new Set(), ev = []; let seen = 0; while (sim.phase !== 'end' && sim.t < 700) { sim.stepOnce(); for (; seen < sim.eventSeq; seen++) { const e = { ...sim.events[seen % sim.events.length] }; heard.add(e.type); ev.push(e); } }
-  const silent = new Set(['win']); for (const k of heard) assert.ok(M.AUDIO_EVENTS[k] || silent.has(k), `ohne Klang: ${k}`); for (const k of ['gorilla', 'flood', 'toad', 'burp', 'bees', 'quake', 'psst', 'eagle', 'rock', 'bolt', 'snore', 'yeti', 'avalanche', 'inhale', 'sneeze', 'sorry', 'hiccup', 'bell', 'victory', 'gary']) assert.ok(heard.has(k), k);
+  const silent = new Set(['win']); for (const k of heard) assert.ok(M.AUDIO_EVENTS[k] || silent.has(k), `ohne Klang: ${k}`); for (const k of ['gorilla', 'flood', 'toad', 'burp', 'bees', 'quake', 'psst', 'eagle', 'rock', 'bolt', 'snore', 'yeti', 'avalanche', 'inhale', 'sneeze', 'sorry', 'hiccup', 'bell', 'victory', 'gary', 'garygo', 'cheese', 'nap']) assert.ok(heard.has(k), k);
   const plan = globalThis.EBS.getScenario('summit').createAudioMixPlan(ev, { cfg: { video: {} } }).events, on = ev.filter((e, i) => plan[i].gain > 0); assert.ok(on.length > 180 && on.length < 900, `${on.length} Klänge`); for (const k of ['bell', 'victory', 'sneeze', 'avalanche', 'burp']) assert.ok(on.some((e) => e.type === k), k);
 });
 test('Einstellungen: Unbekanntes fällt auf den ganzen Ablauf zurück; alle Klangdateien sind da', () => {
