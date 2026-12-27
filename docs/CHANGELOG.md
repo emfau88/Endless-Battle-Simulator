@@ -6,6 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
+| CI: **Job `knockout` scheitert nicht mehr am Zeitlimit.** `knockout-liga.test.mjs` (49 Tests) brauchte auf langsamen Runnern bis 582 s und brach am 27.12. einmal bei 600 s ab, ohne inhaltlichen Fehler. Die Datei ist jetzt geteilt: 35 Tests bleiben (Grundlagen, Türme, Galerie, Jagd, Sound-Kit), 14 liegen in `knockout-liga-2.test.mjs` (Langvideos und alles danach) mit eigenem Job `knockout-liga-2`. Nach den bisherigen Laufzeiten je höchstens rund 300 s, Zeitgrenze unverändert 600 s. Testinhalt, Erwartungswerte und Referenz-Hashes unverändert | (dieser PR) | – |
 | R59: **Langvideo 15,000 MARBLES TURN AN EGG INTO A DRAGON** (neues Szenario `eggdragon`, in Arbeit). Murmel-Maschine mit eigener schneller Physik: 14.999 Murmeln laufen vom Ei in einen Glasdrachen und tragen von Anfang an die Farbe ihres letzten Platzes; Klappen verteilen sie, ein Wollknäuel verstopft das Rohr, die 15.000. Murmel ist das goldene Herz. 18 neue Klänge, eigene leise Musik; die Musik kann jetzt je Szenario einem Lautstärkeverlauf folgen. Ganz exportiert (8:31 min) und für den 01.01.2027 geplant | Branch `machine/egg-dragon` | [Plan und Bericht](LANGVIDEO_EGG_DRAGON_PLAN_2026-12-27.md) |
 | R59: **Vorschau für 15,000 MARBLES TURN AN EGG INTO A DRAGON.** Entwurf einer Murmel-Maschine aus Glas, echter Lauf mit 15.000 Murmeln, Farben aus dem Endstand, Ablaufplan. Noch kein Szenario | Branch `machine/egg-dragon` | [Plan](LANGVIDEO_EGG_DRAGON_PLAN_2026-12-27.md) |
 
