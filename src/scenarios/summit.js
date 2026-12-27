@@ -84,6 +84,12 @@ const EVENTS = {
   fall: { label: 'Fällt eine Ebene tiefer', ...S('bd1-slip', 0.117, { semis: -4, detune: 1.2, minGap: 0.6 }) },
   jump: { label: 'Sprung', ...S(['mk1-spring-0', 'mk1-spring-1'], 0.078, { detune: 1, minGap: 0.5 }) },
   grip: { label: 'Griff an der Kletterstelle (vordere vier)', ...S('am1-hoof', 0.07, { semis: -7, detune: 0, minGap: 2.6, scale: [0, 2, 4, 5, 7, -5, 9, -3] }) },
+  leaf: { label: 'Schritt auf Waldboden (vordere drei)', ...S('am1-step-leaf', 0.075, { detune: 1.4, minGap: 0.24 }) },
+  stone: { label: 'Schritt auf Fels (vordere drei)', ...S('am1-step-stone', 0.075, { detune: 1.4, minGap: 0.24 }) },
+  snow: { label: 'Schritt im Schnee (vordere drei)', ...S('am1-step-snow', 0.08, { detune: 1.4, minGap: 0.24 }) },
+  bird: { label: 'Vogel ruft', ...S('am1-bird', 0.07, { semis: -2, detune: 2, minGap: 3 }) },
+  hoot: { label: 'Eule ruft', ...S('am1-hoot', 0.08, { detune: 1, minGap: 3 }) },
+  breeze: { label: 'Böe am Hang', ...S('bd1-wind', 0.075, { semis: -2, detune: 1.5, minGap: 3 }) },
   land: { label: 'Landung', ...S('cd1-slap', 0.086, { semis: -4, detune: 1.2, minGap: 0.4 }) },
 };
 const ORDER = Object.keys(EVENTS), KEY = ORDER.indexOf('rock'), MIX = { win: 0.3, max: 3, hitWin: 0.16, hitMax: 1 };
@@ -93,10 +99,12 @@ function createAudioMixPlan(events, { cfg }) {
   for (const e of events) { const d = { seq: e.seq, gain: 0, pan: Math.max(-0.35, Math.min(0.35, ((e.x || 0) / 1920 - 0.5) * 0.7)) }; plan.set(e.seq, d); if (EVENTS[e.type] && volume[e.type] !== 0 && volume.master !== 0) cand.push({ e, d, rank: ORDER.indexOf(e.type) }); }
   cand.sort((a, b) => a.e.step - b.e.step || a.rank - b.rank || a.e.seq - b.e.seq);
   const near = (list, step, w, max) => { let n = 0; for (let i = list.length - 1; i >= 0 && n < max; i--) if (Math.abs(list[i] - step) < w * 60) n++; else if (list[i] < step - w * 60 - 3600) break; return n; };
-  for (const pass of [0, 1]) {
+  for (const pass of [0, 1, 2]) {
     const last = new Map(), mine = [];
     for (const { e, d, rank } of cand) {
-      if ((rank < KEY) !== (pass === 0)) continue; const prev = last.get(e.type); if ((prev !== undefined && e.step - prev < EVENTS[e.type].minGap * 60) || near(mine, e.step, MIX.win, MIX.max) >= MIX.max) continue;
+      if ((M.SOFT.has(e.type) ? 2 : rank < KEY ? 0 : 1) !== pass) continue; const prev = last.get(e.type); if ((prev !== undefined && e.step - prev < EVENTS[e.type].minGap * 60) || near(mine, e.step, MIX.win, MIX.max) >= MIX.max) continue;
+      // Schritte und Naturlaute füllen nur Lücken und verdrängen keinen anderen Klang.
+      if (pass === 2 && taken.some((s) => e.step - s > -12 && e.step - s < 36)) continue;
       if (pass) { if (near(hits, e.step, MIX.hitWin, MIX.hitMax) >= MIX.hitMax) continue; hits.push(e.step); }
       // Klettergeräusche treten zurück, solange ein Riese, der Berg oder eine Meldung klingt.
       d.gain = pass && taken.some((s) => e.step - s >= -6 && e.step - s < 60) ? 0.6 : 1; last.set(e.type, e.step); mine.push(e.step);

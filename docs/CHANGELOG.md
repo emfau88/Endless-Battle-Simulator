@@ -6,7 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
-| R58: **Langvideo 8 ANIMALS, 1 MOUNTAIN: WHO REACHES THE TOP?** (neues Szenario `summit`, in Arbeit). Wettklettern von acht Tieren in 3D durch acht Landschaften vom Dschungel bis zum Gipfel: dreizehn Ereignisse vom Kokos-Gorilla bis zur Lawine, der Berg hat ein Gesicht, wacht auf und niest; 27 neue Klänge. Vor dem Export überarbeitet: Finale offen bis rund zwei Sekunden vor der Glocke, weniger Alleingänge, Fell, Mimik und nachfedernde Bewegung, neue Lawine, GARY überholt dreimal alle. 540 Rennen gerechnet, Seed 101 mit 32 Führungswechseln, rund 7:44 min. Probe gerendert, ganzer Export noch nicht | (dieser PR) | [Bericht](LANGVIDEO_EIGHT_ANIMALS_2026-12-27.md) |
+| R58: **Langvideo 8 ANIMALS, 1 MOUNTAIN: WHO REACHES THE TOP?** (neues Szenario `summit`, in Arbeit). Wettklettern von acht Tieren in 3D durch acht Landschaften vom Dschungel bis zum Gipfel: dreizehn Ereignisse vom Kokos-Gorilla bis zur Lawine, der Berg hat ein Gesicht, wacht auf und niest; 32 neue Klänge. Vor dem Export überarbeitet: Finale offen bis rund zwei Sekunden vor der Glocke, weniger Alleingänge, Fell, Mimik und nachfedernde Bewegung, neue Lawine, GARY überholt dreimal alle. 540 Rennen gerechnet, Seed 101 mit 32 Führungswechseln, rund 7:44 min. Ganz exportiert; danach leise Schritte und Naturlaute ergänzt, weil das Klettern zur Hälfte stumm war | (dieser PR) | [Bericht](LANGVIDEO_EIGHT_ANIMALS_2026-12-27.md) |
 
 ## 26.12.2026
 

@@ -2159,6 +2159,66 @@
       "seconds": 0.7973,
       "decodedPeak": 0.542012,
       "decodedRms": 0.06769
+    },
+    {
+      "name": "am1-step-leaf",
+      "label": "Schritt auf Waldboden",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1100,
+      "preEncodePcmSha256": "11709f642636552569cec50df08d48db10479984d240bdf04f91c9dd2630d1a4",
+      "oggSha256": "2c27f9e8f4f828794a8ec531091ea81b28ccf6ead46fef3c4a99a74ab57c2fe9",
+      "seconds": 0.2373,
+      "decodedPeak": 0.3606,
+      "decodedRms": 0.065376
+    },
+    {
+      "name": "am1-step-stone",
+      "label": "Schritt auf Fels",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1000,
+      "preEncodePcmSha256": "a657625972b13791e168892bf8a991e96ed87da04cbb0e6aa8c001f46a6c473b",
+      "oggSha256": "5eef56326629d570b451a230dd9c9000c1f8b28acec56154795c0bfa4f8f4342",
+      "seconds": 0.1973,
+      "decodedPeak": 0.361842,
+      "decodedRms": 0.058551
+    },
+    {
+      "name": "am1-step-snow",
+      "label": "Schritt im Schnee",
+      "layers": [],
+      "synthLayers": 2,
+      "lowpassHz": 1300,
+      "preEncodePcmSha256": "2a6bba9d43e638aa6884d5e93c03005c0965b437fd6f792d75fe2453fe48764d",
+      "oggSha256": "0712f109c3a4eeaed4775da811e65e1fe09c52cefc5712f2162f20f2b572a5e9",
+      "seconds": 0.3173,
+      "decodedPeak": 0.362364,
+      "decodedRms": 0.040299
+    },
+    {
+      "name": "am1-bird",
+      "label": "Vogel ruft im Wald (weich)",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 1700,
+      "preEncodePcmSha256": "95f7b778041d013bf7075a790c14d0f7a485be52aa4fa67cceca746d3b7e9db6",
+      "oggSha256": "6866eec8914ca24edd00daca846e66e4a7c02ee54492eed6aecc953bfca59df5",
+      "seconds": 0.9973,
+      "decodedPeak": 0.342286,
+      "decodedRms": 0.09792
+    },
+    {
+      "name": "am1-hoot",
+      "label": "Eule im Herbstwald",
+      "layers": [],
+      "synthLayers": 1,
+      "lowpassHz": 900,
+      "preEncodePcmSha256": "4c384839c373136ec58e99e84ab8f768c16886769cc298f0cf3ee7570659b68d",
+      "oggSha256": "59bea9288bff8f9af8ede60cc9c9f5b19e6c84efe5307c345bacb28258b50cc0",
+      "seconds": 1.1,
+      "decodedPeak": 0.363126,
+      "decodedRms": 0.117021
     }
   ]
 }

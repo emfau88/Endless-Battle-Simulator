@@ -45,6 +45,19 @@ Auf Wunsch des Nutzers nach der ersten Probe: die Hebel 2 bis 9 aus der Durchsic
   Brocken; der Mund des Berges hat Rachen, Zunge und Zähne. Die Rangliste ist schmaler und wird durchsichtig, wenn eines der
   ersten vier Tiere dahinter gerät. Nahaufnahmen gehen reihum.
 
+## Ganzer Export und Nachbesserung am Ton
+
+Der ganze Export (27.797 Bilder, 1080p60, 463,3 s, Prüfung OK) zeigte beim Nachmessen einen Mangel: Zwischen Auftakt und Schlussbild war
+das Video zu 53 % stumm (76 Lücken, längste 12,8 s; bei `buildoff` und `castles` 5 und 2 %). Beim Klettern gab es fast keine Klänge.
+
+- **Schritte** der vorderen drei Tiere im Takt ihrer Beine, je nach Zone auf Waldboden, Fels oder Schnee.
+- **Naturlaute** alle vier bis acht Sekunden: Vogel, Eule oder Böe. Einzelne Klänge, kein Grundgeräusch und keine Musik.
+- Beides füllt nur Lücken (`SOFT` im Mischplan): Alle 353 bisherigen Klänge bleiben, die Schritte liegen rund 9 dB unter dem Mittel.
+- Ergebnis: 1 % stumm, längste Pause 2 s (gewollt, wenn der Berg die Augen aufmacht); ganze Folge −24,4 LUFS, Spitze −6 dBFS.
+
+Das Rennen ist dabei gleich geblieben (926 Vergleiche über die ganze Länge, gleicher Schnittplan). Deshalb wurde nur die Tonspur neu
+gerechnet und unter das fertige Bild gesetzt; die Bildspur ist bitgleich.
+
 ## Gewählter Lauf
 
 Gerechnet mit `scripts/summit-casting.mjs`: 540 Rennen, 55 bis 82 Siege je Tier (gleich verteilt wären 68), kein Regelfehler, im
@@ -59,15 +72,15 @@ Gorilla, Kröte, Stinktier, Adler, Yeti, Gewitterwolke · `view.js` Fels, Wasser
 Gesicht, Bewuchs, Licht · `stage.js` Bühne, zeichnet nur sichtbare Höhenstreifen · `episode.js` Ablauf, Bildregie, Meldungen ·
 `overlay.js` Rangliste, Höhenleiste, Wegweiser, Sprechblasen · `renderer.js` Zusammensetzung. 3D-Formen und Grundlage des
 Bildprogramms kommen aus `buildoff` und `castles`. `buildoff/view.js` hat drei kleine Haken bekommen (Zusatzwerte je Figur, Fell-Durchgang,
-Körper ohne Schattenwurf); ohne die neuen Angaben zeichnet es wie bisher. 27 neue Klänge `am1-*`, nur Synthese; alle älteren Dateien
+Körper ohne Schattenwurf); ohne die neuen Angaben zeichnet es wie bisher. 32 neue Klänge `am1-*`, nur Synthese; alle älteren Dateien
 sind bitgleich.
 
 ## Geprüft
 
 **Gelaufen:** `summit.test.mjs` (9 grün: Wiederholbarkeit, Weg, Regeln, ausgesuchter Lauf, GARY, MOJO, SPEEDY und Käse, Bildregie in
 jedem Schritt, Ton, Übersicht bleibt bei den Tieren), `summit-browser.test.mjs` (2 grün, mit Sprungprobe), `castles.test.mjs` und
-`buildoff.test.mjs` (12 grün), `core`, `config`, `presets` und `marble` grün, Referenz-Hashes (36 Fälle, identisch). Es sind keine
-Klangdateien dazugekommen; drei neue Meldungen nutzen vorhandene Klänge.
+`buildoff.test.mjs` (12 grün), `core`, `config`, `presets` und `marble` grün, Referenz-Hashes (36 Fälle, identisch). Nach der
+Nachbesserung am Ton `summit`, `core`, `config`, `presets` und `marble` wiederholt, alle grün.
 **Probe:** zwei Ausschnitte zu je 10 s (0:00 Auftakt, 0:20 Gorilla mit Ritt auf der Kokosnuss), 1080p60, Prüfung OK; Ton der
 ganzen Folge −22,6 LUFS, Spitze −6 dBFS. Acht Einzelbilder und Bilderbögen des ganzen Laufs angesehen.
-**Nicht gelaufen:** kompletter `npm test`, ganzer Export; Ton nur gemessen, nicht gehört.
+**Nicht gelaufen:** kompletter `npm test`; Ton nur gemessen, nicht gehört.

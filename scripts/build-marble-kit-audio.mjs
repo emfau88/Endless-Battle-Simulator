@@ -527,6 +527,17 @@ const SPECS = [
     syn: () => { let x = new Float64Array(N(1.3)); for (const [t, k, hz, d, f0, f1] of [[0, 0.8, 104, 0.24, 420, 380], [0.42, 1, 98, 0.24, 460, 420], [0.72, 0.8, 84, 0.34, 420, 250]]) x = add(x, voice(0.55, (u) => hz * (1 + 0.1 * Math.sin(Math.PI * Math.min(1, u / d)) - 0.22 * u), (u) => [[f0 + (f1 - f0) * Math.min(1, u / d), 1, 150], [900, 0.2, 180]], (u) => Math.min(1, u / 0.05) * (u < d ? 1 : Math.exp(-(u - d) / 0.06)), 14), k, t); return [[x, 1]]; } },
   { pre: 'am1-', name: 'hic', label: 'Der Berg hat Schluckauf', cut: 1000, sec: 0.8, peak: 0.54, rec: [],
     syn: () => [[voice(0.8, (t) => 118 + 190 * Math.min(1, t / 0.09), () => [[460, 1, 190], [860, 0.35, 190]], (t) => Math.min(1, t / 0.012) * (t < 0.1 ? 1 : Math.exp(-(t - 0.1) / 0.035)), 12), 0.6], [glide(0.8, (t) => 44 + 80 * Math.exp(-Math.max(0, t - 0.1) / 0.05), (t) => (t < 0.1 ? 0 : Math.min(1, (t - 0.1) / 0.008) * Math.exp(-(t - 0.1) / 0.15)), [1, 0.35]), 0.4]] },
+  // Nachtrag: leise Schritte im Takt der Beine und einzelne Naturlaute, damit das Klettern nicht stumm ist
+  { pre: 'am1-', name: 'step-leaf', label: 'Schritt auf Waldboden', cut: 1100, sec: 0.24, peak: 0.36, rec: [],
+    syn: () => [[modes(0.24, [[112, 1, 0.03], [196, 0.4, 0.018]]), 0.62], [swish(0.24, 261, (t) => 620 - 900 * Math.min(0.2, t), 1.1, (t) => Math.min(1, t / 0.014) * Math.exp(-t / 0.04)), 0.38]] },
+  { pre: 'am1-', name: 'step-stone', label: 'Schritt auf Fels', cut: 1000, sec: 0.2, peak: 0.36, rec: [],
+    syn: () => [[modes(0.2, [[172, 1, 0.024], [318, 0.42, 0.014], [92, 0.6, 0.03]]), 0.86], [swish(0.2, 262, () => 480, 1.0, (t) => Math.min(1, t / 0.01) * Math.exp(-t / 0.024)), 0.14]] },
+  { pre: 'am1-', name: 'step-snow', label: 'Schritt im Schnee', cut: 1300, sec: 0.32, peak: 0.36, rec: [],
+    syn: () => { let x = new Float64Array(N(0.32)); [[0, 1, 263], [0.055, 0.7, 264], [0.105, 0.4, 265]].forEach(([t, k, seed]) => { x = add(x, swish(0.16, seed, (u) => 760 - 1400 * Math.min(0.15, u), 1.2, (u) => Math.min(1, u / 0.016) * Math.exp(-u / 0.032)), k, t); }); return [[x, 0.72], [modes(0.32, [[88, 1, 0.04]]), 0.28]]; } },
+  { pre: 'am1-', name: 'bird', label: 'Vogel ruft im Wald (weich)', cut: 1700, sec: 1.0, peak: 0.34, rec: [],
+    syn: () => { let x = new Float64Array(N(1.0)); for (const [t, k, a, b, d] of [[0, 0.8, 880, 1080, 0.12], [0.2, 1, 1080, 820, 0.16], [0.46, 0.6, 940, 1120, 0.12]]) x = add(x, glide(0.36, (u) => a + (b - a) * Math.min(1, u / d), (u) => Math.min(1, u / 0.03) * Math.exp(-Math.max(0, u - d * 0.6) / 0.05), [1, 0.08]), k, t); return [[x, 1]]; } },
+  { pre: 'am1-', name: 'hoot', label: 'Eule im Herbstwald', cut: 900, sec: 1.1, peak: 0.36, rec: [],
+    syn: () => { let x = new Float64Array(N(1.1)); for (const [t, k, d] of [[0, 0.6, 0.12], [0.3, 1, 0.34]]) x = add(x, glide(0.7, (u) => 356 - 40 * Math.min(1, u / d), (u) => Math.min(1, u / 0.05) * Math.exp(-Math.max(0, u - d * 0.7) / 0.08), [1, 0.16]), k, t); return [[x, 1]]; } },
 ];
 
 const version = ff(['-version']).toString().split(/\r?\n/)[0];

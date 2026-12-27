@@ -79,8 +79,8 @@ ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil.
 
 **Neu am 27.12.2026:** Langvideo 8 ANIMALS, 1 MOUNTAIN: WHO REACHES THE TOP? (R58, neues Szenario `summit`,
 [Bericht](LANGVIDEO_EIGHT_ANIMALS_2026-12-27.md)). **Erledigt:** Regeln, 3D-Berg mit acht Landschaften und Gesicht, acht Kletterer,
-dreizehn Ereignisse, Bildregie, Finale, 27 Klänge, nach der ersten Probe überarbeitet (offenes Finale, Fell und Mimik, GARY), neuer Lauf gewählt (rund 7:44 min), Bilder und Probe. **Offen:** Urteil des Nutzers,
-ganzer Export und Termin nur auf Auftrag.
+dreizehn Ereignisse, Bildregie, Finale, 32 Klänge, nach der ersten Probe überarbeitet (offenes Finale, Fell und Mimik, GARY), neuer Lauf gewählt (rund 7:44 min), ganzer Export, Schritte und Naturlaute gegen stille Strecken. **Offen:** Urteil des Nutzers
+zum neuen Ton, danach Termin.
 
 **Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
 Pläne; THE AVALANCHE im Winter A1 bis A4 (R50, 19.12., [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md)), ganzer Film

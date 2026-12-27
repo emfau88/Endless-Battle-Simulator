@@ -35,7 +35,7 @@ const PLAN = [
   { kind: 'gary', n: 2, wait: 6.5, at: () => 0, len: 6.4 }, { kind: 'wake', at: () => sAt(31, 0.62), len: 15 }, { kind: 'hiccup', at: () => sAt(31, 0.25), len: 5 }, { kind: 'hiccup', at: () => sAt(33, 0.1), len: 5 },
 ];
 const GUSTS = [3.0, 6.4, 9.8], GUST = 1.9, BOLT = 8.75, SNEEZE = 8.2, ROAR = 11.2, SLIDE = 12.8, BREATH = [[1.2, 2.9], [3.3, 5.0], [5.6, 7.3], [7.7, 9.4]], PSST = 3.1, GULPS = [2.5, 4.1, 5.7], BURP = 8.4, HIVE = 1.5;
-Object.assign(M, { GUSTS, GUST, BOLT, SNEEZE, ROAR, SLIDE, BREATH, PSST, HIVE, GULPS, BURP });
+Object.assign(M, { SOFT: new Set(['leaf', 'stone', 'snow', 'bird', 'hoot', 'breeze']), GUSTS, GUST, BOLT, SNEEZE, ROAR, SLIDE, BREATH, PSST, HIVE, GULPS, BURP });
 /** Feste Stellen am Weg: Hilfen und Fallen je Zone, p = Wirkung je Tier, sonst d. */
 const SPOTS = [];
 { const put = (k, x, kind) => { const L = LEDGES[k]; SPOTS.push({ k, x, s: sOn(k, x), kind, dir: L.dir }); }; const near = (k, d) => LEDGES[k].xb - LEDGES[k].dir * d;
@@ -43,12 +43,14 @@ const SPOTS = [];
 const LUCK = { vine: [[0, 0.95]], bend: [[2, 0.85]], shroom: [[3, 0.75], [1, 0.5]], crack: [[4, 0.7]], stream: [[1, 0], [5, 0.02]], puddle: [[5, 0]], slick: [[6, 0.75]] }, DEF = { vine: 0.2, bend: 0.24, shroom: 0.24, crack: 0.14, stream: 0.13, puddle: 0.2, slick: 0.3 };
 const chance = (kind, id) => { const f = LUCK[kind].find((q) => q[0] === id); return f ? f[1] : DEF[kind]; };
 
+/** Klang der Schritte und Naturlaute je Zone. */
+const FEET = ['leaf', 'leaf', 'leaf', 'leaf', 'stone', 'stone', 'snow', 'snow'], CALLS = ['bird', 'bird', 'bird', 'hoot', 'breeze', 'breeze', 'breeze', 'breeze'];
 /** Hier liegt der Käse: kurz hinter GARYs Platz auf der letzten Rampe. */
 const CHEESE = sOn(N - 1, M.GARY[0] + 1.35);
 
 class Race {
   constructor(seed) {
-    this.seed = seed >>> 0; this.rng = new RNG(hashSeed('summit', this.seed)); this.t = 0; this.step = 0; this.log = []; this.sounds = []; this.acts = [{ kind: 'go', a: -1, t: -1, dur: 0 }]; this.next = 0; this.quiet = 0; this.leads = 0; this.leader = -1; this.leadAt = 0; this.order = []; this.winner = -1; this.wonAt = -1; this.falls = 0; this.leadLog = []; this.touches = ANIMALS.map(() => []); this.moments = []; this.cheese = null; this.gap = 0;
+    this.seed = seed >>> 0; this.rng = new RNG(hashSeed('summit', this.seed)); this.t = 0; this.step = 0; this.log = []; this.sounds = []; this.calls = 3; this.acts = [{ kind: 'go', a: -1, t: -1, dur: 0 }]; this.next = 0; this.quiet = 0; this.leads = 0; this.leader = -1; this.leadAt = 0; this.order = []; this.winner = -1; this.wonAt = -1; this.falls = 0; this.leadLog = []; this.touches = ANIMALS.map(() => []); this.moments = []; this.cheese = null; this.gap = 0;
     const r = this.rng, lanes = [-0.85, 0.3, -0.35, 0.8, 0.0, 0.55, -0.6, 0.12];
     this.a = ANIMALS.map((_, id) => ({ id, s: 6.4 - ((id * 3) % 8) * 0.85, lane: lanes[id], base: lanes[id], mode: 'go', act: 0, until: 0, boost: 1, boostEnd: 0, boostKind: '', hop: -9, phase: id * 1.3, seedA: r.range(0, 90), seedB: r.range(0, 90), spot: 0, done: -1, falls: 0, lifts: 0, coco: 0, yaw: 0, best: 0 })); for (const a of this.a) { while (a.spot < SPOTS.length && SPOTS[a.spot].s <= a.s) a.spot++; }
     this.run();
@@ -83,9 +85,9 @@ class Race {
     // Seitlicher Abstand: wer dicht beieinander läuft, weicht aus
     // Auf der letzten Stufe laufen die Großen hinten und die Kleinen vorn, damit niemand den Führenden verdeckt
     for (const a of this.a) { if (a.mode !== 'go') continue; const fin = a.s > LEDGES[N - 1].s0 - 2.5; let push = ((fin ? DEPTH[a.id] : a.base) - a.lane) * (fin ? 1.7 : 0.6); for (const b of this.a) if (b !== a) { const d = Math.abs(a.s - b.s); if (d < 2.0) { const e = a.lane - b.lane; if (Math.abs(e) < 0.8) push += (e === 0 ? (a.id < b.id ? -1 : 1) : Math.sign(e)) * (0.8 - Math.abs(e)) * (1 - d / 2.0) * (fin ? 1.0 : 3.2); } } a.lane = clamp(a.lane + clamp(push, -1.4, 1.4) * dt, -1.0, 1.0); }
-    this.events(dt); this.picnic();
+    this.events(dt); this.picnic(); this.nature();
     for (const a of this.a) {
-      if (a.mode === 'go') { if (a.done < 0) { const v = this.t < 0.05 ? 0 : this.pace(a, ref); a.s = Math.min(TOP, a.s + v * dt); a.phase += v * dt * 3.1; a.v = v; if (M.segAt(a.s).kind !== 'climb') a.gripped = false; else if (!a.gripped) { a.gripped = true; if (this.a.filter((b) => b.s > a.s).length < 4) this.say('grip', a); } this.spots(a); if (a.s >= TOP - 1e-6) this.finish(a); } }
+      if (a.mode === 'go') { if (a.done < 0) { const v = this.t < 0.05 ? 0 : this.pace(a, ref); a.s = Math.min(TOP, a.s + v * dt); const f0 = Math.floor(a.phase / Math.PI); a.phase += v * dt * 3.1; a.v = v; if (a.rank < 3 && Math.floor(a.phase / Math.PI) !== f0) this.say(FEET[zoneAt(a.s)], a); if (M.segAt(a.s).kind !== 'climb') a.gripped = false; else if (!a.gripped) { a.gripped = true; if (this.a.filter((b) => b.s > a.s).length < 4) this.say('grip', a); } this.spots(a); if (a.s >= TOP - 1e-6) this.finish(a); } }
       else if (a.mode === 'nap' && this.t < a.until - 1e-9) a.s = mix(a.cur.s0, a.cur.s1, smooth((this.t - a.cur.t) / a.cur.dur));
       else if (a.until !== Infinity && this.t >= a.until - 1e-9) { const e = a.cur; if (e.s1 !== undefined) { a.s = e.s1; while (a.spot > 0 && SPOTS[a.spot - 1].s > a.s) a.spot--; while (a.spot < SPOTS.length && SPOTS[a.spot].s <= a.s) a.spot++; this.touch(a, e.F ? clamp(Math.sqrt(e.F.b) / 2.4, 0.4, 1.25) : e.kind === 'slip' ? 0.3 : 0.7); if (e.then) { this.say('land', a); this.act(a, e.then, e.thenDur, { why: e.why }); } else this.free(a); } else this.free(a); }
       this.place(a);
@@ -106,6 +108,8 @@ class Race {
   }
   /** Während großer Ereignisse bleiben kleine Zufälle aus, damit nichts doppelt passiert. */
   busyWith(a) { const e = this.now; return !!e && (e.kind === 'wake' || (e.kind === 'eagle' && e.grab === a.id)); }
+  /** Einzelne Naturlaute (Vogel, Eule, Böe) in unregelmäßigem Abstand; ohne Zufallsstrom, damit das Rennen gleich bleibt. */
+  nature() { if (this.winner >= 0 || this.t < this.calls) return; const h = (Math.imul(this.step, 2654435761) >>> 0) / 2 ** 32; this.calls = this.t + 4.2 + 3.6 * h; this.emit(CALLS[zoneAt(this.top)], { x: (h < 0.5 ? -1 : 1) * 9 }); }
   finish(a) { a.done = this.t; a.place = this.order.length; this.order.push(a.id); if (this.winner < 0) { this.winner = a.id; this.wonAt = this.t; this.emit('win', { x: a.x }); } else this.say('arrive', a); }
   rank() {
     const l = [...this.a].sort((x, y) => (x.done >= 0 || y.done >= 0 ? (x.done < 0 ? 1e9 : x.done) - (y.done < 0 ? 1e9 : y.done) : 0) || y.s - x.s || x.id - y.id); l.forEach((a, i) => (a.rank = i)); this.list = l; const f = l[0].id;

@@ -96,7 +96,7 @@ class SummitSimulation {
   _chapter(title) { this.chapterLog.push({ t: this.t, title }); }
   emit(type, d = {}) { this.events[this.eventSeq % this.events.length] = { seq: this.eventSeq, step: this.step, t: this.t, type, x: clamp(960 + (d.x || 0) * 46, 0, 1920), y: 540, p: d.p === undefined ? 1 : d.p, c: d.c === undefined ? -1 : d.c }; this.eventSeq++; }
   /** Töne des Laufs zwischen zwei Zeitpunkten weitergeben. */
-  _hear(t1) { const S = this.race.sounds, k = Math.round(t1 / DT); while (this.cursor < S.length && S[this.cursor].step <= k) { const s = S[this.cursor++]; if (this.part === 'intro' && s.type === 'event') continue; this.emit(s.type === 'event' ? 'news' : s.type, s); } }
+  _hear(t1) { const S = this.race.sounds, k = Math.round(t1 / DT); while (this.cursor < S.length && S[this.cursor].step <= k) { const s = S[this.cursor++]; if (this.part === 'intro' && (s.type === 'event' || M.SOFT.has(s.type))) continue; this.emit(s.type === 'event' ? 'news' : s.type, s); } }
   _seek(t) { this.rt = t; const S = this.race.sounds, k = Math.round(t / DT); let i = 0; while (i < S.length && S[i].step <= k) i++; this.cursor = i; }
   _shot(k) { this.shot = k; if (k < 3) { this._seek(this.tease[k]); this.emit('cut'); } else this._seek(0); }
   _begin(at = 0) { this.part = 'race'; this.u = 0; this._seek(at); if (at === 0) this.cursor = 0; this.emit('go'); this._chapter(at ? 'The Mountain Wakes Up' : 'The Jungle'); this.told = at ? 99 : 1; }
