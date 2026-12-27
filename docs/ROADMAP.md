@@ -143,7 +143,7 @@ Bedarf), dann Welle 3 (Anzeige und Fließband), Welle 4 (Strecken, zuerst CLOCKW
 | Nr. | Ergebnis |
 |---|---|
 | R02 | Sunny-Yard-Replay: seit dem 13.11. nicht wieder aufgetreten, drei Diagnosen ohne Ergebnis ([Bericht](SUNNY_YARD_EXPORTDIAGNOSE_2026-11-13.md), Skripte unter der Marke `archive/sunny-replay-cause`). Bei erneutem Auftreten neu öffnen. |
-| R28 | Zeitüberschreitungen im Linux-Prüflauf: letzter abgeschlossener Lauf auf `main` grün. Bei erneutem Abbruch neu öffnen. |
+| R28 | Zeitüberschreitungen im Linux-Prüflauf: letzter abgeschlossener Lauf auf `main` grün. Am 27.12.2026 brach `knockout` einmal bei 600 s ab; die Liga-Tests liegen seitdem in zwei Dateien mit eigenem Job. Bei erneutem Abbruch neu öffnen. |
 | R03, E1 | Kugelfabrik „Entwicklung statt Schleife“: mit Marble Works umgesetzt; der weitere Ausbau ist R35. |
 | R12 | Quadrat 1:1 eigens gestalten: gestrichen, für YouTube ohne Nutzen. |
 | R14 | Grafik-Playbook: aufgegangen in [AGENTS.md](../AGENTS.md) und [ARCHITEKTUR.md](ARCHITEKTUR.md). |
