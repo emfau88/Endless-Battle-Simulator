@@ -94,6 +94,10 @@ Geschmacksfragen aus dem Bericht zu THE AVALANCHE, Urteil zu ONE BY ONE (Stopp 2
 **Neu am 23.12.2026:** Langvideo Geburtsmonate (R52, [Bericht](LANGVIDEO_GEBURTSMONATE_2026-12-23.md)) gebaut, Seed 38 mit Los 18.
 **Erledigt:** Freigabe des Nutzers und ganzer Export.
 
+**Neu am 29.12.2026:** Short 1 MARBLE IS MISSING (R60, neues Szenario `onemissing`, [Bericht](SHORT_ONE_MISSING_2026-12-29.md)),
+Begleit-Short zum Drachen-Langvideo R59. **Erledigt:** Physik im Zeitraffer, Bild im Hochformat, Ablauf mit nahtloser Schleife,
+Ton, Tests, drei Proben. **Offen:** Urteil des Nutzers, ganzer Export, Termin.
+
 **Ebenfalls neu am 25.12.2026:** Langvideo CATS VS DOGS: WHO WINS THE WAR? (R56, neues Szenario `catsdogs`,
 [Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md)). **Erledigt:** Vorschau, Spiel mit sechs Stufen und Attacken, Ereignisse,
 Ton, drei Proben (Pakete C0 bis C5); am 26.12.2026 nach Rückmeldung ruhiger, kleiner und besser lesbar gemacht, Ton begrenzt,
