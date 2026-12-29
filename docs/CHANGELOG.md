@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 29.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R60: **Short 1 MARBLE IS MISSING** (neues Szenario `onemissing`, in Arbeit), Begleit-Short zum Drachen-Langvideo R59. Hochformat, 20,1 s: 5.572 Murmeln rauschen im Zeitraffer durch fünf Rohre in den Glasdrachen, die fehlende liegt sichtbar versteckt unter CHONK, der Drache wacht auf, ein Rücklauf führt genau ins erste Bild. Vorhandene Klänge, keine Musik. Ganz exportiert und für den 03.01.2027 geplant. Langvideo und Referenz-Hashes unverändert | (dieser PR) | [Bericht](SHORT_ONE_MISSING_2026-12-29.md) |
+
 ## 27.12.2026
 
 | Was | Commit | Bericht |

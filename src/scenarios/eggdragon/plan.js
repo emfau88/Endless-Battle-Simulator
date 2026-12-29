@@ -79,15 +79,20 @@
     for (let j = Math.max(0, Math.floor(y0 * K)); j <= Math.min(GH - 1, Math.ceil(y1 * K)); j++) { const y = (j + 0.5) / K, X = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; if ((a[1] <= y) !== (b[1] <= y)) X.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); } X.sort((p, q) => p - q); for (let i = 0; i + 1 < X.length; i += 2) for (let x = Math.max(0, Math.ceil(X[i] * K - 0.5)); x <= Math.min(GW - 1, X[i + 1] * K - 0.5); x++) m[j * GW + x] = v; }
   }
   const disc = (m, x, y, r, v) => { for (let j = Math.floor((y - r) * K); j <= (y + r) * K; j++) for (let i = Math.floor((x - r) * K); i <= (x + r) * K; i++) { const dx = (i + 0.5) / K - x, dy = (j + 0.5) / K - y; if (dx * dx + dy * dy <= r * r && i >= 0 && j >= 0 && i < GW && j < GH) m[j * GW + i] = v; } };
+  /** Abstand jeder freien Zelle zur nächsten Wand in Bildpunkten. */
+  function distance(m, GW, GH) {
+    const F = new Float32Array(GW * GH), INF = 1e9; for (let i = 0; i < F.length; i++) F[i] = m[i] ? INF : 0;
+    const v = new Int32Array(Math.max(GW, GH)), z = new Float64Array(Math.max(GW, GH) + 1), a = new Float64Array(Math.max(GW, GH));
+    const pass = (n, at, st) => { for (let q = 0; q < n; q++) a[q] = F[at + q * st]; let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF; for (let q = 1; q < n; q++) { let s; do { const p = v[k]; s = ((a[q] + q * q) - (a[p] + p * p)) / (2 * q - 2 * p); } while (s <= z[k] && --k >= 0); k++; v[k] = q; z[k] = s; z[k + 1] = INF; } k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; F[at + q * st] = (q - v[k]) * (q - v[k]) + a[v[k]]; } };
+    for (let x = 0; x < GW; x++) pass(GH, x, GW); for (let y = 0; y < GH; y++) pass(GW, y * GW, 1); for (let i = 0; i < F.length; i++) F[i] = sqrt(F[i]) / K - 0.25;
+    return F;
+  }
   let memo = null;
   /** Abstandsfeld der freien Flächen (Bildpunkte bis zur Wand) und Karte der Rohre. Einmal je Seite gerechnet. */
   function field() {
     if (memo) return memo; const m = new Uint8Array(GW * GH), draw = (f, k, dx, dy) => { const q = new Flat(k, dx, dy); f(q); for (const p of q.polys) if (p.length > 2) fill(m, p); };
     draw(eggPath); draw(boxPath); disc(m, DRUM.x, DRUM.y, DRUM.r, 1); for (const [n, s] of PARTS) draw((q) => D[n](q, s), DR.s, DR.x, DR.y); for (const n of NAMES) for (const p of PIPES[n].L) disc(m, p[0], p[1], PIPES[n].w / 2, 1); for (const [x, y, r] of PEGS) disc(m, x, y, r, 0); disc(m, HEART.x, HEART.y, HEART.r, 0);
-    const F = new Float32Array(GW * GH), INF = 1e9; for (let i = 0; i < F.length; i++) F[i] = m[i] ? INF : 0;
-    const v = new Int32Array(GW), z = new Float64Array(GW + 1), a = new Float64Array(GW);
-    const pass = (n, at, st) => { for (let q = 0; q < n; q++) a[q] = F[at + q * st]; let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF; for (let q = 1; q < n; q++) { let s; do { const p = v[k]; s = ((a[q] + q * q) - (a[p] + p * p)) / (2 * q - 2 * p); } while (s <= z[k] && --k >= 0); k++; v[k] = q; z[k] = s; z[k + 1] = INF; } k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; F[at + q * st] = (q - v[k]) * (q - v[k]) + a[v[k]]; } };
-    for (let x = 0; x < GW; x++) pass(GH, x, GW); for (let y = 0; y < GH; y++) pass(GW, y * GW, 1); for (let i = 0; i < F.length; i++) F[i] = sqrt(F[i]) / K - 0.25;
+    const F = distance(m, GW, GH);
     // Rohrkarte: je Bildpunkt der nächste Punkt der Mittellinie; Hälse und Einfüllrohre haben Vorrang
     const zone = new Uint16Array(1920 * 1080), near = new Float32Array(1920 * 1080).fill(1e9), tx = [0], ty = [0], pid = [-1];
     NAMES.forEach((n, id) => { const p = PIPES[n], own = !n.startsWith('belt'), r = p.w / 2 + 1; for (const [x, y, ax, ay] of p.L) { tx.push(ax); ty.push(ay); pid.push(id); const q = tx.length - 1; for (let j = Math.ceil(y - r); j <= y + r; j++) for (let i = Math.ceil(x - r); i <= x + r; i++) { const d = (i - x) * (i - x) + (j - y) * (j - y), o = j * 1920 + i; if (d > r * r || (own ? near[o] < 0 && d >= near[o] + 1e6 : d >= near[o])) continue; near[o] = own ? d - 1e6 : d; zone[o] = q; } } });
@@ -99,5 +104,5 @@
   /** Körperteil einer Murmel; am Rand entscheidet der nächste Bildpunkt innerhalb von 4. */
   function partAt(x, y) { const m = partMap(), X = Math.round(x), Y = Math.round(y); if (m[Y * 1920 + X]) return m[Y * 1920 + X]; for (let r = 1; r < 5; r++) for (const [a, b] of [[0, r], [r, 0], [-r, 0], [0, -r], [r, r], [-r, r], [r, -r], [-r, -r]]) { const v = m[(Y + b) * 1920 + X + a]; if (v) return v; } return 0; }
   const partPixel = (x, y) => partMap()[y * 1920 + x];
-  Object.assign(E, { partAt, partPixel, line, TAU, EGG, eggPath, DR, FLOOR, D, PARTS, W, TOP, SP, DRUM, DROP, BOX, boxPath, PEGS, PIPES, NAMES, HEART, PLUG, spX, spY, XR, field, K, GW, GH });
+  Object.assign(E, { partAt, partPixel, Flat, fill, distance, line, TAU, EGG, eggPath, DR, FLOOR, D, PARTS, W, TOP, SP, DRUM, DROP, BOX, boxPath, PEGS, PIPES, NAMES, HEART, PLUG, spX, spY, XR, field, K, GW, GH });
 })(typeof window !== 'undefined' ? window : globalThis);
