@@ -96,7 +96,7 @@ Geschmacksfragen aus dem Bericht zu THE AVALANCHE, Urteil zu ONE BY ONE (Stopp 2
 
 **Neu am 29.12.2026:** Short 1 MARBLE IS MISSING (R60, neues Szenario `onemissing`, [Bericht](SHORT_ONE_MISSING_2026-12-29.md)),
 Begleit-Short zum Drachen-Langvideo R59. **Erledigt:** Physik im Zeitraffer, Bild im Hochformat, Ablauf mit nahtloser Schleife,
-Ton, Tests, drei Proben. **Offen:** Urteil des Nutzers, ganzer Export, Termin.
+Ton, Tests, drei Proben, Freigabe, ganzer Export, geplant für den 03.01.2027. **Offen:** Link auf das Langvideo ab dem 03.01., 17:00 Uhr.
 
 **Ebenfalls neu am 25.12.2026:** Langvideo CATS VS DOGS: WHO WINS THE WAR? (R56, neues Szenario `catsdogs`,
 [Plan](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md)). **Erledigt:** Vorschau, Spiel mit sechs Stufen und Attacken, Ereignisse,

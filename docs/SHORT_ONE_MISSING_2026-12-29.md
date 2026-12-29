@@ -2,7 +2,8 @@
 
 Stand 29.12.2026. Begleit-Short zum Langvideo [15,000 MARBLES TURN AN EGG INTO A DRAGON](LANGVIDEO_EGG_DRAGON_PLAN_2026-12-27.md)
 (R59), Wunsch des Nutzers vom 29.12.: Jedes Langvideo bekommt einen Short, der seine stärkste Szene zeigt und dorthin führt.
-Neues Szenario `onemissing`, Hochformat, 60 fps, 20,1 Sekunden. Gebaut, drei Proben gerendert; noch nicht ganz exportiert.
+Neues Szenario `onemissing`, Hochformat, 60 fps, 20,1 Sekunden. Gebaut, vom Nutzer freigegeben,
+am 29.12. ganz exportiert und für den 03.01.2027 geplant.
 
 ## Idee
 
@@ -68,7 +69,10 @@ node scripts/onemissing-frames.mjs --at 0,3.4,6.95,16.8 --guides
 
 Nach jeder Änderung an `plan.js` oder `solver.js` die Endlage neu schreiben; `--guides` zeigt, was YouTube verdeckt.
 
-## Offen
+## Stand
 
-Urteil des Nutzers zu Probe und Ton, dann ganzer Export und Termin (vorgeschlagen: 03.01.2027, der Tag des Langvideos). Der Link zum
-Langvideo lässt sich erst setzen, wenn es öffentlich ist.
+Am 29.12.2026 freigegeben, ganz exportiert (1080×1920, 60 fps, 1.206 Bilder, 20,1 s, −19,2 LUFS) und für den 03.01.2027, 18:00 Uhr
+geplant, eine Stunde nach dem Langvideo. Vorschaubild ist das erste Bild des Shorts.
+
+**Offen:** Der Link zum Langvideo lässt sich erst setzen, wenn es öffentlich ist (03.01., 17:00 Uhr); bis dahin zeigt der Short auf BEACH
+VS DESERT. Danach Vergleich nach sieben Tagen (ab 10.01.2027). Ein Hörurteil des Nutzers liegt nicht vor.
