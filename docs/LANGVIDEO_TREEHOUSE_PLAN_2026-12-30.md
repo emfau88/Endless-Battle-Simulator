@@ -1,6 +1,6 @@
 # Langvideo 24 MARBLES BUILD ONE TREEHOUSE: LEVEL 1 VS LEVEL MAX · Plan und Baubericht (30.12.2026)
 
-**Status:** Szenario `treehouse` ist gebaut, drei Proben mit Ton liegen vor. **Der ganze Export wartet auf die Freigabe des Nutzers.**
+**Status:** Szenario `treehouse` ist gebaut, vom Nutzer freigegeben und am 30.12.2026 ganz exportiert, geplant für den 27.01.2027. **Offen: Hörurteil.**
 Aufgabe in der [ROADMAP](ROADMAP.md): R62. Kanalzahlen stehen hier bewusst nicht, das Repository ist öffentlich.
 
 ![Vorschau](reference/treehouse-vorschau.jpg)
@@ -14,8 +14,8 @@ Aufgabe in der [ROADMAP](ROADMAP.md): R62. Kanalzahlen stehen hier bewusst nicht
 | T2 | Baum, sechs Ausbaustufen mit Schadensbildern, Enten und Murmeln in Videoqualität, Zeichenzeit | **Erledigt** (30.12.2026) |
 | T3 | Ablauf: Einstieg, Bauphasen, Pannen, Wendung, Schluss | **Erledigt** (30.12.2026) |
 | T4 | Ton: weiche Klänge mit Begrenzung, eigene leise Musik | **Erledigt** (30.12.2026), Hörurteil beim Nutzer |
-| T5 | Drei Proben unter 20 s, **Stopp für die Freigabe** | **Erledigt** (30.12.2026), Freigabe offen |
-| T6 | Ganzer Export und zwei YouTube-Vorschaubilder | offen, nur nach Freigabe |
+| T5 | Drei Proben unter 20 s, **Stopp für die Freigabe** | **Erledigt** (30.12.2026), freigegeben nach Nachbesserung der Belagerung |
+| T6 | Ganzer Export und zwei YouTube-Vorschaubilder | **Erledigt** (30.12.2026): 379,9 s, 2560 × 1440, 60 fps, 302 MB, −24,3 LUFS, Spitze −3,8 dBFS |
 
 ## 1 · Idee in drei Sätzen
 
@@ -118,6 +118,8 @@ In den Vorschaubildern oben ist alles gestellt; im Video sind Wege, Treffer und 
 - **Treffer** (Rückmeldung des Nutzers zu Probe 2): Boxhandschuh und Wasserstrahl liegen vor Enten und Riesenente, Enten auf Höhe des
   Schlags fliegen mit. Jeder Treffer zeigt einen kleinen gezackten Comic-Stern; Wörter (POW!, WHAM!, WHACK!, CRASH!, BONK!) nur bei
   großen Schlägen und beim Topfhelm. Der Schlag holt vorher aus, die Riesenente taumelt zurück und nimmt zum Rammen Anlauf.
+- **Schlussbild:** zwei Rahmen mit 652 × 367 Pixeln Innenmaß (bezogen auf 1080p) bei y 143 und 549, kleinere Videokarten lässt YouTube
+  nicht zu; die Frage „WHAT SHOULD THEY BUILD NEXT?“ steht darüber.
 - **Ton:** von rund 1.200 Ereignissen sind rund 420 zu hören, im Mittel 11 in 10 Sekunden, kein Klang zweimal in kurzer Folge. Ganze Folge −23,2 LUFS, Spitze −4 dBFS; jeder Klang einzeln
   gemessen und angeglichen, der lauteste ist der Einsturz.
 - **Geprüft:** eigene Tests (Ablauf, Kamera, Ton, Sprung-Regel im Browser), die betroffenen Listen-Tests und die Referenz-Hashes
