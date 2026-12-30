@@ -155,7 +155,7 @@ beide Seiten gleich, am Lauf selbst ist nichts nachgeholfen.
 - **Neue Fassung vom 30.12.2026:** Strahlenkampf auf dem Mond mit den Murmelbrettern darüber, Katze und Hund gleich groß,
   „PICK A SIDE!“. Anlass: Bei A verdeckt die Laufzeit in kleinen Ansichten den Hund, und vom Video selbst ist nichts zu sehen.
   Gezeichnet mit den Bausteinen des Szenarios, nur näher herangeholt und die Köpfe in den Raumschiffen etwas höher:
-  `node scripts/catsdogs-thumbnail.mjs --only b`. Ob es A ersetzt, entscheidet der Nutzer.
+  `node scripts/catsdogs-thumbnail.mjs --only b`. Vom Nutzer freigegeben, ersetzt A seit dem 31.12.2026.
 - **Abspann:** zwei Videokarten von 8:28 bis zum Ende in den freien Rahmen des Siegerbildes. Der untere Rahmen reicht etwa
   4 % der Bildhöhe tiefer, als YouTube Karten zulässt; bei einem nächsten Schlussbild beide Rahmen etwas höher setzen.
 - **Short zur Ankündigung (C9):** 20 bis 25 Sekunden, ein bis zwei Tage vorher, eigenes Layout in 9:16. Er endet kurz vor

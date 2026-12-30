@@ -6,7 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
-| R56: **Neues Vorschaubild für CATS VS DOGS: WHO WINS THE WAR?** Strahlenkampf auf dem Mond mit den Murmelbrettern des Videos statt eines einzelnen Katzenkopfs; auch klein und mit Laufzeit lesbar. Neues Skript `scripts/catsdogs-thumbnail.mjs`, das Szenario bleibt unverändert | Branch `long/cats-dogs-thumbnail` | [Plan, Abschnitt 8](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md) |
+| R56: **Neues Vorschaubild für CATS VS DOGS: WHO WINS THE WAR?** Strahlenkampf auf dem Mond mit den Murmelbrettern des Videos statt eines einzelnen Katzenkopfs; auch klein und mit Laufzeit lesbar. Neues Skript `scripts/catsdogs-thumbnail.mjs`, das Szenario bleibt unverändert. Vom Nutzer freigegeben und eingesetzt | Branch `long/cats-dogs-thumbnail` | [Plan, Abschnitt 8](LANGVIDEO_CATS_DOGS_PLAN_2026-12-25.md) |
 
 ## 27.12.2026
 
