@@ -115,6 +115,7 @@
       if (this.t < d.bite || this.down) return; d.bite = this.t + this.L.bite * (0.85 + 0.3 * this.rnd()); const bx = d.x - d.s * 56, by = d.y - 62; let best = null, bd = 1e9; for (const p of this.parts) { if (p.gone !== null || this.t < p.at || p.id === 'glove' || p.id === 'lights') continue; const dx = Math.max(0, Math.abs(p.x - bx) - p.w / 2), dy = Math.max(0, Math.abs(p.y - by) - p.h / 2); if (dx > 90 || dy > 92) continue; const e = dx + dy + (p.solid ? 70 : 0); if (e < bd) { bd = e; best = p; } }
       d.snap = this.t; if (best) { this.stats.bites++; this.hurt(best, best.solid ? 1 : 2); this.hear('bite', bx, by, 0.7); this.boom('chip', bx, by, { s: d.s }); }
     }
+    homeward(d) { d.y = 0; d.x += (d.x > -120 || d.fed ? 1 : -1) * (d.ring ? 290 : 205) * DT; if (d.x > POND - 20) { d.st = 'gone'; this.boom('splash', d.x, -14, { r: 0.6 }); this.hear('splash', d.x, 0, 0.6); } else if (d.x < EDGE) d.st = 'gone'; }
     ducksStep() {
       const { t, L } = this, busy = this.ducks.filter((d) => !d.guest && d.st !== 'fly' && d.st !== 'home' && d.st !== 'eat').length;
       if (t >= this.nextDuck && t < L.wave - (this.lv === 6 ? 1 : 7) && this.made < L.ducks && busy < (L.cap || 9)) { if (this.lv > 1) this.spawn(); this.nextDuck = t + (L.every || 9) * (0.8 + 0.4 * this.rnd()); }
@@ -127,7 +128,7 @@
         else if (d.st === 'wash') { d.vx *= 0.965; d.x += d.vx * DT; d.y = Math.min(0, d.y + 420 * DT); if (a > 1.1) { d.st = 'walk'; d.at = t; d.y = 0; } }
         else if (d.st === 'eat') { if (!d.stay && a > 3.6) { d.st = 'home'; d.at = t; d.s = 1; } }
         else if (d.st === 'party') { if (t > d.until) { d.st = 'home'; d.at = t; d.z = 26; } }
-        else if (d.st === 'home') { d.y = 0; d.x += (d.x > -120 || d.fed ? 1 : -1) * 205 * DT; if (d.x > POND - 20) { d.st = 'gone'; this.boom('splash', d.x, -14, { r: 0.6 }); this.hear('splash', d.x, 0, 0.6); } else if (d.x < EDGE) d.st = 'gone'; }
+        else if (d.st === 'home') this.homeward(d);
         else if (d.st === 'fly') { d.rot += d.spin * DT; if (this.ride(d)) { d.st = 'gone'; if (d.x > 0) { this.boom('splash', d.x, -14, { r: 1 }); this.hear('splash', d.x, 0, 1); } } }
       }
       this.ducks = this.ducks.filter((d) => d.st !== 'gone');
@@ -210,9 +211,9 @@
     // ------------------------------------------------------------------ Ein Schritt
     stepOnce() {
       this.t += DT; const { t, L } = this; if (t < 0) for (const p of this.parts) if (t >= p.at && t - DT < p.at) { this.boom('build', p.x, p.y + p.h / 2, { r: p.w }); this.hear('place', p.x, p.y, 0.6 + 0.4 * clamp(p.w / 400)); }
-      this.menStep(); if (t >= -EARLY) { if (!this.calm) { this.ducksStep(); this.armsStep(); this.shotsStep(); this.dash(); this.giantStep(); } else { this.ducksStep(); this.shotsStep(); } if (!this.fellAt) this.ringoStep(); }
+      this.menStep(); if (t >= -EARLY) { if (!this.calm) { this.ducksStep(); this.armsStep(); this.shotsStep(); this.dash(); this.giantStep(); } else { this.ducksStep(); this.shotsStep(); } if (!this.fellAt) this.ringoStep(); } else { for (const d of this.ducks) if (d.st === 'home') this.homeward(d); this.ducks = this.ducks.filter((d) => d.st !== 'gone'); }
       const g = this.giant, r = this.ringo; if (g && r && r.st === 'ride') { r.x = g.x - 0.62 * g.r; r.y = -g.r * (g.king ? 3.25 : 2.86); r.s = 1; }
-      if (this.lv < 6 && !this.fellAt && (t >= L.wave || (this.fallNow && t >= this.fallNow))) { this.fellAt = t; if (this.lv > 1) this.collapse(); this.say('fell'); } if (this.fellAt) this.sniff(); if (r && r.st === 'home') { r.x += 205 * DT; if (r.x > POND) { r.st = 'off'; this.boom('splash', r.x, -14, { r: 1 }); this.hear('splash', r.x, 0, 1); } }
+      if (this.lv < 6 && !this.fellAt && (t >= L.wave || (this.fallNow && t >= this.fallNow))) { this.fellAt = t; if (this.lv > 1) this.collapse(); this.say('fell'); } if (this.fellAt) this.sniff(); if (r && r.st === 'home') { r.x += 290 * DT; if (r.x > POND) { r.st = 'off'; this.boom('splash', r.x, -14, { r: 1 }); this.hear('splash', r.x, 0, 1); } }
       if (g && this.down && t - g.at > 2.6) { g.st = 'leave'; g.x += 120 * DT; g.step += DT; } this.piecesStep(); while (this.fx.length && t - this.fx[0].t > 3) this.fx.shift();
     }
     /** Länge der Schere des Boxhandschuhs. */

@@ -1,11 +1,12 @@
-/* 24 Marbles Build One Treehouse · Zeichnungen der Vorschau: Wiese, Baum, Bauteile, Zombie-Enten, Anzeige.
- * Baut auf den Licht- und Formwerkzeugen aus src/scenarios/catsdogs/licht.js und den Murmeln der Liga auf.
- * Maß des Baums: Ursprung am Stammfuß, x nach rechts, y nach unten (Höhen sind negativ). */
+/* 24 Marbles Build One Treehouse · Zeichenteile (R62): Wiese, Baum, Bauteile, Murmeln, Zombie-Enten, Anzeige.
+ * Baut auf den Licht- und Formwerkzeugen aus catsdogs/licht.js und den Murmeln der Liga auf.
+ * Maß des Baums: Ursprung am Stammfuß, x nach rechts, y nach unten (Höhen sind negativ). Lampen sammeln sich in LAMPS;
+ * renderer.js legt sie beim Backen auf die Lichtlage. */
 (function (global) {
   'use strict';
-  const EBS = global.EBS, D = EBS.CatsDogs.Draw, K = EBS.KnockoutArt, A = EBS.TooMany.Art, TH = (global.TH = global.TH || {});
+  const EBS = global.EBS, D = EBS.CatsDogs.Draw, K = EBS.KnockoutArt, A = EBS.TooMany.Art, T = EBS.Treehouse;
   const { W, HH, TAU, INK, H, mix, shape, ell, rr, poly, lin, rad, text, at, line, layer, clip, add, blurred, glow, shadow, puff, smoke, big, sparks } = D, { sin, cos, PI } = Math;
-  const CAST = EBS.KnockoutCast.get('league24').members, GY = 950;
+  const CAST = EBS.KnockoutCast.get('league24').members;
 
   // ------------------------------------------------------------------ Tageszeiten, eine je Level
   const MOODS = {
@@ -38,16 +39,8 @@
   /** Unscharfes Gras ganz vorn, damit das Bild Tiefe bekommt. */
   function front(g, id) { const gr = MOODS[id].grass; blurred(g, 6, (q) => { for (let i = 0; i < 46; i++) { const x = i % 2 ? 210 * H(i, 41) : W - 210 * H(i, 41), h = 50 + 80 * H(i, 42), b = 46 * (H(i, 43) - 0.5); shape(q, lin(q, 0, HH - h, 0, HH, i % 3 ? gr[0] : gr[1], gr[2]), 0, (z) => { z.moveTo(x - 9, HH + 20); z.quadraticCurveTo(x + b * 0.4, HH - h * 0.6, x + b, HH - h); z.quadraticCurveTo(x + b * 0.4 + 10, HH - h * 0.5, x + 10, HH + 20); z.closePath(); }); } }, 0, 900, W, 180); }
 
-  // ------------------------------------------------------------------ Lage mit Licht der Tageszeit
-  const VIEW = { z: 1, x: 780, y: GY };
-  let LAMPS = [];
-  /** Zeichnet f im Maß des Baums (Ansicht v) und beleuchtet das Ganze passend zur Tageszeit; Lampen leuchten danach. */
-  function world(g, id, v, f) {
-    const M = MOODS[id], cam = (q) => { q.translate(v.x, v.y); q.scale(v.z, v.z); }; LAMPS = [];
-    D.lit(g, 0, 0, W, HH, (q) => { q.save(); cam(q); f(q); q.restore(); if (M.amb) { const c = layer(W, HH); c.getContext('2d').drawImage(q.canvas, 0, 0); q.globalCompositeOperation = 'multiply'; q.fillStyle = M.amb; q.fillRect(0, 0, W, HH); q.globalCompositeOperation = 'destination-in'; q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-over'; } }, { top: M.top, low: M.low, rim: [[M.moon || (M.sun && M.sun[0] < 700) ? 3 * v.z : -3 * v.z, 3 * v.z, M.rim, 0.6]] });
-    const k = id === 'night' ? 1 : id === 'dusk' ? 0.85 : id === 'sunset' ? 0.5 : 0.18; for (const [x, y, r, c, a, core] of LAMPS) { const X = v.x + x * v.z, Y = v.y + y * v.z; glow(g, X, Y, r * v.z, c, a * (core ? 1 : k)); }
-  }
-  const lamp = (x, y, r, c = '#ffc65a', a = 0.7, core = false) => LAMPS.push([x, y, r, c, a, core]);
+  /** Lampen des gerade gezeichneten Teils: [x, y, Radius, Farbe, Stärke, immer hell]. */
+  const LAMPS = [], lamp = (x, y, r, c = '#ffc65a', a = 0.7, core = false) => LAMPS.push([x, y, r, c, a, core]);
 
   // ------------------------------------------------------------------ Baum
   const LEAF = [['#d8f27a', '#8ecb45', '#3c8a3c'], ['#c6ec6a', '#74ba40', '#2f7a38'], ['#e6f58e', '#a4d650', '#4a963f']];
@@ -72,7 +65,7 @@
   const crumbs = (g, n = 9) => { for (let i = 0; i < n; i++) shape(g, i % 2 ? '#e0a85a' : '#c98438', 1.6, ell(44 + i * 24 + 8 * H(i, 71), 14 + 12 * H(i, 72), 5 + 3 * H(i, 73), 4)); };
 
   // ------------------------------------------------------------------ Bauteile
-  const WOOD = ['#e2aa66', '#d0935048'.slice(0, 7), '#c98a4a', '#dba15c', '#bd7c3e'];
+  const WOOD = ['#e2aa66', '#d09350', '#c98a4a', '#dba15c', '#bd7c3e'];
   function plank(g, x, y, w, h, i = 0, rot = 0, c) { at(g, x, y, () => { const k = c || WOOD[Math.abs(Math.round(i)) % 5]; shape(g, lin(g, 0, -h / 2, 0, h / 2, mix(k, '#ffffff', 0.28), k, mix(k, '#5a2a10', 0.32)), 3, rr(-w / 2, -h / 2, w, h, Math.min(w, h) * 0.22)); const v = h > w, L = v ? h : w, B = v ? w : h; g.strokeStyle = 'rgba(90,45,15,0.35)'; g.lineWidth = 1.8; g.beginPath(); for (const q of [-0.2, 0.18]) { const a = B * q, s = L * (0.18 + 0.2 * H(i, 7)); if (v) { g.moveTo(a, -s); g.lineTo(a, s); } else { g.moveTo(-s, a); g.lineTo(s, a); } } g.stroke(); g.fillStyle = '#5a3a26'; for (const s of [-1, 1]) { g.beginPath(); g.arc(v ? 0 : s * (L / 2 - 8), v ? s * (L / 2 - 8) : 0, 2.6, 0, TAU); g.fill(); } }, 1, rot); }
   /** Boden aus Brettern von x0 bis x1 mit Stützen zum Stamm. */
   function floor(g, x0, x1, y, o = {}) {
@@ -125,7 +118,7 @@
       if (zarms) arm(0.02, -0.02, mix(C.b, C.c, 0.55), 1.7);
       const body = rad(g, -r * 0.3, -r * 0.45, r * 0.08, r * 1.45, C.a, C.b, C.c);
       shape(g, body, lw, (z) => { z.moveTo(-r * 0.92, r * 0.12); z.bezierCurveTo(-r * 0.98, -r * 0.62, -r * 0.1, -r * 0.62, r * 0.42, -r * 0.42); z.bezierCurveTo(r * 0.8, -r * 0.36, r * 1.0, -r * 0.62, r * 1.3, -r * 0.74); z.bezierCurveTo(r * 1.3, r * 0.1, r * 1.02, r * 0.78, r * 0.2, r * 0.84); z.bezierCurveTo(-r * 0.5, r * 0.88, -r * 0.88, r * 0.6, -r * 0.92, r * 0.12); z.closePath(); });
-      shape(g, 'rgba(255,255,225,0.34)', 0, ell(-r * 0.38, r * 0.42, r * 0.42, r * 0.3)); if (!o.nice) { shape(g, '#b89ad0', lw * 0.55, rr(r * 0.42, r * 0.12, r * 0.36, r * 0.32, r * 0.06)); line(g, INK, lw * 0.5, (z) => { for (const q of [0.16, 0.28, 0.4]) { z.moveTo(r * 0.36, r * q); z.lineTo(r * 0.5, r * q); } }); }
+      shape(g, 'rgba(255,255,225,0.34)', 0, ell(-r * 0.38, r * 0.42, r * 0.42, r * 0.3)); if (!o.nice && o.arms === false) { shape(g, '#b89ad0', lw * 0.55, rr(r * 0.42, r * 0.12, r * 0.36, r * 0.32, r * 0.06)); line(g, INK, lw * 0.5, (z) => { for (const q of [0.16, 0.28, 0.4]) { z.moveTo(r * 0.36, r * q); z.lineTo(r * 0.5, r * q); } }); }
       if (o.ring) { shape(g, lin(g, 0, r * 0.2, 0, r * 0.8, '#ff8ab0', '#ff4f86'), lw, ell(0, r * 0.5, r * 1.18, r * 0.32)); for (const q of [-0.8, -0.1, 0.6]) shape(g, '#ffffff', 0, ell(r * q, r * 0.6, r * 0.16, r * 0.13)); }
       // Kopf
       const hx = -r * 0.62, hy = -r * 0.86 + (o.nod || 0) * r; shape(g, rad(g, hx - r * 0.22, hy - r * 0.3, r * 0.05, r * 0.9, C.a, C.b, mix(C.b, C.c, 0.75)), lw, ell(hx, hy, r * 0.62, r * 0.6)); g.fillStyle = C.b; g.beginPath(); g.ellipse(hx + r * 0.14, hy + r * 0.52, r * 0.36, r * 0.2, 0.2, 0, TAU); g.fill();
@@ -135,7 +128,7 @@
       const L = o.look || [-0.5, 0.1], eye = (X, Y, q, lid) => { shape(g, '#ffffff', lw * 0.75, ell(X, Y, q, q * 1.06)); const p = o.nice ? 0.56 : 0.3; shape(g, '#1a1033', 0, ell(X + L[0] * q * (1 - p) * 0.8, Y + L[1] * q * (1 - p) * 0.8, q * p, q * p)); shape(g, '#ffffff', 0, ell(X + L[0] * q * (1 - p) * 0.8 - q * 0.16, Y + L[1] * q * (1 - p) * 0.8 - q * 0.2, q * (o.nice ? 0.2 : 0.09), q * (o.nice ? 0.2 : 0.09))); if (lid) clip(g, ell(X, Y, q, q * 1.06), () => { shape(g, mix(C.b, '#6a4a8a', 0.42), lw * 0.7, (z) => { z.rect(X - q * 1.3, Y - q * 1.5, q * 2.6, q * (0.5 + lid)); }); }); };
       eye(hx - r * 0.2, hy - r * 0.16, r * 0.23, o.nice ? 0 : 0.36); eye(hx + r * 0.2, hy - r * 0.18, r * (o.nice ? 0.23 : 0.29), 0); if (o.nice) shape(g, 'rgba(255,110,90,0.45)', 0, ell(hx + r * 0.36, hy + r * 0.14, r * 0.12, r * 0.08)); else line(g, INK, lw * 0.6, (z) => { z.moveTo(hx + r * 0.32, hy + r * 0.12); z.lineTo(hx + r * 0.52, hy + r * 0.22); for (const q of [0.36, 0.42, 0.48]) { z.moveTo(hx + r * q, hy + r * 0.1); z.lineTo(hx + r * (q - 0.03), hy + r * 0.24); } });
       // Flügel: bei Zombies nach vorn gestreckt
-      if (zarms) arm(0.3, 0.2, lin(g, 0, -r * 0.1, 0, r * 0.5, C.a, C.b, mix(C.b, C.c, 0.6)), 0);
+      if (zarms) { arm(0.3, 0.2, lin(g, 0, -r * 0.1, 0, r * 0.5, C.a, C.b, mix(C.b, C.c, 0.6)), 0); g.fillStyle = rad(g, r * 0.5, r * 0.2, r * 0.05, r * 0.3, mix(C.b, C.a, 0.12), mix(C.b, C.a, 0.12) + 'f0', C.b + '00'); g.beginPath(); g.ellipse(r * 0.52, r * 0.2, r * 0.26, r * 0.3, 0, 0, TAU); g.fill(); line(g, C.c, lw * 0.6, (z) => { for (const q of [-0.05, -0.3, -0.55]) { z.moveTo(r * q, r * 0.32); z.quadraticCurveTo(r * (q - 0.08), r * 0.26, r * (q - 0.1), r * 0.18); } }); }
       else shape(g, lin(g, 0, -r * 0.2, 0, r * 0.5, C.a, C.b, mix(C.b, C.c, 0.6)), lw, (z) => { z.moveTo(-r * 0.24, -r * 0.06); z.bezierCurveTo(r * 0.1, -r * 0.3, r * 0.7, -r * 0.24, r * 0.98, -r * 0.1); z.bezierCurveTo(r * 0.84, r * 0.06, r * 0.88, r * 0.12, r * 0.74, r * 0.18); z.bezierCurveTo(r * 0.66, r * 0.4, r * 0.0, r * 0.52, -r * 0.24, -r * 0.06); z.closePath(); });
       if (o.hat === 'pot') { shape(g, lin(g, hx - r * 0.5, 0, hx + r * 0.5, 0, '#eef3fa', '#aab6cc', '#5f6c8c'), lw, (z) => { z.moveTo(hx - r * 0.54, hy - r * 0.3); z.lineTo(hx - r * 0.5, hy - r * 0.82); z.quadraticCurveTo(hx, hy - r * 0.94, hx + r * 0.5, hy - r * 0.82); z.lineTo(hx + r * 0.54, hy - r * 0.3); z.quadraticCurveTo(hx, hy - r * 0.42, hx - r * 0.54, hy - r * 0.3); z.closePath(); }); shape(g, '#e2574c', lw * 0.8, rr(hx + r * 0.5, hy - r * 0.7, r * 0.4, r * 0.13, r * 0.06)); }
       if (o.hat === 'snorkel') { line(g, INK, r * 0.22, (z) => { z.moveTo(hx + r * 0.5, hy + r * 0.1); z.lineTo(hx + r * 0.56, hy - r * 0.95); }); line(g, '#ff7a3a', r * 0.12, (z) => { z.moveTo(hx + r * 0.5, hy + r * 0.1); z.lineTo(hx + r * 0.56, hy - r * 0.95); }); g.lineWidth = lw * 1.3; g.strokeStyle = '#2f86f0'; g.beginPath(); g.roundRect(hx - r * 0.48, hy - r * 0.46, r * 0.98, r * 0.56, r * 0.2); g.stroke(); g.fillStyle = 'rgba(140,215,255,0.3)'; g.fill(); }
@@ -143,9 +136,6 @@
       if (o.wet) for (let i = 0; i < 5; i++) shape(g, '#9fe0ff', lw * 0.4, ell(r * (-0.8 + 0.5 * i), -r * (0.6 + 0.5 * H(i, 3)), r * 0.07, r * 0.1));
     }, f, o.rot || 0, 1);
   }
-  /** Rudel, hinten zuerst. */
-  function flock(g, list, r, o = {}) { list.slice().sort((a, b) => a[1] - b[1]).forEach(([x, y, q], i) => duck(g, x, y, r * (0.9 + (y - (list.y0 || 0)) * 0.0008), { step: i * 1.7, open: 0.3 + 0.7 * H(i, 81), ...o, ...(q || {}) })); }
-
   // ------------------------------------------------------------------ Anzeige: eine schmale Zeile, fest oben
   function hud(g, lv, name, n, ducks, o = {}) {
     const box = (x, w) => { shape(g, 'rgba(22,10,46,0.8)', 0, rr(x, 18, w, 68, 22)); g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,255,255,0.3)'; g.beginPath(); g.roundRect(x, 18, w, 68, 22); g.stroke(); };
@@ -153,7 +143,6 @@
     box(560, 800); for (let i = 0; i < 24; i++) { const x = 590 + i * 32.2, y = 52; if (i < n) { shape(g, INK, 0, ell(x, y, 15, 15)); K.marble(g, x, y, 13.4, CAST[i].name, CAST[i].color, 0.4, { cm: CAST[i], noShadow: true, look: [0, 0.1], id: i }); } else shape(g, 'rgba(255,255,255,0.14)', 0, ell(x, y, 9, 9)); }
     box(1414, 478); duck(g, 1466, 57, 19, { sh: false, arms: false, open: 0.2, nice: o.nice }); text(g, o.label || (o.nice ? 'FRIENDS' : 'ZOMBIE DUCKS'), 1500, 52, 31, { align: 'left', lw: 0, max: 240 }); text(g, String(ducks), 1872, 52, 42, { align: 'right', lw: 0, col: o.nice ? '#ffe27a' : '#b6f25a' });
   }
-  function confetti(g, n, seed = 3) { for (let i = 0; i < n; i++) { const x = W * H(i, seed), y = 110 + 760 * H(i, seed + 1), s = 7 + 9 * H(i, seed + 2); at(g, x, y, () => shape(g, ['#ff5f6d', '#ffd23a', '#4fc3f7', '#7ed957', '#c58aff', '#ffffff'][i % 6], 0, rr(-s, -s * 0.45, 2 * s, s * 0.9, 2)), 1, 6 * H(i, seed + 3)); } }
 
-  Object.assign(TH, { D, A, K, CAST, GY, VIEW, MOODS, backdrop, front, world, lamp, tree, foliage, clump, door, crumbs, plank, floor, rail, wall, windowAt, roof, ladder, rope, lantern, flag, slingshot, toast, loaf, gear, metal, glove, popcorn, popGun, waterGun, umbrella, blanket, sign, marble, duck, flock, hud, confetti });
-})(window);
+  T.Art = { D, A, K, CAST, MOODS, LAMPS, backdrop, front, lamp, tree, foliage, door, crumbs, plank, floor, rail, wall, windowAt, roof, ladder, rope, lantern, flag, slingshot, toast, loaf, gear, metal, glove, popcorn, popGun, waterGun, umbrella, blanket, sign, marble, duck, hud };
+})(typeof window !== 'undefined' ? window : globalThis);
