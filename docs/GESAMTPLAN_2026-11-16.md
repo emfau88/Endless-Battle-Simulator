@@ -87,7 +87,7 @@ geplant für den 31.01.2027. **Offen:** Vergleich sieben Tage nach der Veröffen
 Physik, Bild, Ablauf, Ton, drei Proben, Freigabe, ganzer Export, Vorschaubild, geplant für den 01.01.2027. **Offen:** Hörurteil.
 
 **Neu am 30.12.2026:** Langvideo 24 MARBLES BUILD ONE TREEHOUSE: LEVEL 1 VS LEVEL MAX (R62, [Plan](LANGVIDEO_TREEHOUSE_PLAN_2026-12-30.md)).
-**Erledigt:** zwölf Vorschaubilder und Ablaufplan. **Offen:** Freigabe des Nutzers, danach der Bau in den Paketen T1 bis T6.
+**Erledigt:** Vorschau, Regeln, Bild, Ablauf, Ton, drei Proben (T0 bis T5). **Offen:** Freigabe des Nutzers, ganzer Export (T6).
 
 **Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
 Pläne; THE AVALANCHE im Winter A1 bis A4 (R50, 19.12., [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md)), ganzer Film

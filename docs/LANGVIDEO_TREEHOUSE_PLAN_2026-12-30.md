@@ -1,7 +1,7 @@
-# Langvideo 24 MARBLES BUILD ONE TREEHOUSE: LEVEL 1 VS LEVEL MAX · Vorschau und Ablaufplan (30.12.2026)
+# Langvideo 24 MARBLES BUILD ONE TREEHOUSE: LEVEL 1 VS LEVEL MAX · Plan und Baubericht (30.12.2026)
 
-**Status:** Vorschaubilder und dieser Plan sind fertig, **gebaut ist noch nichts.** Aufgabe in der [ROADMAP](ROADMAP.md): R62.
-Der Bau beginnt erst nach Freigabe durch den Nutzer. Kanalzahlen stehen hier bewusst nicht, das Repository ist öffentlich.
+**Status:** Szenario `treehouse` ist gebaut, drei Proben mit Ton liegen vor. **Der ganze Export wartet auf die Freigabe des Nutzers.**
+Aufgabe in der [ROADMAP](ROADMAP.md): R62. Kanalzahlen stehen hier bewusst nicht, das Repository ist öffentlich.
 
 ![Vorschau](reference/treehouse-vorschau.jpg)
 
@@ -10,11 +10,11 @@ Der Bau beginnt erst nach Freigabe durch den Nutzer. Kanalzahlen stehen hier bew
 | Paket | Inhalt | Stand |
 |---|---|---|
 | T0 | Zwölf gerenderte Vorschaubilder und dieser Plan | **Erledigt** (30.12.2026) |
-| T1 | Szenario `treehouse`: Enten, Geschosse, Bauteile mit Haltbarkeit, sechs Wellen, Messung | offen |
-| T2 | Baum, sechs Ausbaustufen mit Schadensbildern, Enten und Murmeln in Videoqualität, Zeichenzeit | offen |
-| T3 | Ablauf: Einstieg, Bauphasen, Pannen, Wendung, Schluss | offen |
-| T4 | Ton: weiche Klänge mit Begrenzung, eigene leise Musik | offen |
-| T5 | Drei Proben unter 20 s, **Stopp für die Freigabe** | offen |
+| T1 | Szenario `treehouse`: Enten, Geschosse, Bauteile mit Haltbarkeit, sechs Wellen, Messung | **Erledigt** (30.12.2026) |
+| T2 | Baum, sechs Ausbaustufen mit Schadensbildern, Enten und Murmeln in Videoqualität, Zeichenzeit | **Erledigt** (30.12.2026) |
+| T3 | Ablauf: Einstieg, Bauphasen, Pannen, Wendung, Schluss | **Erledigt** (30.12.2026) |
+| T4 | Ton: weiche Klänge mit Begrenzung, eigene leise Musik | **Erledigt** (30.12.2026), Hörurteil beim Nutzer |
+| T5 | Drei Proben unter 20 s, **Stopp für die Freigabe** | **Erledigt** (30.12.2026), Freigabe offen |
 | T6 | Ganzer Export und zwei YouTube-Vorschaubilder | offen, nur nach Freigabe |
 
 ## 1 · Idee in drei Sätzen
@@ -49,38 +49,36 @@ Am nächsten liegt R56 wegen der sechs Stufen. Deshalb nicht direkt daneben einp
 
 | Level | Murmeln | Tageszeit | Bauwerk | Angriff | Warum es scheitert |
 |---|---|---|---|---|---|
-| 1 PICNIC BLANKET | 4 | Morgen | Picknickdecke an zwei Seilen | 3 Enten | eine setzt sich drauf |
-| 2 WOODEN DECK | 8 | Mittag | Plattform, Leiter, eine Schleuder | 10 Enten | sie knabbern die Stützen an |
-| 3 TOAST HUT | 12 | Nachmittag | Hütte mit Dach, zweite Plattform, Toastschleudern | 20 Enten mit Topfhelm | sie stapeln sich zum Ententurm |
-| 4 UMBRELLA FORT | 16 | Dämmerung | zweiter Stock, Sonnenschirme, Popcorn-Kanonen | 34 Enten, viele am Regenschirm | sie landen auf dem Dach |
-| 5 GEAR FORTRESS | 20 | Sonnenuntergang | Metallkästen, Zahnräder, Boxhandschuh, Wasserkanone | 57 Enten und eine Riesenente | die Riesenente lehnt sich an |
-| MAX TREE CASTLE | 24 | Nacht | dritter Stock, Türme, Lichterketten, alles doppelt | 100 Enten und der Entenkönig | hält, bis die Tür aufgeht |
+| 1 PICNIC BLANKET | 4 | Morgen | Picknickdecke an zwei Seilen | 3 Enten | RINGO, die Ente im Schwimmring, springt drauf |
+| 2 WOODEN DECK | 8 | Mittag | Plattform, Leiter, eine Schleuder | 8 Enten | Stützen angeknabbert, RINGO hüpft auf die Kante |
+| 3 TOAST HUT | 12 | Nachmittag | Hütte mit Dach, zweite Plattform, Toastschleuder | 16 Enten, viele mit Topfhelm | sie stapeln sich zum Ententurm, der umkippt |
+| 4 UMBRELLA FORT | 16 | Sonnenuntergang | zweiter Stock, Sonnenschirme, Popcorn-Kanonen | 24 Enten, viele am Regenschirm | RINGO schwebt ein und bricht durch alle Böden |
+| 5 GEAR FORTRESS | 20 | Abend | Metallkästen, Zahnräder, Boxhandschuh | 36 Enten und eine Riesenente | sie hält den Handschuh fest und lässt ihn zurückschnellen |
+| MAX TREE CASTLE | 24 | Nacht | dritter Stock, Türme, Wasserpistolen, Lichterkette | 100 Enten und der Entenkönig | hält, bis die Tür aufgeht |
 
-Die Entenzahlen sind Startwerte für die Messung in T1. Wird es in der kürzeren Fassung zu voll, sinken die Zahlen in Level 2 bis 5;
-die Enten werden nicht schneller.
+Die Entenzahlen liegen in Level 2 bis 5 unter den ersten Startwerten (10, 20, 34, 57): In der kürzeren Fassung wäre es sonst zu voll.
 
-## 5 · Ablauf (Ziel 7:30 bis 8 Minuten)
+## 5 · Ablauf (6:20 Minuten)
 
-Auf Wunsch des Nutzers vom 30.12. von 10 auf knapp 8 Minuten gekürzt. **Gekürzt wird der Inhalt, nicht das Tempo:** kürzere
-Bauphasen, weniger Enten je Welle, kürzere Stille vor dem Finale. Alle sechs Level bleiben.
+Auf Wunsch des Nutzers vom 30.12. in zwei Schritten von 10 auf 6 bis 7 Minuten gekürzt. **Gekürzt ist der Inhalt, nicht das Tempo:**
+kürzere Bauphasen, weniger Enten je Welle, kürzere Stille vor dem Finale. Alle sechs Level sind geblieben.
 
 | Zeit | Was passiert | Wozu |
 |---|---|---|
 | 0:00 | Letzte Nacht: Entenkönig gegen Baumburg, „CAN 24 MARBLES SAVE ONE TREE?“ | stärkstes Bild zuerst |
-| 0:08 | Schnitt auf die leere Wiese, alle 24 kurz groß zu sehen: „FIND YOURS“ | eigene Murmel suchen |
-| 0:16 | Level 1: „OUR TREEHOUSE!“, drei Enten watscheln an | |
-| 0:38 | „BLANKET SQUASHED!“, dann „NEXT TIME: WOOD!“ | erster Lacher und das Muster des Videos |
-| 0:50 | Level 2: Bauphase mit Uhr, CHONK springt auf die Wippe | |
-| 1:40 | Level 3: Toast fliegt, erste Ente frisst statt anzugreifen | versteckter Hinweis |
-| 2:50 | Level 4: „THEY CAN FLY?!“ | neuer Angriff aus einer neuen Richtung |
-| 4:05 | Level 5: „GIANT DUCK!“ gegen den Boxhandschuh | Höhepunkt der Mitte |
-| 5:20 | Alles liegt am Boden, 15 Sekunden Stille im Mondlicht, dann packen alle 24 an | Atempause vor dem Finale |
-| 5:55 | Level MAX: 100 Enten | |
-| 7:05 | Die Tür geht auf: „CHONK ATE THEIR BREAD?!“ | Auflösung |
-| 7:20 | Toast für alle, gelbe Enten, Konfetti ohne Zeitlupe: „BEST FRIENDS!“ | gutes Ende für alle |
-| 7:40 | Platz für zwei Videokarten, Schluss bei rund 7:55 | |
+| 0:08 | Alle 24 groß mit Namen: „FIND YOURS!“ | eigene Murmel suchen |
+| 0:14 | Level 1: „OUR TREEHOUSE!“, drei Enten, „BLANKET SQUASHED!“ | erster Lacher und das Muster des Videos |
+| 0:40 | Level 2: CHONK springt auf die Wippe, PIP fliegt | |
+| 1:27 | Level 3: CHONK stiehlt ein Brot, die erste Ente frisst Toast statt anzugreifen, Ententurm | versteckte Hinweise |
+| 2:22 | Level 4: „THEY CAN FLY?!“ | Angriff aus einer neuen Richtung |
+| 3:18 | Level 5: „GIANT DUCK!“ gegen den Boxhandschuh | Höhepunkt der Mitte |
+| 4:17 | Alles liegt am Boden, 14 Sekunden Ruhe im Mondlicht, dann packen alle 24 an | Atempause vor dem Finale |
+| 4:31 | Level MAX: 100 Enten und der König | |
+| 5:33 | Die Tür geht auf: „CHONK ATE THEIR BREAD?!“ | Auflösung |
+| 5:47 | Toast für alle, gelbe Enten, Konfetti ohne Zeitlupe: „BEST FRIENDS!“ | gutes Ende für alle |
+| 6:02 | Platz für zwei Videokarten, RINGO hüpft aufs Haus: „UH-OH!“ | letzter Lacher |
 
-Zeiten sind Zielwerte. Jede Bauphase dauert höchstens 20 Sekunden, damit nie lange nichts passiert.
+Eine Bauphase dauert 13 Sekunden (Level MAX: 16), eine Welle 25 bis 46 Sekunden (Level 1: 14).
 
 ## 6 · Gestaltung
 
@@ -98,8 +96,9 @@ Zeiten sind Zielwerte. Jede Bauphase dauert höchstens 20 Sekunden, damit nie la
 **Gerechnet:** Wege der Enten, Flugbahnen, Treffer, Schaden je Bauteil und wer wann getroffen wird, alles aus dem Seed.
 **Fest im Drehbuch:** Level 1 bis 5 fallen, Level MAX hält bis zur Tür. Das Video behauptet deshalb nirgends, der Ausgang sei offen.
 
-**In den Vorschaubildern ist alles gestellt,** auch Flugbahnen und Entenzahlen. Gezeichnet sind die sechs fertigen Häuser und die
-zerstörte Decke; Schadensbilder für Level 2 bis 5 fehlen noch.
+**RINGO** ist der rote Faden: Die Ente im Schwimmring gibt jedem Haus den Rest und schnuppert danach jedes Mal an CHONKs Tür.
+
+In den Vorschaubildern oben ist alles gestellt; im Video sind Wege, Treffer und Schäden gerechnet.
 
 ## 8 · Risiken
 
@@ -109,11 +108,20 @@ zerstörte Decke; Schadensbilder für Level 2 bis 5 fehlen noch.
 - **Dunkle Murmeln bei Nacht** (ONYX, GALAXY, COMET) heben sich am Boden schlecht ab. In T2 helleres Kantenlicht oder Plätze an den Laternen.
 - **Zeichenzeit:** Die Lichtlagen sind teuer. Baum und Haus nur bei Änderungen neu zeichnen, wie bei R56.
 
-## 9 · Bilder neu erzeugen
+## 9 · Aufbau, Messwerte und Werkzeuge
+
+`src/scenarios/treehouse/`: `plan.js` (Level, Bauteile, Plätze, Zeiten), `game.js` (eine Welle), `episode.js` (Ablauf, Kamera),
+`art.js` (Zeichenteile), `house.js` (Bauteile als feste Lagen, drei Schadensstufen, Bruchstücke), `renderer.js` (Bild). Anmeldung und Ton:
+`src/scenarios/treehouse.js`. Klänge `th1-*` aus `scripts/build-marble-kit-audio.mjs`, Musik aus `scripts/build-treehouse-music.mjs`.
+
+- **Ablauf:** Seeds 1 bis 5 ohne Fehler, Level 1 bis 5 fallen, Level MAX hält. Ein ganzer Lauf rechnet in 0,4 s.
+- **Ton:** von rund 1.200 Ereignissen sind rund 420 zu hören, im Mittel 11 in 10 Sekunden, kein Klang zweimal in kurzer Folge.
+- **Zeichenzeit:** rund 27 ms je Bild in 1080p mit Grafikkarte, rund 320 ms ohne.
 
 ```bash
-node scripts/treehouse/vorschau.mjs --ref
+node scripts/treehouse-lab.mjs --run --seed 1
+node scripts/treehouse-frames.mjs --at 4,L3:20,twist:5,feast:11
 ```
 
-Zeichenteile in `scripts/treehouse/bild.js`, Szenen in `scripts/treehouse/szenen.js`. Die einzelnen Bilder in 1920 × 1080 liegen nur
-lokal unter `output/treehouse/`.
+Die Skripte der gestellten Vorschau sind im Szenario aufgegangen (letzter Stand: Commit `c54917a`). Bilder und Proben liegen nur lokal
+unter `output/treehouse/`.
