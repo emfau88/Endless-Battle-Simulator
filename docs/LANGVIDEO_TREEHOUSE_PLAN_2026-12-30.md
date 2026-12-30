@@ -56,27 +56,31 @@ Am nächsten liegt R56 wegen der sechs Stufen. Deshalb nicht direkt daneben einp
 | 5 GEAR FORTRESS | 20 | Sonnenuntergang | Metallkästen, Zahnräder, Boxhandschuh, Wasserkanone | 57 Enten und eine Riesenente | die Riesenente lehnt sich an |
 | MAX TREE CASTLE | 24 | Nacht | dritter Stock, Türme, Lichterketten, alles doppelt | 100 Enten und der Entenkönig | hält, bis die Tür aufgeht |
 
-Die Entenzahlen sind Startwerte für die Messung in T1.
+Die Entenzahlen sind Startwerte für die Messung in T1. Wird es in der kürzeren Fassung zu voll, sinken die Zahlen in Level 2 bis 5;
+die Enten werden nicht schneller.
 
-## 5 · Ablauf (Ziel 10 bis 10:30 Minuten)
+## 5 · Ablauf (Ziel 7:30 bis 8 Minuten)
+
+Auf Wunsch des Nutzers vom 30.12. von 10 auf knapp 8 Minuten gekürzt. **Gekürzt wird der Inhalt, nicht das Tempo:** kürzere
+Bauphasen, weniger Enten je Welle, kürzere Stille vor dem Finale. Alle sechs Level bleiben.
 
 | Zeit | Was passiert | Wozu |
 |---|---|---|
 | 0:00 | Letzte Nacht: Entenkönig gegen Baumburg, „CAN 24 MARBLES SAVE ONE TREE?“ | stärkstes Bild zuerst |
-| 0:10 | Schnitt auf die leere Wiese, alle 24 kurz groß zu sehen: „FIND YOURS“ | eigene Murmel suchen |
-| 0:20 | Level 1: „OUR TREEHOUSE!“, drei Enten watscheln an | |
-| 0:45 | „BLANKET SQUASHED!“, dann „NEXT TIME: WOOD!“ | erster Lacher und das Muster des Videos |
-| 1:00 | Level 2: Bauphase mit Uhr, CHONK springt auf die Wippe | |
-| 2:15 | Level 3: Toast fliegt, erste Ente frisst statt anzugreifen | versteckter Hinweis |
-| 3:50 | Level 4: „THEY CAN FLY?!“ | neuer Angriff aus einer neuen Richtung |
-| 5:40 | Level 5: „GIANT DUCK!“ gegen den Boxhandschuh | Höhepunkt der Mitte |
-| 7:20 | Alles liegt am Boden, eine Minute Stille im Mondlicht, dann packen alle 24 an | Atempause vor dem Finale |
-| 7:50 | Level MAX: 100 Enten | |
-| 9:15 | Die Tür geht auf: „CHONK ATE THEIR BREAD?!“ | Auflösung |
-| 9:35 | Toast für alle, gelbe Enten, Konfetti ohne Zeitlupe: „BEST FRIENDS!“ | gutes Ende für alle |
-| 10:10 | Platz für zwei Videokarten | |
+| 0:08 | Schnitt auf die leere Wiese, alle 24 kurz groß zu sehen: „FIND YOURS“ | eigene Murmel suchen |
+| 0:16 | Level 1: „OUR TREEHOUSE!“, drei Enten watscheln an | |
+| 0:38 | „BLANKET SQUASHED!“, dann „NEXT TIME: WOOD!“ | erster Lacher und das Muster des Videos |
+| 0:50 | Level 2: Bauphase mit Uhr, CHONK springt auf die Wippe | |
+| 1:40 | Level 3: Toast fliegt, erste Ente frisst statt anzugreifen | versteckter Hinweis |
+| 2:50 | Level 4: „THEY CAN FLY?!“ | neuer Angriff aus einer neuen Richtung |
+| 4:05 | Level 5: „GIANT DUCK!“ gegen den Boxhandschuh | Höhepunkt der Mitte |
+| 5:20 | Alles liegt am Boden, 15 Sekunden Stille im Mondlicht, dann packen alle 24 an | Atempause vor dem Finale |
+| 5:55 | Level MAX: 100 Enten | |
+| 7:05 | Die Tür geht auf: „CHONK ATE THEIR BREAD?!“ | Auflösung |
+| 7:20 | Toast für alle, gelbe Enten, Konfetti ohne Zeitlupe: „BEST FRIENDS!“ | gutes Ende für alle |
+| 7:40 | Platz für zwei Videokarten, Schluss bei rund 7:55 | |
 
-Zeiten sind Zielwerte. Jede Bauphase dauert höchstens 25 Sekunden, damit nie lange nichts passiert.
+Zeiten sind Zielwerte. Jede Bauphase dauert höchstens 20 Sekunden, damit nie lange nichts passiert.
 
 ## 6 · Gestaltung
 
