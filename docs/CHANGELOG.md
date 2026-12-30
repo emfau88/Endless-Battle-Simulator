@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 30.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R62: **Vorschau für 24 MARBLES BUILD ONE TREEHOUSE.** Zwölf gestellte Bilder (sechs Ausbaustufen, Zombie-Enten, Wendung, Schluss, zwei YouTube-Vorschaubilder) und Ablaufplan. Noch kein Szenario | Branch `long/treehouse` | [Plan](LANGVIDEO_TREEHOUSE_PLAN_2026-12-30.md) |
+
 ## 27.12.2026
 
 | Was | Commit | Bericht |
