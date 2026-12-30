@@ -16,7 +16,7 @@ Man wählt am Anfang eine Farbe und kann bis zum Schluss mitfiebern, weil nieman
 | 0:23 | 2 Pinball | Nägel und Flipper werfen Murmeln daneben |
 | 0:53 | 3 Trampolines | Nur wer richtig springt, trifft |
 | 1:25 | 4 Spin Cycle | Ein Rad mit wechselnder Drehung |
-| 1:59 | Leck | Das Pflaster platzt ab, gut ein Drittel läuft aus, PIP stopft das Loch |
+| 1:59 | Leck | Das Pflaster platzt ab, 40 % laufen aus (587 Murmeln), PIP stopft das Loch |
 | 2:14 | 5 The Cup Runs Away | Der Becher läuft hin und her |
 | 2:46 | 6 Chonk Moved In | Die Katze sitzt auf der Öffnung |
 | 3:21 | 7 Reverse! | Zwei Förderbänder drehen überraschend um |
