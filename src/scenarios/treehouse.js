@@ -14,19 +14,19 @@ const normalizeParams = (input) => ({ start: STARTS.includes(input && input.star
 const S = (samples, gain, o = {}) => ({ samples: Array.isArray(samples) ? samples : [samples], gain, semis: 0, detune: 0, minGap: 0.5, ...o }), th = (n, k) => Array.from({ length: k }, (_, i) => `th1-${n}-${i}`);
 /** Reihenfolge = Vorrang. Rang 0 bis STORY erzählt die Geschichte, danach Treffer und Schäden, ab SMALL Kleinteiliges. */
 const EVENTS = {
-  win: { label: 'Beste Freunde (Akkord)', ...S('mk1-win', 0.2, { semis: -2, minGap: 3 }) },
-  collapse: { label: 'Das Haus stürzt ein', ...S('th1-crash', 0.32, { minGap: 2 }) },
+  win: { label: 'Beste Freunde (Akkord)', ...S('mk1-win', 0.135, { semis: -2, minGap: 3 }) },
+  collapse: { label: 'Das Haus stürzt ein', ...S('th1-crash', 0.24, { minGap: 2 }) },
   topple: { label: 'Ententurm kippt', ...S('cd1-topple', 0.26, { minGap: 2 }) },
-  squash: { label: 'RINGO landet auf der Decke', ...S('ck1-squash', 0.3, { minGap: 1 }) },
-  smash: { label: 'RINGO bricht durch', ...S('th1-crash', 0.24, { semis: 3, minGap: 0.4 }) },
-  bread: { label: 'Brote purzeln heraus', ...S('mk1-heave', 0.13, { semis: 2, minGap: 0.5 }) },
-  door: { label: 'Die rote Tür geht auf', ...S('ed1-lever', 0.24, { semis: 2, minGap: 2 }) },
+  squash: { label: 'RINGO landet auf der Decke', ...S('ck1-squash', 0.23, { minGap: 1 }) },
+  smash: { label: 'RINGO bricht durch', ...S('th1-crash', 0.2, { semis: 3, minGap: 0.4 }) },
+  bread: { label: 'Brote purzeln heraus', ...S('mk1-heave', 0.2, { semis: 2, minGap: 0.5 }) },
+  door: { label: 'Die rote Tür geht auf', ...S('ed1-lever', 0.34, { semis: 2, minGap: 2 }) },
   burp: { label: 'Rülpser', ...S('am1-burp', 0.26, { semis: 1, minGap: 1.5 }) },
   roar: { label: 'Riesenente ruft', ...S('th1-bigquack', 0.27, { minGap: 2 }) },
-  kingyum: { label: 'Der König bekommt ein Brot', ...S('am1-yum', 0.24, { semis: -5, minGap: 2 }) },
+  kingyum: { label: 'Der König bekommt ein Brot', ...S('am1-yum', 0.1, { semis: -5, minGap: 2 }) },
   gasp: { label: 'Alle staunen', ...S('ed1-eyes', 0.18, { semis: -2, minGap: 2 }) },
   sorry: { label: 'CHONK entschuldigt sich', ...S('cd1-meow', 0.13, { semis: 2, minGap: 2 }) },
-  dawn: { label: 'Die Sonne geht auf', ...S('th1-dawn', 0.2, { minGap: 3 }) },
+  dawn: { label: 'Die Sonne geht auf', ...S('th1-dawn', 0.13, { minGap: 3 }) },
   cheer: { label: 'Jubel und Konfetti', ...S('mk1-confetti', 0.12, { semis: -2, minGap: 2 }) },
   hope: { label: 'Eine Murmel steht wieder auf', ...S('ed1-first', 0.17, { minGap: 2 }) },
   cheerup: { label: 'Alle machen mit', ...S('ed1-part', 0.17, { minGap: 2 }) },
@@ -89,7 +89,7 @@ function createAudioMixPlan(events, { cfg }) {
     }
   }
   const at = (type, n = 0) => events.filter((e) => e.type === type).map(sec)[n], to = (t, g, dur) => { if (t === undefined || t <= bed[bed.length - 1][0]) return; bed.push([t, bed[bed.length - 1][1]], [t + dur, g]); };
-  to(at('fail', 4), 0.35, 3); to(at('cheerup'), 0.95, 3); to(at('hush'), 0.25, 1.5); to(at('sorry'), 0.7, 2); to(at('dawn'), 1.1, 3);
+  to(at('fail', 4), 0.35, 3); to(at('cheerup'), 0.95, 3); to(at('hush'), 0.25, 1.5); to(at('sorry'), 0.7, 2); to(at('dawn'), 0.9, 3);
   return { version: 1, profile: 'marble-kit-v1', events: events.map((e) => plan.get(e.seq)), bed };
 }
 /** Länge: ganzer Ablauf bis zum Ende des Schlussbilds. */

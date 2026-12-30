@@ -73,6 +73,11 @@
       const [x, y] = m.home, floors = [F1, F2, F3].filter((f) => y < f - 10 && f - 14 - R > y + 30).map((f) => f - 14 - R); m.carry = 0; m.st = 'climb'; const x0 = clamp(x, -230, 230), go = [];
       if (y >= GROUND - 2) go.push([x, GROUND, 0, Math.max(0.3, Math.abs(x - m.x) / 340)]); else { if (Math.abs(m.x - x0) > 60) go.push([x0, GROUND, 0, Math.abs(x0 - m.x) / 340]); for (const f of floors) go.push([x0 * 0.9, f, 60, 0.46]); go.push([x, y, 60, 0.46]); } m.q = go;
     }
+    /** Heruntergefallene Murmeln rollen langsam auseinander, damit keine die andere verdeckt. */
+    spread() {
+      const L = this.men.filter((m) => m.on === '' && Math.abs(m.y - GROUND) < 3 && (m.st === 'dizzy' || (m.st === 'home' && this.fellAt))).sort((a, b) => a.x - b.x || a.i - b.i);
+      for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], w = 40 - (b.x - a.x); if (w <= 0) continue; const v = Math.min(w / 2, 45 * DT); if (a.x > -620) a.x -= v; if (b.x < 620) b.x += v; }
+    }
     menStep() {
       for (const m of this.men) {
         const x0 = m.x; if (m.p) { if (this.ride(m) && m.p === null) { if (m.st === 'climb' && !m.q.length) { this.seat(m); this.boom('tick', m.x, m.y + R); this.hear('hop', m.x, m.y, 0.6); } else if (m.st === 'dash') { const d = m.foe; if (d && d.st === 'roof') { this.boom('bam', d.x, d.y - 50, { r: 0.7 }); this.hear('hit', d.x, d.y, 1); this.kick(d); this.stats.dash++; } m.foe = null; m.st = 'back'; const s = m.on && !this.up(m.on) ? null : m.home; if (s) this.arc(m, s[0], s[1], 60, 0.5); else this.drop(m); } else if (m.st === 'back') { if (m.home[2] && !this.up(m.home[2])) this.drop(m); else { m.st = 'home'; m.on = m.home[2]; } } } }
@@ -211,7 +216,7 @@
     // ------------------------------------------------------------------ Ein Schritt
     stepOnce() {
       this.t += DT; const { t, L } = this; if (t < 0) for (const p of this.parts) if (t >= p.at && t - DT < p.at) { this.boom('build', p.x, p.y + p.h / 2, { r: p.w }); this.hear('place', p.x, p.y, 0.6 + 0.4 * clamp(p.w / 400)); }
-      this.menStep(); if (t >= -EARLY) { if (!this.calm) { this.ducksStep(); this.armsStep(); this.shotsStep(); this.dash(); this.giantStep(); } else { this.ducksStep(); this.shotsStep(); } if (!this.fellAt) this.ringoStep(); } else { for (const d of this.ducks) if (d.st === 'home') this.homeward(d); this.ducks = this.ducks.filter((d) => d.st !== 'gone'); }
+      this.menStep(); this.spread(); if (t >= -EARLY) { if (!this.calm) { this.ducksStep(); this.armsStep(); this.shotsStep(); this.dash(); this.giantStep(); } else { this.ducksStep(); this.shotsStep(); } if (!this.fellAt) this.ringoStep(); } else { for (const d of this.ducks) if (d.st === 'home') this.homeward(d); this.ducks = this.ducks.filter((d) => d.st !== 'gone'); }
       const g = this.giant, r = this.ringo; if (g && r && r.st === 'ride') { r.x = g.x - 0.62 * g.r; r.y = -g.r * (g.king ? 3.25 : 2.86); r.s = 1; }
       if (this.lv < 6 && !this.fellAt && (t >= L.wave || (this.fallNow && t >= this.fallNow))) { this.fellAt = t; if (this.lv > 1) this.collapse(); this.say('fell'); } if (this.fellAt) this.sniff(); if (r && r.st === 'home') { r.x += 290 * DT; if (r.x > POND) { r.st = 'off'; this.boom('splash', r.x, -14, { r: 1 }); this.hear('splash', r.x, 0, 1); } }
       if (g && this.down && t - g.at > 2.6) { g.st = 'leave'; g.x += 120 * DT; g.step += DT; } this.piecesStep(); while (this.fx.length && t - this.fx[0].t > 3) this.fx.shift();

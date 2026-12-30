@@ -115,7 +115,10 @@ In den Vorschaubildern oben ist alles gestellt; im Video sind Wege, Treffer und 
 `src/scenarios/treehouse.js`. Klänge `th1-*` aus `scripts/build-marble-kit-audio.mjs`, Musik aus `scripts/build-treehouse-music.mjs`.
 
 - **Ablauf:** Seeds 1 bis 5 ohne Fehler, Level 1 bis 5 fallen, Level MAX hält. Ein ganzer Lauf rechnet in 0,4 s.
-- **Ton:** von rund 1.200 Ereignissen sind rund 420 zu hören, im Mittel 11 in 10 Sekunden, kein Klang zweimal in kurzer Folge.
+- **Ton:** von rund 1.200 Ereignissen sind rund 420 zu hören, im Mittel 11 in 10 Sekunden, kein Klang zweimal in kurzer Folge. Ganze Folge −23,2 LUFS, Spitze −4 dBFS; jeder Klang einzeln
+  gemessen und angeglichen, der lauteste ist der Einsturz.
+- **Geprüft:** eigene Tests (Ablauf, Kamera, Ton, Sprung-Regel im Browser), die betroffenen Listen-Tests und die Referenz-Hashes
+  (identisch). Kein vollständiger Testlauf.
 - **Zeichenzeit:** rund 27 ms je Bild in 1080p mit Grafikkarte, rund 320 ms ohne.
 
 ```bash
