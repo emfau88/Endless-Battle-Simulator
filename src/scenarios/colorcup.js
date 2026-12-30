@@ -69,7 +69,7 @@ function exportPlan(cfg, world) {
   } };
 }
 EBS.registerScenario({
-  id: 'colorcup', title: '8 Colors, 1 Cup: Who Fills It First? (in Arbeit)', defaults, normalizeParams, controls: [],
+  id: 'colorcup', title: '8 Colors, 1 Cup: Who Fills It First?', defaults, normalizeParams, controls: [],
   supportsCamera: true, supportsClips: true, audio: SOUND, createAudioMixPlan,
   hasNaturalDuration: () => true, createExportPlan: exportPlan,
   durationLabel: { pending: 'Länge wird berechnet …', complete: 'Automatisch: bis zum Ende des Schlussbilds.' },

@@ -59,4 +59,6 @@ Bis zum Schlussbild ist keine Stelle länger als 4,5 s ohne neuen Klang, im Schl
 - `test/colorcup-browser.test.mjs`: gleiche Rechnung in Browser und Node, Sprung-Regel an drei Stellen.
 - Szenario-Listen in `core`, `config` und `presets` geprüft; `marble` nur angepasst. Kein vollständiger Testlauf.
 - Das Hörurteil liegt beim Nutzer. Im Hochformat erscheint das Querbild verkleinert, ein eigenes Layout gibt es nicht.
-- Noch offen: Freigabe der Probe, ganzer Export, Vorschaubild, Begleit-Short.
+- Freigegeben, ganz exportiert (321,4 s, 1080p60, −27,8 LUFS, höchstens −5,5 dBTP) und geplant für den 20.01.2027.
+- Vorschaubilder: `scripts/colorcup-thumbnail.mjs`, gewählt ist A („PICK ONE!“), B („OH NO!“) bleibt Reserve. Keins verrät den Sieger.
+- Noch offen: Begleit-Short, Vergleich sieben Tage nach der Veröffentlichung.

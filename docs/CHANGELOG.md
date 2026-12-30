@@ -6,7 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
-| R61: **Langvideo 8 COLORS, 1 CUP: WHO FILLS IT FIRST?** (neues Szenario `colorcup`, in Arbeit). Acht Farben mit eigenen Kapitänen, 4.160 Murmeln mit gegenseitigem Stoß, acht Runden von Flipper bis Förderband, ein Leck, die Katze auf der Öffnung, verdeckte Punkte am Schluss und Auszählung in Röhren. 50 Läufe gemessen, alle acht Farben gewinnen; Seed 4 ausgesucht. Ton nur aus vorhandenen Klängen. Eigener CI-Job `colorcup` | Branch `long/color-cup` | [Bericht](LANGVIDEO_COLOR_CUP_2026-12-30.md) |
+| R61: **Langvideo 8 COLORS, 1 CUP: WHO FILLS IT FIRST?** (neues Szenario `colorcup`). Acht Farben mit eigenen Kapitänen, 4.160 Murmeln mit gegenseitigem Stoß, acht Runden von Flipper bis Förderband, ein Leck, die Katze auf der Öffnung, verdeckte Punkte am Schluss und Auszählung in Röhren. 50 Läufe gemessen, alle acht Farben gewinnen; Seed 4 ausgesucht. Standzeiten am Rundenende werden übersprungen (20 s kürzer, gleicher Lauf). Ganz exportiert, Vorschaubild, geplant für den 20.01.2027. Ton nur aus vorhandenen Klängen. Eigener CI-Job `colorcup` | Branch `long/color-cup` | [Bericht](LANGVIDEO_COLOR_CUP_2026-12-30.md) |
 
 ## 27.12.2026
 
