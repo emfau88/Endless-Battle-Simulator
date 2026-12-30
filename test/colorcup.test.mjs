@@ -24,7 +24,9 @@ test('ausgesuchter Lauf: Länge, Ergebnis, Leck, Auszählung und Ton', () => {
   assert.equal(sim.phase, 'end'); assert.ok(Math.abs(sim.t - F.endSec) < 1e-6, `Länge ${sim.t} statt ${F.endSec}: Regeln geändert? Lauf neu aussuchen`); assert.deepEqual(sim.final, F.final); const inv = sim.checkInvariants(); assert.ok(inv.ok, inv.errors.join('; '));
   const top = sim.final.slice().sort((a, b) => b - a); assert.ok(top[0] > top[1], 'Gleichstand'); assert.ok(sim.final.reduce((a, b) => a + b) >= C.CAP); assert.equal(sim.places[0], sim.final.indexOf(top[0])); assert.deepEqual(Array.from(sim.arrived), sim.final, 'Auszählung zeigt andere Zahlen');
   assert.ok(sim.leak0 > 1200 && sim.marks.plug > sim.marks.pop); assert.ok(sim.marks.duel < sim.marks.win); assert.equal(sim.chapterLog[0].t, 0);
+  // Standzeiten sind übersprungen: Nach der letzten Bewegung einer Runde kommt die nächste zügig, und die Videouhr zählt nur gezeigte Bilder
+  assert.ok(Math.abs(sim.t - sim.step / 60) < 1e-6 && sim.now - sim.t > 15, 'nichts übersprungen'); const rounds = sim.chapterLog.filter((c) => /^Round/.test(c.title)); assert.equal(rounds.length, 8); assert.ok(rounds[1].t < 20, 'Runde 2 beginnt zu spät');
   const plan = SC.createAudioMixPlan(ev, { cfg: { video: {} } }).events, on = ev.filter((e, i) => plan[i].gain > 0), loud = on.filter((e) => e.type !== 'pour'); assert.ok(ev.every((e) => C.AUDIO_EVENTS[e.type]), 'Ereignis ohne Klang');
-  for (const e of loud) assert.ok(loud.filter((o) => o.step >= e.step && o.step - e.step <= 24).length <= 3, `zu dicht bei ${e.t}`); let last = 0; for (const e of on) { assert.ok(e.t - last < 6.5, `stumm ab ${last.toFixed(1)} s`); last = e.t; }
+  for (const e of loud) assert.ok(loud.filter((o) => o.step >= e.step && o.step - e.step <= 24).length <= 3, `zu dicht bei ${e.t}`); let last = 0; for (const e of on) { assert.ok(e.t - last < (e.t < sim.t - 21 ? 4.5 : 6.5), `stumm ab ${last.toFixed(1)} s`); last = e.t; }
   const p = SC.createExportPlan({ seed: F.seed, params: {}, video: { fps: 60 } }, world).advance(); assert.ok(p.done && Math.abs(p.durationSec - F.endSec) < 0.05);
 });

@@ -12,7 +12,7 @@ try {
   const page = await browser.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e)); await page.setContent('<!doctype html><html><body></body></html>'); for (const f of files) await page.addScriptTag({ path: join(ROOT, f) }); if (errors.length) throw errors[0];
   const img = await page.evaluate(({ only, seed }) => {
     const C = EBS.ColorCup, R = C.Art, { A, COL } = R, { H, text, mix } = A, TAU = Math.PI * 2, leak = only === 'b', sim = new C.Simulation({ seed, params: {}, world: { w: 1920, h: 1080 } }), S = 2 / 3, big = document.createElement('canvas'); big.width = 1920; big.height = 1080;
-    while (sim.phase !== 'end' && !(leak ? sim.marks.pop && sim.t > sim.marks.pop + 2.1 : sim.hidden && sim.total > 2650)) sim.stepOnce();
+    while (sim.phase !== 'end' && !(leak ? sim.marks.pop && sim.now > sim.marks.pop + 2.1 : sim.hidden && sim.total > 2650)) sim.stepOnce();
     const g = big.getContext('2d', { alpha: false }), P = new C.Painter(sim, 1, {}), z = 1.7, X = 960, Y = 1080 - 540 / z; P.module = P.ticker = P.cat = P.pip = () => {}; P.flat = false;
     g.save(); g.translate(960, 540); g.scale(z, z); g.translate(-X, -Y); P.machine(g); g.restore();
     // Licht hinter der Schrift, dann große fallende Murmeln in Strömen

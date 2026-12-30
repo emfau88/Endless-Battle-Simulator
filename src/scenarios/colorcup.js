@@ -9,7 +9,7 @@
 'use strict';
 const C = EBS.ColorCup, { fmtInt } = EBS.util;
 /** Ausgesuchter Lauf aus der Messung vom 30.12.2026: Länge und Endstand (Reihenfolge wie C.NAMES); der Test vergleicht beides mit der Rechnung. */
-C.FINAL = { seed: 4, endSec: 341.68333333335124, final: [409, 415, 319, 398, 416, 383, 375, 303] };
+C.FINAL = { seed: 4, endSec: 321.4166666666667, final: [409, 415, 319, 398, 416, 383, 375, 303] };
 const defaults = { start: 'all' }, normalizeParams = () => ({ start: 'all' });
 // ---------------------------------------------------------------- Ton: weich und sparsam; das Rieseln ist ein ruhiger Teppich, kein Klang je Murmel
 const S = (samples, gain, o = {}) => ({ samples: Array.isArray(samples) ? samples : [samples], gain, semis: 0, detune: 0, minGap: 0.5, ...o });

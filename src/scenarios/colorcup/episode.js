@@ -11,14 +11,14 @@
   'use strict';
   const EBS = global.EBS, C = EBS.ColorCup, { DT } = EBS, { fnv1a, hashSeed } = EBS.util, { World, R, PIPE, TANK, FREE, CUP, OFF, NC, SX, PER, CAP, PIPEX, PIPEY, CUPS, half, MODS, ROUNDS, NAMES } = C;
   const N = NC * PER, SPEED = 640, UP = 1040 - PIPEY;
-  const T = { INTRO: 5.2, SWAP: 3.9, SLIDE: [0.7, 2.7], CLEAR: 2.6, RESULT: 3.2, OPENMAX: 75, LEAK: 21, POP: 2.2, PIP: 5.9, PLUG: 8.1, LID: 8.2, SLAM: 2.6, JUMP: 3.4, LAND: 4.3, COUNT0: 3.2, WIN: 9, OUTRO: 21 };
+  const T = { INTRO: 5.2, SWAP: 3.9, SLIDE: [0.7, 2.7], CLEAR: 2.6, RESULT: 3.2, READ: 2, OPENMAX: 75, LEAK: 21, POP: 2.2, PIP: 5.9, PLUG: 8.1, LID: 8.2, SLAM: 2.6, JUMP: 3.4, LAND: 4.3, COUNT0: 3.2, WIN: 9, OUTRO: 21 };
   const TUBE = { w: 40, top: 190, bottom: 948, dx: 146 }, TX = Array.from({ length: 8 }, (_, k) => 795 + (k - 3.5) * TUBE.dx);
   const WILLIAMS = [0, 1, 7, 2, 6, 3, 5, 4];
   const ease = (q) => (q <= 0 ? 0 : q >= 1 ? 1 : q * q * (3 - 2 * q));
 
   class Simulation {
     constructor({ seed, params, world, timeScale = 1 }) {
-      this.seed = seed >>> 0; this.cfg = params || {}; this.world = world; this.dt = DT * timeScale; this.step = 0; this.t = 0; this.events = new Array(512); this.eventSeq = 0; this.chapterLog = [];
+      this.seed = seed >>> 0; this.cfg = params || {}; this.world = world; this.dt = DT * timeScale; this.step = 0; this.now = 0; this.events = new Array(512); this.eventSeq = 0; this.chapterLog = [];
       const rng = this.rng = new EBS.RNG(hashSeed('color-cup', this.seed)), mix = (n) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
       const who = mix(8), turn = mix(8); this.order = ROUNDS.map((_, r) => WILLIAMS.map((w) => who[(w + turn[r]) % 8]));   // order[r][Platz] = Farbe
       this.w = new World({ n: N, rng }); this.w.cup = { x: 960, y: CUPS.y, dx: 0, walls: C.cupWalls() }; this.cupGoal = 960; this.cupFrom = [960, 0, 0]; this.runAt = 0;
@@ -31,25 +31,35 @@
     }
     emit(type, x = 960, y = 540, v = 1, c = -1) { this.events[this.eventSeq % this.events.length] = { seq: this.eventSeq, step: this.step, t: this.t, type, x, y, v, c }; this.eventSeq++; }
     chapter(title) { this.chapterLog.push({ t: this.t, title }); }
-    say(text, c = -1) { this.ticker = { text, c, t: this.t }; }
-    enter(phase) { this.phase = phase; this.at = this.t; this.marks[phase] = this.t; }
-    go(sub) { this.wave = -1; this.sub = sub; this.subAt = this.t; }
-    after(mark, sec) { const m = this.marks[mark]; if (m === undefined) return false; const a = this.t - m; return a >= sec && a - this.dt < sec; }
-    setModule(id) { this.mod = id; const m = MODS[id]; this.modState = m && m.init ? m.init(this.rng) : null; this.modAt = this.t; this.key = ''; }
+    say(text, c = -1) { this.ticker = { text, c, t: this.now }; }
+    enter(phase) { this.phase = phase; this.at = this.now; this.marks[phase] = this.now; }
+    go(sub) { this.wave = -1; this.sub = sub; this.subAt = this.now; }
+    after(mark, sec) { const m = this.marks[mark]; if (m === undefined) return false; const a = this.now - m; return a >= sec && a - this.dt < sec; }
+    setModule(id) { this.mod = id; const m = MODS[id]; this.modState = m && m.init ? m.init(this.rng) : null; this.modAt = this.now; this.key = ''; }
     /** Klappen stellen; nur bei einer Änderung werden die festen Teile neu verteilt. */
     gates(open) {
       const key = this.mod + open.join(''); if (key === this.key) return; this.key = key; this.open = Uint8Array.from(open);
       this.w.setFixed(C.frameParts.concat(this.mod ? MODS[this.mod].fixed : [], open.map((o, k) => (o ? null : C.gate(k))).filter(Boolean)));
     }
-    get u() { return this.t - this.subAt; }
+    /** Zeit im Video. Die Spieluhr `now` läuft ihr voraus, sobald eine Standzeit übersprungen wurde (idle). */
+    get t() { return this.step * this.dt; }
+    get u() { return this.now - this.subAt; }
 
     stepOnce() {
-      if (this.phase === 'end') return; const before = this.t; this.step++; this.t += this.dt; const s = this.t - this.at, was = before - this.at, on = (x) => was < x && s >= x;
+      if (this.phase === 'end') return; this.step++; this.advance(); if (this.idle()) { this.skipping = true; while (this.idle()) this.advance(); this.skipping = false; }
+    }
+    /** Runde vorbei, Ergebnis gelesen, und nur noch ruhende Murmeln halten sie auf: Diese Zeit rechnet das Spiel weiter, das Video zeigt sie nicht. */
+    idle() {
+      if (this.phase !== 'play' || this.sub !== 'clear' || this.u < (this.round === ROUNDS.length - 1 ? T.CLEAR + 0.2 : T.CLEAR + T.READ) || this.inPipe > 10) return false;
+      const { w } = this; for (let i = 0; i < N; i++) if (w.st[i] === FREE && Math.abs(w.vx[i]) + Math.abs(w.vy[i]) > 12) return false; return true;
+    }
+    advance() {
+      const before = this.now; this.now += this.dt; const s = this.now - this.at, was = before - this.at, on = (x) => was < x && s >= x;
       this[this.phase + 'Step'](s, on); for (let c = 0; c < 8; c++) { const d = (this.hidden || this.total < 110 ? c : this.rank.indexOf(c)) - this.row[c]; this.row[c] += d * 0.12; }
     }
     introStep(s, on) {
       if (on(0.1)) this.emit('title'); if (on(1.0)) this.emit('title', 960, 540, 0.8); if (on(2.1)) this.emit('pick'); if (on(T.INTRO - 1)) this.emit('lever', 250, 940);
-      this.physics(); if (s >= T.INTRO) { this.enter('play'); this.go('open'); this.modAt = this.t; this.chapter('Round 1: The funnel'); this.emit('gates', 960, 290); this.marks.open = this.t; }
+      this.physics(); if (s >= T.INTRO) { this.enter('play'); this.go('open'); this.modAt = this.now; this.chapter('Round 1: The funnel'); this.emit('gates', 960, 290); this.marks.open = this.now; }
     }
 
     // ---------------------------------------------------------------- Runden
@@ -58,15 +68,15 @@
       if (this.sub === 'open') {
         const [a, p] = m.gates, open = [], n = Math.floor(u / p), v = u - n * p; for (let k = 0; k < 8; k++) { const q = v - 0.075 * (n % 2 ? 7 - k : k); open.push(q >= 0 && q < a ? 1 : 0); } if (n !== this.wave && v < 0.1) { this.wave = n; this.emit('wave', n % 2 ? 1500 : 420, 290, 1, n); } this.gates(open);   // La Ola: abwechselnd von links und von rechts
         if (id === 'run') this.runCup(u); this.physics();
-        const left = last ? CAP - this.total : this.goal(r) - this.total; if (last && !this.hidden && u > 1.2) { this.hidden = true; this.marks.hidden = this.t; this.emit('hide', 1758, 500); this.say('SCORES HIDDEN!'); }
-        if (left <= 0 || (!last && u > T.OPENMAX) || (last && u > 60)) { this.gates([0, 0, 0, 0, 0, 0, 0, 0]); this.emit('gates', 960, 290, 0.7); this.go('clear'); this.marks.stop = this.t; if (id === 'run') { this.cupFrom = [this.w.cup.x, this.t, 960]; this.running = false; } }
+        const left = last ? CAP - this.total : this.goal(r) - this.total; if (last && !this.hidden && u > 1.2) { this.hidden = true; this.marks.hidden = this.now; this.emit('hide', 1758, 500); this.say('SCORES HIDDEN!'); }
+        if (left <= 0 || (!last && u > T.OPENMAX) || (last && u > 60)) { this.gates([0, 0, 0, 0, 0, 0, 0, 0]); this.emit('gates', 960, 290, 0.7); this.go('clear'); this.marks.stop = this.now; if (id === 'run') { this.cupFrom = [this.w.cup.x, this.now, 960]; this.running = false; } }
       } else if (this.sub === 'clear') {
         if (id === 'run') this.moveCup(1.4); this.physics(); if (!this.scored && u >= T.CLEAR) this.finish(r);
         const calm = u > T.CLEAR + 0.4 && !this.moving() && !this.inPipe; if (u >= T.RESULT + T.CLEAR && calm || u > 9) { this.sweep(); this.scored = false; if (last) { this.enter('lid'); this.chapter('The cup is full'); } else if (id === 'wheel') { this.enter('leak'); this.chapter('A leak!'); } else this.swap(); }
       } else {   // swap
         const q = ease((u - T.SLIDE[0]) / (T.SLIDE[1] - T.SLIDE[0])), { w } = this; if (this.wasSlot) for (let c = 0; c < 8; c++) { const a = SX[this.wasSlot[c]], b = SX[this.slot[c]], x = a + (b - a) * q, d = x - this.tankX[c]; if (d) { this.tankX[c] = x; for (let i = 0; i < N; i++) if (w.st[i] === TANK && w.c[i] === c) w.x[i] += d; } }
         w.hold = u < T.SLIDE[1] + 0.02; if (u >= T.SLIDE[1] + 0.02 && this.wasSlot) { this.wasSlot = null; this.setModule(id); this.gates([0, 0, 0, 0, 0, 0, 0, 0]); this.emit('build', 960, 460); }
-        this.physics(); if (u >= T.SWAP) { this.go('open'); this.modAt = this.t; this.marks.open = this.t; this.emit('gates', 960, 290); }
+        this.physics(); if (u >= T.SWAP) { this.go('open'); this.modAt = this.now; this.marks.open = this.now; this.emit('gates', 960, 290); }
       }
     }
     goal(r) { return this.base0 + ROUNDS[r][1]; }
@@ -77,7 +87,7 @@
     }
     finish(r) {
       this.scored = true; for (let c = 0; c < 8; c++) this.gain[c] = this.score[c] - this.base[c]; let b = 0; for (let c = 1; c < 8; c++) if (this.gain[c] > this.gain[b]) b = c; this.roundWins.push(b); this.history.push(Array.from(this.score));
-      if (r < ROUNDS.length - 1) { this.marks.result = this.t; this.emit('round', 1758, 300, 1, r); this.say(`${NAMES[b]} WINS ROUND ${r + 1}: +${this.gain[b]}`, b); }
+      if (r < ROUNDS.length - 1) { this.marks.result = this.now; this.emit('round', 1758, 300, 1, r); this.say(`${NAMES[b]} WINS ROUND ${r + 1}: +${this.gain[b]}`, b); }
     }
     moving() { const { w } = this; for (let i = 0; i < N; i++) if (w.st[i] === FREE) return true; return false; }
     /** Liegen gebliebenes in die Rückleitung geben. */
@@ -85,21 +95,21 @@
 
     /** Der Becher läuft: kurze Spurts zu zufälligen Plätzen, dazwischen Verschnaufpausen. */
     runCup(u) {
-      if (!this.running) { this.running = true; this.runAt = this.t + 0.8; this.cupFrom = [this.w.cup.x, this.t, this.w.cup.x]; this.runDur = 1; }
-      if (this.t >= this.runAt) { const from = this.w.cup.x; let to = from; for (let q = 0; q < 8 && Math.abs(to - from) < 130; q++) to = 688 + this.rng.next() * 544; this.runDur = 0.55 + Math.abs(to - from) / 330; this.cupFrom = [from, this.t, to]; this.runAt = this.t + this.runDur + 0.9 + this.rng.next() * 0.9; this.emit('run', to, 990, Math.abs(to - from) / 500); }
+      if (!this.running) { this.running = true; this.runAt = this.now + 0.8; this.cupFrom = [this.w.cup.x, this.now, this.w.cup.x]; this.runDur = 1; }
+      if (this.now >= this.runAt) { const from = this.w.cup.x; let to = from; for (let q = 0; q < 8 && Math.abs(to - from) < 130; q++) to = 688 + this.rng.next() * 544; this.runDur = 0.55 + Math.abs(to - from) / 330; this.cupFrom = [from, this.now, to]; this.runAt = this.now + this.runDur + 0.9 + this.rng.next() * 0.9; this.emit('run', to, 990, Math.abs(to - from) / 500); }
       this.moveCup(this.runDur);
     }
-    moveCup(dur) { const [a, t0, b] = this.cupFrom, x = a + (b - a) * ease((this.t - t0) / dur); this.w.cup.dx = (x - this.w.cup.x) / C.SUB; }
+    moveCup(dur) { const [a, t0, b] = this.cupFrom, x = a + (b - a) * ease((this.now - t0) / dur); this.w.cup.dx = (x - this.w.cup.x) / C.SUB; }
 
     // ---------------------------------------------------------------- Leck, Deckel
     leakStep(s, on) {
       const { cup } = this.w; if (on(0.2)) this.emit('creak', 660, 890); if (on(1.2)) this.emit('creak', 660, 890, 1.2);
-      if (on(T.POP)) { cup.walls[CUPS.LEAK].off = true; this.w.wake(); this.marks.pop = this.t; this.leak0 = this.total; this.emit('pop', 660, 890); this.say('THE CUP IS LEAKING!'); } if (on(T.POP + 1.0)) this.emit('panic', 960, 830); if (on(T.PIP - 2.2)) this.emit('bark', 240, 940);
-      if (on(T.PLUG)) { cup.walls[CUPS.LEAK].off = false; this.marks.plug = this.t; this.emit('plug', 660, 890); this.w.wake(); } if (on(T.PLUG + 1.0)) this.emit('hide', 660, 890, 0.8); if (on(T.PLUG + 2.7)) this.emit('sigh', 960, 830); if (on(T.PLUG + 1.2)) this.say(`${this.leak0 - this.total} MARBLES GONE`);
-      this.gates([0, 0, 0, 0, 0, 0, 0, 0]); this.physics(); if (s > T.PLUG + 4 && !this.moving() && !this.inPipe || s > T.LEAK) { this.sweep(); this.phase = 'play'; this.marks.leakEnd = this.t; this.swap(); }
+      if (on(T.POP)) { cup.walls[CUPS.LEAK].off = true; this.w.wake(); this.marks.pop = this.now; this.leak0 = this.total; this.emit('pop', 660, 890); this.say('THE CUP IS LEAKING!'); } if (on(T.POP + 1.0)) this.emit('panic', 960, 830); if (on(T.PIP - 2.2)) this.emit('bark', 240, 940);
+      if (on(T.PLUG)) { cup.walls[CUPS.LEAK].off = false; this.marks.plug = this.now; this.emit('plug', 660, 890); this.w.wake(); } if (on(T.PLUG + 1.0)) this.emit('hide', 660, 890, 0.8); if (on(T.PLUG + 2.7)) this.emit('sigh', 960, 830); if (on(T.PLUG + 1.2)) this.say(`${this.leak0 - this.total} MARBLES GONE`);
+      this.gates([0, 0, 0, 0, 0, 0, 0, 0]); this.physics(); if (s > T.PLUG + 4 && !this.moving() && !this.inPipe || s > T.LEAK) { this.sweep(); this.phase = 'play'; this.marks.leakEnd = this.now; this.swap(); }
     }
     lidStep(s, on) {
-      if (on(0.3)) { this.emit('full', 960, 700); this.say('THE CUP IS FULL!'); } if (on(1.4)) this.emit('slide', 700, 650); if (on(T.JUMP)) this.emit('jump', 300, 900); if (on(T.LAND)) { this.emit('land', 960, 560); this.marks.land = this.t; } if (on(T.LAND + 1)) this.emit('burp', 960, 830);
+      if (on(0.3)) { this.emit('full', 960, 700); this.say('THE CUP IS FULL!'); } if (on(1.4)) this.emit('slide', 700, 650); if (on(T.JUMP)) this.emit('jump', 300, 900); if (on(T.LAND)) { this.emit('land', 960, 560); this.marks.land = this.now; } if (on(T.LAND + 1)) this.emit('burp', 960, 830);
       this.mod = null; this.modState = null; this.gates([0, 0, 0, 0, 0, 0, 0, 0]); this.lidX = 740 + 424 * ease((s - 1.4) / (T.SLAM - 1.4)); this.physics();
       if (s >= T.LID) { this.final = Array.from(this.score); this.startCount(); }
     }
@@ -116,8 +126,8 @@
     wanted(s) { const p = this.plan; if (s <= p[0][0]) return 0; for (let k = 1; k < p.length; k++) if (s < p[k][0]) return p[k - 1][1] + (p[k][1] - p[k - 1][1]) * (s - p[k - 1][0]) / (p[k][0] - p[k - 1][0]); return p[p.length - 1][1]; }
     countStep(s, on) {
       if (on(0.9)) this.emit('title'); const want = this.wanted(s); this.tubes(want);
-      const f = this.final; for (const c of this.lastOrder) if (this.done[c] < 0 && this.arrived[c] >= f[c] && this.dropped[c] >= f[c]) { const place = this.places.indexOf(c); this.done[c] = this.t; if (place > 0) { this.emit('place', TX[c], 500, 1, 7 - place); this.say(`${NAMES[c]} IS ${['', '2ND', '3RD', '4TH', '5TH', '6TH', '7TH', '8TH'][place]} WITH ${f[c]}`, c); } }
-      if (s > this.countEnd - 4.5 && !this.marks.duel) { this.marks.duel = this.t; }
+      const f = this.final; for (const c of this.lastOrder) if (this.done[c] < 0 && this.arrived[c] >= f[c] && this.dropped[c] >= f[c]) { const place = this.places.indexOf(c); this.done[c] = this.now; if (place > 0) { this.emit('place', TX[c], 500, 1, 7 - place); this.say(`${NAMES[c]} IS ${['', '2ND', '3RD', '4TH', '5TH', '6TH', '7TH', '8TH'][place]} WITH ${f[c]}`, c); } }
+      if (s > this.countEnd - 4.5 && !this.marks.duel) { this.marks.duel = this.now; }
       if (this.done[this.places[0]] >= 0) { this.enter('win'); this.chapter('The champion'); this.emit('win', 960, 400, 1, this.places[0]); this.say(`${NAMES[this.places[0]]} WINS!`, this.places[0]); }
     }
     tubes(want) {
@@ -129,27 +139,27 @@
 
     // ---------------------------------------------------------------- Physik, Wertung, Rückleitung
     physics() {
-      const { w } = this, m = this.mod && MODS[this.mod], st = this.modState; let u = this.t - this.modAt - this.dt; const live = this.sub !== 'swap' && this.phase !== 'intro';
+      const { w } = this, m = this.mod && MODS[this.mod], st = this.modState; let u = this.now - this.modAt - this.dt; const live = this.sub !== 'swap' && this.phase !== 'intro';
       w.step((h) => { u += h; if (m && m.movers && st) { if (live) m.move(st, u, h, this); w.movers = m.movers(st, u); } else if (this.phase === 'lid') w.movers = [C.cap(this.lidX - 424, 650, this.lidX, 650, 6), C.cap(this.lidX, 540, this.lidX, 650, 6)]; else w.movers = []; if (w.cup.dx) w.cup.x += w.cup.dx; });
       if (w.cup.dx && Math.abs(w.cup.dx) < 1e-7) w.cup.dx = 0; if (this.sub !== 'open' && this.sub !== 'clear') w.cup.dx = 0;
-      for (const [id, x, y] of w.kicks) { if (id >= 100) { if (this.t - this.flash[id - 100] > 0.12) this.emit('bump', x, y, 1, (id - 100) % 5); this.flash[id - 100] = this.t; } else if (id === 10) { const k = x < 960 ? 0 : 1; if (this.t - this.boing[k] > 0.1) this.emit('boing', x, y, 1, k); this.boing[k] = this.t; } }
+      for (const [id, x, y] of w.kicks) { if (id >= 100) { if (this.now - this.flash[id - 100] > 0.12) this.emit('bump', x, y, 1, (id - 100) % 5); this.flash[id - 100] = this.now; } else if (id === 10) { const k = x < 960 ? 0 : 1; if (this.now - this.boing[k] > 0.1) this.emit('boing', x, y, 1, k); this.boing[k] = this.now; } }
       const cx = w.cup.x, { x, y } = w; let free = 0; this.last.set(this.score); this.score.fill(0); let total = 0; this.inPipe = 0;
       for (let i = 0; i < N; i++) {
         const s = w.st[i]; if (s === OFF) continue; if (s === PIPE) { this.inPipe++; if (this.sub !== 'swap') this.pipe(i); continue; } if (s === TANK) { if (y[i] > C.GATE + 5) w.st[i] = FREE; continue; }
-        const d = y[i] - CUPS.y, dx = Math.abs(x[i] - cx); if (s === FREE) { free++; if (d > 9 && d < 318 && dx < half(d) + 1) { w.st[i] = CUP; this.gain8[w.c[i]] = this.t; } else if (y[i] > 1046) { this.toPipe(i); this.lost++; continue; } } else if (d < -10 || dx > half(d) + 9) { w.st[i] = FREE; w.zz[i] = 0; }
+        const d = y[i] - CUPS.y, dx = Math.abs(x[i] - cx); if (s === FREE) { free++; if (d > 9 && d < 318 && dx < half(d) + 1) { w.st[i] = CUP; this.gain8[w.c[i]] = this.now; } else if (y[i] > 1046) { this.toPipe(i); this.lost++; continue; } } else if (d < -10 || dx > half(d) + 9) { w.st[i] = FREE; w.zz[i] = 0; }
         if (w.st[i] === CUP) { this.score[w.c[i]]++; total++; }
       }
-      this.total = total; this.free = free; if (w.frame % 20 === 0) this.measure(); if (w.frame % 6 === 0) this.ranking(); if (this.step % 24 === 0 && free > 3) this.emit('pour', 960, 600, Math.min(1, free / 160));
+      this.total = total; this.free = free; if (w.frame % 20 === 0) this.measure(); if (w.frame % 6 === 0) this.ranking(); if (!this.skipping && this.step % 24 === 0 && free > 3) this.emit('pour', 960, 600, Math.min(1, free / 160));
     }
-    toPipe(i) { const { w } = this, k = w.x[i] < w.cup.x ? 0 : 1; w.st[i] = PIPE; w.zz[i] = 0; this.side[i] = k; this.pt[i] = Math.max(this.t + 0.12, this.pipeNext[k]); this.pipeNext[k] = this.pt[i] + 9.4 / SPEED; }
+    toPipe(i) { const { w } = this, k = w.x[i] < w.cup.x ? 0 : 1; w.st[i] = PIPE; w.zz[i] = 0; this.side[i] = k; this.pt[i] = Math.max(this.now + 0.12, this.pipeNext[k]); this.pipeNext[k] = this.pt[i] + 9.4 / SPEED; }
     /** Weg in der Rückleitung (Bildpunkte seit dem Eintritt). */
-    pipePos(i, t = this.t) { const d = (t - this.pt[i]) * SPEED, k = this.side[i], x0 = PIPEX[k]; if (d < 0) return null; if (d < UP) return [x0, 1040 - d]; return [x0 + (k ? -1 : 1) * (d - UP), PIPEY]; }
-    pipe(i) { const { w } = this, d = (this.t - this.pt[i]) * SPEED, x = SX[this.slot[w.c[i]]]; if (d < UP + Math.abs(x - PIPEX[this.side[i]])) return; const X = x + (this.rng.next() - 0.5) * 60; if (!w.freeAt(X, 34)) return; w.st[i] = TANK; w.x[i] = X; w.y[i] = 34; w.vx[i] = 0; w.vy[i] = 40; w.still[i] = 0; }
+    pipePos(i, t = this.now) { const d = (t - this.pt[i]) * SPEED, k = this.side[i], x0 = PIPEX[k]; if (d < 0) return null; if (d < UP) return [x0, 1040 - d]; return [x0 + (k ? -1 : 1) * (d - UP), PIPEY]; }
+    pipe(i) { const { w } = this, d = (this.now - this.pt[i]) * SPEED, x = SX[this.slot[w.c[i]]]; if (d < UP + Math.abs(x - PIPEX[this.side[i]])) return; const X = x + (this.rng.next() - 0.5) * 60; if (!w.freeAt(X, 34)) return; w.st[i] = TANK; w.x[i] = X; w.y[i] = 34; w.vx[i] = 0; w.vy[i] = 40; w.still[i] = 0; }
     /** Oberfläche im Becher: oberste Zeile, die gut zur Hälfte gefüllt ist. */
     measure() { const { w } = this, h = new Int32Array(60); for (let i = 0; i < N; i++) if (w.st[i] === CUP) h[Math.min(59, Math.max(0, ((w.y[i] - CUPS.y) / 7) | 0))]++; let j = 45; while (j > 0 && h[j] < 40) j--; while (j > 0 && h[j - 1] >= 40) j--; w.level = this.total > 60 ? CUPS.y + j * 7 : CUPS.y + 322; }
     ranking() {
-      const s = this.score, was = this.rank.slice(); this.rank.sort((a, b) => s[b] - s[a] || was.indexOf(a) - was.indexOf(b)); const b = this.rank[0]; if (b !== this.leader && s[b] > s[this.rank[1]] && this.total > 40) { const first = this.leader < 0; this.leader = b; this.leadLog.push([+this.t.toFixed(1), b]); if (!first && !this.hidden && this.phase === 'play' && (!this.ticker || this.t - this.ticker.t > 3.2)) { this.say(`${NAMES[b]} TAKES THE LEAD!`, b); this.emit('lead', 1758, 120, 1, b); } }
-      if (this.phase === 'play' && this.sub === 'open' && !this.hidden && this.ticker && this.t - this.ticker.t > 9) { const l = this.rank[7], gap = s[b] - s[this.rank[1]], q = Math.floor(this.t / 9) % 3; if (q === 0) this.say(`ONLY ${String(CAP - this.total).replace(/(\d)(\d{3})$/, "$1,$2")} PLACES LEFT`); else if (q === 1 && gap < 12) this.say(`${NAMES[b]} LEADS BY JUST ${Math.max(1, gap)}`, b); else this.say(`${NAMES[l]} IS LAST... FOR NOW`, l); }
+      const s = this.score, was = this.rank.slice(); this.rank.sort((a, b) => s[b] - s[a] || was.indexOf(a) - was.indexOf(b)); const b = this.rank[0]; if (b !== this.leader && s[b] > s[this.rank[1]] && this.total > 40) { const first = this.leader < 0; this.leader = b; this.leadLog.push([+this.now.toFixed(1), b]); if (!first && !this.hidden && this.phase === 'play' && (!this.ticker || this.now - this.ticker.t > 3.2)) { this.say(`${NAMES[b]} TAKES THE LEAD!`, b); this.emit('lead', 1758, 120, 1, b); } }
+      if (this.phase === 'play' && this.sub === 'open' && !this.hidden && this.ticker && this.now - this.ticker.t > 9) { const l = this.rank[7], gap = s[b] - s[this.rank[1]], q = Math.floor(this.now / 9) % 3; if (q === 0) this.say(`ONLY ${String(CAP - this.total).replace(/(\d)(\d{3})$/, "$1,$2")} PLACES LEFT`); else if (q === 1 && gap < 12) this.say(`${NAMES[b]} LEADS BY JUST ${Math.max(1, gap)}`, b); else this.say(`${NAMES[l]} IS LAST... FOR NOW`, l); }
     }
     snapshot() { return { phase: this.phase, round: this.round + 1, sub: this.sub, total: this.total, score: Array.from(this.score), t: this.t }; }
     checkInvariants() { const errors = [], { w } = this; let nan = 0; const per = new Int32Array(8); for (let i = 0; i < N; i++) { if (!Number.isFinite(w.x[i] + w.y[i])) nan++; per[w.c[i]]++; } if (nan) errors.push(nan + ' Murmeln ohne Ort'); if (per.some((v) => v !== PER)) errors.push('Farben ungleich verteilt'); const n = w.st.reduce((a, s) => a + (s === CUP ? 1 : 0), 0); if (n !== this.total) errors.push('Zähler stimmt nicht'); return { ok: !errors.length, errors }; }
