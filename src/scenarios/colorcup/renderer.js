@@ -88,7 +88,7 @@
       if (lk > T.PIP - 2.4 && lk < T.PIP - 1.0) A.bubble(g, 'I GOT THIS!', 330, 830, x, y - 40, lk - T.PIP + 2.4, 34);
     }
     ticker(g) {
-      const { sim } = this, q = sim.ticker; if (!q || sim.phase === 'intro') return; const a = sim.t - q.t, y = COUNTER + 31; g.save(); g.beginPath(); g.roundRect(562, COUNTER + 9, 796, 42, 13); g.clip(); text(g, q.text, 960 + (1 - smooth(seg(a, 0, 0.35))) * 520, y - 1, 29, { lw: 0, col: q.c >= 0 ? mix(COL[q.c], '#ffffff', 0.25) : '#ffe27a', max: 740, sp: 1 }); g.restore();
+      const { sim } = this, q = sim.ticker && sim.ticker.text ? sim.ticker : { text: 'MOST MARBLES IN THE CUP WINS', t: C.T.INTRO, c: -1 }; if (sim.phase === 'intro') return; const a = sim.t - q.t, y = COUNTER + 31; g.save(); g.beginPath(); g.roundRect(562, COUNTER + 9, 796, 42, 13); g.clip(); text(g, q.text, 960 + (1 - smooth(seg(a, 0, 0.35))) * 520, y - 1, 29, { lw: 0, col: q.c >= 0 ? mix(COL[q.c], '#ffffff', 0.25) : '#ffe27a', max: 740, sp: 1 }); g.restore();
     }
 
     // ---------------------------------------------------------------- Anzeige
@@ -108,7 +108,7 @@
       const { sim } = this, { t, total, hidden } = sim, X = 1614, W = 292; R0.card(g, X, 16, W, 118); text(g, 'IN THE CUP', X + 22, 42, 25, { align: 'left', lw: 0, col: '#d9ccff' }); text(g, fmt(Math.min(total, CAP)), X + 22, 80, 46, { align: 'left', lw: 7 }); text(g, `/ ${fmt(CAP)}`, X + W - 20, 82, 28, { align: 'right', lw: 0, col: '#d9ccff' }); shape(g, '#0c0620', 3, rr(X + 20, 106, W - 40, 14, 7), INK); const q = clamp(total / CAP); if (q > 0.02) shape(g, lin(g, X + 20, 0, X + W - 20, 0, '#7c8cff', '#ff7ccb', '#ffd426'), 0, rr(X + 20, 106, (W - 40) * q, 14, 7));
       const s = sim.score, lead = sim.rank[0], order = [0, 1, 2, 3, 4, 5, 6, 7].sort((a, b) => sim.row[b] - sim.row[a]), hi = Math.max(60, s[lead]);
       for (const c of order) {
-        const y = 150 + sim.row[c] * 108, first = c === lead && !hidden && total > 40, a = t - sim.gain8[c], bump = !hidden && a < 0.25 ? 1 - a / 0.25 : 0; shape(g, first ? '#3a2470' : '#1b1040', first ? 5 : 4, rr(X, y, W, 98, 18), first ? '#ffd426' : INK); shape(g, COL[c] + (first ? '55' : '33'), 0, rr(X + 5, y + 5, W - 10, 88, 14)); this.face(g, c, X + 48, y + 52, 33, first ? 'happy' : ''); if (first) R0.crown(g, X + 48, y + 14, 0.95);
+        const y = 150 + sim.row[c] * 108, first = c === lead && !hidden && total >= 110, a = t - sim.gain8[c], bump = !hidden && a < 0.25 ? 1 - a / 0.25 : 0; shape(g, first ? '#3a2470' : '#1b1040', first ? 5 : 4, rr(X, y, W, 98, 18), first ? '#ffd426' : INK); shape(g, COL[c] + (first ? '55' : '33'), 0, rr(X + 5, y + 5, W - 10, 88, 14)); this.face(g, c, X + 48, y + 52, 33, first ? 'happy' : ''); if (first) R0.crown(g, X + 48, y + 14, 0.95);
         text(g, NAMES[c], X + 94, y + 31, 25, { align: 'left', lw: 5, col: mix(COL[c], '#ffffff', 0.45), max: 88 }); text(g, hidden ? '?' : String(s[c]), X + W - 18, y + 39, hidden ? 54 : 46, { align: 'right', lw: 7, sc: 1 + 0.12 * bump }); shape(g, '#0c0620', 0, rr(X + 94, y + 70, W - 112, 13, 6)); if (!hidden && s[c] > 4) shape(g, COL[c], 0, rr(X + 94, y + 70, (W - 112) * clamp(s[c] / hi), 13, 6));
         if (sim.scored && !hidden && sim.phase === 'play' && sim.gain[c] > 0) { const z = pop(t - (sim.marks.result || 0) - 0.1 * sim.rank.indexOf(c), 0.3); if (z > 0) text(g, '+' + sim.gain[c], X - 34, y + 50, 34, { sc: z, col: mix(COL[c], '#ffffff', 0.35), lw: 8 }); }
       }

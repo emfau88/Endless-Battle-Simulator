@@ -8,6 +8,8 @@
 (function () {
 'use strict';
 const C = EBS.ColorCup, { fmtInt } = EBS.util;
+/** Ausgesuchter Lauf aus der Messung vom 30.12.2026: Länge und Endstand (Reihenfolge wie C.NAMES); der Test vergleicht beides mit der Rechnung. */
+C.FINAL = { seed: 4, endSec: 341.68333333335124, final: [409, 415, 319, 398, 416, 383, 375, 303] };
 const defaults = { start: 'all' }, normalizeParams = () => ({ start: 'all' });
 // ---------------------------------------------------------------- Ton: weich und sparsam; das Rieseln ist ein ruhiger Teppich, kein Klang je Murmel
 const S = (samples, gain, o = {}) => ({ samples: Array.isArray(samples) ? samples : [samples], gain, semis: 0, detune: 0, minGap: 0.5, ...o });
@@ -21,6 +23,7 @@ const EVENTS = {
   land: { label: 'CHONK landet auf dem Deckel', ...S('ck1-land', 0.2, { minGap: 1 }) },
   burp: { label: 'Becher rülpst', ...S('cd1-burp', 0.17, { minGap: 2 }) },
   full: { label: 'Becher ist voll', ...S('ed1-found', 0.17, { minGap: 2 }) },
+  sigh: { label: 'Becher atmet auf', ...S('mk1-phew', 0.15, { minGap: 2 }) },
   bark: { label: 'PIP bellt', ...S('mk1-bark', 0.14, { minGap: 0.8 }) },
   place: { label: 'Farbe hört auf zu wachsen (steigend)', ...S('ed1-part', 0.15, { scale: [0, 2, 4, 5, 7, 9, 11, 12], minGap: 0.5 }) },
   round: { label: 'Rundensieg (steigend)', ...S('ed1-part', 0.15, { scale: [0, 2, 4, 5, 7, 9, 12, 12], minGap: 1.5 }) },

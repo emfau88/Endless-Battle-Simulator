@@ -45,7 +45,7 @@
 
     stepOnce() {
       if (this.phase === 'end') return; const before = this.t; this.step++; this.t += this.dt; const s = this.t - this.at, was = before - this.at, on = (x) => was < x && s >= x;
-      this[this.phase + 'Step'](s, on); for (let c = 0; c < 8; c++) { const d = (this.hidden ? c : this.rank.indexOf(c)) - this.row[c]; this.row[c] += d * 0.12; }
+      this[this.phase + 'Step'](s, on); for (let c = 0; c < 8; c++) { const d = (this.hidden || this.total < 110 ? c : this.rank.indexOf(c)) - this.row[c]; this.row[c] += d * 0.12; }
     }
     introStep(s, on) {
       if (on(0.1)) this.emit('title'); if (on(1.0)) this.emit('title', 960, 540, 0.8); if (on(2.1)) this.emit('pick'); if (on(T.INTRO - 1)) this.emit('lever', 250, 940);
@@ -95,7 +95,7 @@
     leakStep(s, on) {
       const { cup } = this.w; if (on(0.2)) this.emit('creak', 660, 890); if (on(1.2)) this.emit('creak', 660, 890, 1.2);
       if (on(T.POP)) { cup.walls[CUPS.LEAK].off = true; this.w.wake(); this.marks.pop = this.t; this.leak0 = this.total; this.emit('pop', 660, 890); this.say('THE CUP IS LEAKING!'); } if (on(T.POP + 1.0)) this.emit('panic', 960, 830); if (on(T.PIP - 2.2)) this.emit('bark', 240, 940);
-      if (on(T.PLUG)) { cup.walls[CUPS.LEAK].off = false; this.marks.plug = this.t; this.emit('plug', 660, 890); this.w.wake(); } if (on(T.PLUG + 1.2)) this.say(`${this.leak0 - this.total} MARBLES GONE`);
+      if (on(T.PLUG)) { cup.walls[CUPS.LEAK].off = false; this.marks.plug = this.t; this.emit('plug', 660, 890); this.w.wake(); } if (on(T.PLUG + 1.0)) this.emit('hide', 660, 890, 0.8); if (on(T.PLUG + 2.7)) this.emit('sigh', 960, 830); if (on(T.PLUG + 1.2)) this.say(`${this.leak0 - this.total} MARBLES GONE`);
       this.gates([0, 0, 0, 0, 0, 0, 0, 0]); this.physics(); if (s > T.PLUG + 4 && !this.moving() && !this.inPipe || s > T.LEAK) { this.sweep(); this.phase = 'play'; this.marks.leakEnd = this.t; this.swap(); }
     }
     lidStep(s, on) {
@@ -124,8 +124,8 @@
       const w = this.tw, f = this.final; for (let c = 0; c < 8; c++) { const goal = Math.min(f[c], Math.floor(want)); if (this.dropped[c] < goal) { const i = this.tn; w.x[i] = TX[c] + (this.rng.next() - 0.5) * (TUBE.w - 10); w.y[i] = -40 + 6 * this.rng.next(); w.vy[i] = 520; w.c[i] = c; w.st[i] = CUP; this.tn++; this.dropped[c]++; if (this.dropped[c] < goal && this.dropped[c] % 2) { const j = this.tn; w.x[j] = w.x[i] > TX[c] ? TX[c] - 12 : TX[c] + 12; w.y[j] = -52; w.vy[j] = 520; w.c[j] = c; w.st[j] = CUP; this.tn++; this.dropped[c]++; } } }
       w.step(); this.arrived.fill(0); for (let i = 0; i < this.tn; i++) if (w.y[i] > TUBE.top) this.arrived[w.c[i]]++; if (this.step % 5 === 0) { const d = this.arrived.reduce((a, b) => a + b, 0), v = d - (this.arrWas || 0); this.arrWas = d; if (v > 0) this.emit('pour', 800, 700, Math.min(1, v / 14)); }
     }
-    winStep(s, on) { this.tubes(1e9); if (on(0.7)) this.emit('cheer', 960, 300); if (on(3)) this.emit('cheer', 600, 300, 0.7); if (s >= T.WIN) { this.enter('outro'); this.chapter('Did you pick the winner?'); } }
-    outroStep(s, on) { this.tubes(1e9); if (on(0.3)) this.emit('whoosh', 960, 500, 0.7); if (on(1.4)) this.emit('title', 960, 200, 0.7); if (on(8)) this.emit('purr', 300, 900); if (s >= T.OUTRO) this.phase = 'end'; }
+    winStep(s, on) { this.tubes(1e9); if (on(0.7)) this.emit('cheer', 960, 300); if (on(3)) this.emit('cheer', 600, 300, 0.7); if (on(5.8)) this.emit('cheer', 1300, 300, 0.6); if (s >= T.WIN) { this.enter('outro'); this.chapter('Did you pick the winner?'); } }
+    outroStep(s, on) { this.tubes(1e9); if (on(0.3)) this.emit('whoosh', 960, 500, 0.7); if (on(1.4)) this.emit('title', 960, 200, 0.7); if (on(1.8)) this.emit('pick', 960, 500, 0.8); if (on(4.4)) this.emit('cheer', 1200, 300, 0.5); if (on(8) || on(14)) this.emit('purr', 300, 900); if (s >= T.OUTRO) this.phase = 'end'; }
 
     // ---------------------------------------------------------------- Physik, Wertung, Rückleitung
     physics() {

@@ -77,6 +77,9 @@ ganzer Export und Veröffentlichung am 25.12. **Offen:** Hörurteil.
 Ereignisse, Bildregie, Finale, 27 Klänge, Lauf gewählt (rund 7:25 min), Bilder und Probe, Freigabe,
 ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil.
 
+**Neu am 30.12.2026:** Langvideo 8 COLORS, 1 CUP: WHO FILLS IT FIRST? (R61, neues Szenario `colorcup`,
+[Bericht](LANGVIDEO_COLOR_CUP_2026-12-30.md)): gebaut und Lauf gewählt, rund 5:41 min; Probe wartet auf das Urteil des Nutzers.
+
 **Neu am 27.12.2026:** Langvideo 8 ANIMALS, 1 MOUNTAIN: WHO REACHES THE TOP? (R58, neues Szenario `summit`,
 [Bericht](LANGVIDEO_EIGHT_ANIMALS_2026-12-27.md)). **Erledigt:** Regeln, 3D-Berg mit acht Landschaften und Gesicht, acht Kletterer,
 dreizehn Ereignisse, Bildregie, Finale, 32 Klänge, nach der ersten Probe überarbeitet (offenes Finale, Fell und Mimik, GARY), neuer Lauf gewählt (rund 7:44 min), ganzer Export, leise Schritte und Naturlaute gegen stille Strecken, Freigabe,
