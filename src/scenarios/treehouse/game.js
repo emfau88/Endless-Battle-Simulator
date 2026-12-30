@@ -7,7 +7,7 @@
 (function (global) {
   'use strict';
   const EBS = global.EBS, T = EBS.Treehouse, { DT, RNG } = EBS, { fnv1a, hashSeed } = EBS.util, { F1, F2, F3, LV, GIANT, PARTS, SPOT, ARMS, R } = T;
-  const GRAV = 1500, POND = 1120, EDGE = -1000, SLOT = 74, EARLY = 5, RD = 44, GROUND = -R + 5, DOOR = 130;
+  const GRAV = 1500, POND = 1120, EDGE = -1000, SLOT = 74, EARLY = 5, RD = 44, GROUND = -R + 5, DOOR = 130, WIND = 0.32, PUNCH = 0.13;
   const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k, smooth = (k) => { k = clamp(k); return k * k * (3 - 2 * k); }, out = (k) => { k = 1 - clamp(k); return 1 - k * k * k; };
   /** Was auf einem anderen Teil steht und mit ihm fällt. */
   const RESTS = { roof: ['hut', 'cabin'], flag: ['roof'] }, LAND = /^(shade|roof|f\d|tower|cabin|hut|box)/, WALK = /^(f\d|box)/;
@@ -80,7 +80,7 @@
     }
     menStep() {
       for (const m of this.men) {
-        const x0 = m.x; if (m.p) { if (this.ride(m) && m.p === null) { if (m.st === 'climb' && !m.q.length) { this.seat(m); this.boom('tick', m.x, m.y + R); this.hear('hop', m.x, m.y, 0.6); } else if (m.st === 'dash') { const d = m.foe; if (d && d.st === 'roof') { this.boom('bam', d.x, d.y - 50, { r: 0.7 }); this.hear('hit', d.x, d.y, 1); this.kick(d); this.stats.dash++; } m.foe = null; m.st = 'back'; const s = m.on && !this.up(m.on) ? null : m.home; if (s) this.arc(m, s[0], s[1], 60, 0.5); else this.drop(m); } else if (m.st === 'back') { if (m.home[2] && !this.up(m.home[2])) this.drop(m); else { m.st = 'home'; m.on = m.home[2]; } } } }
+        const x0 = m.x; if (m.p) { if (this.ride(m) && m.p === null) { if (m.st === 'climb' && !m.q.length) { this.seat(m); this.boom('tick', m.x, m.y + R); this.hear('hop', m.x, m.y, 0.6); } else if (m.st === 'dash') { const d = m.foe; if (d && d.st === 'roof') { this.boom('bam', d.x, d.y - 50, { r: 1 }); this.hear('hit', d.x, d.y, 1); this.kick(d); this.stats.dash++; } m.foe = null; m.st = 'back'; const s = m.on && !this.up(m.on) ? null : m.home; if (s) this.arc(m, s[0], s[1], 60, 0.5); else this.drop(m); } else if (m.st === 'back') { if (m.home[2] && !this.up(m.home[2])) this.drop(m); else { m.st = 'home'; m.on = m.home[2]; } } } }
         else if (m.st === 'fall') { m.vy += GRAV * DT; const y0 = m.y; m.x += m.vx * DT; m.y += m.vy * DT; const s = this.surface(m.x, y0 + R, WALK), floor = s.part ? s.y - R : GROUND; if (m.vy > 0 && m.y >= floor) { m.y = floor; if (m.vy > 260) { m.vy *= -0.3; m.vx *= 0.6; } else { m.st = 'dizzy'; m.until = this.t + 2; m.on = s.part ? s.part.id : ''; this.hear('thud', m.x, m.y, 0.5); } } }
         else if (m.st === 'dizzy') { if (this.t > m.until) m.st = 'home'; }
         else if (m.st === 'job' || m.st === 'climb') { if (!m.q.length && m.st === 'job' && this.t < 0) this.job(m); }
@@ -104,7 +104,7 @@
     gone(d) { if (!d.guest && !d.counted) { d.counted = true; this.left--; } }
     /** Treffer: in hohem Bogen zurück in den Teich (links aus dem Bild). */
     kick(d) { this.gone(d); d.st = 'fly'; d.at = this.t; d.pot = false; this.stats.fly++; const x = d.s > 0 || d.x > 0 ? POND + this.rnd(-80, 60) : EDGE - 60, far = Math.abs(x - d.x); this.arc(d, x, 0, 170 + 0.2 * far, 0.95 + far / 1500); d.spin = (x > d.x ? 1 : -1) * this.rnd(5, 9); }
-    strike(d, x, y) { if (d.pot) { d.pot = false; d.hp = 1; d.st2 = this.t; this.boom('pot', x, y - 40, { s: d.s }); this.hear('clang', x, y, 1); return; } this.boom('bam', x, y, { r: 0.55 }); this.hear('hit', x, y, 1); this.kick(d); }
+    strike(d, x, y) { if (d.pot) { d.pot = false; d.hp = 1; d.st2 = this.t; this.boom('pot', x, y - 40, { s: d.s }); this.boom('pow', x, y - 34, { r: 0.8, w: 'BONK!' }); this.hear('clang', x, y, 1); return; } this.boom('bam', x, y, { r: 0.95 }); this.hear('hit', x, y, 1); this.kick(d); }
     walkers(s) { return this.ducks.filter((d) => d.s === s && !d.guest && (d.st === 'walk' || d.st === 'climb')); }
     stack(s) { return this.ducks.filter((d) => d.s === s && d.st === 'stack').sort((a, b) => a.slot - b.slot); }
     line(s) {
@@ -158,7 +158,7 @@
       for (const s of this.shots) {
         const k = (t - s.t0) / s.T; s.x = lerp(s.x0, s.x1, k); s.y = lerp(s.y0, s.y1, k) - 4 * s.h * k * (1 - k); const free = () => { for (const d of this.ducks) if (d.id === s.id) d.mark = false; };
         if (s.king) { if (k >= 1) { s.done = true; this.giant.gulp = t; this.hear('gulp', s.x, s.y, 1); } continue; }
-        if (k > 0.35) { const area = s.kind === 'pop' ? 74 : 46, hits = this.ducks.filter((d) => !d.boss && !d.guest && /walk|stack|float|climb/.test(d.st) && (d.x - s.x) ** 2 + (d.y - 52 - s.y) ** 2 < area * area).slice(0, s.kind === 'pop' ? 2 : 1); if (hits.length) { s.done = true; free(); if (s.kind === 'pop') this.boom('corn', s.x, s.y, { seed: s.seed }); for (const d of hits) { if (d.st === 'float') { this.boom('brolly', d.x, d.y - 130, { s: d.s, c: d.c }); this.hear('flip', d.x, d.y, 1); this.kick(d); } else if (s.kind === 'toast') this.feed(d); else this.strike(d, d.x, d.y - 52); } continue; } }
+        if (k > 0.35) { const area = s.kind === 'pop' ? 74 : 46, hits = this.ducks.filter((d) => !d.boss && !d.guest && /walk|stack|float|climb/.test(d.st) && (d.x - s.x) ** 2 + (d.y - 52 - s.y) ** 2 < area * area).slice(0, s.kind === 'pop' ? 2 : 1); if (hits.length) { s.done = true; free(); if (s.kind === 'pop') this.boom('corn', s.x, s.y, { seed: s.seed }); for (const d of hits) { if (d.st === 'float') { this.boom('brolly', d.x, d.y - 130, { s: d.s, c: d.c }); this.boom('bam', d.x, d.y - 60, { r: 0.85 }); this.hear('flip', d.x, d.y, 1); this.kick(d); } else if (s.kind === 'toast') this.feed(d); else this.strike(d, d.x, d.y - 52); } continue; } }
         if (k >= 1 || s.y > 0) { s.done = true; free(); this.boom(s.kind === 'pop' ? 'corn' : 'puff', s.x, s.y, { seed: s.seed }); }
       }
       this.shots = this.shots.filter((s) => !s.done);
@@ -170,19 +170,24 @@
     // ------------------------------------------------------------------ Riesenente
     giantStep() {
       const G = GIANT[this.lv], { t } = this; if (!G || t < G.in) return; if (!this.giant) { this.giant = { x: 1360, r: G.r, st: 'walk', at: t, peck: -9, next: 0, step: 0, king: this.lv === 6 }; this.say('giant'); this.hear('roar', 900, -200, 1); }
-      const g = this.giant, now = (q) => t >= q && t - DT < q, a = t - g.at; if (this.down || this.calm) return;
-      for (const q of G.punch) if (now(q)) { this.glove = { at: t, k: 'punch' }; this.hear('spring', 400, F1, 1); } for (const q of G.butt || []) if (now(q - 1.15)) { g.st = 'charge'; g.at = t; g.from = g.x; }
-      if (this.glove && this.glove.k === 'punch' && t - this.glove.at >= 0.16 && !this.glove.hit) { this.glove.hit = true; if (g.x < G.x + 90) { g.st = 'back'; g.at = t; g.from = g.x; this.boom('bam', g.x - g.r * 0.85, -270, { r: 1.5 }); this.hear('punch', g.x, -200, 1); this.shake(0.4); } }
-      if (G.grab && now(G.grab)) { this.glove = { at: t, k: 'grab' }; g.st = 'grab'; g.at = t; g.from = G.x; this.hear('grab', 500, F1, 1); } if (G.snap && now(G.snap)) { this.glove = { at: t, k: 'snap' }; g.st = 'party'; g.at = t; this.hear('snap', 300, F1, 1); this.shake(1.2); for (const id of ['boxR', 'popR', 'gearR']) this.breakPart(this.by[id]); }
+      const g = this.giant, now = (q) => t >= q && t - DT < q; if (this.down || this.calm) return;
+      for (const q of G.punch) if (now(q)) this.glove = { at: t, k: 'punch', len: 210 }; for (const q of G.butt || []) if (now(q - 1.15)) { g.st = 'charge'; g.at = t; g.from = g.x; }
+      const v = this.glove, b = v ? t - v.at - (v.k === 'punch' ? WIND : 0) : -1; if (v && v.k !== 'snap' && b >= 0 && !v.go) { v.go = true; if (v.k === 'punch') { v.len = clamp((g.x - 0.86 * g.r - 306) / 0.95 - 74, 90, 330); this.hear('spring', 400, F1, 1); } } if (v && v.k !== 'snap' && b >= 0 && b < 0.24) this.sweep();
+      if (v && v.k === 'punch' && b >= PUNCH && !v.hit) { v.hit = true; if (g.x < G.x + 90) { g.st = 'back'; g.at = t; g.from = g.x; this.boom('pow', 306 + 0.95 * (v.len + 76), F1 - 60, { r: 1.7, w: 'POW!', under: true }); this.hear('punch', g.x, -200, 1); this.shake(0.4); } }
+      if (G.grab && now(G.grab)) { this.glove = { at: t, k: 'grab' }; g.st = 'grab'; g.at = t; g.from = G.x; this.hear('grab', 500, F1, 1); } if (G.snap && now(G.snap)) { this.glove = { at: t, k: 'snap' }; g.st = 'party'; g.at = t; this.hear('snap', 300, F1, 1); }
+      if (G.snap && now(G.snap + 0.12)) { this.shake(1.2); this.boom('pow', 330, F1 - 70, { r: 1.9, w: 'WHACK!' }); for (const id of ['boxR', 'popR', 'gearR', 'glove']) this.breakPart(this.by[id], true); }
+      const a = t - g.at; // erst hier: ein neuer Zustand beginnt bei null
       if (g.st === 'walk') { g.x -= 95 * DT; g.step += DT; if (g.step > 0.78) { g.step -= 0.78; this.hear('stomp', g.x, 0, 0.8); this.boom('dust', g.x, 0, { r: 50 }); this.shake(0.12); } if (g.x <= G.x) { g.x = G.x; g.st = 'stand'; g.at = t; g.next = t + 1; } }
       else if (g.st === 'back') { g.x = g.from + 190 * out(a / 0.55); if (a > 2) { g.st = 'walk'; g.at = t; } }
       else if (g.st === 'grab') g.x = G.x + 26 + 150 * smooth((a - 0.5) / 3);
-      else if (g.st === 'charge') { const x1 = G.x - 40; g.x = a < 0.9 ? lerp(g.from, G.x + 130, smooth(a / 0.9)) : lerp(G.x + 130, x1, clamp((a - 0.9) / 0.25)); if (a >= 1.15) { g.x = x1; g.st = 'stand'; g.at = t; g.next = t + 2.2; this.shake(1); this.boom('bam', 390, F1 - 60, { r: 1.7 }); this.hear('butt', 400, F1, 1); this.reach(5); } }
-      else if (g.st === 'stand') { g.x += (G.x - g.x) * 0.05; if (t > g.next) { g.next = t + 2.6; g.peck = t; this.hear('peck', 480, F1, 1); this.reach(3); this.shake(0.3); } }
+      else if (g.st === 'charge') { const x1 = G.x - 40; g.x = a < 0.9 ? lerp(g.from, G.x + 130, smooth(a / 0.9)) : lerp(G.x + 130, x1, clamp((a - 0.9) / 0.25)); if (a >= 1.15) { g.x = x1; g.st = 'stand'; g.at = t; g.next = t + 2.2; this.shake(1); this.boom('pow', 400, F1 - 60, { r: 1.8, w: 'WHAM!', under: true }); this.hear('butt', 400, F1, 1); this.reach(5); } }
+      else if (g.st === 'stand') { g.x += (G.x - g.x) * 0.05; if (t > g.next) { g.next = t + 2.6; g.peck = t; this.hear('peck', 480, F1, 1); const p = this.reach(3); this.boom('bam', Math.min(440, p.x + p.w / 2 + 12), p.y, { r: 1.1 }); this.shake(0.3); } }
       if (g.gulp && t - g.gulp > 2.4 && !g.burp) { g.burp = t; this.hear('burp', g.x, -300, 1); this.boom('burp', g.x - 210, -330, {}); for (const d of this.ducks.filter((q) => !q.guest && q.s > 0 && /walk|stack|climb/.test(q.st) && q.x < 640)) this.kick(d); }
     }
     /** Die Riesenente trifft das äußerste Teil rechts. */
-    reach(n) { let best = null; for (const p of this.parts) if (p.gone === null && !p.solid && p.x > 0 && p.id !== 'lights' && (!best || p.x + p.w / 2 > best.x + best.w / 2)) best = p; this.hurt(best || this.by.f1, n); this.hurt(this.by.f1, 1); this.boom('chip', 330, F1 - 40, { s: 1 }); }
+    reach(n) { let best = null; for (const p of this.parts) if (p.gone === null && !p.solid && p.x > 0 && p.id !== 'lights' && (!best || p.x + p.w / 2 > best.x + best.w / 2)) best = p; this.hurt(best || this.by.f1, n); this.hurt(this.by.f1, 1); this.boom('chip', 330, F1 - 40, { s: 1 }); return best || this.by.f1; }
+    /** Der Handschuh fegt Enten weg, die auf seiner Höhe im Weg sind. */
+    sweep() { const tip = 306 + 0.95 * (this.gloveLen() + 84); for (const d of this.ducks) if (d.s > 0 && !d.guest && !d.boss && /stack|climb|walk/.test(d.st) && d.x > 300 && d.x - 34 < tip && Math.abs(d.y - 52 - (F1 - 60)) < 74) { this.boom('bam', d.x + 10, d.y - 56, { r: 1 }); this.hear('hit', d.x, d.y, 1); this.kick(d); } }
 
     // ------------------------------------------------------------------ RINGO: der Schluss jedes Levels
     ringoStep() {
@@ -202,7 +207,7 @@
         if (this.toppled) for (const d of this.ducks) if (d.st === 'toss' && d.p) this.ride(d); for (const [k, id] of [[0.5, 'slingB'], [0.4, 'slingA'], [0.25, 'rail'], [0.12, 'hut']]) if (now(w - k)) { this.breakPart(this.by[id]); this.shake(0.7); }
       } else if (lv === 4) {
         if (now(w - 10.2)) { r.x = 330; r.y = -1090; r.st = 'glide'; r.at = t; this.say('ringo'); this.hear('quack', 300, -400, 1); } if (r.st === 'glide') { r.y += 62 * DT; r.x += (16 - r.x) * 0.006; const top = this.up('shadeM') ? -738 : F2 - 14; if (r.y >= top) { r.st = 'sink'; r.vy = 90; this.flipped = t; this.hear('flip', 16, top, 1); this.hear('crack', 16, top, 1); this.boom('brolly', r.x, r.y - 120, { s: 1, c: 1 }); this.breakPart(this.by.shadeM, true); } }
-        if (now(w - 2.6) && r.st === 'glide') r.y = Math.max(r.y, -745); if (r.st === 'sink') { const y0 = r.y; r.vy += GRAV * 0.55 * DT; r.y += r.vy * DT; for (const id of ['f2', 'f1']) { const p = this.by[id]; if (p.gone === null && y0 <= p.y - 14 && r.y > p.y - 14) { r.vy = 40; this.breakPart(p, true); this.shake(1); this.hear('smash', 0, p.y, 1); this.boom('dust', 0, p.y, { r: 120 }); if (id === 'f1') this.fallNow = t + 0.25; } } if (r.y >= 0) { r.y = 0; r.st = 'sit'; r.at = t; this.hear('squash', r.x, 0, 1); } }
+        if (now(w - 2.6) && r.st === 'glide') r.y = Math.max(r.y, -745); if (r.st === 'sink') { const y0 = r.y; r.vy += GRAV * 0.55 * DT; r.y += r.vy * DT; for (const id of ['f2', 'f1']) { const p = this.by[id]; if (p.gone === null && y0 <= p.y - 14 && r.y > p.y - 14) { r.vy = 40; this.breakPart(p, true); this.shake(1); this.hear('smash', 0, p.y, 1); if (id === 'f2') this.boom('pow', 262, p.y - 24, { r: 1.3, w: 'CRASH!' }); this.boom('dust', 0, p.y, { r: 120 }); if (id === 'f1') this.fallNow = t + 0.25; } } if (r.y >= 0) { r.y = 0; r.st = 'sit'; r.at = t; this.hear('squash', r.x, 0, 1); } }
       } else { const g = this.giant; if (!g) { r.st = 'off'; r.x = POND; } else if (!this.down && !this.calm) { r.st = 'ride'; } }
     }
     creak(a) { this.lean = a; this.shake(0.7); this.hear('creak', 200, F1, 1); this.boom('dust', 228, F1, { r: 40 }); this.hurt(this.by.braceR, 4); this.hurt(this.by.f1, 5); }
@@ -222,9 +227,9 @@
       if (g && this.down && t - g.at > 2.6) { g.st = 'leave'; g.x += 120 * DT; g.step += DT; } this.piecesStep(); while (this.fx.length && t - this.fx[0].t > 3) this.fx.shift();
     }
     /** Länge der Schere des Boxhandschuhs. */
-    gloveLen() { const g = this.glove, base = 56; if (!g) return base; const a = this.t - g.at, G = this.giant, far = G ? Math.max(base, G.x - 0.86 * G.r - 306 - 70) : 190; if (g.k === 'punch') return a < 0.16 ? lerp(base, 210, a / 0.16) : lerp(210, base, smooth((a - 0.35) / 0.9)); if (g.k === 'grab') return a < 0.2 ? lerp(base, far, a / 0.2) : far; return lerp(300, 10, clamp(a / 0.12)); }
+    gloveLen() { const g = this.glove, base = 56; if (!g) return base; const a = this.t - g.at, G = this.giant, far = G ? Math.max(base, G.x - 0.86 * G.r - 306 - 70) : 190; if (g.k === 'punch') { const b = a - WIND; return b < 0 ? lerp(base, 20, smooth(a / WIND)) : b < PUNCH ? lerp(20, g.len, b / PUNCH) : lerp(g.len, base, smooth((b - 0.5) / 0.9)); } if (g.k === 'grab') return a < 0.2 ? lerp(base, far, a / 0.2) : far; return lerp(300, 10, clamp(a / 0.12)); }
     errors() { const e = []; for (const d of this.ducks) if (!Number.isFinite(d.x + d.y)) e.push('Ente ohne Ort'); for (const m of this.men) if (!Number.isFinite(m.x + m.y) || m.y > 40 || Math.abs(m.x) > 1300) e.push(`Murmel ${m.i} verloren`); if (this.left < 0 || this.left > this.L.ducks) e.push('Zähler falsch'); if (this.ducks.length > 60 || this.shots.length > 30) e.push('zu viele Objekte'); return e; }
     key() { const n = (v) => Math.round(v * 1000), a = [this.lv, n(this.t), this.left, this.made, this.rng.s, this.bau.s, n(this.lean)]; for (const d of this.ducks) a.push(d.id, d.st, n(d.x), n(d.y)); for (const m of this.men) a.push(m.st, n(m.x), n(m.y)); for (const p of this.parts) a.push(p.hp, p.gone === null ? 1 : 0); for (const p of this.pieces) a.push(n(p.x), n(p.y)); return a.join(','); }
   }
-  Object.assign(T, { Level, SLOT, POND, EDGE, RD, EARLY, GROUND, DOOR, smooth, clamp, lerp, out, hash: (s) => fnv1a(s) });
+  Object.assign(T, { Level, WIND, PUNCH, SLOT, POND, EDGE, RD, EARLY, GROUND, DOOR, smooth, clamp, lerp, out, hash: (s) => fnv1a(s) });
 })(typeof window !== 'undefined' ? window : globalThis);
