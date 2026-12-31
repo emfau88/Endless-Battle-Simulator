@@ -8,6 +8,12 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 |---|---|---|
 | R63: **Short HOW MANY MARBLES WAKE UP CHONK?** (neues Szenario `overload`, in Arbeit), Begleit-Short zum Langvideo R53. Drei Böden aus Papier, Keks und Eis brechen unter echten Murmelzahlen, dann wacht CHONK auf und pustet alles hinaus; nahtlose Schleife, vorhandene Klänge, keine Musik. 52 Läufe, Seed 21 (22,1 s); ganz exportiert und für den 06.01.2027 geplant; Langvideo und Referenz-Hashes unverändert | (dieser PR) | [Bericht](SHORT_WAKE_UP_CHONK_2026-12-31.md) |
 
+## 30.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R62: **Neues Szenario `treehouse`: 24 MARBLES BUILD ONE TREEHOUSE.** Sechs Level von der Picknickdecke bis zur Baumburg, Wellen von Zombie-Enten mit gerechneten Wegen, Treffern und Schäden, Bruchstücke aus dem Bauteil selbst, Wendung und Schluss, 6:20 Minuten. 28 eigene Klänge mit strenger Begrenzung und leise Musik. Vorher zwölf Vorschaubilder. Nach dem Urteil zu den Proben: Boxhandschuh und Wasserstrahl liegen vor den Enten, kleine Comic-Einschläge, Rückstoß und Anlauf der Riesenente; Schlussbild mit Rahmen in erlaubter Kartengröße. Ganzer Export am 30.12., geplant für den 27.01.2027 | Branch `long/treehouse` | [Plan](LANGVIDEO_TREEHOUSE_PLAN_2026-12-30.md) |
+
 ## 27.12.2026
 
 | Was | Commit | Bericht |

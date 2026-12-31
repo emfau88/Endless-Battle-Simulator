@@ -90,6 +90,10 @@ Tests, Probe, Freigabe, ganzer Export, geplant für den 06.01.2027. **Offen:** L
 [Plan und Bericht](LANGVIDEO_EGG_DRAGON_PLAN_2026-12-27.md)), erste Folge des Formats „Murmel-Maschine“. **Erledigt:** Vorschau,
 Physik, Bild, Ablauf, Ton, drei Proben, Freigabe, ganzer Export, Vorschaubild, geplant für den 01.01.2027. **Offen:** Hörurteil.
 
+**Neu am 30.12.2026:** Langvideo 24 MARBLES BUILD ONE TREEHOUSE: LEVEL 1 VS LEVEL MAX (R62, [Plan](LANGVIDEO_TREEHOUSE_PLAN_2026-12-30.md)).
+**Erledigt:** Vorschau, Regeln, Bild, Ablauf, Ton, drei Proben, Nachbesserung der Belagerung, Freigabe, ganzer Export (T0 bis T6), geplant
+für den 27.01.2027. **Offen:** Hörurteil, passender Short, Pull Request.
+
 **Neu am 15.12.2026:** Zwei Langvideos aus vorhandener Arbeit (Wunsch des Nutzers, 4 bis 9 Minuten). **Erledigt:** beide
 Pläne; THE AVALANCHE im Winter A1 bis A4 (R50, 19.12., [Bericht](LANGVIDEO_AVALANCHE_BERICHT_2026-12-19.md)), ganzer Film
 exportiert und am 19.12. hochgeladen; für [ONE BY ONE](LANGVIDEO_ONE_BY_ONE_PLAN_2026-12-15.md) (R51) am 18.12. Vorschau

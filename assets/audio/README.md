@@ -309,3 +309,9 @@ Bauen: `node scripts/build-marble-kit-audio.mjs`, Prüfen ohne Schreiben mit `--
 `MARBLE_KIT_AUDIO.json`; dort stehen je Datei Quellen samt Prüfsumme, Anteile, Tiefpass, Länge und Spitze). Die
 Zuordnung Ereignis → Klang und das feste Mischprofil stehen in `src/scenarios/knockout/marblekit.js`; ein Level schaltet
 das Kit mit der Zeile `kit: 'marble-kit-v1'` ein. Bericht: [docs/MURMEL_SOUNDKIT_2026-12-14.md](../../docs/MURMEL_SOUNDKIT_2026-12-14.md).
+
+Nachtrag 30.12.2026 (24 MARBLES BUILD ONE TREEHOUSE): 28 Klänge am Ende angehängt, eigene Vorsilbe `th1-`, alle Dateien davor sind bitgleich
+geblieben: `th1-quack-0` bis `-2`, `th1-moan`, `th1-bigquack`, `th1-happy`, `th1-chomp-0` bis `-2`, `th1-munch-0`, `-1`, `th1-hammer-0` bis `-2`,
+`th1-fling-0`, `-1`, `th1-corn-0`, `-1`, `th1-flop-0` bis `-2`, `th1-flap`, `th1-crack-0`, `-1`, `th1-crash`, `th1-splash-0`, `-1`, `th1-dawn`, alle nur
+Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz). Zuordnung in `src/scenarios/treehouse.js`. `th1-music.ogg` ist die leise
+Hintergrundmusik desselben Videos (48 Takte, G-Dur, 90 Schläge je Minute), ebenfalls reine Synthese. Bauen: `node scripts/build-treehouse-music.mjs`.
