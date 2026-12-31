@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 31.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R64: **Silvester-Short NEW YEAR'S BALL DROP WITH 2,027 MARBLES** (neues Szenario `balldrop`, in Arbeit). CHONK reitet auf einer Glaskugel im Sekundentakt durch zehn Böden, der letzte aus Stahl hält bis zum Bauchklatscher; danach bilden genau 2.027 Murmeln die Jahreszahl. Nahtlose Schleife, vorhandene Klänge, keine Musik; Probe gebaut, Freigabe offen; andere Szenarien und Referenz-Hashes unverändert | (dieser PR) | [Bericht](SHORT_BALL_DROP_2026-12-31.md) |
+
 ## 30.12.2026
 
 | Was | Commit | Bericht |
