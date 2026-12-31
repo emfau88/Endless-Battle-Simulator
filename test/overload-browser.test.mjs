@@ -1,6 +1,7 @@
 // Wake Up CHONK im Browser: gleiche Rechnung wie in Node, Sprung-Regel, nahtlose Schleife im Bild, sparsamer Ton.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { launchBrowser, openExportPage } from '../lib/browser.mjs';
 import { loadOverload } from '../scripts/overload-lab.mjs';
 
@@ -30,8 +31,8 @@ test('Sprung-Regel: Bild nach einem Zeitsprung gleicht dem Bild bei durchgehende
 test('Ton: ohne Musik, höchstens drei wichtige Klänge auf einmal, kein Klang wiederholt sich schnell', async () => {
   const { page } = await openExportPage(browser, config);
   try {
-    const { events, plan, music, gaps } = await page.evaluate(() => { const all = []; for (let i = 0; i < 23; i++) { exportAPI.simulate(1); all.push(...exportAPI.events(all.length ? all.at(-1).seq + 1 : 0)); } return { events: all, plan: exportAPI.audioMixPlan(all), music: !!EBS.scenarios?.overload?.audio?.background, gaps: Object.fromEntries(Object.entries(EBS.Overload.AUDIO_EVENTS).map(([k, v]) => [k, v.minGap])) }; });
-    assert.equal(music, false); const on = events.filter((e, i) => plan.events[i].gain > 0), last = {}; assert.ok(on.length > 30);
+    const { events, plan, music, gaps, files } = await page.evaluate(() => { const all = []; for (let i = 0; i < 23; i++) { exportAPI.simulate(1); all.push(...exportAPI.events(all.length ? all.at(-1).seq + 1 : 0)); } return { events: all, plan: exportAPI.audioMixPlan(all), music: !!EBS.scenarios?.overload?.audio?.background, gaps: Object.fromEntries(Object.entries(EBS.Overload.AUDIO_EVENTS).map(([k, v]) => [k, v.minGap])), files: Object.values(EBS.Overload.AUDIO_EVENTS).flatMap((v) => v.samples) }; });
+    for (const f of files) assert.ok(existsSync(new URL(`../assets/audio/${f}.ogg`, import.meta.url)), `Klangdatei ${f} fehlt`); assert.equal(music, false); const on = events.filter((e, i) => plan.events[i].gain > 0), last = {}; assert.ok(on.length > 30);
     for (const e of on) { if (last[e.type] !== undefined) assert.ok(e.step - last[e.type] >= gaps[e.type] * 60 - 1e-6, e.type); last[e.type] = e.step; }
     const main = on.filter((e) => e.type !== 'pour' && !e.type.startsWith('hit')); for (const e of main) assert.ok(main.filter((o) => e.step - o.step >= 0 && e.step - o.step < 24).length <= 3, e.type);
   } finally { await page.close(); }

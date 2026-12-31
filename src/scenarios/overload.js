@@ -24,7 +24,7 @@ const EVENTS = {
   hush: { label: 'Stille vor dem Aufwachen', ...S('mk1-heave', 0.13, { semis: -3, minGap: 1 }) },
   yawn: { label: 'CHONK gähnt', ...S('cd1-meow', 0.13, { semis: -2, minGap: 2 }) },
   single: { label: 'Einzelne Murmel (steigt)', ...S('cd1-tok-1', 0.2, { scale: [0, 2, 4, 7, 11], minGap: 0.3 }) },
-  floors: { label: 'Neue Böden', ...S('mk1-gate', 0.16, { minGap: 1 }) },
+  floors: { label: 'Neue Böden', ...S('mk1-gate-0', 0.16, { minGap: 1 }) },
   title: { label: 'Schrift im ersten Bild', ...S('mk1-stomp', 0.13, { semis: 2, minGap: 1 }) },
   fall: { label: 'Murmeln stürzen ab', ...S('mk1-flood', 0.17, { semis: 1, minGap: 1 }) },
   crack: { label: 'Riss', ...S('mk1-snap', 0.12, { semis: -3, minGap: 0.4 }) },

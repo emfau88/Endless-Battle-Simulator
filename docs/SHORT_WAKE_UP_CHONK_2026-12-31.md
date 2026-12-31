@@ -42,10 +42,13 @@ und zum Schluss CHONK aufwacht. Der Test kommt im Langvideo nicht vor, der Short
 | CHONK | 356 | 375 | 400 |
 | Länge | 21,3 s | 21,9 s | 22,7 s |
 
+Probe (erste 19,9 Sekunden, 1080 × 1920, 60 fps, mit Ton): −19,5 LUFS, Spitze −3,5 dBFS, wie der Drachen-Short (−19,2 LUFS). Einzige
+Tonpause unter −42 dB ist die gewollte Stille von 0,5 s vor dem Aufwachen.
+
 ## Geprüft
 
 - `test/overload.test.mjs` (4) und `test/overload-browser.test.mjs` (3): Zahlen gleich Grenzen, keine Murmel verloren, Ende gleich
-  Anfang, Reihenfolge der Ereignisse, gleicher Lauf in Node und Chromium, Sprung-Regel an vier Stellen, Mischplan.
+  Anfang, Reihenfolge der Ereignisse, gleicher Lauf in Node und Chromium, Sprung-Regel an vier Stellen, Mischplan, alle Klangdateien vorhanden.
 - Die Szenario-Listen in `core`, `config`, `marble` und `presets` (34 Tests): grün. Referenz-Hashes: identisch.
 - Kein vollständiger `npm test`. Der Ton ist nur gemessen, nicht gehört.
 
