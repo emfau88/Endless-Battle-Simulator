@@ -77,6 +77,9 @@ ganzer Export und Veröffentlichung am 25.12. **Offen:** Hörurteil.
 Ereignisse, Bildregie, Finale, 27 Klänge, Lauf gewählt (rund 7:25 min), Bilder und Probe, Freigabe,
 ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil.
 
+**Neu am 31.12.2026:** Short DON'T PUSH IT, CHONK! (R65, neues Szenario `dontpush`, [Bericht](SHORT_DONT_PUSH_2026-12-31.md)).
+**Erledigt:** Ablauf, Murmelphysik, Bild, Ton, Schleife, Tests, Probe. **Offen:** Urteil des Nutzers, ganzer Export, Termin.
+
 **Neu am 31.12.2026:** Silvester-Short NEW YEAR'S BALL DROP WITH 2,027 MARBLES (R64, neues Szenario `balldrop`,
 [Bericht](SHORT_BALL_DROP_2026-12-31.md)), statt des geplanten Liga-Shorts COUNTDOWN. **Erledigt:** Ablauf, Bild, Ton, Schleife,
 Tests, Probe, Freigabe, ganzer Export, geplant für den 31.12.2026. **Offen:** Vergleich nach sieben Tagen.
