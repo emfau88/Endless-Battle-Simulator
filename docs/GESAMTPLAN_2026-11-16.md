@@ -82,6 +82,10 @@ ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil.
 dreizehn Ereignisse, Bildregie, Finale, 32 Klänge, nach der ersten Probe überarbeitet (offenes Finale, Fell und Mimik, GARY), neuer Lauf gewählt (rund 7:44 min), ganzer Export, leise Schritte und Naturlaute gegen stille Strecken, Freigabe,
 geplant für den 31.01.2027. **Offen:** Vergleich sieben Tage nach der Veröffentlichung.
 
+**Neu am 31.12.2026:** Short HOW MANY MARBLES WAKE UP CHONK? (R63, neues Szenario `overload`,
+[Bericht](SHORT_WAKE_UP_CHONK_2026-12-31.md)), Begleit-Short zum Langvideo R53. **Erledigt:** Physik, Bild, Ton, Schleife,
+Tests, Probe, Freigabe, ganzer Export, geplant für den 06.01.2027. **Offen:** Link auf das Langvideo ab dem 06.01., 17:00 Uhr.
+
 **Neu am 27.12.2026:** Langvideo 15,000 MARBLES TURN AN EGG INTO A DRAGON (R59, neues Szenario `eggdragon`,
 [Plan und Bericht](LANGVIDEO_EGG_DRAGON_PLAN_2026-12-27.md)), erste Folge des Formats „Murmel-Maschine“. **Erledigt:** Vorschau,
 Physik, Bild, Ablauf, Ton, drei Proben, Freigabe, ganzer Export, Vorschaubild, geplant für den 01.01.2027. **Offen:** Hörurteil.
