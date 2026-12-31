@@ -79,7 +79,7 @@ ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil.
 
 **Neu am 31.12.2026:** Silvester-Short NEW YEAR'S BALL DROP WITH 2,027 MARBLES (R64, neues Szenario `balldrop`,
 [Bericht](SHORT_BALL_DROP_2026-12-31.md)), statt des geplanten Liga-Shorts COUNTDOWN. **Erledigt:** Ablauf, Bild, Ton, Schleife,
-Tests, Probe. **Offen:** Freigabe, ganzer Export.
+Tests, Probe, Freigabe, ganzer Export, geplant für den 31.12.2026. **Offen:** Vergleich nach sieben Tagen.
 
 **Neu am 27.12.2026:** Langvideo 8 ANIMALS, 1 MOUNTAIN: WHO REACHES THE TOP? (R58, neues Szenario `summit`,
 [Bericht](LANGVIDEO_EIGHT_ANIMALS_2026-12-27.md)). **Erledigt:** Regeln, 3D-Berg mit acht Landschaften und Gesicht, acht Kletterer,

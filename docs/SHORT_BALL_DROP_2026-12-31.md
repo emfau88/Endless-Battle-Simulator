@@ -1,7 +1,8 @@
 # Short NEW YEAR'S BALL DROP WITH 2,027 MARBLES (R64)
 
 Stand 31.12.2026. Silvester-Short, neues Szenario `balldrop`, Hochformat, 60 fps, 21,2 Sekunden, nahtlose Schleife. Er ersetzt
-den geplanten Liga-Short COUNTDOWN (`WHO STRIKES TWELVE FIRST?`), der nicht gebaut wurde. **Stand: Probe gebaut, Freigabe offen.**
+den geplanten Liga-Short COUNTDOWN (`WHO STRIKES TWELVE FIRST?`), der nicht gebaut wurde. **Stand: vom Nutzer freigegeben, ganz
+exportiert und für den 31.12.2026, 18:00 Uhr geplant.**
 
 ## Ablauf
 
@@ -37,6 +38,7 @@ Schauplatz, Material, Figurenrolle und Schluss.
   verschiedene Plätze, Ende gleich Anfang, gleicher Lauf in Node und Chromium, Sprung-Regel an fünf Stellen, Mischplan, Klangdateien.
 - Szenario-Listen in `core`, `config`, `marble` und `presets` (34 Tests): grün. Referenz-Hashes: identisch.
 - Probe (erste 19,9 Sekunden, 1080 × 1920, 60 fps, mit Ton): −19,9 LUFS, Spitze −3,5 dBFS, Prüfung OK.
+- Ganzer Export: 21,17 s, 1.270 Bilder, −20,1 LUFS, Spitze −3,5 dBFS, Prüfung OK. Letztes und erstes Bild fast gleich (SSIM 0,969, ein Bild Abstand).
 - Kein vollständiger `npm test`. Der Ton ist nur gemessen, nicht gehört.
 
 ## Werkzeuge
