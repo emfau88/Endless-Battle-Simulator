@@ -78,8 +78,8 @@ Ereignisse, Bildregie, Finale, 27 Klänge, Lauf gewählt (rund 7:25 min), Bilder
 ganzer Export, Vorschaubild, geplant für den 24.01.2027. **Offen:** Hörurteil.
 
 **Neu am 31.12.2026:** Short 1 MARBLE VS 1,000 DOMINOES (R66, neues Szenario `dominoes`, [Bericht](SHORT_DOMINOES_2026-12-31.md)).
-**Erledigt:** Regel, 3D-Bild, Ton, Schleife, Tests, Probe. **Offen:** Urteil des Nutzers, ganzer Export, Termin; danach
-Entscheidung über ein Langvideo mit Dominosteinen.
+**Erledigt:** Regel, 3D-Bild, Ton, Schleife, Tests, Probe, Freigabe, ganzer Export, geplant für den 02.01.2027.
+**Offen:** Vergleich nach sieben Tagen, Entscheidung über ein Langvideo mit Dominosteinen.
 
 **Neu am 31.12.2026:** Short DON'T PUSH IT, CHONK! (R65, neues Szenario `dontpush`, [Bericht](SHORT_DONT_PUSH_2026-12-31.md)).
 **Erledigt:** Ablauf, Murmelphysik, Bild, Ton, Schleife, Tests, Probe,

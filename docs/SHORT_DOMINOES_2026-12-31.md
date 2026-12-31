@@ -1,7 +1,7 @@
 # Short 1 MARBLE VS 1,000 DOMINOES (R66)
 
-Stand 31.12.2026. Neues Szenario `dominoes`, Hochformat, 60 fps, 24,2 Sekunden, nahtlose Schleife. **Stand: Probe fertig, wartet auf
-die Freigabe des Nutzers.** Der Short ist zugleich der Versuch für ein Langvideo mit Dominosteinen: Steine, Licht, Murmel und Ton sind
+Stand 01.01.2027. Neues Szenario `dominoes`, Hochformat, 60 fps, 24,2 Sekunden, nahtlose Schleife. **Stand: vom Nutzer
+freigegeben, ganz exportiert und für den 02.01.2027, 18:00 Uhr geplant.** Der Short ist zugleich der Versuch für ein Langvideo mit Dominosteinen: Steine, Licht, Murmel und Ton sind
 dafür wiederverwendbar.
 
 ## Ablauf
@@ -42,6 +42,7 @@ Silvester-Short; neu sind das Loch und die Kette, die zurückschlägt.
 - Probe (erste 19,9 Sekunden, 1080 × 1920, 60 fps, mit Ton): −21,2 LUFS, Spitze −3,3 dBFS, Prüfung OK. In der Spirale rund −25 LUFS, bei den
   großen Steinen bis −16, im Aufschlag −13.
 - Zweiter Ausschnitt vom Schluss (17 bis 24,2 s): −19,5 LUFS, Spitze −3,7 dBFS, Prüfung OK.
+- Ganzer Export: 24,2 s, 1.452 Bilder, −21,0 LUFS, Spitze −3,3 dBFS, Prüfung OK. Letztes und erstes Bild fast gleich (SSIM 0,982, ein Bild Abstand).
 - Kein vollständiger `npm test`. Der Ton ist nur gemessen, nicht gehört.
 
 ## Werkzeuge
