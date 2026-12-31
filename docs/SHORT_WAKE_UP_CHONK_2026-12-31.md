@@ -2,7 +2,7 @@
 
 Stand 31.12.2026. Begleit-Short zum Langvideo [HOW MANY MARBLES IS TOO MANY?](LANGVIDEO_TOO_MANY_2026-12-24.md) (R53): Jedes
 Langvideo bekommt einen Short, der dorthin führt. Neues Szenario `overload`, Hochformat, 60 fps, 22,1 Sekunden (Seed 21).
-**Gebaut bis zur Probe.** Nicht ganz exportiert, nicht hochgeladen, kein Termin.
+Probe vom Nutzer freigegeben, am 31.12. ganz exportiert und für den 06.01.2027, 18:00 Uhr geplant, eine Stunde nach dem Langvideo.
 
 ## Idee
 
@@ -43,7 +43,7 @@ und zum Schluss CHONK aufwacht. Der Test kommt im Langvideo nicht vor, der Short
 | Länge | 21,3 s | 21,9 s | 22,7 s |
 
 Probe (erste 19,9 Sekunden, 1080 × 1920, 60 fps, mit Ton): −19,5 LUFS, Spitze −3,5 dBFS, wie der Drachen-Short (−19,2 LUFS). Einzige
-Tonpause unter −42 dB ist die gewollte Stille von 0,5 s vor dem Aufwachen.
+Tonpause unter −42 dB ist die gewollte Stille von 0,5 s vor dem Aufwachen. Ganzer Export: 22,07 s, 1.324 Bilder, −19,4 LUFS, Prüfung OK.
 
 ## Geprüft
 
@@ -64,5 +64,4 @@ node scripts/overload-frames.mjs --at 0,3,9.5 --seed 21 --guides --out output/ov
 
 ## Offen
 
-- Urteil des Nutzers zur Probe, besonders zum Ton.
-- Danach auf Auftrag: ganzer Export (22,1 s), Hochladen, Termin. Der Link auf das Langvideo geht erst, wenn es öffentlich ist.
+- Am 06.01.2027 ab 17:00 Uhr den Link auf das Langvideo setzen; vorher geht es nicht, weil es noch nicht öffentlich ist.

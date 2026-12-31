@@ -6,7 +6,7 @@ Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen i
 
 | Was | Commit | Bericht |
 |---|---|---|
-| R63: **Short HOW MANY MARBLES WAKE UP CHONK?** (neues Szenario `overload`, in Arbeit), Begleit-Short zum Langvideo R53. Drei Böden aus Papier, Keks und Eis brechen unter echten Murmelzahlen, dann wacht CHONK auf und pustet alles hinaus; nahtlose Schleife, vorhandene Klänge, keine Musik. 52 Läufe, Seed 21 (22,1 s), Probe mit Ton; Langvideo und Referenz-Hashes unverändert | (dieser PR) | [Bericht](SHORT_WAKE_UP_CHONK_2026-12-31.md) |
+| R63: **Short HOW MANY MARBLES WAKE UP CHONK?** (neues Szenario `overload`, in Arbeit), Begleit-Short zum Langvideo R53. Drei Böden aus Papier, Keks und Eis brechen unter echten Murmelzahlen, dann wacht CHONK auf und pustet alles hinaus; nahtlose Schleife, vorhandene Klänge, keine Musik. 52 Läufe, Seed 21 (22,1 s); ganz exportiert und für den 06.01.2027 geplant; Langvideo und Referenz-Hashes unverändert | (dieser PR) | [Bericht](SHORT_WAKE_UP_CHONK_2026-12-31.md) |
 
 ## 27.12.2026
 
