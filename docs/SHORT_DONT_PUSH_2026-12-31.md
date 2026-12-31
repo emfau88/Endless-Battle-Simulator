@@ -1,7 +1,7 @@
 # Short DON'T PUSH IT, CHONK! (R65)
 
-Stand 31.12.2026. Neues Szenario `dontpush`, Hochformat, 60 fps, 24 Sekunden, nahtlose Schleife. **Stand: Probe fertig, wartet
-auf das Urteil des Nutzers; nicht ganz exportiert, nicht veröffentlicht.**
+Stand 31.12.2026. Neues Szenario `dontpush`, Hochformat, 60 fps, 24 Sekunden, nahtlose Schleife. **Stand: vom Nutzer
+freigegeben, ganz exportiert und für den 01.01.2027, 18:00 Uhr geplant.**
 
 ## Ablauf
 
@@ -41,6 +41,7 @@ es auch in R53 und R63; dort ging es um Belastung, hier um den Fang.
 - Vier Läufe (Seed 1 bis 4) ohne Fehler, am Ende bleibt jeweils nur die erste Murmel übrig.
 - Probe (erste 19,9 Sekunden, 1080 × 1920, 60 fps, mit Ton): −22,1 LUFS, Spitze −3,8 dBFS, Prüfung OK. Zweiter
   Ausschnitt vom Schluss (17 bis 24 s): −18,6 LUFS, Spitze −5,8 dBFS, Prüfung OK.
+- Ganzer Export: 24,0 s, 1.440 Bilder, −20,9 LUFS, Spitze −3,8 dBFS, Prüfung OK. Letztes und erstes Bild fast gleich (SSIM 0,974, ein Bild Abstand).
 - Kein vollständiger `npm test`. Der Ton ist nur gemessen, nicht gehört.
 
 ## Werkzeuge
