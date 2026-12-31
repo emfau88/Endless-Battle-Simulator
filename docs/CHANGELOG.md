@@ -2,6 +2,12 @@
 
 Erledigte Arbeit, neueste zuerst, mit Commit und Bericht. Offene Punkte stehen in der [ROADMAP](ROADMAP.md).
 
+## 30.12.2026
+
+| Was | Commit | Bericht |
+|---|---|---|
+| R62: **Neues Szenario `treehouse`: 24 MARBLES BUILD ONE TREEHOUSE.** Sechs Level von der Picknickdecke bis zur Baumburg, Wellen von Zombie-Enten mit gerechneten Wegen, Treffern und Schäden, Bruchstücke aus dem Bauteil selbst, Wendung und Schluss, 6:20 Minuten. 28 eigene Klänge mit strenger Begrenzung und leise Musik. Vorher zwölf Vorschaubilder. Nach dem Urteil zu den Proben: Boxhandschuh und Wasserstrahl liegen vor den Enten, kleine Comic-Einschläge, Rückstoß und Anlauf der Riesenente; Schlussbild mit Rahmen in erlaubter Kartengröße. Ganzer Export am 30.12., geplant für den 27.01.2027 | Branch `long/treehouse` | [Plan](LANGVIDEO_TREEHOUSE_PLAN_2026-12-30.md) |
+
 ## 27.12.2026
 
 | Was | Commit | Bericht |
