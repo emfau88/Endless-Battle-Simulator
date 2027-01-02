@@ -315,3 +315,8 @@ geblieben: `th1-quack-0` bis `-2`, `th1-moan`, `th1-bigquack`, `th1-happy`, `th1
 `th1-fling-0`, `-1`, `th1-corn-0`, `-1`, `th1-flop-0` bis `-2`, `th1-flap`, `th1-crack-0`, `-1`, `th1-crash`, `th1-splash-0`, `-1`, `th1-dawn`, alle nur
 Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz). Zuordnung in `src/scenarios/treehouse.js`. `th1-music.ogg` ist die leise
 Hintergrundmusik desselben Videos (48 Takte, G-Dur, 90 Schläge je Minute), ebenfalls reine Synthese. Bauen: `node scripts/build-treehouse-music.mjs`.
+
+Nachtrag 31.12.2026 (1 MARBLE VS 1,000 DOMINOES): 16 Klänge mit der Vorsilbe `dm1-` aus einem eigenen Werkzeug, die übrigen Dateien sind
+unverändert: `dm1-chain-0` bis `-8` (das Rattern der Kette, aus den Stoßzeiten der 1.000 Steine gebaut), `dm1-roll`, `dm1-creak`, `dm1-groan`,
+`dm1-slam`, `dm1-rise`, `dm1-rewind`, `dm1-kick`, alle nur Synthese (eigenes Werk, keine Aufnahme, nichts aus dem Netz). Zuordnung in
+`src/scenarios/dominoes.js`. Bauen: `node scripts/build-domino-audio.mjs`; `DOMINO_AUDIO.json` hält fest, zu welchem Zeitplan sie gehören.

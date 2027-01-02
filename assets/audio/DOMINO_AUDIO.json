@@ -1,0 +1,9 @@
+{
+  "kit": "domino-v1",
+  "source": "reine Synthese, eigenes Werk",
+  "builder": "scripts/build-domino-audio.mjs",
+  "chunkSeconds": 2,
+  "chunks": 9,
+  "firstChunkAt": 1.5,
+  "lastHit": 17.358
+}
